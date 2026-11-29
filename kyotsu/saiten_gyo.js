@@ -2,11 +2,11 @@
    正＝このファイル。手で直すのはここだけ。直したら 道具 ジョブス用\道具\共通部品化\gyo_kumikomu.py で index.html と kyotsu\toku_app.js の印の間に入れる（1字でもちがえば dodai_tenken.py が止める）。
    使う所＝本体（単元別・確認テストの採点後 teachRender_）／解く画面の部品（まとめテスト・章まとめテスト・スタート診断テスト __wrTRow、ぐるぐるの類題 __gRWrRow、練習 wresHtml）。
    見本＝モック\20261030_モック_採点ページの統一.html。決まり＝ジョブス用\仕様書\共通部品_kyotsu_作りと決まり.md「採点後の1問の行」。
-   色は入れ物が決める：--wr-sf（面）--wr-line（線）--wr-ink（文字）--wr-sub（うすい文字）--wr-ok --wr-ng --wr-chip --wr-stk1 --wr-stk2 --wr-stki。入れ物には class に wres か kg-host を付ける。
+   色は入れ物が決める：--wr-sf（面）--wr-line（線）--wr-ink（文字）--wr-sub（うすい文字）--wr-ok --wr-ng --wr-chip --wr-stk1 --wr-stk2 --wr-stki --wr-ac --wr-acbg（音を聞くボタン）。入れ物には class に wres か kg-host を付ける。
    row(o)：o.ok 正解か／o.no 番号／o.body 問題の中身の HTML／o.you あなたの答えを箱で出すときの HTML（出さないときは null）／o.ans シールの下の中身の HTML（正解・解説）／o.stk シールの HTML（書かなければ「タップしてはがす」）／o.peel 最初からはがしておく／o.attr 行に付ける属性
    chs(list,me,o)：選んだ答えに印を付けた選択肢の並び。list＝HTML の配列、me＝選んだ番号（無ければ -1） */
 (function(){
-  if(window.ktGyo&&window.ktGyo.v==='20261129a')return;
+  if(window.ktGyo&&window.ktGyo.v==='20261129b')return;
   var S=':is(.wres,.kg-host) ';
   var CSS=[
    '.wr-q{background:var(--wr-sf);border:1px solid var(--wr-line);border-radius:16px;padding:12px 14px;margin-bottom:10px;overflow:hidden;line-height:1.6}',
@@ -34,6 +34,7 @@
    '.wr-a{font-weight:800;font-size:15px}',
    '.wr-a small{color:var(--wr-sub);font-weight:700;margin-right:6px}',
    '.wr-x{font-size:13.5px;margin-top:4px;overflow-x:auto}',
+   '.wr-au{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--wr-ac);color:var(--wr-ac);background:var(--wr-acbg);border-radius:999px;padding:3px 12px;font-weight:700;font-size:13px;font-family:inherit;cursor:pointer;margin:4px 0}',   /* 行の中の「音を聞く」の小さいボタン（2026-11-29） */
    '.wr-hid{position:relative;cursor:pointer}',
    '.wr-stk{position:absolute;inset:-2px;border-radius:10px;background:repeating-linear-gradient(135deg,var(--wr-stk1) 0 10px,var(--wr-stk2) 10px 20px);display:flex;align-items:center;justify-content:center;gap:4px;color:var(--wr-stki);font-size:12px;font-weight:700;transform-origin:100% 0;transition:transform .35s ease,opacity .35s ease;box-shadow:0 1px 3px rgba(0,0,0,.12);z-index:1}',
    '.wr-stk svg{width:15px;height:15px}',
@@ -47,5 +48,5 @@
   function chs(list,me,pre){
     return '<div class="wr-chs">'+(pre||'')+(list||[]).map(function(c,k){return '<span'+(k===me?' class="me"':'')+'>'+c+'</span>';}).join('')+'</div>';
   }
-  window.ktGyo={v:'20261129a',css:CSS,row:row,chs:chs,stk:STK};
+  window.ktGyo={v:'20261129b',css:CSS,row:row,chs:chs,stk:STK};
 })();
