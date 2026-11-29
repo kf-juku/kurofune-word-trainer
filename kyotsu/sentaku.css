@@ -1,0 +1,23 @@
+/* クロトレの共通部品：選択肢のボタンの見た目（2026-11-29 共通部品化 段2 の2つ目）。
+   正＝このファイル。手で直すのはここだけ。直したら 道具 ジョブス用/道具/共通部品化/gyo_kumikomu.py で index.html（＝student.html）と kyotsu/toku_app.js の印の間に入れる。
+   本体＝.choice（2列のときは入れ物に .g2）／解く画面の部品＝.ch の中の button（1列のときは入れ物に .long）。同じ決まりを2つの名前に当てている。
+   見た目は本体の形が正（2026-11-29 22:45 川上さん・質問N ア）。押したらすぐ答え合わせ（本体）と、選んでからまとめて採点（部品の .sel）のちがいは進め方なので残す。
+   色は入れ物が渡す：--sn-line（わく）--sn-sf（地）--sn-ink（字）--sn-ok --sn-okbg --sn-ng --sn-ngbg（答え合わせ）--sn-ac --sn-acbg --sn-acink（選んだ印＝青）。 */
+.choice,.ch button{padding:17px;font-family:inherit;font-size:18px;border:1px solid var(--sn-line);border-radius:15px;background:var(--sn-sf);color:var(--sn-ink);cursor:pointer;transition:transform .1s;}
+.choice{display:flex;align-items:center;justify-content:center;width:100%;margin-bottom:12px;}
+.choice .ci{display:block;width:100%;text-align:center;}  /* ルビが別々のフレックス箱にならないように、中身をまとめる 2026-09-09 */
+.choice:active,.ch button:active{transform:scale(.98);}
+.choice.correct,.ch button.ok{border-color:var(--sn-ok);background:var(--sn-okbg);color:var(--sn-ok);font-weight:700;}
+.choice.correct{animation:pop .35s;}
+.choice.wrong,.ch button.ng{border-color:var(--sn-ng);background:var(--sn-ngbg);color:var(--sn-ng);}
+.choice.wrong{animation:shake .3s;}
+.choice:disabled,.ch button:disabled{cursor:default;}
+/* 川上さん承認(2026-07-05 モック)：4択は最長選択肢が10文字以内なら2×2グリッド、超えたら1列 */
+.g2,.ch{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.g2{margin-bottom:12px;}
+.ch.long{grid-template-columns:1fr;}
+.g2 .choice,.ch button{margin-bottom:0;min-height:56px;padding:12px 10px;font-size:17px;text-align:center;line-height:1.45;}
+/* 選んだ印（まとめて採点する進め方だけ）＝青。答え合わせの色より後ろに置く */
+.ch button.sel{border-color:var(--sn-ac);background:var(--sn-acbg);color:var(--sn-acink);outline:2px solid var(--sn-ac);outline-offset:-1px;font-weight:700;}
+/* 【A⑤ 2026-10-02】幅320px以下で長い語（Wednesday など）の右の列がカードの余白まで出ていた */
+@media (max-width:340px){.g2,.ch{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}.ch.long{grid-template-columns:minmax(0,1fr);}.g2 .choice,.ch button{font-size:14.5px;padding:12px 5px;}}
