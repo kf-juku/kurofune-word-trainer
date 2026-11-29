@@ -1,5 +1,6 @@
 /* gg_shell.js：ぐるぐる（数学）の外側の画面＝左の一覧（単元の本・パート・回・入試パターン・章まとめテスト・絞り込み）と、回を選んだら ggMount で開く所。
-   tools\gg_shell_build.py が tools\gg_shell_src.js（この元）とモックの shell2.html の CSS から作る。手で直さない（直すときは gg_shell_src.js を直して作り直す）。
+   ★2026-11-29 共通部品化 順6 から：このファイル（guru\gg_shell.js）を手で直す正にした。honban\gg_shell_src.js と gg_shell_build.py は使わない・直さない（11-29 に、元に今の CSS を入れたものとこのファイルが1字同じだったのを確かめてある）。直したら GG_LIB_V（index・student・teacher）を上げる。
+   （11-28 までの作り方：tools\gg_shell_build.py が tools\gg_shell_src.js とモックの shell2.html の CSS から作る）
    2026-11-02 本番係。元＝モック /tmp/claude-0/g/v2/shell2.html の外側。モックだけのもの（モックの送り・Artifact の db（確かめる画面の OK・直して・メモ）・演出の写し DFX・紙）は入れていない。確かめる画面（rvW）は 2026-11-02 に先生のプレビューに入れたが、2026-11-03 に外した（決まり §0c 解説の決まり 24：先生のプレビューはワークシートと同じ形＝解く画面と下の黒いバーだけ）。
    使い方：var api=ggShellMount(root, GG, opt)
      root＝外側を描く要素（Shadow DOM に描く）。GG＝ggBuildData（gg_load.js）の返り（図は描いたあと）
@@ -88,6 +89,8 @@ window.ggShellMount=function(root,GG,opt){
  const KCSS=opt.katexCss||'ws/katex/katex.min.css';
  sh.innerHTML='<link rel="stylesheet" href="'+KCSS+'"><style>'+CSS+CSS_IMP+CSS_GK+CSS_ARR+CSS_V27+'</style><div id="app"><nav id="left"></nav><main id="right"></main></div>';
  if(!root.getAttribute('lang'))root.setAttribute('lang','ja');
+ /* 2026-11-29 共通部品化 順6：一覧の画面のふりがな（小学生のアカウントだけ）。仕組みと読みの表は kyotsu/toku_app.js の window.ktFuri の1つ。ここは付ける所（ボタン・案内の文）と付けない所（単元・パート・型の名前）だけ */
+ try{if(window.ktFuri){window.ktFuri.attach(sh,'button,.nbk-meta,.ncf-soon,.cv-note,.nwl','.katex,svg,ruby,rt,script,style,.nbk-nm,.ncf-nm,.gkn');const fs=document.createElement('style');fs.textContent=window.ktFuri.css;sh.appendChild(fs);}}catch(e){}
  const $id=id=>sh.getElementById(id);
  const PV=!!opt.preview;
  /* 問題をあとで読む（2026-11-02 段3） */

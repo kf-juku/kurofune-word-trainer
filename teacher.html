@@ -5824,7 +5824,7 @@ function _ekDgHtml_(e,D){var x=e.ekmt||{},G=D.T.diag,A=_ekDgCalc_(D,x.miss_no),d
   var grid=G.secs.map(function(s,si){var q=A.sec[si];return '<div class="ekdg-r"><span class="ekdg-sn">'+(si+1)+' '+esc(s.name)+'</span><span class="ekdg-ss '+(q.pass?'ok':'ng')+'">'+q.sc+'/'+q.tot+'</span><span class="ekdg-cs">'
     +s.parts.map(function(n){var l=!!learn[n];return '<button type="button" class="ekdg-c '+(l?'l':'p')+(adj[n]?' f':'')+'" data-n="'+n+'" title="No.'+n+' '+esc(nm(n))+'（'+(A.got[n]||0)+'/'+(A.cnt[n]||0)+'）">'+(l?'':'✓')+n+'</button>';}).join('')+'</span></div>';}).join('');
   var ak=Object.keys(adj);
-  return '<div class="ekdg"><div class="ekdg-h"><b>スタート診断</b>　'+esc(e.last_date||'')+'　<b>'+ok+'/'+(D.items||[]).length+'問</b>'+(e.attempt_count>1?' <span class="t-sub">'+e.attempt_count+'回目</span>':'')+'</div>'
+  return '<div class="ekdg"><div class="ekdg-h"><b>スタート診断テスト</b>　'+esc(e.last_date||'')+'　<b>'+ok+'/'+(D.items||[]).length+'問</b>'+(e.attempt_count>1?' <span class="t-sub">'+e.attempt_count+'回目</span>':'')+'</div>'
     +grid+'<div class="ekdg-lg">青＝学習する（'+LL.length+'本）・緑の ✓＝診断で合格・黄色の枠＝先生が調整'+(f?'　次は No.'+f+' '+esc(nm(f)):'')+(dg?'':'　<span class="t-sub">（生徒がまだ結果の画面を開いていない＝自動の判定）</span>')+'</div>'
     +'<table class="sd2-tbl ab-tbl ekdg-t"><tbody><tr><td class="nm">先生の調整</td><td>'+(ak.length?ak.map(function(n){return esc(String(adj[n]))+' No.'+n+' を'+(learn[n]?'入れた':'外した');}).join('<br>'):'なし')+'</td></tr>'
     +'<tr><td class="nm">見直し</td><td>'+(dg&&dg.ok?'済み':'まだ')+'</td></tr><tr><td class="nm">受け方</td><td>'+(x.paper==='sym'?'紙 → 自動採点':x.paper==='ox'?'紙 → ○×入力':'クロトレで解いた')+'</td></tr><tr><td class="nm">かかった時間</td><td>'+_ekMtMin_(x.el)+'</td></tr></tbody></table>'
@@ -5837,7 +5837,7 @@ function _ekDgFill_(box,e){_ekMtJson_(e.part_id).then(function(D){box.innerHTML=
     var au={};A.L.forEach(function(k){au[k]=1;});var adj=Object.assign({},(x.dg&&x.dg.adj)||{});var d=new Date();if(!!au[n]===!!cur[n])delete adj[n];else adj[n]=(d.getMonth()+1)+'/'+d.getDate();
     c.disabled=true;c.textContent='…';
     call({action:'ekmt_dg_set',student_id:e.student_id||_ekDgSid_,part_id:e.part_id,learn:JSON.stringify(learn),adj:JSON.stringify(adj)}).then(function(r){if(r&&r.ok){x.dg=r.data.dg;e.ekmt=x;_ekDgFill_(box,e);}else{alert((r&&r.error)||'保存できませんでした');_ekDgFill_(box,e);}},function(){alert('保存できませんでした（通信）');_ekDgFill_(box,e);});};});
- },function(){box.innerHTML='<div class="t-sub">スタート診断の問題を読めませんでした</div>';});}
+ },function(){box.innerHTML='<div class="t-sub">スタート診断テストの問題を読めませんでした</div>';});}
 
 /* 2026-11-25 単語タブ（スタートダッシュ）：生徒の詳細の英検の本の中に、回ごとの練習・小テスト・やり直しを出す（決まり D17〜D19） */
 var _tgDataP=null;
@@ -5849,8 +5849,8 @@ function _tgFill_(list){
     if(!L.length){sl.innerHTML='<div class="t-sub" style="margin:2px 0 8px">単語：まだやっていません</div>';return;}
     _tgData_().then(function(D){var tip={};D.rounds.forEach(function(r){tip[r.no]=r.tip;});
       var ok=L.filter(function(e){return (e.status==='ok');}).length,red=L.filter(function(e){var x=e.tango.redo;return x&&x.need&&!x.clear;}).length;
-      sl.innerHTML='<div class="t-sub" style="margin:2px 0 6px">単語：'+L.length+'/'+D.rounds.length+'回　できた '+ok+'回　小テストのやり直しが残っている '+red+'回</div>'
-        +'<table class="sd2-tbl ab-tbl" style="margin-bottom:10px"><thead><tr><th>単語の No.</th><th>練習（1周目）</th><th>小テスト 前の回</th><th>小テスト この回</th><th>やり直し</th><th>日付</th></tr></thead><tbody>'
+      sl.innerHTML='<div class="t-sub" style="margin:2px 0 6px">単語：'+L.length+'/'+D.rounds.length+'回　できた '+ok+'回　単語小テストのやり直しが残っている '+red+'回</div>'
+        +'<table class="sd2-tbl ab-tbl" style="margin-bottom:10px"><thead><tr><th>単語の No.</th><th>練習（1周目）</th><th>単語小テスト 前の回</th><th>単語小テスト この回</th><th>やり直し</th><th>日付</th></tr></thead><tbody>'
         +L.map(function(e){var x=e.tango,f=x.first||{},no=parseInt(String(e.part_id).slice(-2),10),pr=f.prac||{},r=Number(e.latest_rate),rd=x.redo||{};
           var rdH=rd.need?(rd.clear?'<span class="ab-c ok">全問正解</span>':'<span class="ab-c no">残っている</span>')+(rd.n?' <span class="t-sub">'+rd.n+'回</span>':''):'<span class="t-sub">いらない</span>';
           return '<tr'+((rd.need&&!rd.clear)?' class="ab-miss"':'')+'><td class="nm">No.'+no+' <span class="t-sub">'+esc(tip[no]||'')+'</span></td><td>'+(pr.n?(pr.ok+'/'+pr.n+'　<b>'+(isNaN(r)?'-':r)+'</b>%'):'-')+((e.status==='ok')?' <span class="ab-c ok">できた</span>':'')+'</td><td>'+_tgSc_(f.test&&f.test.prev)+((f.test&&f.test.prev&&f.test.prev.n)?(f.test.prev.ok>=f.test.prev.n*0.8?' <span class="ab-c ok">合格</span>':' <span class="ab-c no">まだ</span>'):'')+'</td><td>'+_tgSc_(f.test&&f.test.cur)+'</td><td>'+rdH+'</td><td class="mt">'+esc(e.last_date||'')+'</td></tr>';}).join('')+'</tbody></table>';
@@ -5863,7 +5863,7 @@ function _ekMtFill_(list){
     var L=(by[sl.getAttribute('data-mid')]||[]).slice().sort(function(a,b){return String(a.part_id)<String(b.part_id)?-1:1;});
     var Dg=L.filter(function(e){return /-diag-A1$/.test(String(e.part_id));});L=L.filter(function(e){return !/-diag-A1$/.test(String(e.part_id));});
     var hasDg=false;try{_EKMT_.forEach(function(t){if(/-diag$/.test(t.id)&&t.mid===sl.getAttribute('data-mid'))hasDg=true;});}catch(eD){}
-    var dgH=Dg.length?'<div class="ekdg-box"></div>':(hasDg?'<div class="t-sub" style="margin:2px 0 8px">スタート診断：まだ受けていません</div>':'');
+    var dgH=Dg.length?'<div class="ekdg-box"></div>':(hasDg?'<div class="t-sub" style="margin:2px 0 8px">スタート診断テスト：まだ受けていません</div>':'');
     if(!L.length){sl.innerHTML=dgH+'<div class="t-sub" style="margin:2px 0 8px">まとめテスト：まだ受けていません</div>';if(Dg.length)_ekDgFill_(sl.querySelector('.ekdg-box'),Dg[0]);return;}
     sl.innerHTML=dgH+'<table class="sd2-tbl ab-tbl" style="margin-bottom:10px"><thead><tr><th>まとめテスト</th><th>点</th><th>合否</th><th>日付</th><th>かかった時間</th><th>まちがえた問題</th></tr></thead><tbody>'
       +L.map(function(e,i){var x=e.ekmt||{},r=Number(e.latest_rate);var pf=x.pass?'<span class="ab-c ok">合格</span>':(r>=80?'<span class="ab-c tr">80点以上・直し途中</span>':'<span class="ab-c no">不合格</span>');
@@ -7139,8 +7139,8 @@ function _wsLoadLibs_(){
    ノートの書き方の絵は guru/img/gg/*.svg（画面に出たときに読む）。部品を直したら GG_LIB_V を上げる
    2026-11-02 段3 速くした：開いたときは［中身］の最初の material_preview の返事（ぐるぐるは words を読まない＝parts の行と表紙の説明だけ）で一覧を出す（ggBuildData の lazy）。
    回・［確かめる］・章まとめを開いたときに、そのパートの行だけ gg_preview_part で読む（gg_shell.js の opt.loadParts → ggFillWords）。読んだパートはこの窓を閉じるまで覚えておく */
-var GG_LIB_V='20261128b',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
-var KYOTSU_V='20261129e';
+var GG_LIB_V='20261129b',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
+var KYOTSU_V='20261129g';
 function _ggLoadLibs_(){
   if(_ggLibP)return _ggLibP;
   var js=function(src){return new Promise(function(ok,ng){var sc=document.createElement('script');sc.src=src+'?v='+GG_LIB_V;sc.onload=function(){ok();};sc.onerror=function(){ng(new Error(src));};document.head.appendChild(sc);});};
@@ -13064,7 +13064,7 @@ function _ppMakeMulti_(how,opt){   /* opt＝テストを単体で印刷（2026-1
 }
 /* ===== 英検のまとめテストの紙（2026-11-13・川上さん 17:30 質問B「ア」＝問題用紙と解答用紙を刷る。紙の答え合わせ（QR）はぐるぐると共通で次に作る）=====
    問題＝eiken_mt/<id>.json（生徒アプリと同じ）。紙の形＝eiken_mt/ekmt_paper.js の ekMtPaper.ctEn（2026-11-15 にぐるぐるの紙から写して分けた）。練習プリントの窓で英検の教材を選ぶと、範囲の上に出る */
-var _EKMT_=[{"id":"mt-eiken3-bunpo-1","mid":"mat-eiken3-bunpo","title":"まとめテスト①（第1〜5回）","vers":["A1","A2"]},{"id":"mt-eiken3-bunpo-2","mid":"mat-eiken3-bunpo","title":"まとめテスト②（第6〜8回）","vers":["A1","A2"]},{"id":"mt-eiken3-dokkai-1","mid":"mat-eiken3-dokkai","title":"まとめテスト①（第19〜23回）","vers":["A1","A2"]},{"id":"mt-eiken3-kaiwa-1","mid":"mat-eiken3-kaiwa","title":"まとめテスト①（第14〜18回）","vers":["A1","A2"]},{"id":"mt-eiken3-writing-1","mid":"mat-eiken3-writing","title":"まとめテスト（第9〜13回）","vers":["A1","A2"]},{"id":"mt-eiken4-bunpo-1","mid":"mat-eiken4-bunpo","title":"まとめテスト①（第1〜5回）","vers":["A1","A2"]},{"id":"mt-eiken4-bunpo-2","mid":"mat-eiken4-bunpo","title":"まとめテスト②（第6〜8回）","vers":["A1","A2"]},{"id":"mt-eiken4-bunpo-3","mid":"mat-eiken4-bunpo","title":"まとめテスト③（第9〜11回）","vers":["A1","A2"]},{"id":"mt-eiken4-dokkai-1","mid":"mat-eiken4-dokkai","title":"まとめテスト①（第17〜21回）","vers":["A1","A2"]},{"id":"mt-eiken4-kaiwa-1","mid":"mat-eiken4-kaiwa","title":"まとめテスト①（第12〜16回）","vers":["A1","A2"]},{"id":"mt-eiken5-bunpo-1","mid":"mat-eiken5-unit-01","title":"まとめテスト①（第1〜4回）","vers":["A1","A2"]},{"id":"mt-eiken5-bunpo-2","mid":"mat-eiken5-unit-01","title":"まとめテスト②（第5〜9回）","vers":["A1","A2"]},{"id":"mt-eiken5-kaiwa-1","mid":"mat-eiken5-scene","title":"まとめテスト①（第10〜14回）","vers":["A1","A2"]},{"id":"mt-kakehashi-1","mid":"mat-eiken5-kakehashi","title":"まとめテスト①（第0〜4回）","vers":["A1","A2"]},{"id":"mt-kakehashi-2","mid":"mat-eiken5-kakehashi","title":"まとめテスト②（第5〜8回）","vers":["A1","A2"]},{"id":"mt-kakehashi-3","mid":"mat-eiken5-kakehashi","title":"まとめテスト③（第9〜12回）","vers":["A1","A2"]},{"id":"mt-sd-eng-1","mid":"mat-sd-eng","title":"まとめテスト①（①〜⑧）","vers":["A1","A2"]},{"id":"mt-sd-eng-2","mid":"mat-sd-eng","title":"まとめテスト②（⑨〜⑯）","vers":["A1","A2"]},{"id":"mt-sd-eng-diag","mid":"mat-sd-eng","title":"スタート診断","vers":["A1"]}];
+var _EKMT_=[{"id":"mt-eiken3-bunpo-1","mid":"mat-eiken3-bunpo","title":"まとめテスト①（第1〜5回）","vers":["A1","A2"]},{"id":"mt-eiken3-bunpo-2","mid":"mat-eiken3-bunpo","title":"まとめテスト②（第6〜8回）","vers":["A1","A2"]},{"id":"mt-eiken3-dokkai-1","mid":"mat-eiken3-dokkai","title":"まとめテスト①（第19〜23回）","vers":["A1","A2"]},{"id":"mt-eiken3-kaiwa-1","mid":"mat-eiken3-kaiwa","title":"まとめテスト①（第14〜18回）","vers":["A1","A2"]},{"id":"mt-eiken3-writing-1","mid":"mat-eiken3-writing","title":"まとめテスト（第9〜13回）","vers":["A1","A2"]},{"id":"mt-eiken4-bunpo-1","mid":"mat-eiken4-bunpo","title":"まとめテスト①（第1〜5回）","vers":["A1","A2"]},{"id":"mt-eiken4-bunpo-2","mid":"mat-eiken4-bunpo","title":"まとめテスト②（第6〜8回）","vers":["A1","A2"]},{"id":"mt-eiken4-bunpo-3","mid":"mat-eiken4-bunpo","title":"まとめテスト③（第9〜11回）","vers":["A1","A2"]},{"id":"mt-eiken4-dokkai-1","mid":"mat-eiken4-dokkai","title":"まとめテスト①（第17〜21回）","vers":["A1","A2"]},{"id":"mt-eiken4-kaiwa-1","mid":"mat-eiken4-kaiwa","title":"まとめテスト①（第12〜16回）","vers":["A1","A2"]},{"id":"mt-eiken5-bunpo-1","mid":"mat-eiken5-unit-01","title":"まとめテスト①（第1〜4回）","vers":["A1","A2"]},{"id":"mt-eiken5-bunpo-2","mid":"mat-eiken5-unit-01","title":"まとめテスト②（第5〜9回）","vers":["A1","A2"]},{"id":"mt-eiken5-kaiwa-1","mid":"mat-eiken5-scene","title":"まとめテスト①（第10〜14回）","vers":["A1","A2"]},{"id":"mt-kakehashi-1","mid":"mat-eiken5-kakehashi","title":"まとめテスト①（第0〜4回）","vers":["A1","A2"]},{"id":"mt-kakehashi-2","mid":"mat-eiken5-kakehashi","title":"まとめテスト②（第5〜8回）","vers":["A1","A2"]},{"id":"mt-kakehashi-3","mid":"mat-eiken5-kakehashi","title":"まとめテスト③（第9〜12回）","vers":["A1","A2"]},{"id":"mt-sd-eng-1","mid":"mat-sd-eng","title":"まとめテスト①（①〜⑧）","vers":["A1","A2"]},{"id":"mt-sd-eng-2","mid":"mat-sd-eng","title":"まとめテスト②（⑨〜⑯）","vers":["A1","A2"]},{"id":"mt-sd-eng-diag","mid":"mat-sd-eng","title":"スタート診断テスト","vers":["A1"]}];
 /* 英検のまとめテストの解答用紙の番号（2026-11-13）＝「GQ5-12345」：kwtGAS.gs の eikenMtCodeOf_ と同じ式（架け橋0・5級5・4級4・3級3）。解答用紙の QR＝このテストを開く／問題用紙の QR＝リスニングの音だけ（&listen=1） */
 function _ekMtCode_(rid){var s=String(rid||''),m=/^mt-(kakehashi|sd-eng|eiken([345]))-/.exec(s);if(!m)return '';var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=(h+(h<<1)+(h<<4)+(h<<7)+(h<<8)+(h<<24))>>>0;}var t=String(Math.floor(h/9)%100000);while(t.length<5)t='0'+t;return 'GQ'+(m[1]==='kakehashi'?'0':m[1]==='sd-eng'?'6':m[2])+'-'+t;}
 /* 2026-11-24 英検タブのまとめテストの紙の版の印（川上さん 19:38「Yア」）：json の items（問題文・小問の文・選択肢・正解）から5字。ぐるぐるの ggVer（guru\gg_load.js）と同じ式を英検の側に写した（英検とぐるぐるは別物＝ぐるぐるの部品を読まない）。teacher.html と index.html に同じものを置く＝直すときは両方 */
@@ -13081,7 +13081,7 @@ function _tgOrd_(n){var a=[],i;for(i=1;i<n;i+=2)a.push(i);for(i=0;i<n;i+=2)a.pus
 function _ppTgDraw_(){var w=$('ppTgW');if(!w)return;var sel=(_ppSel&&_ppSel.length)?_ppSel:[$('ppMat').value];
   if(_ppTest||sel.indexOf('mat-sd-eng')<0){w.style.display='none';w.innerHTML='';return;}
   var o='';for(var i=1;i<=35;i++)o+='<option value="'+i+'">No.'+i+'</option>';
-  w.style.display='';w.innerHTML='<div class="pp-pth">単語の書き込みプリント<span style="font-weight:400;color:var(--text-muted);margin-left:6px">1回＝A4 表裏1枚（表＝前の回の小テストと練習・裏＝見ないで書く）。両面で印刷</span></div>'
+  w.style.display='';w.innerHTML='<div class="pp-pth">単語の書き込みプリント<span style="font-weight:400;color:var(--text-muted);margin-left:6px">1回＝A4 表裏1枚（表＝前の回の単語小テストと練習・裏＝見ないで書く）。両面で印刷</span></div>'
    +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="ppTgA">'+o+'</select>〜<select id="ppTgB">'+o+'</select>'
    +'<button type="button" class="btn-primary" style="width:auto" onclick="tgPrint_(\'print\')">🖨 単語を印刷</button><button type="button" class="btn-primary btn-outlineK" style="width:auto" onclick="tgPrint_(\'pdf\')">⬇ PDF</button><span id="ppTgSt" style="color:var(--text-muted);font-size:12px"></span></div>';}
 function _tgQr_(no){var m=null;try{m=qrModules_(TG_KIKU_URL_+no);}catch(e){m=null;}if(!m)return '<div class="tgpp-qrng">QRを作れませんでした</div>';
@@ -13090,7 +13090,7 @@ function _tgQr_(no){var m=null;try{m=qrModules_(TG_KIKU_URL_+no);}catch(e){m=nul
 function _tgPage_(D,rd){var pv=null;D.rounds.forEach(function(r){if(r.no===rd.no-1)pv=r;});var cm='①②③④⑤⑥⑦⑧';
   var h='<div class="tgpp-h"><div><div class="tgpp-t">中学英語スタートダッシュ　単語</div><div class="tgpp-r">No.'+rd.no+'　'+esc(rd.tip)+'</div></div>'
    +'<div class="tgpp-hr"><div class="tgpp-nm">　　月　　日　名前<span></span></div><div class="tgpp-qrw">'+_tgQr_(rd.no)+'<div>音と答え合わせ</div></div></div></div>';
-  if(pv){h+='<div class="tgpp-s">前の回（No.'+pv.no+'）の小テスト　日本語を見て英語を書こう</div><table class="tgpp-tb tgpp-pv">'
+  if(pv){h+='<div class="tgpp-s">前の回（No.'+pv.no+'）の単語小テスト　日本語を見て英語を書こう</div><table class="tgpp-tb tgpp-pv">'
     +_tgOrd_(pv.items.length).map(function(k,j){return '<tr><td class="tgpp-ja">'+cm.charAt(j)+' '+esc(pv.items[k].ja)+'</td><td><span class="pp-l4 blk"></span></td></tr>';}).join('')+'</table>';}
   var ph=rd.kind==='フレーズ';
   h+='<div class="tgpp-s">見る・なぞる・自分で書く　<span class="tgpp-sm">（音は QR で聞けます）</span></div>';
@@ -13136,7 +13136,12 @@ function ekMtStuAll_(v){[].slice.call(document.querySelectorAll('.pp-ekms')).for
 var EKMT_V='20261128a',_ekprLibP=null;
 function _ekprLibs_(){
   if(_ekprLibP)return _ekprLibP;
-  _ekprLibP=new Promise(function(ok,ng){var sc=document.createElement('script');sc.src='eiken_mt/ekmt_paper.js?v='+EKMT_V;sc.onload=function(){ok();};sc.onerror=function(){ng(new Error('eiken_mt/ekmt_paper.js'));};document.head.appendChild(sc);}).then(function(){_ekprCssOnce_();});
+  /* 2026-11-29 共通部品化 順6：紙の部品は ぐるぐる英語の紙（guru/gg_paper.js・gg_paper_en.js＝ggPaper）の1つ。eiken_mt/ekmt_paper.js は読まない。
+     紙の箱の名前（.ekp）と下の印刷の決まりは今のまま使うので、部品の CSS の .ggp を .ekp に読みかえて ekMtPaper の形で渡す（CSS のコメントは先に外す） */
+  var js=function(src){return new Promise(function(ok,ng){var sc=document.createElement('script');sc.src=src+'?v='+GG_LIB_V;sc.onload=function(){ok();};sc.onerror=function(){ng(new Error(src));};document.head.appendChild(sc);});};
+  _ekprLibP=((window.ggPaper&&window.ggPaper.ctEn&&window.ggPaper.cssEn)?Promise.resolve():js('guru/gg_paper.js').then(function(){return js('guru/gg_paper_en.js');})).then(function(){
+    var cx=function(c){return String(c||'').replace(/\/\*[\s\S]*?\*\//g,'').replace(/\.ggp/g,'.ekp');};
+    window.ekMtPaper={css:cx(ggPaper.css),cssEn:cx(ggPaper.cssEn),ctEn:ggPaper.ctEn,layoutEn:ggPaper.layoutEn};_ekprCssOnce_();});
   _ekprLibP.catch(function(){_ekprLibP=null;});
   return _ekprLibP;
 }

@@ -157,14 +157,14 @@ function mount(host,o){
   var mode=o.mode||'round';
   var st={stage:mode==='redo'?5:0,i:0,first:{},queue:[],test:[],ti:0,res:[],t0:Date.now()};
   var root=doc.createElement('div');root.className='tg';host.innerHTML='';host.appendChild(root);
-  var STG=['見る','なぞる','見ないで書く','意味','英語を書く','小テスト'];
+  var STG=['見る','なぞる','見ないで書く','意味','英語を書く','単語小テスト'];
   /* 2026-11-26 おかしい所を知らせる（student.html の window.kwtReport を呼ぶ。無い所＝試す画面では出さない） */
   function curItem(){try{if(st.stage===5){var q=st.test[st.ti];return q&&q.it;}if(st.stage===2){return R.items[st.bq&&st.bq[0]];}if(st.stage===3||st.stage===4){return R.items[st.queue[0]];}return R.items[st.i];}catch(e){return null;}}
   function rpRow(){var w=doc.defaultView;return (w&&w.kwtReport)?'<div class="tg-rp"><button type="button" data-rp="1">⚠ おかしい所を知らせる</button></div>':'';}
   root.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-rp]');if(!b)return;var w=doc.defaultView,it=curItem();if(!w||!w.kwtReport)return;
-    w.kwtReport({screen:'単語タブ（中学英語スタートダッシュ）',where:'中学英語スタートダッシュ　単語　No.'+o.no+'　'+(STG[st.stage]||'')+(mode==='redo'?'（小テストのやり直し）':''),q:it?(it.en+'／'+it.ja):'',ids:{round:o.no,stage:st.stage,en:it&&it.en}});});
+    w.kwtReport({screen:'単語タブ（中学英語スタートダッシュ）',where:'中学英語スタートダッシュ　単語　No.'+o.no+'　'+(STG[st.stage]||'')+(mode==='redo'?'（単語小テストのやり直し）':''),q:it?(it.en+'／'+it.ja):'',ids:{round:o.no,stage:st.stage,en:it&&it.en}});});
   function bar(){return bar0()+rpRow();}
-  function bar0(){return '<div class="tg-st">'+STG.map(function(t,k){if(mode==='redo'&&k<5)return '';return '<span class="'+(k<st.stage?'d':k===st.stage?'c':'')+'">'+(mode==='redo'?'小テストのやり直し':(k+1)+' '+t)+'</span>';}).join('')+'</div>';}
+  function bar0(){return '<div class="tg-st">'+STG.map(function(t,k){if(mode==='redo'&&k<5)return '';return '<span class="'+(k<st.stage?'d':k===st.stage?'c':'')+'">'+(mode==='redo'?'単語小テストのやり直し':(k+1)+' '+t)+'</span>';}).join('')+'</div>';}
   /* 2026-11-26 修正メモ箱「途中でやめたら続きから再開できない」：画面が変わるたびに今の場所を端末に残し、開き直したら「続きから／はじめから」を選べる（o.skey があるときだけ・14日まで・結果まで行ったら消す） */
   function sv(){if(!o.skey)return;try{st.el=Date.now()-st.t0;localStorage.setItem(o.skey,JSON.stringify({v:2,at:Date.now(),mode:mode,no:o.no,n:R.items.length,st:st}));}catch(e){}}
   function svClear(){if(!o.skey)return;try{localStorage.removeItem(o.skey);}catch(e){}}
@@ -265,7 +265,7 @@ function mount(host,o){
     var tiles=shuffle(P.ans.concat(extra),k+11),fill=P.ans.map(function(){return null;});   /* fill[i]＝i番目の箱に入れた札の番号 */
     /* 2026-11-28 修正メモ箱：1文字まちがえた時点で×にしていた＝全部の箱が埋まってから採点。入れた札は箱を押すと外せる。画面が出たら音を1回流し、［聞く］で何度でも */
     function slotsHtml(){var n=0;return P.fix.map(function(c){if(!/[A-Za-z]/.test(c))return '<span class="fix">'+esc(c===' '?' ':c)+'</span>';var i=n++,f=fill[i];return '<span class="'+(f!=null?'f':'')+'" data-s="'+i+'">'+(f!=null?esc(tiles[f]):'')+'</span>';}).join('');}
-    root.innerHTML=bar()+'<div class="tg-card">'+(test?'<div class="tg-cnt">小テスト　'+(st.ti+1)+' / '+st.test.length+(st.nPrev?(st.ti<st.nPrev?'（前回）':'（今回）'):'')+'</div>':'')+'<div class="tg-q">「'+esc(it.ja)+'」を英語で書こう'+(P.kind==='c'?'（1文字ずつ選ぶ）':'（語を順に選ぶ）')+'</div><button type="button" class="tg-spk" data-a="au" style="margin:0 auto 6px">🔊 聞く</button><div class="tg-slots">'+slotsHtml()+'</div><div class="tg-tiles">'+tiles.map(function(t,i){return '<button type="button" data-i="'+i+'">'+esc(t)+'</button>';}).join('')+'</div><div class="tg-cnt tg-sh">'+'入れた'+(P.kind==='c'?'文字':'語')+'は、箱を押すと外せる</div><div class="tg-fb"></div></div>';
+    root.innerHTML=bar()+'<div class="tg-card">'+(test?'<div class="tg-cnt">単語小テスト　'+(st.ti+1)+' / '+st.test.length+(st.nPrev?(st.ti<st.nPrev?'（前回）':'（今回）'):'')+'</div>':'')+'<div class="tg-q">「'+esc(it.ja)+'」を英語で書こう'+(P.kind==='c'?'（1文字ずつ選ぶ）':'（語を順に選ぶ）')+'</div><button type="button" class="tg-spk" data-a="au" style="margin:0 auto 6px">🔊 聞く</button><div class="tg-slots">'+slotsHtml()+'</div><div class="tg-tiles">'+tiles.map(function(t,i){return '<button type="button" data-i="'+i+'">'+esc(t)+'</button>';}).join('')+'</div><div class="tg-cnt tg-sh">'+'入れた'+(P.kind==='c'?'文字':'語')+'は、箱を押すと外せる</div><div class="tg-fb"></div></div>';
     var card=root.querySelector('.tg-card');
     root.querySelector('[data-a=au]').onclick=function(){play(it,base);};play(it,base);
     function draw(){root.querySelector('.tg-slots').innerHTML=slotsHtml();root.querySelectorAll('.tg-tiles button').forEach(function(b){b.disabled=done||fill.indexOf(+b.dataset.i)>=0;});
@@ -290,9 +290,9 @@ function mount(host,o){
     var miss=st.res.filter(function(r){return !r.ok;});
     S.ms=Date.now()-st.t0;
     if(o.onResult){try{if(o.onDone)o.onDone(S);}catch(e){}o.onResult(S,{round:R,no:o.no,mode:mode,res:st.res.map(function(r){return {en:r.en,ja:r.ja,prev:r.prev,ok:r.ok,you:r.you,au:(r.it&&r.it.au)||[],hint:(r.it&&r.it.hint)||''};}),base:base});return;}
-    root.innerHTML='<div class="tg-res">'+(mode==='redo'?'<div class="tg-st"><span class="c">小テストのやり直し</span></div>':bar())+'<div class="tg-card">'+head()+(allOk?'<div class="tg-perf">全問正解！</div>':'')
-      +'<div class="tg-two">'+(pv.length?'<div><div class="k">前の回の語</div><b>'+pOk+'</b> / '+pv.length+'</div>':'')+'<div><div class="k">'+(pv.length?'この回の語':'小テスト')+'</div><b>'+cOk+'</b> / '+cu.length+'</div></div>'
-      +(mode==='redo'?(allOk?'<div class="tg-tip">この回は「小テストのやり直し」から外れます</div>':'<div class="tg-tip">まちがえた語を見直して、もう一度やってみよう</div>'):'')+'</div>'
+    root.innerHTML='<div class="tg-res">'+(mode==='redo'?'<div class="tg-st"><span class="c">単語小テストのやり直し</span></div>':bar())+'<div class="tg-card">'+head()+(allOk?'<div class="tg-perf">全問正解！</div>':'')
+      +'<div class="tg-two">'+(pv.length?'<div><div class="k">前の回の語</div><b>'+pOk+'</b> / '+pv.length+'</div>':'')+'<div><div class="k">'+(pv.length?'この回の語':'単語小テスト')+'</div><b>'+cOk+'</b> / '+cu.length+'</div></div>'
+      +(mode==='redo'?(allOk?'<div class="tg-tip">この回は「単語小テストのやり直し」から外れます</div>':'<div class="tg-tip">まちがえた語を見直して、もう一度やってみよう</div>'):'')+'</div>'
       +'<div class="tg-teach">先生に見せよう<small>'+(miss.length?'まちがえた語を一緒に確かめよう':'点を見てもらおう')+'</small></div>'
       +(miss.length?'<div class="tg-ml">'+miss.map(function(r){return '<div><span class="x">×</span><span class="a">'+esc(r.en)+'</span><span>'+esc(r.ja)+'</span><span class="y">'+(r.prev?'前の回':'この回')+'</span></div>';}).join('')+'</div>':'')
       +'<div class="tg-row"><button type="button" class="tg-btn" data-a="close">一覧にもどる</button></div></div>';
@@ -300,7 +300,7 @@ function mount(host,o){
     try{if(o.onDone)o.onDone(S);}catch(e){}}
   function go(){if(mode==='redo'){startTest();}else see();}
   var SV=svLoad();
-  if(SV){var where=(mode==='redo'?'小テストのやり直し':(SV.stage+1)+' '+STG[SV.stage])+(SV.stage===5?'（'+((SV.ti||0)+1)+'問目）':SV.stage<2?'（'+((SV.i||0)+1)+'語目）':'');
+  if(SV){var where=(mode==='redo'?'単語小テストのやり直し':(SV.stage+1)+' '+STG[SV.stage])+(SV.stage===5?'（'+((SV.ti||0)+1)+'問目）':SV.stage<2?'（'+((SV.i||0)+1)+'語目）':'');
     root.innerHTML='<div class="tg-card" style="text-align:center">'+head()+'<div style="font-size:17px;font-weight:700;margin:14px 0 6px">前回の続きがあります</div><div style="color:#6b7280;margin-bottom:16px">'+esc(where)+'</div>'
       +'<button type="button" class="tg-btn" data-a="cont">続きから始める</button><button type="button" class="tg-btn sub" data-a="new" style="margin-top:10px;background:#fff;color:#111;border:1px solid #d1d5db">はじめからやる</button></div>';
     root.querySelector('[data-a=cont]').onclick=function(){st=SV;st.t0=Date.now()-(SV.el||0);st.first=st.first||{};st.queue=st.queue||[];st.test=st.test||[];st.res=st.res||[];
