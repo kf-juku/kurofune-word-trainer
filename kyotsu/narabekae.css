@@ -1,0 +1,22 @@
+/* クロトレの共通部品：並べかえの見た目（答えを入れる枠・空きの□・入れた語・下に並ぶ語）。2026-11-29 共通部品化 段2 の3つ目。
+   正＝このファイル。手で直すのはここだけ。直したら 道具 ジョブス用/道具/共通部品化/gyo_kumikomu.py で index.html（＝student.html）と kyotsu/toku_app.js の印の間に入れる。
+   本体＝.ro-slots .ro-sl .ro-chip .ro-bank .ro-tok／解く画面の部品＝.eo-slots .eo-sl .eo-chip .eo-bank .eo-tok。同じ決まりを2つの名前に当てている。
+   見た目は本体の形が正（選択肢のボタンと同じ考え＝2026-11-29 質問N ア）。指で引っぱって入れかえる動き（本体だけ）・幅のせまい画面で詰める決まり・1語不要の札の置き場所は、それぞれの側に残す。
+   色は入れ物が渡す：--nk-bg（枠の地）--nk-line（空きの□の点線）--nk-chipbg --nk-chip（入れた語）--nk-tokline --nk-sf --nk-ink --nk-shadow（下に並ぶ語）。 */
+.ro-slots,.eo-slots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;min-height:48px;padding:10px 6px;border-radius:14px;background:var(--nk-bg);}
+.ro-slots{margin:4px 0 14px;}
+.eo-slots{margin:0 0 12px;}
+/* 空き□は全部おなじ幅。記号のところだけ細くすると「カンマはここ」が見えてしまう */
+.ro-sl,.eo-sl{min-width:58px;height:48px;border:2px dashed var(--nk-line);border-radius:12px;box-sizing:border-box;}
+.ro-chip,.eo-chip{height:48px;min-width:58px;padding:0 14px;display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:17px;font-weight:700;border:none;border-radius:12px;background:var(--nk-chipbg);color:var(--nk-chip);box-sizing:border-box;}
+.ro-chip{cursor:grab;touch-action:none;user-select:none;transition:opacity .12s;}
+.eo-chip{cursor:pointer;}
+.ro-bank,.eo-bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:48px;margin-bottom:4px;}
+.ro-tok,.eo-tok{height:48px;min-width:58px;padding:0 14px;display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:17px;font-weight:700;border:1px solid var(--nk-tokline);border-radius:12px;background:var(--nk-sf);color:var(--nk-ink);cursor:pointer;box-shadow:var(--nk-shadow);box-sizing:border-box;}
+/* 枠の中に動かない語（文の頭・終わりなど）があるときは詰める。本体は入れ物に .fx、解く画面の部品は中に .eo-fx があるかで見る */
+.ro-slots.fx,.eo-slots:has(.eo-fx){gap:4px;padding:10px 4px;}
+.ro-slots.fx .ro-sl,.ro-slots.fx .ro-chip,.eo-slots:has(.eo-fx) .eo-sl,.eo-slots:has(.eo-fx) .eo-chip{min-width:42px;}
+.ro-slots.fx .ro-chip,.eo-slots:has(.eo-fx) .eo-chip{padding:0 8px;font-size:16px;}
+/* 【A⑤ 2026-10-02】枠の外の語が長い文のとき、1行のまま枠と画面からはみ出していた。入らないときだけ折り返す */
+.ro-slots.fx .ro-fx{white-space:normal;max-width:100%;overflow-wrap:anywhere;text-align:center;}
+@media (max-width:380px){.ro-slots.fx .ro-chip,.eo-slots:has(.eo-fx) .eo-chip{padding:0 6px;font-size:15px;}.ro-slots.fx .ro-sl,.ro-slots.fx .ro-chip,.eo-slots:has(.eo-fx) .eo-sl,.eo-slots:has(.eo-fx) .eo-chip{min-width:38px;}}
