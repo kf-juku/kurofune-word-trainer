@@ -17,9 +17,60 @@ window.tokuMount=function(root,D,opt){
  opt=opt||{};
  if(!root.getAttribute('lang'))root.setAttribute('lang','ja');
  var sh=root.shadowRoot||root.attachShadow({mode:'open'});
- sh.innerHTML=((opt.katexCss||!opt.ekmt)?'<link rel="stylesheet" href="'+(opt.katexCss||'ws/katex/katex.min.css')+'">':'')+'<style>'+WS_CSS+'</style><div class="wsbody">'+WS_BODY+'</div>';
+ sh.innerHTML=((opt.katexCss||!opt.ekmt)?'<link rel="stylesheet" href="'+(opt.katexCss||'ws/katex/katex.min.css')+'">':'')+'<style>'+WS_CSS+'rt.uf{font-size:.5em;font-weight:500;line-height:1;opacity:.8;user-select:none}</style><div class="wsbody">'+WS_BODY+'</div>';
 
  var __realDoc=window.document;
+ /* ===== 2026-11-29 共通部品化 段3 順5 ③：画面の部品のふりがな（小学生のアカウント＝本体の <html class="furi-on"> のときだけ） =====
+    ・付ける所＝ボタン・見出し・案内の文（__FA）。問題文・選択肢・解説の本文には付けない（__FD。川上さん 11-29「画面の部品だけ」）。近いほうが勝つ
+    ・読みは手で書いた語の表（__FW）。表に無い漢字が1つでも残る文には何も付けない。「漢字(よみ)」と書く。かっこの外の字は、その並びのときだけ当てるための目印。長い語から先に当てる
+    ・中学生（furi-on なし）では何もしない。画面を描いたあとの文字だけを ruby に置きかえる（ボタンの動きはそのまま）
+    ・足りない読みを見つける道具用：window.__KT_FURI_LOG が配列なら、当てた所・当て残した所を入れる */
+ const __FA='button,summary,li,.teach,.gteach,.tvg,.wd1,.wr-a small,.ghsc small,.wr-score small,.tsinfo,.ent-who,.gtck,.gnote-h,.tsd,.tsh,.tsneed,.tvh,.tvok,.tvu,.tsc,.tcf,.tover,.ttime,.okm,.wr-state,.wr-tt,.wr-ts,.wr-cnt,.wr-cnt2,.wr-seen,.wr-allok,.wr-stk,.wr-ss,.wr-sh,.passn,.tfix,.tst,.ent-ph,.ent-sc,.ent-tag,.ent-ask,.ent-act,.ent-sub,.gmeta,.gcl,.gcvrt,.gnrh,.gtkh,.gtckh,.calc,.gcalt,.gwty,.gwmh,.gall,.rdh,.rdv,.tro,.must,.wsu,.tpsgh,.pplead,.pph,.tdp,.dg-pl,.dg-pc,.dg-tm,.dg-pill,.dg-fs,.eo-hint,.erp,.gnchh,.gnyb,.gnyc,.gnyr,.gnR,.gcn,.gpvl,.score,.redon,.nwl,.wsd,.asnote';
+ const __FD='.sel,.ch button,.tvr,.wsr,.rdr summary,.eo button,.dg-nm,.dg-sn,.katex,svg,ruby,rt,textarea,input,select,script,style,[data-nf]';
+ const __FW=('問題用紙(もんだいようし) 解答用紙(かいとうようし) 解答解説(かいとうかいせつ) 問題番号(もんだいばんごう) 問題(もんだい) 問(と)い 問(もん)正解(せいかい) 問(もん)中(ちゅう) 問(もん) '
+  +'全問正解(ぜんもんせいかい) 全部正解(ぜんぶせいかい) 全部合格(ぜんぶごうかく) 解説(かいせつ) 解答(かいとう) 正解(せいかい) 解(と)き方(かた) 書(か)き方(かた) 考(かんが)え方(かた) 解(と)き 解(と)く 解(と)い 解(と)こ 解(と)け 解(と)か '
+  +'見直(みなお)し 直線(ちょくせん) 直(なお)し 直(なお)す 直(なお)せ 直(なお)そ 見本(みほん) 見分(みわ)け 見比(みくら)べ 見(み)せ 見(み)た 見(み)る 見(み)て 見(み)よ 見(み)ら 見(み)え '
+  +'答(こた)え 計算(けいさん) 筆算(ひっさん) 入(にゅう)力(りょく) 公立高校入試(こうりつこうこうにゅうし) 入試問題(にゅうしもんだい) 入試(にゅうし) 神奈川県(かながわけん) 令和(れいわ) 行(ぎょう)ず 行(ぎょう)で 1本(いっぽん) 引(ひ)く 入(い)れ 入(はい)る '
+  +'確認(かくにん) 確(たし)か 書(か)く 書(か)い 書(か)か 書(か)こ 書(か)き 書(か)け 類題(るいだい) 次関数(じかんすう) 次方程式(じほうていしき) 次(つぎ)の 次(つぎ)へ 次(つぎ)に '
+  +'先生用(せんせいよう) 先生(せんせい) 先(さき)に 点数(てんすう) 点以上(てんいじょう) 点満点(てんまんてん) 点(てん) 合格(ごうかく) 未回答(みかいとう) 終(お)わ 終(お)え 読(よ)む 読(よ)も 読(よ)ん 読(よ)み 読(よ)め '
+  +'途中式(とちゅうしき) 途中(とちゅう) 式(しき) 分数が2行(ぎょう) 分数(ぶんすう) 自分(じぶん) 半分以上(はんぶんいじょう) 等分(とうぶん) 分(わ)か 分(わ)け 同(おな)じ 出(で)ま 出(で)た 出(で)る 出(で)て 出(だ)し 出(だ)す '
+  +'前回(ぜんかい) 前(まえ) 単元(たんげん) 回目(かいめ) 回(かい) 中身(なかみ) 中点(ちゅうてん) 放送中(ほうそうちゅう) 中(なか)の 中(なか)で 中(ちゅう)1 中(ちゅう)2 中(ちゅう)3 '
+  +'結果(けっか) 済(ず)み 押(お)す 押(お)せ 押(お)し 完了(かんりょう) 一緒(いっしょ) き方(かた) え方(かた) り方(かた) 自動採点(じどうさいてん) 採点(さいてん) 閉(と)じ 番目(ばんめ) 番号(ばんごう) 順番(じゅんばん) '
+  +'右側(みぎがわ) 右上(みぎうえ) 右辺(うへん) 右(みぎ) 左右(さゆう) 左辺(さへん) 左(ひだり) 両辺(りょうへん) 両方(りょうほう) 辺(へん) 数学(すうがく) 係数(けいすう) 数(かず)を 数(かず)で '
+  +'型(かた) 残(のこ)り 残(のこ)さ 残(のこ)っ 一度(いちど) 受験(じゅけん) 受(う)け 聞(き)け 聞(き)く 聞(き)い 聞(き)こ 画面(がめん) 全部(ぜんぶ) 全問(ぜんもん) 記号(きごう) 説明(せつめい) 丸付(まるつ)け 丸(まる)つけ 進(すす)め 進(すす)む 進(すす)も '
+  +'例(れい) 練習(れんしゅう) 求(もと)め 代入(だいにゅう) 所(ところ) 制限時間(せいげんじかん) 時間切(じかんぎ)れ 時間(じかん) 選択肢(せんたくし) 選(えら)ぼ 選(えら)び 選(えら)ぶ 選(えら)ん '
+  +'放送(ほうそう) 言葉(ことば) 呼(よ)ん 上下(じょうげ) 下(した) 上(うえ) 宿題(しゅくだい) 要点(ようてん) 学習(がくしゅう) 使(つか)わ 使(つか)う 並(なら)べ 並(なら)び 並(なら)ん 縦(たて)に 横(よこ)に '
+  +'英文(えいぶん) 合(あ)う 合(あ)わ 続(つづ)き 鉛筆(えんぴつ) 用意(ようい) 道(みち)のり 名前(なまえ) 記録(きろく) 音(おと) 語(ご) 枠(わく) 形(かたち) 必(かなら)ず 少(すこ)し 力(ちから) '
+  +'移項(いこう) 移(うつ)し 移(うつ)す 手順(てじゅん) 文字(もじ) 取(と)っ 取(と)る 取(と)れ 文章(ぶんしょう) 変域(へんいき) 交点(こうてん) 面積(めんせき) 内容(ないよう) 大問(だいもん) 小(しょう)問(もん) 紙(かみ) '
+  +'習(なら)う 習(なら)い 習(なら)っ 配点(はいてん) 提(てい)出(しゅつ) 日付(ひづけ) 印刷(いんさつ) 流(なが)れ 実行(じっこう) 意味(いみ) 本文(ほんぶん) 和訳(わやく) 最後(さいご) 最初(さいしょ) 飛(と)ば 戻(もど)る 始(はじ)め '
+  +'自信(じしん) 本番(ほんばん) 図(ず) 速(はや)さ 覚(おぼ)え 1人(ひとり) 人(ひと)も 通(とお)る 通(とお)し 公式(こうしき) 連続(れんぞく) 寄(よ)り 学(まな)ぶ 変(か)わ 切片(せっぺん) 目指(めざ)そ 隠(かく)す '
+  +'総復習(そうふくしゅう) 復習(ふくしゅう) 作(つく)る 作(つく)っ 軸(じく) 大事(だいじ) 診断(しんだん) 開(ひら)く 外(はず)す 外(はず)し 新(あたら)しい 今(いま)の 止(と)め 表紙(ひょうし) 英語(えいご) 英検(えいけん) 挑戦(ちょうせん) '
+  +'付(つ)い 消(け)さ 赤(あか)で 替(か)え 声(こえ) 日本語(にほんご) 落(お)と 差(さ)が 追検査(ついけんさ) 正答率(せいとうりつ) 不明(ふめい) 考(かんが)え 授業(じゅぎょう) 指(ゆび)で 座標(ざひょう) 項(こう) 用語(ようご) 決(き)ま '
+  +'展開図(てんかいず) 組(く)み 立(た)て 動(うご)か 傾(かたむ)き 囲(かこ)む 範囲(はんい) 表(ひょう)で 線分(せんぶん) 三角形(さんかくけい) 利用問題(りようもんだい) 単位(たんい) 動点(どうてん) 一覧(いちらん) 緑(みどり)の 込(こ)め '
+  +'基礎計算(きそけいさん) 基礎(きそ) 小学校(しょうがっこう) 線(せん)を 経過(けいか) 準備(じゅんび) 思(おも)い 正(ただ)し 刷(す)っ 束(たば) 送(おく)れ 順(じゅん)に 初(はじ)めて 題(だい) 各(かく)').split(' ');
+ const __FM={};let __FR=null;
+ (function(){const ks=[];__FW.forEach(w=>{const k=w.replace(/\([^)]*\)/g,'');if(!k||__FM[k])return;__FM[k]=w;ks.push(k);});ks.sort((a,b)=>b.length-a.length);
+  __FR=new RegExp('([0-9０-９]+)分|'+ks.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');})();
+ const __fOn=()=>{try{return __realDoc.documentElement.classList.contains('furi-on');}catch(e){return false;}};
+ const __fRb=(b,r)=>{const e=__realDoc.createElement('ruby');e.appendChild(__realDoc.createTextNode(b));const t=__realDoc.createElement('rt');t.className='uf';t.textContent=r;e.appendChild(t);return e;};
+ function __fNode(n){const p=n.parentElement;if(!p)return;const s=n.nodeValue;if(!/[一-鿿々]/.test(s))return;
+  const d=p.closest(__FD);const a=p.closest(__FA);const LG=window.__KT_FURI_LOG;
+  if(!a||(d&&a.contains(d))){if(LG&&!(d&&/^(ruby|rt|svg|script|style)$/i.test(d.tagName))&&!p.closest('.katex'))LG.push(['x',[p,p.parentElement,p.parentElement&&p.parentElement.parentElement].filter(Boolean).map(e=>e.tagName+'.'+String(e.className||'').split(' ')[0]).join('<').slice(0,60),s.trim().slice(0,40)]);return;}
+  const f=__realDoc.createDocumentFragment();let last=0,hit=0;__FR.lastIndex=0;let m;
+  while((m=__FR.exec(s))){if(m.index>last)f.appendChild(__realDoc.createTextNode(s.slice(last,m.index)));
+   if(m[1]!==undefined){const dg=m[1].replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)),l=dg.slice(-1);f.appendChild(__realDoc.createTextNode(m[1]));f.appendChild(__fRb('分',/[134680]/.test(l)?'ぷん':'ふん'));}
+   else{const w=__FM[m[0]];let q=0,mm;const re=/([0-9]*[一-鿿々]+)\(([^)]*)\)/g;while((mm=re.exec(w))){if(mm.index>q)f.appendChild(__realDoc.createTextNode(w.slice(q,mm.index)));f.appendChild(__fRb(mm[1],mm[2]));q=re.lastIndex;}if(q<w.length)f.appendChild(__realDoc.createTextNode(w.slice(q)));}
+   last=__FR.lastIndex;hit++;}
+  {const rest=s.replace(__FR,'');const lo=/[一-鿿々]/.test(rest);if(LG)LG.push([lo?'r':'o',(a.tagName+'.'+(a.className||'')).slice(0,40),s.trim().slice(0,60)]);if(lo)return;}   /* 読みの無い漢字が1つでも残る文には、何も付けない（半分だけ付くのを防ぐ。教材の名前がまじる所など） */
+  if(!hit)return;if(last<s.length)f.appendChild(__realDoc.createTextNode(s.slice(last)));
+  /* 横に並べる入れ物（flex・grid）では、字と ruby が別々の部品になって間があくので、1つの span にまとめる */
+  let fx=false;try{fx=/flex|grid/.test(getComputedStyle(p).display);}catch(e){}
+  if(fx){const sp=__realDoc.createElement('span');sp.className='ufw';sp.appendChild(f);p.replaceChild(sp,n);}else p.replaceChild(f,n);}
+ function __fAll(root){if(!__fOn())return;try{const w=__realDoc.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);const L=[];let n;while((n=w.nextNode()))L.push(n);L.forEach(__fNode);}catch(e){}}
+ try{const __fo=new MutationObserver(ms=>{if(!__fOn())return;__fo.disconnect();try{ms.forEach(m=>{if(m.type==='characterData'){if(m.target.isConnected)__fNode(m.target);}else m.addedNodes.forEach(x=>{if(!x.isConnected)return;if(x.nodeType===3)__fNode(x);else if(x.nodeType===1&&x.tagName!=='RUBY'&&x.tagName!=='RT')__fAll(x);});});}catch(e){}
+   __fo.observe(sh,{childList:true,subtree:true,characterData:true});});__fo.observe(sh,{childList:true,subtree:true,characterData:true});setTimeout(()=>__fAll(sh),0);}catch(e){}
+ /* ruby が入っても画面の字で見分けられるよう、読み（rt）を外した字を返す */
+ const __bare=el=>{try{const c=el.cloneNode(true);c.querySelectorAll('rt').forEach(x=>x.remove());return (c.textContent||'').trim();}catch(e){return ((el&&el.textContent)||'').trim();}};
  try{const sy3=__realDoc.createElement('style');sy3.textContent='.tgl::after{content:"";display:inline-block;width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-3px) rotate(45deg);margin-left:7px}.tgl.up::after,.rdr[open] .rdv.tgl::after{transform:translateY(1px) rotate(-135deg)}.rdr[open] .rdv.tgl{font-size:0}.rdr[open] .rdv.tgl::before{content:"閉じる";font-size:12px}.rdr[open] .rdv.tgl::after{width:5px;height:5px}';sh.appendChild(sy3);}catch(x){}   /* 2026-11-27 開く・閉じるの矢印（fix1127_toggle）。数学・英語の両方 */
  /* 2026-11-03 ぐるぐる英語：英語の CSS・音のボタン（.eau の data-au）。数学（opt.en なし）では何もしない */
  if(opt.en){const __es=__realDoc.createElement('style');__es.textContent='.eaf{display:none}.wres .eaf,.tr .eaf,.tfl .eaf,.rdr .eaf,.gtr .eaf,.wr-q .eaf{display:block;margin:8px 0 2px;padding:8px 10px;border-radius:8px;background:#f1f5f9;font-size:14px;line-height:1.6}.eafh{font-size:12px;font-weight:700;color:#475569;margin-bottom:2px}.ejp{font-size:16px;font-weight:700;line-height:1.6;margin:2px 0 6px}.een{font-size:19px;line-height:1.7;font-family:inherit}.ebl{display:inline-block;min-width:3.2em;text-align:center;color:#1d4ed8}.ebl.wide{min-width:5em}.eword{font-size:26px;font-weight:700;letter-spacing:.02em;margin:4px 0 8px}.edlg{display:grid;gap:4px;margin:4px 0 8px}.edl{display:flex;gap:8px;align-items:baseline;font-size:17px;line-height:1.6}.esp{flex:none;min-width:2.6em;font-weight:700;color:#475569}.edoc{border:1.5px solid #94a3b8;border-radius:10px;padding:8px 10px;margin:4px 0 10px;background:#fff}.edoct{font-weight:700;text-align:center;margin-bottom:4px}.edtb{border-collapse:collapse;width:100%;font-size:15px}.edtb td{border:1px solid #cbd5e1;padding:4px 8px}.ememo{border-collapse:collapse;margin:6px 0 8px;font-size:15px}.ememo th,.ememo td{border:1px solid #cbd5e1;padding:4px 10px;text-align:left}.ememo th{background:#f8fafc;font-weight:700}.eqq{font-weight:700;margin:6px 0 2px}.egh{font-weight:700;margin:2px 0 8px}.eau{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;margin:2px 0 8px;border-radius:12px;border:1.5px solid #2563eb;background:#eff6ff;color:#1d4ed8;font:inherit;font-weight:700;cursor:pointer}.eau small{font-weight:400;color:#64748b;margin-left:4px}.eau.t2{flex-wrap:wrap}.eau.on{background:#2563eb;color:#fff}.eau.on small{color:#dbeafe}.eau.done{border-color:#cbd5e1;background:#f1f5f9;color:#64748b;cursor:default}.eau:disabled{border-color:#cbd5e1;background:#f8fafc;color:#64748b;cursor:default}.eau.on{background:#2563eb;color:#fff}.eex{font-size:18px;font-weight:700}.eexj{font-size:14px;color:#475569;margin-left:4px}.eo{margin:8px 0 4px}.eo-ex{display:inline-block;margin:0 0 8px;padding:2px 9px;border-radius:20px;background:rgba(224,87,75,.12);border:1px solid rgba(224,87,75,.3);color:#c0392b;font-size:12px;font-weight:800}.eo-slots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;min-height:48px;margin:0 0 12px;padding:10px 6px;border-radius:14px;background:#f1f5f9}.eo-sl{min-width:52px;height:46px;border:2px dashed #cbd5e1;border-radius:12px;box-sizing:border-box}.eo-chip{height:46px;min-width:52px;padding:0 12px;border:none;border-radius:12px;background:#dbeafe;color:#1d4ed8;font:inherit;font-size:17px;font-weight:700;cursor:pointer}.eo-chip:disabled{cursor:default;opacity:1}.eo-fx{font-size:17px;font-weight:700;padding:0 2px;white-space:normal;overflow-wrap:anywhere}.eo-bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:46px;margin-bottom:4px}.eo-tok{height:46px;min-width:52px;padding:0 12px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:#0f172a;font:inherit;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.08)}.eo-tok:disabled{opacity:.35;cursor:default}.eo-hint{text-align:center;font-size:12px;color:#64748b;margin-top:6px}@media (max-width:380px){.eo-chip,.eo-tok{padding:0 8px;font-size:16px;min-width:44px}.eo-sl{min-width:44px}}';sh.appendChild(__es);
@@ -225,7 +276,7 @@ window.tokuMount=function(root,D,opt){
    else if(i===H+L.length&&cur>=L.length&&at!==L.length)f=()=>go(L.length);
    if(f){n.classList.add('gnav');n.onclick=f;}});}
  function __gRNav(ph){const ws=[...ph.querySelectorAll('.wd1 .ws')];const L=tSteps(TSUM());const MAP={'丸つけ':'mark','解説':'read','解き直し':'note'};
-  ws.forEach((n,i)=>{let f=null;const t=(n.textContent||'').trim();
+  ws.forEach((n,i)=>{let f=null;const t=__bare(n);
    {const k=MAP[t];const j=k?L.findIndex(x=>x.k===k):-1;if(j>=0)f=()=>{__gR=null;TSTEP=j;drawPhone();};}
    if(f){n.classList.add('gnav');n.onclick=f;}});}
  function __gPcsOld(x){const ty=x.st.ty||x.it.ty||'';const C=(GURU.cards||[]).filter(c=>(c.ty||[]).includes(ty));if(!C.length||!GURU.onPoint)return '';
