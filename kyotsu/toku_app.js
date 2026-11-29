@@ -374,7 +374,7 @@ window.tokuMount=function(root,D,opt){
     if(__EN)__eBind(ph,()=>x,(k,v)=>{A[g.i]=v===undefined?null:v;__gRSave();});
     ph.querySelector('.gnx2').onclick=()=>{g.i++;__gRSave();drawPhone();};}
    ph.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{g.i=+b.dataset.g;__gRSave();drawPhone();});
-   const sb=ph.querySelector('.gsub');if(sb)sb.onclick=()=>{const R=L.map((x,i)=>({ty:x.ty,k:x.k,o:A[i]===x.a?1:0,p:A[i],r:g.round}));if(two)g.res2=R;else g.res=R;g.ph='res';__gRSave();drawPhone();};
+   const sb=ph.querySelector('.gsub');if(sb)sb.onclick=()=>{const R=L.map((x,i)=>({ty:x.ty,k:x.k,o:A[i]===x.a?1:0,p:A[i],r:g.round,w:(!x.s&&(__gRui(x.ty,x.k)||{}).wid)||''}));   /* 2026-11-29 w＝類題の words の id（みんなの正答率を数えるため。小問に分かれる類題は付けない） */if(two)g.res2=R;else g.res=R;g.ph='res';__gRSave();drawPhone();};
    K(ph);__gRNav(ph);return;}
   /* 採点の画面（先生が見る）。2026-11-01 1回目の採点ページと同じ形（統一の見本 gg2）：上のカード → バー → 先生に見せよう（右側に解き直し）→ まちがえた問題（シール）→ 正解した問題（たたむ）→ つぎへ */
   const R=two?g.res2:g.res,ok=R.filter(r=>r.o).length,wr=R.filter(r=>!r.o);const SK=two?'seen2':'seen';g[SK]=g[SK]||{};const SN_=g[SK];
@@ -400,7 +400,7 @@ window.tokuMount=function(root,D,opt){
  function bindRdr(ph){ph.querySelectorAll('details.rdr').forEach(d=>d.addEventListener('toggle',()=>{if(d.open&&!d.dataset.k){K(d);d.dataset.k=1;}}));}
  function __gRedoResHtml(res,open){if(!res||!res.length)return '';const n=res.filter(r=>r.o).length;
   const rows=res.map((r,i)=>{const it=__gRui(r.ty,r.k);if(!it)return '';const st=it.ren?it.steps[0]:it;
-   return `<details class="rdr ${r.o?'o':'x'}"><summary><span class="rdm">${r.o?'○':'×'}</span><span class="rdb"><span class="rdp">${i+1}．${__gTn(r.ty)}${r.r===2?'（もう1問）':''}</span><span class="rdq">${it.q}${it.ren&&st.s?`<div class="stepq">${st.s}</div>`:''}</span></span><span class="rdv tgl">解説</span></summary><div class="rdd">${__gKiso(r.ty)}<div class="rda">正解 ${__eAV(st,st.a)}${r.o?'':`<span class="rdy">あなたは ${r.p==null?'未回答':__eK(st,r.p)}</span>`}</div>${__eRW(st,r.o?-1:__gPk(r.p))}</div></details>`;}).join('');
+   return `<details class="rdr ${r.o?'o':'x'}"${(it.wid&&!it.ren&&__mzHk('rates'))?` data-mw="${it.wid}" data-mo="${r.o?1:0}"`:''}><summary><span class="rdm">${r.o?'○':'×'}</span><span class="rdb"><span class="rdp">${i+1}．${__gTn(r.ty)}${r.r===2?'（もう1問）':''}</span><span class="rdq">${it.q}${it.ren&&st.s?`<div class="stepq">${st.s}</div>`:''}</span></span><span class="rdv tgl">解説</span></summary><div class="rdd">${__gKiso(r.ty)}<div class="rda">正解 ${__eAV(st,st.a)}${r.o?'':`<span class="rdy">あなたは ${r.p==null?'未回答':__eK(st,r.p)}</span>`}</div>${__eRW(st,r.o?-1:__gPk(r.p))}</div></details>`;}).join('');
   return `<div class="rdl">${open?'':`<div class="rdh">類題の結果　<b>${n}</b> / ${res.length}問 正解</div>`}${rows}</div>`;}
  
 const HAJIKI=`<svg viewBox="0 0 160 120" width="150" aria-label="はじきの図"><circle cx="80" cy="60" r="56" fill="#fff" stroke="#6b21a8" stroke-width="2.5"/><line x1="24" y1="60" x2="136" y2="60" stroke="#6b21a8" stroke-width="2.5"/><line x1="80" y1="60" x2="80" y2="116" stroke="#6b21a8" stroke-width="2.5"/><text x="72" y="46" text-anchor="middle" font-size="26" font-weight="700" fill="#1a1a1a">み</text><text x="100" y="45" text-anchor="middle" font-size="13" fill="#555">(き)</text><text x="54" y="96" text-anchor="middle" font-size="26" font-weight="700" fill="#1a1a1a">は</text><text x="106" y="96" text-anchor="middle" font-size="26" font-weight="700" fill="#1a1a1a">じ</text></svg>`;
@@ -1152,6 +1152,17 @@ function __mzDeco(){try{const g=__mzGet();if(!g)return;
   __mzT.push(setTimeout(()=>{hc.classList.add('in');},settle-150));
   for(let k=0;k<n;k++)__mzT.push(setTimeout(()=>{if(!hc.isConnected)return;hb.textContent=(k===n-1)?nh:(k+1);hc.classList.remove('glint');void hc.offsetWidth;hc.classList.add('glint');try{pin&&pin(k);}catch(e){}},settle+k*220));
  }catch(e){}}
+/* 類題（ぐるぐるの回）：類題の結果の行（.rdr）を開いた中、正解の行の下に同じ形で出す。問題の名前＝類題の words の id。札の音と点数の下の札は出さない */
+let __mzW={},__mzWt=null;
+function __mzRui(){try{const f=__mzHk('rates');if(!f||!LIVE())return;const E=[...sh.querySelectorAll('.rdr[data-mw]')].filter(e=>!e.dataset.mzd);if(!E.length)return;
+  const need=[];E.forEach(e=>{const w=e.dataset.mw;if(!(w in __mzW)&&need.indexOf(w)<0)need.push(w);});
+  const put=()=>{E.forEach(e=>{if(!e.isConnected||e.dataset.mzd)return;const v=__mzW[e.dataset.mw];if(!v)return;e.dataset.mzd='1';if(v.r==null)return;const a=e.querySelector('.rda');if(!a)return;
+    const d=__realDoc.createElement('div');d.className='mz-rate';d.innerHTML='みんなの正答率 <b>'+(+v.r)+'%</b>'+((e.dataset.mo==='1'&&v.r<v.h)?'<span class="mz-hard">難問クリア！</span>':'');a.parentNode.insertBefore(d,a.nextSibling);});};
+  if(!need.length){put();return;}
+  need.forEach(w=>{__mzW[w]=null;});
+  Promise.resolve(f(TEST&&TEST.part_id,0,null,need)).then(R=>{const m=(R&&R.w)||{},h=+(R&&R.hard)||70;need.forEach(w=>{__mzW[w]={r:(m[w]==null?null:m[w]),h:h};});put();}).catch(()=>{});
+ }catch(e){}}
+try{if(__mzHk('rates'))new MutationObserver(()=>{if(__mzWt)return;__mzWt=setTimeout(()=>{__mzWt=null;__mzRui();},120);}).observe(sh,{childList:true,subtree:true});}catch(e){}
 {const _dM=drawTRes;drawTRes=function(ph,ok,ov){const r=_dM.apply(this,arguments);try{__mzDeco();}catch(e){}return r;};}
 /* ===== やり直し（作り方の決まり E-27）：まちがえた戻る所ごとに、そのパターンの Try・Exercise（POOL）から類題。最大5問。まちがえたら同じパターンからもう1問 ===== */
 const NEXTV=v=>(!GURU&&TEST.vers&&TEST.vers.includes(v))?TEST.vers[(TEST.vers.indexOf(v)+1)%TEST.vers.length]:((GURU?{A1:'A2',A2:'B1',B1:'B2',B2:'C1',C1:'C2',C2:'A1'}:{A:'B',B:'C',C:'A'})[v]||(GURU?'A2':'B'));
