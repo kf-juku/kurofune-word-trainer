@@ -4,9 +4,14 @@
    見本＝モック\20261030_モック_採点ページの統一.html。決まり＝ジョブス用\仕様書\共通部品_kyotsu_作りと決まり.md「採点後の1問の行」。
    色は入れ物が決める：--wr-sf（面）--wr-line（線）--wr-ink（文字）--wr-sub（うすい文字）--wr-ok --wr-ng --wr-chip --wr-stk1 --wr-stk2 --wr-stki --wr-ac --wr-acbg（音を聞くボタン）。入れ物には class に wres か kg-host を付ける。
    row(o)：o.ok 正解か／o.no 番号／o.body 問題の中身の HTML／o.you あなたの答えを箱で出すときの HTML（出さないときは null）／o.ans シールの下の中身の HTML（正解・解説）／o.stk シールの HTML（書かなければ「タップしてはがす」）／o.peel 最初からはがしておく／o.attr 行に付ける属性
-   chs(list,me,o)：選んだ答えに印を付けた選択肢の並び。list＝HTML の配列、me＝選んだ番号（無ければ -1） */
+   chs(list,me,o)：選んだ答えに印を付けた選択肢の並び。list＝HTML の配列、me＝選んだ番号（無ければ -1。配列でもよい）。
+     o（書かなくてよい）：o.lab 頭の記号（'kana'＝ア・イ／'num'＝1・2／配列／無し。解いたときの画面と同じにする）・o.w 長さを数える元の文字（書かなければ list のタグを外して数える）・o.col 並べ方を決め打ち（true＝1行に1つ）・o.head(k) 選択肢の頭に置く HTML（返事ごとの音のボタン）・o.pre 並びの頭に置く HTML。o に文字を渡すと o.pre と同じ（前の書き方）。
+     並べ方（2026-11-30 川上さん 質問V・W）：いちばん長い選択肢が半角20字（全角10字）以上なら1行に1つ（.col）。短ければ横に並べる。印の形（わく・×か○・「あなた」）は同じ。数字の出どころ＝changelog 2026-11-30 01:52・01:56。
+   long(list)：1行に1つにする長さか（解く画面の部品が自分で並びを組む所で使う）
+   psg(title,lines,o)：読解の本文（題・英文・訳）。同じ本文の最初の小問の上に1回だけ置く。lines＝[{en:HTML,ja:HTML}]。o.label＝見出しの字（書かなければ「本文」）
+   loc(lines,o)：答えのある文と訳。シールの下（o.ans の中）に置く＝はがす前は見えない。o.label＝見出しの字（書かなければ「答えのある文」） */
 (function(){
-  if(window.ktGyo&&window.ktGyo.v==='20261129b')return;
+  if(window.ktGyo&&window.ktGyo.v==='20261130b')return;
   var S=':is(.wres,.kg-host) ';
   var CSS=[
    '.wr-q{background:var(--wr-sf);border:1px solid var(--wr-line);border-radius:16px;padding:12px 14px;margin-bottom:10px;overflow:hidden;line-height:1.6}',
@@ -27,6 +32,21 @@
    '.wr-okq .wr-chs>span.me{outline-color:var(--wr-ok);color:var(--wr-ok)}',
    ".wr-okq .wr-chs>span.me::before{content:'○'}",
    '.wr-okq .wr-chs>span.me::after{color:var(--wr-ok);border-color:var(--wr-ok)}',
+   '.wr-chs.col{flex-direction:column;flex-wrap:nowrap;gap:6px;align-items:stretch}',   /* 長い選択肢＝1行に1つ（2026-11-30） */
+   '.wr-chs.col>span{padding:5px 10px}',
+   '.wr-chs.col>span.me{padding-left:26px}',
+   '.wr-chs.col>span.me::before{left:9px}',
+   '.wr-chs .lb{font-style:normal;font-weight:700;color:var(--wr-sub);margin-right:8px}',
+   '.wr-chs>span.me .lb{color:inherit;margin-left:4px}',
+   '.wr-chs>span>.wr-au{margin:0 8px 0 0;padding:1px 7px;font-size:12px;vertical-align:middle}',
+   '.wr-psg{border:1px solid var(--wr-line);border-radius:14px;padding:10px 14px;margin:0 0 10px;background:var(--wr-sf);line-height:1.6}',   /* 読解の本文（2026-11-30） */
+   '.wr-fl .wr-psg{margin-top:10px}',
+   '.wr-psg-t{font-size:12px;font-weight:700;color:var(--wr-sub);margin-bottom:4px}',
+   '.wr-psg-l{font-size:15.5px;margin-top:4px}',
+   '.wr-psg-l small,.wr-loc small{display:block;font-size:12px;color:var(--wr-sub);font-weight:400;line-height:1.5}',
+   '.wr-loc{margin:6px 0;padding:4px 10px;border-left:3px solid rgba(250,204,21,.9);font-size:15px}',   /* 答えのある文（シールの下） */
+   '.wr-loc b.wr-loc-t{display:block;font-size:11px;color:var(--wr-sub);font-weight:700}',
+   '.wr-loc mark{background:linear-gradient(transparent 60%,rgba(250,204,21,.55) 60%);color:inherit;font-weight:700}',
    '.wr-you{margin-top:8px;border:2px solid var(--wr-ng);border-radius:10px;padding:6px 10px;color:var(--wr-ng);font-weight:700;font-size:14px}',
    '.wr-you b{font-size:11px;margin-right:6px}',
    '.wr-ansb{display:block;margin-top:10px;border-top:1px dashed var(--wr-line);padding-top:8px}',
@@ -45,8 +65,19 @@
   function row(o){
     return '<div class="wr-q'+(o.ok?' wr-okq':'')+'"'+(o.attr?' '+o.attr:'')+'><div class="wr-qh">'+(o.ok?'<span class="wr-mk ok">○</span>':'<span class="wr-mk ng">×</span>')+'<span class="wr-no">'+o.no+'</span><div class="wr-qb">'+o.body+(o.you!=null?'<div class="wr-you"><b>× あなた</b>'+o.you+'</div>':'')+'</div></div><div class="wr-ansb"><div class="wr-hid'+(o.peel?' peel':'')+'"'+(o.hattr?' '+o.hattr:'')+'>'+o.ans+(o.stk||STK)+'</div></div></div>';
   }
-  function chs(list,me,pre){
-    return '<div class="wr-chs">'+(pre||'')+(list||[]).map(function(c,k){return '<span'+(k===me?' class="me"':'')+'>'+c+'</span>';}).join('')+'</div>';
+  var LONG=20,KANA='アイウエオカキクケコ';
+  function wd(s){s=String(s==null?'':s).replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/\\\([\s\S]*?\\\)/g,'xxxx').replace(/<rt[^>]*>[^<]*<\/rt>/g,'').replace(/<[^>]+>/g,'').replace(/&[a-z#0-9]+;/g,'x').replace(/^\s+|\s+$/g,'');var n=0;for(var i=0;i<s.length;i++)n+=s.charCodeAt(i)>0x2e7f?2:1;return n;}
+  function long(list){for(var i=0;i<(list||[]).length;i++)if(wd(list[i])>=LONG)return true;return false;}
+  function chs(list,me,o){
+    if(typeof o==='string')o={pre:o};o=o||{};list=list||[];
+    var ms=(me!=null&&typeof me==='object')?me:[me],col=(o.col==null)?long(o.w||list):!!o.col;
+    return '<div class="wr-chs'+(col?' col':'')+'">'+(o.pre||'')+list.map(function(c,k){var lb=o.lab==='kana'?KANA.charAt(k):o.lab==='num'?String(k+1):(o.lab&&typeof o.lab==='object'&&o.lab[k])||'';return '<span'+(ms.indexOf(k)>=0?' class="me"':'')+'>'+(o.head?o.head(k):'')+(lb?'<i class="lb">'+lb+'</i>':'')+c+'</span>';}).join('')+'</div>';
   }
-  window.ktGyo={v:'20261129b',css:CSS,row:row,chs:chs,stk:STK};
+  function psg(title,lines,o){o=o||{};
+    return '<div class="wr-psg"><div class="wr-psg-t">'+(o.label||'本文')+(title?'　'+title:'')+'</div>'+(lines||[]).map(function(l){return '<div class="wr-psg-l">'+l.en+(l.ja?'<small>'+l.ja+'</small>':'')+'</div>';}).join('')+'</div>';
+  }
+  function loc(lines,o){o=o||{};if(!lines||!lines.length)return '';
+    return '<div class="wr-loc"><b class="wr-loc-t">'+(o.label||'答えのある文')+'</b>'+lines.map(function(l){return '<div><mark>'+l.en+'</mark>'+(l.ja?'<small>'+l.ja+'</small>':'')+'</div>';}).join('')+'</div>';
+  }
+  window.ktGyo={v:'20261130b',css:CSS,row:row,chs:chs,long:long,psg:psg,loc:loc,stk:STK};
 })();
