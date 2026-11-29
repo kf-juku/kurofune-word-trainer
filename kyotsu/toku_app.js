@@ -17,7 +17,7 @@ window.tokuMount=function(root,D,opt){
  opt=opt||{};
  if(!root.getAttribute('lang'))root.setAttribute('lang','ja');
  var sh=root.shadowRoot||root.attachShadow({mode:'open'});
- sh.innerHTML=((opt.katexCss||!opt.ekmt)?'<link rel="stylesheet" href="'+(opt.katexCss||'ws/katex/katex.min.css')+'">':'')+'<style>'+WS_CSS+'rt.uf{font-size:.5em;font-weight:500;line-height:1;opacity:.8;user-select:none}</style><div class="wsbody">'+WS_BODY+'</div>';
+ sh.innerHTML=((opt.katexCss||!opt.ekmt)?'<link rel="stylesheet" href="'+(opt.katexCss||'ws/katex/katex.min.css')+'">':'')+'<style>'+WS_CSS+'rt.uf{font-size:.5em;font-weight:500;line-height:1;opacity:.8;user-select:none}.mz-rate{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:6px 0 0;font-size:12.5px;color:#8a8f99;font-weight:600}.mz-rate b{font-size:14px;color:#15161a}.mz-hard{display:inline-flex;align-items:center;margin-left:6px;padding:2px 9px;border-radius:999px;background:#fff4d6;color:#8a5a00;border:1.5px solid #f0b429;font-weight:800;font-size:12px}.mz-hcw{text-align:center}.mz-hc{position:relative;overflow:hidden;display:inline-flex;align-items:baseline;gap:4px;margin:8px auto 2px;padding:3px 14px;border-radius:999px;background:#fff4d6;color:#8a5a00;border:1.5px solid #f0b429;font-weight:800;font-size:13px;opacity:0}.mz-hc b{font-size:18px}.mz-hc.in{opacity:1;transition:opacity .2s}.mz-hc.glint{animation:mzGl .45s ease-out}.mz-hc.glint::after{content:"";position:absolute;top:-20%;left:-60%;width:40%;height:140%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.95),transparent);transform:skewX(-20deg);animation:mzSw .45s ease-out forwards}@keyframes mzGl{0%{transform:scale(1)}35%{transform:scale(1.12);box-shadow:0 0 14px 4px rgba(240,180,41,.75)}100%{transform:scale(1)}}@keyframes mzSw{to{left:130%}}</style><div class="wsbody">'+WS_BODY+'</div>';
 
  var __realDoc=window.document;
  /* ===== 2026-11-29 共通部品化 段3 順5 ③：画面の部品のふりがな（小学生のアカウント＝本体の <html class="furi-on"> のときだけ） =====
@@ -25,7 +25,7 @@ window.tokuMount=function(root,D,opt){
     ・読みは手で書いた語の表（__FW）。表に無い漢字が1つでも残る文には何も付けない。「漢字(よみ)」と書く。かっこの外の字は、その並びのときだけ当てるための目印。長い語から先に当てる
     ・中学生（furi-on なし）では何もしない。画面を描いたあとの文字だけを ruby に置きかえる（ボタンの動きはそのまま）
     ・足りない読みを見つける道具用：window.__KT_FURI_LOG が配列なら、当てた所・当て残した所を入れる */
- const __FA='button,summary,li,.teach,.gteach,.tvg,.wd1,.wr-a small,.ghsc small,.wr-score small,.tsinfo,.ent-who,.gtck,.gnote-h,.tsd,.tsh,.tsneed,.tvh,.tvok,.tvu,.tsc,.tcf,.tover,.ttime,.okm,.wr-state,.wr-tt,.wr-ts,.wr-cnt,.wr-cnt2,.wr-seen,.wr-allok,.wr-stk,.wr-ss,.wr-sh,.passn,.tfix,.tst,.ent-ph,.ent-sc,.ent-tag,.ent-ask,.ent-act,.ent-sub,.gmeta,.gcl,.gcvrt,.gnrh,.gtkh,.gtckh,.calc,.gcalt,.gwty,.gwmh,.gall,.rdh,.rdv,.tro,.must,.wsu,.tpsgh,.pplead,.pph,.tdp,.dg-pl,.dg-pc,.dg-tm,.dg-pill,.dg-fs,.eo-hint,.erp,.gnchh,.gnyb,.gnyc,.gnyr,.gnR,.gcn,.gpvl,.score,.redon,.nwl,.wsd,.asnote';
+ const __FA='button,summary,li,.teach,.gteach,.tvg,.wd1,.wr-a small,.ghsc small,.wr-score small,.tsinfo,.ent-who,.gtck,.gnote-h,.mz-rate,.mz-hc,.tsd,.tsh,.tsneed,.tvh,.tvok,.tvu,.tsc,.tcf,.tover,.ttime,.okm,.wr-state,.wr-tt,.wr-ts,.wr-cnt,.wr-cnt2,.wr-seen,.wr-allok,.wr-stk,.wr-ss,.wr-sh,.passn,.tfix,.tst,.ent-ph,.ent-sc,.ent-tag,.ent-ask,.ent-act,.ent-sub,.gmeta,.gcl,.gcvrt,.gnrh,.gtkh,.gtckh,.calc,.gcalt,.gwty,.gwmh,.gall,.rdh,.rdv,.tro,.must,.wsu,.tpsgh,.pplead,.pph,.tdp,.dg-pl,.dg-pc,.dg-tm,.dg-pill,.dg-fs,.eo-hint,.erp,.gnchh,.gnyb,.gnyc,.gnyr,.gnR,.gcn,.gpvl,.score,.redon,.nwl,.wsd,.asnote';
  const __FD='.sel,.ch button,.tvr,.wsr,.rdr summary,.eo button,.dg-nm,.dg-sn,.katex,svg,ruby,rt,textarea,input,select,script,style,[data-nf]';
  const __FW=('問題用紙(もんだいようし) 解答用紙(かいとうようし) 解答解説(かいとうかいせつ) 問題番号(もんだいばんごう) 問題(もんだい) 問(と)い 問(もん)正解(せいかい) 問(もん)中(ちゅう) 問(もん) '
   +'全問正解(ぜんもんせいかい) 全部正解(ぜんぶせいかい) 全部合格(ぜんぶごうかく) 解説(かいせつ) 解答(かいとう) 正解(せいかい) 解(と)き方(かた) 書(か)き方(かた) 考(かんが)え方(かた) 解(と)き 解(と)く 解(と)い 解(と)こ 解(と)け 解(と)か '
@@ -45,7 +45,7 @@ window.tokuMount=function(root,D,opt){
   +'習(なら)う 習(なら)い 習(なら)っ 配点(はいてん) 提(てい)出(しゅつ) 日付(ひづけ) 印刷(いんさつ) 流(なが)れ 実行(じっこう) 意味(いみ) 本文(ほんぶん) 和訳(わやく) 最後(さいご) 最初(さいしょ) 飛(と)ば 戻(もど)る 始(はじ)め '
   +'自信(じしん) 本番(ほんばん) 図(ず) 速(はや)さ 覚(おぼ)え 1人(ひとり) 人(ひと)も 通(とお)る 通(とお)し 公式(こうしき) 連続(れんぞく) 寄(よ)り 学(まな)ぶ 変(か)わ 切片(せっぺん) 目指(めざ)そ 隠(かく)す '
   +'総復習(そうふくしゅう) 復習(ふくしゅう) 作(つく)る 作(つく)っ 軸(じく) 大事(だいじ) 診断(しんだん) 開(ひら)く 外(はず)す 外(はず)し 新(あたら)しい 今(いま)の 止(と)め 表紙(ひょうし) 英語(えいご) 英検(えいけん) 挑戦(ちょうせん) '
-  +'付(つ)い 消(け)さ 赤(あか)で 替(か)え 声(こえ) 日本語(にほんご) 落(お)と 差(さ)が 追検査(ついけんさ) 正答率(せいとうりつ) 不明(ふめい) 考(かんが)え 授業(じゅぎょう) 指(ゆび)で 座標(ざひょう) 項(こう) 用語(ようご) 決(き)ま '
+  +'付(つ)い 消(け)さ 赤(あか)で 替(か)え 声(こえ) 日本語(にほんご) 落(お)と 差(さ)が 追検査(ついけんさ) 正答率(せいとうりつ) 難問(なんもん) 不明(ふめい) 考(かんが)え 授業(じゅぎょう) 指(ゆび)で 座標(ざひょう) 項(こう) 用語(ようご) 決(き)ま '
   +'展開図(てんかいず) 組(く)み 立(た)て 動(うご)か 傾(かたむ)き 囲(かこ)む 範囲(はんい) 表(ひょう)で 線分(せんぶん) 三角形(さんかくけい) 利用問題(りようもんだい) 単位(たんい) 動点(どうてん) 一覧(いちらん) 緑(みどり)の 込(こ)め '
   +'基礎計算(きそけいさん) 基礎(きそ) 小学校(しょうがっこう) 線(せん)を 経過(けいか) 準備(じゅんび) 思(おも)い 正(ただ)し 刷(す)っ 束(たば) 送(おく)れ 順(じゅん)に 初(はじ)めて 題(だい) 各(かく)').split(' ');
  const __FM={};let __FR=null;
@@ -1123,6 +1123,36 @@ function __dgEnt(S){const G=TEST.diag,dt=__entDate(S.at),md=S.paper==='ox'?'○�
   +(LL?`<div class="ent-dg">${LL.length?`学習する ${LL.length}パート → No.${f} ${__dgNm(f)} から`:'全部合格'}</div>`:'')
   +`<button type="button" class="ent-big" data-e="cont">結果と見直しを見る</button></div>`;}
 {const _dT=drawTRes;drawTRes=function(ph,ok,ov){if(TEST.diag)return drawDiag(ph,ok,ov);return _dT.apply(this,arguments);};}
+/* ===== 2026-11-29 共通部品化 段3 順5 ④：みんなの正答率と難問クリア（正本＝ジョブス用\仕様書\要件定義書_みんなの正答率_Kurofune-Word-Trainer.md）=====
+   ・出すのは採点のあと。問題ごとの行の、自分の答えの下に「みんなの正答率 ◯%」。サーバーが決まった回数以上解かれた問題だけ返す（返らない問題には何も出さない）
+   ・難問（正答率が hard 未満）を正解した行には札「難問クリア！」。採点した直後だけ、点数の下に「難問クリア ◯問」を出し、ほかの音と演出が落ち着いてから 1→2→3 とピーンと光る（5回まで）
+   ・正答率と音は本体から受け取る（window.ktHooks.rates・pin。opt.rates・opt.pin でも渡せる）。無いとき（先生画面のプレビューなど）・読めなかったときは何も出さない
+   ・問題の名前＝回の id ＋ '#' ＋ 問題の番号（提出のときにサーバーへ送る miss_no と同じ番号） */
+let __mzFresh=false,__mzP={},__mzT=[],__mzN={};
+const __mzHk=k=>{try{return opt[k]||(window.ktHooks&&window.ktHooks[k])||null;}catch(e){return null;}};
+/* 問題の番号が 1〜問題数 に1つずつそろっているときだけ出す（サーバーは 1〜問題数 と、まちがえた番号 miss_no で数えるため） */
+function __mzNos(){return TFL.map((x,j)=>+(x.it.no||(j+1)));}
+function __mzNoOk(){const s={};return __mzNos().every(n=>n>=1&&n<=TFL.length&&n===Math.floor(n)&&!s[n]&&(s[n]=1));}
+function __mzGet(){const pid=TEST&&TEST.part_id,f=__mzHk('rates');if(!pid||!f||!LIVE()||!__mzNoOk())return null;
+ if(!__mzP[pid]){let p=null;try{p=Promise.resolve(f(pid,TFL.length,__mzNos())).then(r=>(__mzP[pid].v=(r&&r.m)?r:null)).catch(()=>null);}catch(e){p=Promise.resolve(null);}__mzP[pid]={p:p,v:undefined};}
+ return __mzP[pid];}
+function __mzDeco(){try{const g=__mzGet();if(!g)return;
+  if(g.v===undefined){const pid=TEST.part_id;g.p.then(()=>{try{if(TEST&&TEST.part_id===pid&&sh.querySelector('.wr-q'))__mzDeco();}catch(e){}});return;}
+  const R=g.v;if(!R||!R.m)return;const hard=+R.hard||70;let nh=0;
+  TFL.forEach((x,j)=>{const r=R.m[String(x.it.no||(j+1))];if(r==null)return;const ok=tans[j]===x.st.a,hd=ok&&r<hard;if(hd)nh++;
+   const q=sh.querySelector('.wr-q[data-j="'+j+'"],.wr-q[data-jo="'+j+'"]'),qb=q&&q.querySelector('.wr-qb');if(!qb||qb.querySelector('.mz-rate'))return;
+   const d=__realDoc.createElement('div');d.className='mz-rate';d.innerHTML='みんなの正答率 <b>'+(+r)+'%</b>'+(hd?'<span class="mz-hard">難問クリア！</span>':'');qb.appendChild(d);});
+  const fresh=__mzFresh;__mzFresh=false;const pid0=TEST.part_id;if(fresh)__mzN[pid0]=nh;
+  if(!nh||__mzN[pid0]!==nh)return;   /* 札は、採点してからこの画面を開いている間だけ出す（描き直しても残す）。あとで開き直したときは出さない */
+  const sc=sh.querySelector('.wr-score');if(!sc||sh.querySelector('.mz-hcw'))return;
+  if(!fresh){const w0=__realDoc.createElement('div');w0.className='mz-hcw';w0.innerHTML='<span class="mz-hc in">難問クリア <b>'+nh+'</b> 問</span>';sc.parentNode.insertBefore(w0,sc.nextSibling);return;}
+  const w=__realDoc.createElement('div');w.className='mz-hcw';w.innerHTML='<span class="mz-hc">難問クリア <b>0</b> 問</span>';sc.parentNode.insertBefore(w,sc.nextSibling);
+  const hc=w.querySelector('.mz-hc'),hb=hc.querySelector('b'),pin=__mzHk('pin'),n=Math.min(nh,5),settle=(GURU&&opt.resFx&&sh.querySelector('.wr-hk'))?1980:600;
+  __mzT.forEach(clearTimeout);__mzT=[];
+  __mzT.push(setTimeout(()=>{hc.classList.add('in');},settle-150));
+  for(let k=0;k<n;k++)__mzT.push(setTimeout(()=>{if(!hc.isConnected)return;hb.textContent=(k===n-1)?nh:(k+1);hc.classList.remove('glint');void hc.offsetWidth;hc.classList.add('glint');try{pin&&pin(k);}catch(e){}},settle+k*220));
+ }catch(e){}}
+{const _dM=drawTRes;drawTRes=function(ph,ok,ov){const r=_dM.apply(this,arguments);try{__mzDeco();}catch(e){}return r;};}
 /* ===== やり直し（作り方の決まり E-27）：まちがえた戻る所ごとに、そのパターンの Try・Exercise（POOL）から類題。最大5問。まちがえたら同じパターンからもう1問 ===== */
 const NEXTV=v=>(!GURU&&TEST.vers&&TEST.vers.includes(v))?TEST.vers[(TEST.vers.indexOf(v)+1)%TEST.vers.length]:((GURU?{A1:'A2',A2:'B1',B1:'B2',B2:'C1',C1:'C2',C2:'A1'}:{A:'B',B:'C',C:'A'})[v]||(GURU?'A2':'B'));
 let REDO_PLAN=[],REDO=null;
@@ -1153,7 +1183,7 @@ function drawTest(ph){if(__PAPER)return __drawPaper(ph);if(__entNeed())return __
  if(cur.i===0&&cur.s===0&&!tans.length&&!TFRESH&&LIVE()&&TSTATE){__tPerm(TSTATE.perm||null);__tMarkFix();tans=TSTATE.ans.map(a=>a===null?undefined:a);TSEEN=Object.assign({},TSTATE.seen);cur.i=TFL.length;cur.loaded=true;}
  if(cur.i>=TFL.length){const ok=TFL.filter((x,j)=>tans[j]===x.st.a).length;const ov=cur.loaded&&TSTATE?(TSTATE.over||0):(window._ggTOver||0);
   if(!cur.loaded){TSUM();TSTEP=null;TLOC={v:2,note:false,mark:false,paper:''};}
-  if(!cur.loaded&&LIVE()){__tNew=true;TSTATE={prev:(TSTATE&&TSTATE.got!=null?TSTATE.got:null),got:__eGot(ok,T),ans:tans.slice(),seen:{},redo:false,nq:REDO_PLAN.length,over:window._ggTOver||0,perm:__TP,paper:__tPaperMode||'',at:new Date().toLocaleString('ja-JP'),v:2,note:false,mark:false};TFRESH=false;cur.loaded=true;tSave();}
+  if(!cur.loaded&&LIVE()){__tNew=true;__mzFresh=true;TSTATE={prev:(TSTATE&&TSTATE.got!=null?TSTATE.got:null),got:__eGot(ok,T),ans:tans.slice(),seen:{},redo:false,nq:REDO_PLAN.length,over:window._ggTOver||0,perm:__TP,paper:__tPaperMode||'',at:new Date().toLocaleString('ja-JP'),v:2,note:false,mark:false};TFRESH=false;cur.loaded=true;tSave();}
   cur.loaded=true;drawTRes(ph,ok,ov);return}
  return drawTestTaking(ph);
 }
