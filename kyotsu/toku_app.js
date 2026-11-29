@@ -1556,6 +1556,17 @@ document.addEventListener('click',e=>{const z=document.querySelector('.gzoom');i
  /* 先生のプレビュー（opt.preview）：モックのプレビューのバー（◀ ▶・答え・解説を出す）をそのまま出す。opt.startPid のパートから */
  if(opt.preview&&!opt.live){try{pvBar();}catch(e){console.log(e);}
   if(opt.startPid){const n=NAV.findIndex(v=>{const P=v.test?TEST:v.rv?REVIEW:PATS[v.pi].parts[v.k];return P&&String(P.part_id)===String(opt.startPid);});const k=SCR.findIndex(x=>x.n===n);if(k>=0)pvGo(k);}}
- return {pvHook:function(){const _dp=drawPhone;drawPhone=function(){_dp.apply(this,arguments);try{pvAuto()}catch(e){}};},pvGo:function(k){return pvGo(k);},SCR:SCR,setShowAns:function(v){pvShowAns=!!v;},appView:function(){return appView();},cur:function(){return cur;},goList:function(){__mv='list';appView();},paperHtml:function(a){const e=sh.getElementById(a?'v-a':'v-q');return e?e.innerHTML:'';},paperBand:function(el){return __paperBand(el);},selRows:function(){return __selRows();},lfFix:function(s){try{return lfFix(s);}catch(e){return false;}},K:function(el){K(el);},arr:function(el){try{return __gArrPaper(el);}catch(e){return 0;}},mv:function(){return __mv;},goPart:function(n){return goPart(n);},testPid:function(){return TEST&&TEST.part_id||'';},sh:sh};
+ return {pvHook:function(){const _dp=drawPhone;drawPhone=function(){_dp.apply(this,arguments);try{pvAuto()}catch(e){}};},pvGo:function(k){return pvGo(k);},SCR:SCR,setShowAns:function(v){pvShowAns=!!v;},appView:function(){return appView();},cur:function(){return cur;},goList:function(){__mv='list';appView();},paperHtml:function(a){const e=sh.getElementById(a?'v-a':'v-q');return e?e.innerHTML:'';},paperBand:function(el){return __paperBand(el);},selRows:function(){return __selRows();},lfFix:function(s){try{return lfFix(s);}catch(e){return false;}},K:function(el){K(el);},arr:function(el){try{return __gArrPaper(el);}catch(e){return 0;}},mv:function(){return __mv;},goPart:function(n){return goPart(n);},testPid:function(){return TEST&&TEST.part_id||'';},
+  /* 2026-11-29 共通部品化 段3 順5：［おかしい所を知らせる］に入れる「いま見ている所」。画面のまん中にいちばん近い問題（解く画面の .tsq・採点後の .wr-q）を返す。問題の無い画面（表紙・類題など）は画面の文の頭 */
+  rpInfo:function(){try{
+   const vh=window.innerHeight||800,strip=s=>{const d=__realDoc.createElement('div');d.innerHTML=String(s||'');return (d.textContent||'').replace(/\s+/g,' ').trim();};
+   let best=null,bd=1e9;[...sh.querySelectorAll('.tsq[data-j],.wr-q[data-j]')].forEach(e=>{if(!e.offsetParent)return;const r=e.getBoundingClientRect();if(r.bottom<0||r.top>vh)return;const d=Math.abs((r.top+r.bottom)/2-vh/2);if(d<bd){bd=d;best=e;}});
+   const j=best?+best.dataset.j:null,x=(j!=null&&typeof TFL!=='undefined'&&TFL[j])?TFL[j]:null;
+   let no='';if(x&&TEST&&TEST.blocks&&TEST.blocks[x.b]){no=strip(String(TEST.blocks[x.b].num))+strip(__psub(x));}
+   const ph=sh.querySelector('.phone')||sh.querySelector('.wsbody');
+   const scr=best?(best.classList.contains('tsq')?'解く画面':'採点のあと'):'';
+   return {test:(TEST&&(TEST.tag||TEST.name))||'',pid:(TEST&&TEST.part_id)||'',ver:(TEST&&TEST.ver)||'',screen:scr,j:j,no:no,
+    q:x?strip(((x.it&&x.it.q)||'')+' '+((x.st&&x.st.s)||'')).slice(0,160):(ph?String(ph.innerText||ph.textContent||'').replace(/\s+/g,' ').trim().slice(0,160):'')};
+  }catch(e){return null;}},sh:sh};
 };
 })();
