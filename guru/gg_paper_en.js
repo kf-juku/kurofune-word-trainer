@@ -239,6 +239,15 @@ function layCt(first){const pages=[first];let sh=first;
  if(pages.length%2){const w=document.createElement('div');w.className='sheet blank en';w.innerHTML='<div class="sh-ft">（白紙）</div>';sh.after(w);}
  return pages.length;}
 
+/* 2026-11-29 解答用紙があと少しで1枚に入らないとき（川上さん 20:01「ア」）：QR を入れると見出しが高くなり、40問の解答用紙が 7〜66px 入りきらず2枚になっていた（先生画面で数えて 37本のうち 14本）。
+   並べかえの線の間（4px まで）・記号の枠の行の間（4px まで）・区切りの見出しの上（3px まで）を、足りない分だけ均等に詰める。詰めても入らないとき（スタート診断テスト＝60問）は何も変えず、下の layCa が2枚目へ送る */
+function fitCa(sh){const b=sh.querySelector('.sbody');if(!b||!b.lastElementChild)return;const over=usedOf(sh)-limOf(sh);if(over<=0)return;
+ const px=(e,p)=>parseFloat(getComputedStyle(e)[p])||0;const R=[];
+ b.querySelectorAll('.eol').forEach(e=>{const m=px(e,'marginTop');if(m>4)R.push([e,'marginTop',m,Math.min(5,m-4)]);});
+ b.querySelectorAll('.eag').forEach(g=>{const gp=px(g,'rowGap'),rows=new Set([...g.children].map(c=>c.offsetTop)).size;if(rows>1&&gp>4)R.push([g,'rowGap',gp,gp-4,rows-1]);});
+ b.querySelectorAll('.sh-sec').forEach(s=>{const m=px(s,'marginTop');if(m>3)R.push([s,'marginTop',m,m-3]);});
+ const cap=R.reduce((s,r)=>s+r[3]*(r[4]||1),0);if(cap<over+1)return;const f=(over+1)/cap;
+ R.forEach(r=>{r[0].style[r[1]]=(r[2]-r[3]*f)+'px';});}
 /* 解答用紙が1枚に入らないとき（2026-11-24 スタート診断＝60問・並べかえ13問）：入らない区切りから後ろを2枚目へ。2枚目の頭は「解答用紙（続き）」。1枚に入る今までの解答用紙は何も変わらない。2026-11-29 まとめテストの紙（eiken_mt\ekmt_paper.js）から持ってきた */
 function layCa(first){const b0=first.querySelector('.sbody');if(!b0)return 1;const pages=[first];let sh=first;
  for(let guard=0;guard<6;guard++){const b=sh.querySelector('.sbody');const lim=limOf(sh);const U=[...b.children];
@@ -249,7 +258,7 @@ function layCa(first){const b0=first.querySelector('.sbody');if(!b0)return 1;con
   sh.after(nx);const nb=nx.querySelector('.sbody');U.slice(k).forEach(x=>nb.appendChild(x));pages.push(nx);sh=nx;}
  if(pages.length>1)pages.forEach((p,i)=>{p.querySelector('.sh-ft').textContent=`解答用紙　${i+1}／${pages.length}`;});
  return pages.length;}
-function layoutEn(root){root.querySelectorAll('.sheet.sf.en.gge').forEach(layRoundG);fitCh(root);root.querySelectorAll('.sheet.ctq.en:not(.cont)').forEach(layCt);root.querySelectorAll('.sheet.cta.en:not(.cont)').forEach(layCa);
+function layoutEn(root){root.querySelectorAll('.sheet.sf.en.gge').forEach(layRoundG);fitCh(root);root.querySelectorAll('.sheet.ctq.en:not(.cont)').forEach(layCt);root.querySelectorAll('.sheet.cta.en:not(.cont)').forEach(fitCa);root.querySelectorAll('.sheet.cta.en:not(.cont)').forEach(layCa);
  root.querySelectorAll('.sheet.cta.en').forEach(sh=>{const b=sh.querySelector('.sbody');const U=[...b.children];const free=limOf(sh)-usedOf(sh);if(free>0&&U.length){const g=Math.min(free/U.length,6*3.78);U.forEach(u=>u.style.marginBottom=g+'px');}});}
 
 const CSS_EN=`
