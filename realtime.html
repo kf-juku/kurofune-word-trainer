@@ -5,17 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>リアルタイムモード</title>
 <style>
+/*KT-SD:ここから（正＝kyotsu/sensei_dodai.css。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
 :root{
+  /* 先生画面（teacher.html・realtime.html）の色の変数。値は全ツール共通の管理画面の色（_UI標準 の UI_01 §0）。色の値を書くのはここだけ */
   --crimson:#C6000B; --crimson-dark:#A00008; --crimson-light:#FFF0F0; --crimson-mid:#f4a0a5;
-  --surface:#f4f6f9; --surface2:#edf0f5; --border:#dde3ec;
+  --surface-soft:#f8fafc; --surface:#f4f6f9; --surface2:#edf0f5; --border:#dde3ec; --border-strong:#cbd5e1;
   --text:#1a2535; --text-muted:#5a6a7e; --text-light:#94a3b8;
   --blue:#3b82f6; --blue-light:#dbeafe; --blue-dark:#1d4ed8;
   --green:#10b981; --green-light:#d1fae5; --green-dark:#065f46;
   --amber:#f59e0b; --amber-light:#fef3c7; --amber-dark:#92400e;
-  --red:#ef4444; --red-light:#fee2e2; --red-dark:#991b1b;
+  --purple:#8b5cf6; --purple-light:#ede9fe; --purple-dark:#5b21b6;
   --gray:#6b7280; --gray-light:#f3f4f6;
+  /* 良い・できた＝--ok／だめ・まちがい＝--ng（字と線に使う。値は生徒アプリの土台 dodai.css の明るい画面の --ok・--ng と同じ） */
+  --ok:#178050; --ng:#d13a22;
   --shadow-sm:0 1px 3px rgba(0,0,0,0.08); --shadow:0 4px 12px rgba(0,0,0,0.08);
   --radius:10px;
+}
+/*KT-SD:ここまで*/
+:root{   /* リアルタイムだけの色（赤・教室の色分け）。teacher.html は var(--red,#c0392b) のように控えの色で書いている所があるので、--red は共通の正に入れない */
+  --red:#ef4444; --red-light:#fee2e2; --red-dark:#991b1b;
   --kita-bg:#e8f4fd; --kita-border:#aed6f1; --kita-head:#2a8bbf;
   --kuri-bg:#fff4e8; --kuri-border:#f5cba7; --kuri-head:#d4813a;
 }
@@ -30,7 +38,7 @@ body{font-family:'Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif;backgroun
 .win-dots span{width:11px;height:11px;border-radius:50%;display:inline-block;}
 .win-dots .r{background:#ff5f57;} .win-dots .y{background:#febc2e;} .win-dots .g{background:#28c840;}
 .win-title{font-weight:600;color:#e2e8f0;}
-.win-url{margin-left:auto;background:#0f172a;border-radius:6px;padding:3px 10px;color:#64748b;font-size:11px;}
+.win-url{margin-left:auto;background:#0f172a;border-radius:6px;padding:3px 10px;color:var(--text-muted);font-size:11px;}
 
 .mock-banner{background:#fffbeb;border-bottom:1px solid #fde68a;color:#92400e;font-size:11.5px;
   padding:5px 14px;text-align:center;}
@@ -173,8 +181,8 @@ body{font-family:'Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif;backgroun
 .ty-ws{background:#ccfbf1;color:#115e59;border:1px solid #5eead4;} /* ワークシート 2026-10-18 */
 
 /* 反応なし（灰色化） */
-.tcard.stale{background:#f1f5f9!important;border-color:#cbd5e1!important;box-shadow:none!important;opacity:.75;}
-.tcard.stale .tc-mat,.tcard.stale .tc-part{color:var(--text-light)!important;background:#e5e7eb;border-color:#d1d5db;}
+.tcard.stale{background:var(--surface)!important;border-color:var(--border-strong)!important;box-shadow:none!important;opacity:.75;}
+.tcard.stale .tc-mat,.tcard.stale .tc-part{color:var(--text-light)!important;background:#e5e7eb;border-color:var(--border-strong);}
 .noresp{font-size:11px;font-weight:800;color:var(--gray);display:flex;align-items:center;gap:4px;}
 .noresp .zz{width:7px;height:7px;border-radius:50%;background:#cbd5e1;display:inline-block;}
 .qcount{font-size:14px;font-weight:800;color:var(--blue-dark);} .qcor{font-size:10.5px;color:var(--text-muted);font-weight:700;}
@@ -197,7 +205,7 @@ body{font-family:'Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif;backgroun
 .btn-resume:hover{background:var(--crimson-dark);}
 
 /* ヘッダーの印刷ボタン */
-.btn-print{background:#fff;color:var(--text);border:1.5px solid #cbd5e1;border-radius:8px;padding:5px 12px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.btn-print{background:#fff;color:var(--text);border:1.5px solid var(--border-strong);border-radius:8px;padding:5px 12px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;}
 .btn-print:hover{background:var(--surface2);}
 #rtToast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:10px 18px;border-radius:20px;font-size:12.5px;font-weight:700;z-index:6000;opacity:0;transition:opacity .2s;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.25);max-width:90vw;text-align:center;}
 #rtToast.show{opacity:1;}
@@ -223,7 +231,7 @@ body{font-family:'Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif;backgroun
 .p-miss{columns:2;column-gap:18px;font-size:11px;}
 .p-miss .mi{break-inside:avoid;display:flex;gap:6px;padding:2px 0;border-bottom:1px dotted var(--border);}
 .p-miss .mi .e{font-weight:800;color:var(--crimson-dark);min-width:78px;}
-.p-miss .mi-fig{display:block;max-width:100%;max-height:36mm;margin-top:3px;border:1px solid #bbb;border-radius:3px;} /* 図問題の設問画像（印刷）2026-07-23 */
+.p-miss .mi-fig{display:block;max-width:100%;max-height:36mm;margin-top:3px;border:1px solid var(--border-strong);border-radius:3px;} /* 図問題の設問画像（印刷）2026-07-23 */
 .p-none{color:var(--green-dark);font-weight:700;font-size:12px;}
 /* ===== 統一印刷レイアウト（要指導の印刷と共通）2026-07-24 ===== */
 .up-head{display:flex;align-items:flex-end;gap:9px;border-bottom:2px solid #000;padding-bottom:7px;flex-wrap:wrap;}
@@ -333,7 +341,7 @@ body{font-family:'Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif;backgroun
 .p-unit{width:100%;display:flex;flex-direction:column;align-items:center;}   /* 生徒1人ぶんのまとまり（画面プレビューは中央）2026-07-28 */
 .p-filler{display:none;}   /* 両面印刷の仕切りページ。1ページで終わる子にだけJSで挿入。画面では出さず印刷時のみ */
 @media print{
-  @page{ size:A4 portrait; margin:16mm 8mm 8mm 16mm; @bottom-center{ content:counter(page) " / " counter(pages); vertical-align:top; font-size:8.5pt; color:#555; } }   /* 【2026-10-10 印刷の決まり】下の真ん中に「n / 総数」（印刷1回ぶんの通し番号）。余白の中に描くので 273mm の数え方は変わらない */
+  @page{ size:A4 portrait; margin:16mm 8mm 8mm 16mm; @bottom-center{ content:counter(page) " / " counter(pages); vertical-align:top; font-size:8.5pt; color:var(--text-muted); } }   /* 【2026-10-10 印刷の決まり】下の真ん中に「n / 総数」（印刷1回ぶんの通し番号）。余白の中に描くので 273mm の数え方は変わらない */
   @page kwt-nonum{ @bottom-center{ content:none; } }   /* 番号を出さない紙（仕切りの白紙・ログイン用ペラ）2026-10-10 */
   .p-filler{page:kwt-nonum;}   /* 用紙と余白を固定＝各生徒のページ数を正確に数え、奇数なら仕切りを1枚足して偶数化する（両面で表裏に別生徒を出さない）2026-07-30 */
   body{background:#fff;}
