@@ -5644,6 +5644,10 @@ function printWhenImagesReady_(c,nm){
   pending.forEach(function(im){ im.addEventListener('load',on,{once:true}); im.addEventListener('error',on,{once:true}); });
   setTimeout(go,4000); // 未push(404)や遅い回線でも、最大4秒で印刷は進める
 }
+/*KT-RM:ここから（正＝kyotsu/ryomen.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
+/* 両面印刷の白紙（仕切り）とページの数え方。正＝kyotsu/ryomen.js（印 KT-RM・2026-11-30 段5）。入れ先＝teacher.html・realtime.html。
+   ★直すのはこのファイルだけ。直したら KWT 直下で python3 ジョブス用/道具/共通部品化/gyo_kumikomu.py kumikomu。
+   realtime.html に仕上げプリント（fs-unit）・ログイン用の紙（lp-unit）は無い＝その分かれは通らない */
 /* 改ページ禁止(.up-item/.print-item)を考慮して、印刷したときのページ数を数える（Chromeの page-break-inside:avoid を再現）。
    wrap=印刷幅(186mm)・余白0で描画した .print-student/.p-sheet。usablePx=1ページの本文高さ(273mm)をpxにしたもの。2026-07-30 */
 function countPages_(wrap, usablePx){
@@ -5685,9 +5689,9 @@ function fsCountPages_(wrap, usablePx){
 function insertDuplexFillers_(host, done){
   done = (typeof done==='function')?done:function(){};
   try{
-    host = host || document.getElementById('printArea');
+    host = host || document.getElementById('printArea') || document.getElementById('printSheets');   /* 先生画面＝printArea／リアルタイムモード＝printSheets */
     if(!host){ done(); return; }
-    var WRAP='print-student';
+    var WRAP=(host.id==='printSheets')?'p-sheet':'print-student';   /* 1人分の紙の入れ物のクラス（リアルタイムモードは p-sheet） */
     /* 仕上げプリント(.fs-unit)も対象にする。2026-08-30 は「1ページ=1コンテナでページ数は自明」として
        外していたが、中身が紙より高いとブラウザが2ページに割るので自明ではない。実際に数える。2026-09-02 */
     var units=Array.prototype.slice.call(host.querySelectorAll('.p-unit'));
@@ -5745,6 +5749,7 @@ function insertDuplexFillers_(host, done){
     setTimeout(finish,1500); // 保険（キャッシュ済みでもすぐ来ないことがある）
   }catch(e){ done(); }
 }
+/*KT-RM:ここまで*/
 function lastStudiedCell(s){var da=daysAgo(s.last_studied_at);if(da===null)return '<div class="dash">未学習</div>';var lbl=da<=0?'今日':(da===1?'昨日':da+'日前');var warn=(da>=_inactiveDays)?' warn':'';var m=String(s.last_studied_at).match(/^(\d{4})-(\d{2})-(\d{2})/);var md=m?(parseInt(m[2],10)+'/'+parseInt(m[3],10)):'';return '<div class="num" style="font-size:12px;">'+md+'</div><div class="last-ago'+warn+'">'+lbl+'</div>';}
 /* 割当教材ピル：全割当を表示（青=毎日学習/金=テスト配信・3件目からは+◯・川上さん承認モック 2026-07-05）
    旧GAS（assignments無し）でも s.material にフォールバックして壊れない */
@@ -12165,6 +12170,9 @@ function _roLine_(sp,ans,mm){mm=mm||170;var pre=sp.pre?'<span class="pp-rofx">'+
 /* A-1・A-2・説明（パートの id で見分ける：'-a2' で終わる＝A-2／同じ教材に id＋'-a2' がある＝A-1／どちらでもない＝説明）。ids＝{パートid:1} */
 function _abKindOf_(pid,ids){pid=String(pid||'');if(/-a2$/.test(pid))return 'a2';if(ids&&ids[pid+'-a2'])return 'a1';return 'ex';}
 function _ppOneWord_(a){a=String(a||'');if(/[。、，．]/.test(a))return false;if(/[A-Za-z]/.test(a))return !/\s/.test(a.trim());return a.length<=12;}
+/*KT-SK:ここから（正＝kyotsu/sd_kaisetsu.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
+/* スタートダッシュの解説（正解：で始まる新しい形）の箱と行。正＝kyotsu/sd_kaisetsu.js（印 KT-SK・2026-11-30 段5 の 5-2）。入れ先＝index.html・student.html・teacher.html。
+   ★直すのはこのファイルだけ。直したら KWT 直下で python3 ジョブス用/道具/共通部品化/gyo_kumikomu.py kumikomu。index.html に入るので APP_VERSION と kwt-ver を上げる */
 /* 2026-11-27 スタートダッシュ（英検タブ・文法）の解説の新しい形（ぐるぐる英語_作り方の決まり.md C23）。
    箱の描き方は guru\gg_load.js の ggEnBox（2026-11-24）を写した（英検タブはぐるぐるのファイルを呼ばない＝00_いまの入口 始める前に 6）。
    足したもの：「%:」の行＝語順の札（役:語。役＝dare・suru・desu・nani・doko・itsu＝パートのはじめのカードと同じ色の下線）。
@@ -12238,6 +12246,7 @@ function sdKaiTrace_(el,ms){try{kaiTraceStop_();}catch(e){}
 function sdKaiPaper_(t){var L=String(t||'').split('\n');if(!/^正解：/.test(L[0]||''))return null;var a=[];
   L.slice(1).forEach(function(l){if(!l||l.charAt(0)==='&')return;var m=/^#\[([^\]]*)\](.*)$/.exec(l);if(m){a.push(m[1]+'：'+m[2]);return;}if(l.charAt(0)==='!'){var p=l.slice(1).split('|');a.push('使わない語 '+p[0]+(p[1]?'：'+p[1]:''));return;}a.push(l);});
   return a.join(' ／ ');}
+/*KT-SK:ここまで*/
 
 function _ppKai_(s){if(sdKaiIs_(s))return esc(sdKaiPaper_(s));return esc(String(s||'').replace(/\{\{([^|}]*)\|([^}]*)\}\}/g,'$1（$2）').replace(/\[\[|\]\]/g,'')).replace(/\n/g,' ／ ');}
 /* 答えを 15.5pt で書いたときの幅（mm）＋書き始めと終わりの余り 6mm。canvas で測る */
