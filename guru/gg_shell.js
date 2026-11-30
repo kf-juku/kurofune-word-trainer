@@ -88,6 +88,7 @@ window.ggShellMount=function(root,GG,opt){
  const sh=root.shadowRoot||root.attachShadow({mode:'open'});
  const KCSS=opt.katexCss||'ws/katex/katex.min.css';
  sh.innerHTML='<link rel="stylesheet" href="'+KCSS+'"><style>'+CSS+CSS_IMP+CSS_GK+CSS_ARR+CSS_V27+'</style><div id="app"><nav id="left"></nav><main id="right"></main></div>';
+ try{if(typeof window.ktAdoptCss_==='function')window.ktAdoptCss_(sh);}catch(e){}   /* 2026-12-01 番号8 ア：共通の見た目を切り離した中へ渡す */
  if(!root.getAttribute('lang'))root.setAttribute('lang','ja');
  /* 2026-11-29 共通部品化 順6：一覧の画面のふりがな（小学生のアカウントだけ）。仕組みと読みの表は kyotsu/toku_app.js の window.ktFuri の1つ。ここは付ける所（ボタン・案内の文）と付けない所（単元・パート・型の名前）だけ */
  try{if(window.ktFuri){window.ktFuri.attach(sh,'button,.nbk-meta,.ncf-soon,.cv-note,.nwl','.katex,svg,ruby,rt,script,style,.nbk-nm,.ncf-nm,.gkn');const fs=document.createElement('style');fs.textContent=window.ktFuri.css;sh.appendChild(fs);}}catch(e){}
@@ -301,7 +302,7 @@ window.ggShellMount=function(root,GG,opt){
  /* 一覧を出したら、続きのパート（解き始めて全部は終わっていない最初のパート）を先に読む */
  function prefetchNext(){if(!LZ)return;const all=BOOKS().filter(b=>b.grade===GR&&b.subj===SUBJ);for(const b of all)for(const p of b.parts){if(!p.ready)continue;const st=RS.filter(R=>hasR(p.id,R)).map(R=>rState(p.id,R).k);if(st.some(k=>k!=='mada')&&st.some(k=>k!=='done')){prefetch('part',p.id);return;}}}
  function withData(kind,id,R,go){const n=needOf(kind,id,R);if(!n.L.length)return go();const tk=++LDTOK;
-  M.innerHTML=`${BACKB}<div class="card">${(typeof window.ktLoadHtml_==='function')?window.ktLoadHtml_('問題を読み込み中…',{css:true}):'<div class="cv-note" style="margin:0">問題を読み込み中…</div>'}</div>`;bindHome();
+  M.innerHTML=`${BACKB}<div class="card">${(typeof window.ktLoadHtml_==='function')?window.ktLoadHtml_('問題を読み込み中…',{tip:true}):'<div class="cv-note" style="margin:0">問題を読み込み中…</div>'}</div>`;bindHome();
   loadL(n.L,!!n.backs).then(()=>{
    if(tk!==LDTOK)return;go();})
   .catch(e=>{if(tk!==LDTOK)return;M.innerHTML=`${BACKB}<div class="card"><div class="cv-note" style="margin:0;color:#b91c1c">問題を読めませんでした（${esc_(e&&e.message||e)}）。もう一度、左の一覧から開いてください。</div></div>`;bindHome();});}

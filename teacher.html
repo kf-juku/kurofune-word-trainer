@@ -4569,7 +4569,7 @@ function ktKamiMe_(q,s){s=String(s==null?'':s);return ktMeLines_(q).length?s.rep
    形の決まり＝UI標準 §22-B（2026-09-14 先生画面の .rp-load／.rp-spin）をそのまま全部の画面に。通信を足したら、その場でこれを出す（KWT_先生画面.md【2026-09-14・地雷】）。
    使い方：ktLoadHtml_('教材を読み込み中…') が HTML の字を返す。画面全体を止める待ち（先生画面の showLoading・生徒アプリの showPracticeLoading_／bigWait_）は別の部品。
    生徒アプリで待つ画面には TIPS も出す＝ktLoadHtml_(字, {tip:true})（waitTipHtml_ がある画面だけ）。
-   ページから切り離した中（shadow DOM＝ぐるぐるの一覧）では {css:true}＝見た目の決まりを一緒に入れる。TIPS の見た目は中に届かないので出さない（切り離した作りをやめるときに入れる＝共通部品化の番号8）。
+   ページから切り離した中（shadow DOM）では、先に ktAdoptCss_(切り離した中) で共通の見た目を渡してから使う（2026-12-01）。{css:true}＝見た目の決まりを字の中に一緒に入れる（渡せないときの予備）。
    ★直すのはこのファイルだけ。直したら KWT 直下で python3 ジョブス用/道具/共通部品化/gyo_kumikomu.py kumikomu（印 KT-YK）。 */
 var KT_LOAD_CSS_='.kt-load{display:inline-flex;align-items:center;gap:6px;color:var(--text-muted,var(--sub,#6b717c));font-size:12px;font-weight:700;line-height:1.4}'
    +'.kt-spin{display:inline-block;flex:none;width:12px;height:12px;border:2px solid var(--border-strong,var(--line,#cbd0d8));border-top-color:var(--text,var(--ink,#334155));border-radius:50%;animation:ktSpin .8s linear infinite}'
@@ -4581,7 +4581,18 @@ function ktLoadHtml_(msg,o){ktLoadCss_();o=o||{};var h='<span class="kt-load"><s
   if(o.tip&&!o.css&&typeof waitTipHtml_==='function'){var t='';try{t=waitTipHtml_();}catch(e){}if(t)return '<div class="kt-load-box">'+h+t+'</div>';}
   if(o.css)return '<style>'+KT_LOAD_CSS_+'</style><div class="kt-load-box">'+h+'</div>';
   return o.box?'<div class="kt-load-box">'+h+'</div>':h;}
-try{if(typeof window!=='undefined'){window.ktLoadHtml_=ktLoadHtml_;ktLoadCss_();}}catch(e){}
+/* 共通の見た目を、ページから切り離した中（shadow DOM＝解く画面の部品・ぐるぐるの一覧）へ渡す（2026-12-01 質問BC ア）。
+   中身＝ページの <style id="kt-kyoyu">（正＝kyotsu/kyoyu.css：アイコン・豆知識と名言のカード）＋読み込み中の見た目（KT_LOAD_CSS_）。写しは作らず、1つの決まりの束（CSSStyleSheet）を渡す。
+   決まりの束を渡せない古い端末（adoptedStyleSheets が無い）は、同じ中身の <style data-kt-kyoyu> を中に入れる（中を描き直したら、呼び直せばまた入る） */
+var _ktSheet=null,_ktSheetTxt=null;
+function _ktShareTxt_(){if(_ktSheetTxt===null){var st=document.getElementById('kt-kyoyu');_ktSheetTxt=(st?st.textContent:'')+KT_LOAD_CSS_;}return _ktSheetTxt;}
+function ktAdoptCss_(root){try{if(!root)return;
+  if('adoptedStyleSheets' in root&&typeof CSSStyleSheet==='function'){
+    if(!_ktSheet){_ktSheet=new CSSStyleSheet();_ktSheet.replaceSync(_ktShareTxt_());}
+    if(root.adoptedStyleSheets.indexOf(_ktSheet)<0)root.adoptedStyleSheets=root.adoptedStyleSheets.concat([_ktSheet]);return;}
+  if(root.querySelector&&root.querySelector('style[data-kt-kyoyu]'))return;
+  var el=document.createElement('style');el.setAttribute('data-kt-kyoyu','');el.textContent=_ktShareTxt_();root.appendChild(el);}catch(e){}}
+try{if(typeof window!=='undefined'){window.ktLoadHtml_=ktLoadHtml_;window.ktAdoptCss_=ktAdoptCss_;ktLoadCss_();}}catch(e){}
 /*KT-YK:ここまで*/
 /*KT-TS:ここから（正＝kyotsu/tsushin.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
 /* サーバー（GAS）を呼ぶ部品と、問題データ（json）を読む部品（全部の画面で1つ）。2026-12-01 共通部品化 3-a（質問BA ア）。
@@ -7201,8 +7212,8 @@ function _wsLoadLibs_(){
    2026-11-02 段3 速くした：開いたときは［中身］の最初の material_preview の返事（ぐるぐるは words を読まない＝parts の行と表紙の説明だけ）で一覧を出す（ggBuildData の lazy）。
    回・［確かめる］・章まとめを開いたときに、そのパートの行だけ gg_preview_part で読む（gg_shell.js の opt.loadParts → ggFillWords）。読んだパートはこの窓を閉じるまで覚えておく */
 var TANGO_V='20261201b';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
-var GG_LIB_V='20261201a',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
-var KYOTSU_V='20261201c';
+var GG_LIB_V='20261201b',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
+var KYOTSU_V='20261201e';
 function _ggLoadLibs_(){
   if(_ggLibP)return _ggLibP;
   var js=function(src){return new Promise(function(ok,ng){var sc=document.createElement('script');sc.src=src+'?v='+GG_LIB_V;sc.onload=function(){ok();};sc.onerror=function(){ng(new Error(src));};document.head.appendChild(sc);});};

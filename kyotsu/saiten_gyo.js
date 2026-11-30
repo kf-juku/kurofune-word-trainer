@@ -44,9 +44,9 @@
    '.wr-psg-t{font-size:12px;font-weight:700;color:var(--wr-sub);margin-bottom:4px}',
    '.wr-psg-l{font-size:15.5px;margin-top:4px}',
    '.wr-psg-l small,.wr-loc small{display:block;font-size:12px;color:var(--wr-sub);font-weight:400;line-height:1.5}',
-   '.wr-loc{margin:6px 0;padding:4px 10px;border-left:3px solid rgba(250,204,21,.9);font-size:15px}',   /* 答えのある文（シールの下） */
+   '.wr-loc{margin:6px 0;padding:4px 10px;border-left:3px solid var(--wr-lcline,rgba(250,204,21,.9));font-size:15px}',   /* 答えのある文（シールの下） */
    '.wr-loc b.wr-loc-t{display:block;font-size:11px;color:var(--wr-sub);font-weight:700}',
-   '.wr-loc mark{background:linear-gradient(transparent 60%,rgba(250,204,21,.55) 60%);color:inherit;font-weight:700}',
+   '.wr-loc mark{background:linear-gradient(transparent 60%,var(--wr-lcmk,rgba(250,204,21,.55)) 60%);color:inherit;font-weight:700}',
    '.wr-you{margin-top:8px;border:2px solid var(--wr-ng);border-radius:10px;padding:6px 10px;color:var(--wr-ng);font-weight:700;font-size:14px}',
    '.wr-you b{font-size:11px;margin-right:6px}',
    '.wr-ansb{display:block;margin-top:10px;border-top:1px dashed var(--wr-line);padding-top:8px}',
