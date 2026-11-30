@@ -1,0 +1,15 @@
+/* 音を鳴らす部品（全部の画面で1つ）。2026-12-01 共通部品化 3-b。
+   ktAudio_(src)  mp3 を鳴らす部品（HTMLAudioElement）を作る。new Audio を書くのはここだけ。
+                  ★音の決まり（KWT_生徒アプリ.md「音を鳴らす作りの決まりと事故の記録」）はそのまま：押したあと時間をおいて鳴らす音は、押したときに作った部品を1つ持って src を替えて使い回す（続きのたびに作らない）。
+   ktAc_()        効果音（はんこ・ピロロン・波の音など）の AudioContext を1つだけ作って使い回す（前は効果音と演出で2つ作っていた）。無い端末は null。
+                  マイク（発音の練習の音量）は聞き取る側で役目がちがうので別（index.html の micInit_）。
+   ktSay_(言葉, {lang, rate, onEnd})  端末の読み上げ。前の読み上げを止めてから読む。読めない端末・言葉が空のときは false を返す（呼び出し元が mp3 や次へ進む）。
+   ★直すのはこのファイルだけ。直したら KWT 直下で python3 ジョブス用/道具/共通部品化/gyo_kumikomu.py kumikomu（印 KT-OT）。音を変えたら audio_lint.py を回し、川上さんにタブレットで押してもらう。 */
+function ktAudio_(src){return (src===undefined)?new Audio():new Audio(src);}
+var _ktAc=null;
+function ktAc_(){if(!_ktAc){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;_ktAc=new C();}
+  try{if(_ktAc.state==='suspended')_ktAc.resume();}catch(e){}   /* 共有なので、先に押していない時に作られて止まったままのことがある（iPad）＝渡すたびに起こす。押した瞬間なら起きる */
+  return _ktAc;}
+function ktSay_(t,o){o=o||{};try{if(!window.speechSynthesis||!t)return false;var u=new SpeechSynthesisUtterance(String(t));u.lang=o.lang||'en-US';u.rate=o.rate||0.9;if(o.onEnd){u.onend=o.onEnd;u.onerror=o.onEnd;}
+  speechSynthesis.cancel();speechSynthesis.speak(u);return true;}catch(e){return false;}}
+try{if(typeof window!=='undefined'){window.ktAudio_=ktAudio_;window.ktAc_=ktAc_;window.ktSay_=ktSay_;}}catch(e){}

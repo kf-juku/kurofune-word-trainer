@@ -143,11 +143,11 @@ var ABC=(function(){
 })();
 
 function addCss(doc){if(cssDone)return;var s=doc.createElement('style');s.textContent=CSS;doc.head.appendChild(s);cssDone=true;}
-function rb(k,y){return '<ruby>'+k+'<rt class="uf">'+y+'</rt></ruby>';}
+var rb=window.rb;   /* 2026-12-01 番号11：ふりがなは kyotsu/furi.js の1つ（生徒アプリの中にある） */
 var SPK='<i class="ti ti-volume"></i><span>'+rb('聞','き')+'く</span>',SPK2='<i class="ti ti-volume"></i><span>もう'+rb('一回','いっかい')+rb('聞','き')+'く</span>';
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function shuffle(a,seed){a=a.slice();var x=seed||(Date.now()%2147483647)||7;for(var i=a.length-1;i>0;i--){x=(x*16807)%2147483647;var j=x%(i+1);var t=a[i];a[i]=a[j];a[j]=t;}return a;}
-var AU=null;function play(it,base){try{if(AU){AU.pause();AU=null;}var L=it.au||[];if(!L.length)return;var p=L[Math.floor(Math.random()*L.length)];AU=new Audio((base||'')+p);AU.play().catch(function(){});}catch(e){}}
+var AU=null;function play(it,base){try{if(AU){AU.pause();AU=null;}var L=it.au||[];if(!L.length)return;var p=L[Math.floor(Math.random()*L.length)];AU=ktAudio_((base||'')+p);AU.play().catch(function(){});}catch(e){}}
 function isPh(it){return /\s/.test(it.en.trim())||/[.?!]$/.test(it.en.trim());}
 /* 英語を書くときの部品：1語の語は1文字ずつ、フレーズは語ずつ（D15。フレーズを1文字ずつは長すぎる） */
 function pieces(it){var en=it.en.replace(/～/g,'').trim();

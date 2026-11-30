@@ -4631,6 +4631,33 @@ function ktBeacon_(url,body){try{return !!navigator.sendBeacon(url,new Blob([typ
 function ktJson_(path,v){return fetch(path+(v?((path.indexOf('?')<0?'?':'&')+'v='+encodeURIComponent(v)):''),{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(path+' '+r.status);return r.json();});}
 try{if(typeof window!=='undefined'){window.ktGas_=ktGas_;window.ktJson_=ktJson_;window.ktBeacon_=ktBeacon_;}}catch(e){}
 /*KT-TS:ここまで*/
+/*KT-OT:ここから（正＝kyotsu/oto.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
+/* 音を鳴らす部品（全部の画面で1つ）。2026-12-01 共通部品化 3-b。
+   ktAudio_(src)  mp3 を鳴らす部品（HTMLAudioElement）を作る。new Audio を書くのはここだけ。
+                  ★音の決まり（KWT_生徒アプリ.md「音を鳴らす作りの決まりと事故の記録」）はそのまま：押したあと時間をおいて鳴らす音は、押したときに作った部品を1つ持って src を替えて使い回す（続きのたびに作らない）。
+   ktAc_()        効果音（はんこ・ピロロン・波の音など）の AudioContext を1つだけ作って使い回す（前は効果音と演出で2つ作っていた）。無い端末は null。
+                  マイク（発音の練習の音量）は聞き取る側で役目がちがうので別（index.html の micInit_）。
+   ktSay_(言葉, {lang, rate, onEnd})  端末の読み上げ。前の読み上げを止めてから読む。読めない端末・言葉が空のときは false を返す（呼び出し元が mp3 や次へ進む）。
+   ★直すのはこのファイルだけ。直したら KWT 直下で python3 ジョブス用/道具/共通部品化/gyo_kumikomu.py kumikomu（印 KT-OT）。音を変えたら audio_lint.py を回し、川上さんにタブレットで押してもらう。 */
+function ktAudio_(src){return (src===undefined)?new Audio():new Audio(src);}
+var _ktAc=null;
+function ktAc_(){if(!_ktAc){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;_ktAc=new C();}
+  try{if(_ktAc.state==='suspended')_ktAc.resume();}catch(e){}   /* 共有なので、先に押していない時に作られて止まったままのことがある（iPad）＝渡すたびに起こす。押した瞬間なら起きる */
+  return _ktAc;}
+function ktSay_(t,o){o=o||{};try{if(!window.speechSynthesis||!t)return false;var u=new SpeechSynthesisUtterance(String(t));u.lang=o.lang||'en-US';u.rate=o.rate||0.9;if(o.onEnd){u.onend=o.onEnd;u.onerror=o.onEnd;}
+  speechSynthesis.cancel();speechSynthesis.speak(u);return true;}catch(e){return false;}}
+try{if(typeof window!=='undefined'){window.ktAudio_=ktAudio_;window.ktAc_=ktAc_;window.ktSay_=ktSay_;}}catch(e){}
+/*KT-OT:ここまで*/
+/*KT-FR:ここから（正＝kyotsu/furi.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
+/* ふりがなを付ける部品（全部の画面で1つ）。2026-12-01 共通部品化 番号11。
+   rb(字, 読み)        ふりがなつきの字を HTML の文字列で返す（<ruby>字<rt class="uf">読み</rt></ruby>）。画面の文に書くとき。
+   ktRubyEl_(字, 読み)  同じものを画面の部品（DOM）で返す。解く画面の部品の ktFuri（ボタンや見出しに自動でふりがなを付ける）が使う。
+   読みの字の見た目（rt.uf）は、生徒アプリの CSS と解く画面の部品の ktFuri.css。ふりがなを出すか（小学生）は html の furi-on。
+   ★直すのはこのファイルだけ。直したら KWT 直下で python3 ジョブス用/道具/共通部品化/gyo_kumikomu.py kumikomu（印 KT-FR）。 */
+function rb(k,y){return '<ruby>'+k+'<rt class="uf">'+y+'</rt></ruby>';}
+function ktRubyEl_(k,y){var e=document.createElement('ruby');e.appendChild(document.createTextNode(k));var t=document.createElement('rt');t.className='uf';t.textContent=y;e.appendChild(t);return e;}
+try{if(typeof window!=='undefined'){window.rb=rb;window.ktRubyEl_=ktRubyEl_;}}catch(e){}
+/*KT-FR:ここまで*/
 
 /* 【2026-11-12 01:20 川上さん】No. は A-1 と A-2 で同じ番号（No.1 A-1・No.1 A-2・No.2 A-1…）。説明のパートも1つの No.。
    データの part_order は A-1 の直後に A-2 の整数の通し番号のまま。画面で数え直す＝_pnoReg_ で教材ごとに part_order→No. の表を作り、_pnoOf_ がそれを引く。
@@ -7173,9 +7200,9 @@ function _wsLoadLibs_(){
    ノートの書き方の絵は guru/img/gg/*.svg（画面に出たときに読む）。部品を直したら GG_LIB_V を上げる
    2026-11-02 段3 速くした：開いたときは［中身］の最初の material_preview の返事（ぐるぐるは words を読まない＝parts の行と表紙の説明だけ）で一覧を出す（ggBuildData の lazy）。
    回・［確かめる］・章まとめを開いたときに、そのパートの行だけ gg_preview_part で読む（gg_shell.js の opt.loadParts → ggFillWords）。読んだパートはこの窓を閉じるまで覚えておく */
-var TANGO_V='20261130c';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
+var TANGO_V='20261201b';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
 var GG_LIB_V='20261201a',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
-var KYOTSU_V='20261201a';
+var KYOTSU_V='20261201c';
 function _ggLoadLibs_(){
   if(_ggLibP)return _ggLibP;
   var js=function(src){return new Promise(function(ok,ng){var sc=document.createElement('script');sc.src=src+'?v='+GG_LIB_V;sc.onload=function(){ok();};sc.onerror=function(){ng(new Error(src));};document.head.appendChild(sc);});};
