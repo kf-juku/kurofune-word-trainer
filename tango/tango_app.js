@@ -7,7 +7,7 @@
 (function(){
 'use strict';
 var CSS='.tg{font-family:inherit;color:var(--ink);max-width:560px;margin:0 auto;padding:4px 2px 30px}.tg *{box-sizing:border-box}'
-+'.tg-st{display:flex;gap:4px;margin:4px 0 12px}.tg-st span{flex:1;text-align:center;font-size:11px;padding:5px 2px;border-radius:6px;background:var(--chip);color:var(--sub);font-weight:700}.tg-st span.d{background:var(--ok-soft);color:var(--ok)}.tg-st span.c{background:var(--accent);color:#fff}'
++'.tg-d1{margin:4px 0 10px}'
 +'.tg-card.card{padding:16px;text-align:center;margin-bottom:0}'
 +'.tg-cnt{font-size:12px;color:var(--sub)}.tg-tip{font-size:13px;margin-top:2px}.tg-big{font-size:44px;font-weight:800;margin:10px 0 4px;word-break:break-word;line-height:1.15}.tg-big.tg-phr{font-size:30px}'
 +'.tg-yomi{font-size:16px;color:var(--sub)}.tg-ja{font-size:20px;font-weight:700;margin-top:4px}'
@@ -160,14 +160,25 @@ function mount(host,o){
   var st={stage:mode==='redo'?5:0,i:0,first:{},queue:[],test:[],ti:0,res:[],t0:Date.now()};
   var root=doc.createElement('div');root.className='tg';host.innerHTML='';host.appendChild(root);
   var STG=['見る','なぞる','見ないで書く','意味','英語を書く','単語小テスト'];
-  var STGH=[rb('見','み')+'る','なぞる',rb('見','み')+'ないで'+rb('書','か')+'く',rb('意味','いみ'),rb('英語','えいご')+'を'+rb('書','か')+'く',rb('単語小','たんごしょう')+'テスト'],REDOH=rb('単語小','たんごしょう')+'テストのやり'+rb('直','なお')+'し';
+  var REDOH=rb('単語小','たんごしょう')+'テストのやり'+rb('直','なお')+'し';
   /* 2026-11-26 おかしい所を知らせる（student.html の window.kwtReport を呼ぶ。無い所＝試す画面では出さない） */
   function curItem(){try{if(st.stage===5){var q=st.test[st.ti];return q&&q.it;}if(st.stage===2){return R.items[st.bq&&st.bq[0]];}if(st.stage===3||st.stage===4){return R.items[st.queue[0]];}return R.items[st.i];}catch(e){return null;}}
   function rpRow(){var w=doc.defaultView;return (w&&w.kwtReport)?'<div class="rp-row"><button type="button" class="rp-btn" data-rp="1"><i class="ti ti-alert-triangle"></i><span>おかしい'+rb('所','ところ')+'を'+rb('知','し')+'らせる</span></button></div>':'';}
   root.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-rp]');if(!b)return;var w=doc.defaultView,it=curItem();if(!w||!w.kwtReport)return;
     w.kwtReport({screen:'単語タブ（中学英語スタートダッシュ）',where:'中学英語スタートダッシュ　単語　No.'+o.no+'　'+(STG[st.stage]||'')+(mode==='redo'?'（単語小テストのやり直し）':''),q:it?(it.en+'／'+it.ja):'',ids:{round:o.no,stage:st.stage,en:it&&it.en}});});
   function bar(){return bar0()+rpRow();}
-  function bar0(){return '<div class="tg-st">'+STG.map(function(t,k){if(mode==='redo'&&k<5)return '';return '<span class="'+(k<st.stage?'d':k===st.stage?'c':'')+'">'+(mode==='redo'?REDOH:(k+1)+' '+STGH[k])+'</span>';}).join('')+'</div>';}
+  /* 進み具合＝全部の画面と同じ「名前つきの帯」（kyotsu/shinchoku.js の window.ktSb）。済んだ段は灰色・今の段は黒・段の中の進みはわくの内側の棒（2026-11-30 川上さん） */
+  var STGB=[rb('見','み')+'る','なぞる',rb('見','み')+'ないで<wbr>'+rb('書','か')+'く',rb('意味','いみ'),rb('英語','えいご')+'を<wbr>'+rb('書','か')+'く',rb('単語','たんご')+'<wbr>'+rb('小','しょう')+'テスト'];
+  function stPos(){var n=R.items.length||1,a=0,b=n;try{
+    if(st.stage===2){a=st.bq?Math.max(0,n-st.bq.length):0;}
+    else if(st.stage===3||st.stage===4){b=st.total||n;a=Math.max(0,b-(st.queue?st.queue.length:b));}
+    else if(st.stage===5){b=(st.test&&st.test.length)||n;a=st.ti||0;}
+    else a=st.i||0;}catch(e){}
+    if(a>b-1)a=b-1;if(a<0)a=0;return [a,b];}
+  function bar0(){var w=doc.defaultView;if(!w||!w.ktSb)return '';var p=stPos(),c=' <b>'+(p[0]+1)+'/'+p[1]+'</b>',nodes;
+    if(mode==='redo')nodes=[{cls:'now',t:REDOH+c,v:p[0]/p[1]}];
+    else nodes=STGB.map(function(t,k){return k<st.stage?{cls:'done',t:t}:(k===st.stage?{cls:'now',t:t+c,v:p[0]/p[1]}:{cls:'',t:t});});
+    return '<div class="tg-d1">'+w.ktSb.html(nodes,{})+'</div>';}
   /* 2026-11-26 修正メモ箱「途中でやめたら続きから再開できない」：画面が変わるたびに今の場所を端末に残し、開き直したら「続きから／はじめから」を選べる（o.skey があるときだけ・14日まで・結果まで行ったら消す） */
   function sv(){if(!o.skey)return;try{st.el=Date.now()-st.t0;localStorage.setItem(o.skey,JSON.stringify({v:2,at:Date.now(),mode:mode,no:o.no,n:R.items.length,st:st}));}catch(e){}}
   function svClear(){if(!o.skey)return;try{localStorage.removeItem(o.skey);}catch(e){}}
