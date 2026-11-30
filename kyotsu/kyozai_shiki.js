@@ -59,3 +59,12 @@ var _EKMT_=[{"id":"mt-eiken3-bunpo-1","mid":"mat-eiken3-bunpo","title":"まと�
 function _ekMtVN_(t){return String(t==null?'':t).replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/⟦[^⟧]*⟧/g,'').replace(/<[^>]+>/g,'').replace(/\s+/g,'');}
 function _ekMtVer_(items){var s='';(items||[]).forEach(function(it){var L=(it&&it.ren&&Array.isArray(it.steps))?[it].concat(it.steps):[it];L.forEach(function(x){if(!x)return;s+='|'+_ekMtVN_(x.q)+'~'+_ekMtVN_(x.s)+'~'+(Array.isArray(x.c)?x.c.map(_ekMtVN_).join('^'):'')+'~'+(x.a==null?'':JSON.stringify(x.a));});});
   var h=2166136261>>>0;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return ('0000'+h.toString(36)).slice(-5);}
+/* --- 問題データの読み方（2026-11-30 段5 の 5-5・質問AR ア）。チェック／仕上げプリント（_pq〜）と練習／書き込みプリント（_pp〜）が同じ決め方で読む。見た目は紙ごとに別＝ここは「どの字を選択肢・答えとして読むか」だけ。
+       q＝qdata、pl＝素材の payload、w＝問題の行（無ければ null）
+       ktLisChs_＝聞き取り（意味を選ぶ）の選択肢。先頭が正解／ktDfChs_・ktDfIsWord_＝会話の空所の選択肢と「全部1語か」（1語なら紙では書かせる）
+       ktRdChs_・ktRdChoTxt_＝読解の選択肢。英検と同じ形の質問（kind が rq）は英語だけを出す --- */
+function ktLisChs_(q,w){q=q||{};return (q.choices_ja&&q.choices_ja.length)?q.choices_ja:((w&&w.choices_ja&&w.choices_ja.length)?w.choices_ja:null);}
+function ktDfChs_(pl){return ((pl&&pl.choices)||[]).map(function(c){return (c&&typeof c==='object')?String(c.en||''):String(c||'');});}
+function ktDfIsWord_(pl){var chs=ktDfChs_(pl);if(chs.length<2)return false;for(var i=0;i<chs.length;i++){if(/\s/.test(chs[i].trim()))return false;}return true;}
+function ktRdChs_(q,w){var a=(q&&q.choices&&q.choices.length)?q.choices:((w&&w.choices)||[]);return a.map(function(c){return (c&&typeof c==='object')?{en:String(c.en||''),ja:String(c.ja||'')}:{en:'',ja:String(c==null?'':c)};});}
+function ktRdChoTxt_(rq,c){return rq?String(c.en||''):String(c.en||c.ja||'');}
