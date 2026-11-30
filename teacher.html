@@ -378,7 +378,7 @@
     .p-filler{display:block;position:relative;page-break-before:always;min-height:258mm;}
     .p-filler::after{content:"";position:absolute;right:0;bottom:0;width:30mm;height:1.4mm;background:#b4bac4;}
   }
-  /* ===== 仕上げプリント（両面2枚＝1枚目 問題／2枚目 答え）2026-08-30 段3 =====
+  /* ===== 仕上げプリント（問題の紙・答えの紙とも最大で両面2枚＝2026-09-02。前は両面2枚）2026-08-30 段3 =====
      紙面はモック 20260829_モック_仕上げプリント_v4/_v5（川上さん承認）の実測値。
      クラスは .fs- 接頭辞で既存の印刷（.up-/.print-/.rp-）と分ける。
      #printArea は画面で display:none なので、高さを測るときは同じ .fs-sheet を画面外に置いて測る＝
@@ -2531,7 +2531,7 @@ table.pt-tb{border-collapse:collapse;width:100%;table-layout:fixed;font-size:12p
           <div class="tm-qh" style="margin-top:10px;">いつのまちがいを出すか</div>
           <div class="stycards sm" id="rpMinDaysCards"></div>
           <div class="tm-note" style="background:#fff7e6;border-color:#f0d08a;color:#8a5a00;">📅 <b>テスト直前に進めた範囲を出すときは「ぜんぶ」にしてください。</b>ふだんは「3日以上前」のままでかまいません。</div>
-          <div class="tm-note"><span id="rpMinDaysNote"></span>から、ミス問8割＋克服した語2割で選びます（<b>ミス問が足りないぶんは克服した語で埋めます</b>）。1人あたり最大100問。<br>紙は<b>両面2枚（1枚目＝問題／2枚目＝答え）</b>。<b>選択肢は紙に出しません。</b><br>🖨 <b>両面（長辺とじ）で印刷してください。</b></div>
+          <div class="tm-note"><span id="rpMinDaysNote"></span>から、ミス問8割＋克服した語2割で選びます（<b>ミス問が足りないぶんは克服した語で埋めます</b>）。1人あたり最大100問。<br>紙は<b>両面で最大4枚（前が問題・うしろが答え。最大2枚ずつ）</b>。<b>選択肢は紙に出しません。</b><br>🖨 <b>両面（長辺とじ）で印刷してください。</b></div>
         </div>
 
         <div class="rp-mute" style="margin-top:8px;">3で変えた範囲は、どちらの紙にも同じように効きます。紙に出るのは、その生徒に割り当てている教材（進行中・完走）の問題だけです。</div>
@@ -2934,7 +2934,7 @@ table.pt-tb{border-collapse:collapse;width:100%;table-layout:fixed;font-size:12p
     <h3 style="margin-bottom:6px;">仕上げプリントができました</h3>
     <div class="mhint" id="fsGoInfo"></div>
     <div class="tm-note" style="background:#f0f7ff;border-color:#bcd7f7;color:#1f56b0;">
-      🖨 <b>両面（長辺とじ）で印刷してください。</b>1枚目の表裏＝問題、2枚目の表裏＝答えです。<br>
+      🖨 <b>両面（長辺とじ）で印刷してください。</b>前が問題の紙、うしろが答えの紙です（問題・答えとも最大で両面2枚。入るだけで決まる）。<br>
       ⬇ <b>PDF</b>を押すと印刷の画面が開きます。送り先（プリンター）を「PDFに保存」にして保存してください。<br>
       この画面は<b>「閉じる」を押すまで消えません。</b>印刷してから続けてPDFも保存できます。
     </div>
@@ -5511,7 +5511,7 @@ var _fsGoInfo=null;
 function fsShowGo_(built,ss){
   _fsGoInfo={n:built.length, codes:built.map(function(b){return b.ctx.code;}), names:built.map(function(b){return b.ctx.name;})};
   var el=$('fsGoInfo');
-  if(el) el.innerHTML='<b>'+built.length+'名</b>ぶん・1人あたり両面2枚。セット番号は発行ずみです（'
+  if(el) el.innerHTML='<b>'+built.length+'名</b>ぶん・1人あたり両面で最大4枚（問題と答えが最大2枚ずつ）。セット番号は発行ずみです（'
     +esc(_fsGoInfo.codes.slice(0,3).join('・'))+(built.length>3?('　ほか'+(built.length-3)+'名'):'')+'）。<br>'
     +'印刷でもPDFでも<b>同じ番号の紙</b>が出ます。両方出しても番号は増えません。'
     +fsFilledNote_(ss)   /* 範囲の語で埋めた生徒の注意書き 2026-09-02⑬ */
@@ -5836,7 +5836,7 @@ function _ekMtMiss_(e){var x=e.ekmt||{};if(x.miss_no&&x.miss_no.length>=0&&Array
     var wr=(Number(e.total_count)||it.length)-(Number(e.correct_count)||0)-out.length;if(unk&&wr>0)out.push('並べかえ'+wr+'問（番号の記録なし）');return out;});}
 /* ===== スタート診断（2026-11-24・決まり ぐるぐる英語_作り方の決まり.md の E4・E13〜E15。見本＝KWT 直下 20261124_モック_スタート診断.html の③）=====
    区切りごとに点と、パート番号の札（青＝学習する・緑の ✓＝診断で合格・黄色の枠＝先生が調整）。札を押すと確かめてから入れる・外す（ekmt_dg_set）。
-   正誤は提出のときの miss_no（まちがえた問題の番号）と eiken_mt の json の sp（出どころのパート）から数える。自動の判定は生徒アプリ（ekmt_app.js の __dgAuto）と同じ式 */
+   正誤は提出のときの miss_no（まちがえた問題の番号）と eiken_mt の json の sp（出どころのパート）から数える。自動の判定は生徒アプリ（kyotsu/toku_app.js の __dgAuto）と同じ式 */
 var _ekDgSid_='';
 function _ekDgCalc_(D,miss){var G=D.T.diag,ms={},cnt={},got={};(miss||[]).forEach(function(n){ms[Number(n)]=1;});
   (D.items||[]).forEach(function(it,j){var n=Number(it.sp);cnt[n]=(cnt[n]||0)+1;if(!ms[Number(it.no||j+1)])got[n]=(got[n]||0)+1;});
@@ -7108,13 +7108,13 @@ function _wsLoadLibs_(){
    先生のプレビュー（preview:true＝記録しない・全部の回を開ける）で出す。2026-11-03 ぐるぐる：上の帯の［確かめる］（確かめる画面）は外した＝ワークシートと同じ形（生徒と同じ解く画面＋下の黒いバー ◀ ▶・答え・解説を出す）だけ。
    2026-11-03 ぐるぐる：［生徒の画面で見る］［QR］＝ワークシートと同じ #pv= の道（テスト用アカウントに割り当てておき、その子でログインして実機の画面を見る）。生徒アプリのタブ・ホームには出していない。
    問題はここでは直さない（作る道具で直してシートに入れ直す）。
-   部品は初めて開いたときだけ読む：KaTeX → ws/math_fig.js →（ワークシートの部品）→ guru/gg_fig.js → guru/gg_load.js → guru/gg_app.js → guru/gg_shell.js。
+   部品は初めて開いたときだけ読む：KaTeX → ws/math_fig.js →（ワークシートの部品）→ guru/gg_fig.js → guru/gg_load.js → kyotsu/toku_app.js → guru/gg_shell.js。
    ノートの書き方の絵は guru/img/gg/*.svg（画面に出たときに読む）。部品を直したら GG_LIB_V を上げる
    2026-11-02 段3 速くした：開いたときは［中身］の最初の material_preview の返事（ぐるぐるは words を読まない＝parts の行と表紙の説明だけ）で一覧を出す（ggBuildData の lazy）。
    回・［確かめる］・章まとめを開いたときに、そのパートの行だけ gg_preview_part で読む（gg_shell.js の opt.loadParts → ggFillWords）。読んだパートはこの窓を閉じるまで覚えておく */
 var TANGO_V='20261130c';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
 var GG_LIB_V='20261130a',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
-var KYOTSU_V='20261130l';
+var KYOTSU_V='20261130m';
 function _ggLoadLibs_(){
   if(_ggLibP)return _ggLibP;
   var js=function(src){return new Promise(function(ok,ng){var sc=document.createElement('script');sc.src=src+'?v='+GG_LIB_V;sc.onload=function(){ok();};sc.onerror=function(){ng(new Error(src));};document.head.appendChild(sc);});};
@@ -9039,8 +9039,8 @@ function tmStepPrint_(body){
     +'<div class="tm-note" id="tmMatNoteList">えらばなければ<b>全教材</b>から集めます。<br>用語集で重要度を付けてある教材（FD中学地理・メキメキ中学歴史）は<b>★3→★2の順</b>に選びます。英語・国語・理科は今までどおり、新しくまちがえた順です。</div>'
     +'</div>'
     +'<div id="tmFinishOpts2">'
-    +'<div class="tm-note">選んだ教材のまちがいを<b>毎日学習・単元別・確認テストのぜんぶから</b>集めます（範囲は教材で決めるので種別では絞りません）。<br><span id="fsMinDaysNote">'+_fsMinDaysText_()+'</span>から、ミス問8割＋克服した語2割で選びます（<b>ミス問が足りないぶんは克服した語で埋めます</b>）。1人あたり最大100問。<br>紙は<b>両面2枚（1枚目＝問題／2枚目＝答え）</b>。問題数は紙に入るだけ（教科によって変わります）。<br><b>選択肢は紙に出しません</b>（思い出して書く練習にするため）。選択肢が無いと解けない「あてはまらないものを選べ」型は紙から外します。</div>'
-    +'<div class="tm-note" style="background:#f0f7ff;border-color:#bcd7f7;color:#1f56b0;">🖨 <b>両面（長辺とじ）で印刷してください。</b>1枚目の表裏＝問題、2枚目の表裏＝答えです。</div>'
+    +'<div class="tm-note">選んだ教材のまちがいを<b>毎日学習・単元別・確認テストのぜんぶから</b>集めます（範囲は教材で決めるので種別では絞りません）。<br><span id="fsMinDaysNote">'+_fsMinDaysText_()+'</span>から、ミス問8割＋克服した語2割で選びます（<b>ミス問が足りないぶんは克服した語で埋めます</b>）。1人あたり最大100問。<br>紙は<b>両面で最大4枚（前が問題・うしろが答え。最大2枚ずつ）</b>。問題数は紙に入るだけ（教科によって変わります）。<br><b>選択肢は紙に出しません</b>（思い出して書く練習にするため）。選択肢が無いと解けない「あてはまらないものを選べ」型は紙から外します。</div>'
+    +'<div class="tm-note" style="background:#f0f7ff;border-color:#bcd7f7;color:#1f56b0;">🖨 <b>両面（長辺とじ）で印刷してください。</b>前が問題の紙、うしろが答えの紙です（問題・答えとも最大で両面2枚。入るだけで決まる）。</div>'
     +'</div>';
   _tmToggleStyle_();
   var si=$('printMatSearch');if(si)si.oninput=function(){renderPrintMaterials();};
@@ -13001,7 +13001,7 @@ function _ppMakeMulti_(how,opt){   /* opt＝テストを単体で印刷（2026-1
   })['catch'](function(e){if(!_ppStop)$('ppErr').textContent='紙を組めませんでした：'+String(e&&e.message||e);fin('');});
 }
 /* ===== 英検のまとめテストの紙（2026-11-13・川上さん 17:30 質問B「ア」＝問題用紙と解答用紙を刷る。紙の答え合わせ（QR）はぐるぐると共通で次に作る）=====
-   問題＝eiken_mt/<id>.json（生徒アプリと同じ）。紙の形＝eiken_mt/ekmt_paper.js の ekMtPaper.ctEn（2026-11-15 にぐるぐるの紙から写して分けた）。練習プリントの窓で英検の教材を選ぶと、範囲の上に出る */
+   問題＝eiken_mt/<id>.json（生徒アプリと同じ）。紙の形＝guru/gg_paper_en.js の ggPaper.ctEn（2026-11-29 順6 から。ekMtPaper はその読みかえ＝下の _ekprLibs_）。練習プリントの窓で英検の教材を選ぶと、範囲の上に出る */
 
 /* 英検のまとめテストの解答用紙の番号（2026-11-13）＝「GQ5-12345」：kwtGAS.gs の eikenMtCodeOf_ と同じ式（架け橋0・5級5・4級4・3級3）。解答用紙の QR＝このテストを開く／問題用紙の QR＝リスニングの音だけ（&listen=1） */
 function _ekMtCode_(rid){var s=String(rid||''),m=/^mt-(kakehashi|sd-eng|eiken([345]))-/.exec(s);if(!m)return '';var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=(h+(h<<1)+(h<<4)+(h<<7)+(h<<8)+(h<<24))>>>0;}var t=String(Math.floor(h/9)%100000);while(t.length<5)t='0'+t;return 'GQ'+(m[1]==='kakehashi'?'0':m[1]==='sd-eng'?'6':m[2])+'-'+t;}
@@ -13069,7 +13069,7 @@ function _ekMtStus_(ts){var hm=_holdersMap(),by={};ts.forEach(function(t){(hm[St
 function _ekMtStuHtml_(ts){var S=_ekMtStus_(ts);if(!S.length)return '';return '<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">名前入りの解答用紙（生徒ごとの QR）</summary><div style="margin:6px 0"><button type="button" class="btn-ghost pp-ptb" onclick="ekMtStuAll_(true)">全員</button><button type="button" class="btn-ghost pp-ptb" onclick="ekMtStuAll_(false)">外す</button></div><div id="ppEkMtStus" style="display:flex;flex-wrap:wrap;gap:4px 14px">'+S.map(function(s){return '<label><input type="checkbox" class="pp-ekms" value="'+esc(String(s.student_id))+'" data-nm="'+esc(s.name||s.nickname||'')+'"><span>'+esc(s.name||s.nickname||'(無名)')+'</span></label>';}).join('')+'</div><div style="margin-top:6px;display:flex;gap:8px"><button type="button" class="btn-primary" style="width:auto" onclick="ekMtPrint_(\'print\',true)">🖨 名前入りを印刷</button><button type="button" class="btn-primary btn-outlineK" style="width:auto" onclick="ekMtPrint_(\'pdf\',true)">⬇ PDF</button></div></details>';}
 function ekMtStuAll_(v){[].slice.call(document.querySelectorAll('.pp-ekms')).forEach(function(c){c.checked=!!v;});}
 /* ===== 英検・架け橋のまとめテストの紙（2026-11-15 ぐるぐるから分けた・川上さん「英検・架け橋とぐるぐるはもう分けてください」）=====
-   部品＝eiken_mt/ekmt_paper.js の ekMtPaper（ぐるぐるの guru/gg_paper*.js は読まない）。紙の CSS は .ekp の中だけ（ぐるぐるの .ggp と別）。部品を直したら EKMT_V を上げる（index.html・student.html と同じ値） */
+   部品＝guru/gg_paper.js・gg_paper_en.js（ggPaper）を ekMtPaper の形に読みかえて使う（下の 2026-11-29 の注）。紙の CSS は .ekp の中だけ。部品を直したら GG_LIB_V を上げる。問題の json を直したら EKMT_V を上げる（index.html・student.html と同じ値） */
 var EKMT_V='20261128a',_ekprLibP=null;
 function _ekprLibs_(){
   if(_ekprLibP)return _ekprLibP;
