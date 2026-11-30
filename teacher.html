@@ -3506,7 +3506,7 @@ var _PQ_CIRC_='①②③④⑤⑥⑦⑧';
    ピリオドの無い英文を見慣れさせない（student.html の _sfWhole_ と同じ判定） */
 function _pqFillWholeP_(it){
   var pk=_pqPack_(it); if(!pk||!pk.pl||!pk.pl.en) return '';
-  var tk=String(pk.pl.en).match(/P\.E\.|[ap]\.m\.|[0-9]+(?:[:.,][0-9]+)*(?:st|nd|rd|th)?|[A-Za-z]+(?:[-'][A-Za-z]+)*|[.,?!]/g)||[]; if(!tk.length) return '';
+  var tk=_sentTok_(pk.pl.en); if(!tk.length) return '';   /* 2026-11-30 語の分け方は kyozai_shiki.js の _sentTok_（同じ正規表現を2か所に書かない） */
   var isP=function(t){return /^[.,?!]$/.test(t);}, last=tk[tk.length-1]; if(!isP(last)) return '';
   var ws=[]; for(var i=0;i<tk.length;i++){ if(!isP(tk[i])) ws.push(i); }
   var bi=(pk.qd.blank|0), bn=Math.max(1,(pk.qd.blank_n|0)||1);
@@ -3910,9 +3910,7 @@ function _pqDedupExtra_(it){
    ★アプリには出さない。アプリは4択で、別解は選択肢に入っていない＝出すと混乱するだけ。
    alt が無ければ空文字＝いままでどおりの答えになる（古いデータでも壊れない）。 */
 function _pqAltOf_(it){
-  var qd=_pqData_(it); var a=qd&&qd.alt; if(!a) return '';
-  var list=(typeof a==='string')?String(a).split('|'):(a.slice?a.slice():[]);
-  list=list.map(function(x){return String(x==null?'':x).trim();}).filter(function(x){return !!x;});
+  var list=ktAltList_(_pqData_(it));   /* 2026-11-30 読み方は kyozai_shiki.js の1つ */
   if(!list.length) return '';
   return '（'+list.join('・')+' も可）';
 }
@@ -4559,6 +4557,8 @@ function ktDfChs_(pl){return ((pl&&pl.choices)||[]).map(function(c){return (c&&t
 function ktDfIsWord_(pl){var chs=ktDfChs_(pl);if(chs.length<2)return false;for(var i=0;i<chs.length;i++){if(/\s/.test(chs[i].trim()))return false;}return true;}
 function ktRdChs_(q,w){var a=(q&&q.choices&&q.choices.length)?q.choices:((w&&w.choices)||[]);return a.map(function(c){return (c&&typeof c==='object')?{en:String(c.en||''),ja:String(c.ja||'')}:{en:'',ja:String(c==null?'':c)};});}
 function ktRdChoTxt_(rq,c){return rq?String(c.en||''):String(c.en||c.ja||'');}
+/* ktAltList_＝別解（qdata.alt）。字なら | で分け、前後の空白を取る。紙ごとの言い方（も可・も正解）は紙の側 */
+function ktAltList_(q){var a=q&&q.alt;if(!a)return [];var l=(typeof a==='string')?String(a).split('|'):(a.slice?a.slice():[]);return l.map(function(x){return String(x==null?'':x).trim();}).filter(function(x){return !!x;});}
 /*KT-KS:ここまで*/
 
 /* 【2026-11-12 01:20 川上さん】No. は A-1 と A-2 で同じ番号（No.1 A-1・No.1 A-2・No.2 A-1…）。説明のパートも1つの No.。
@@ -12275,7 +12275,7 @@ function _ppBuild1_(M,w,dir){_ppAnsNow=String((w&&w.english)||'');
   try{ q=w.qdata?JSON.parse(w.qdata):{}; }catch(e){ q={}; } if(!q||typeof q!=='object') q={};
   var as=null; if(q.asset&&M.assets[q.asset]) as=M.assets[q.asset];
   var pl=as?as.p:null;
-  var alt=q.alt?'（'+esc(q.alt)+' も正解）':'';
+  var altL=ktAltList_(q),alt=altL.length?'（'+esc(altL.join('・'))+' も正解）':'';   /* 2026-11-30 読み方は kyozai_shiki.js の1つ（| で分けた別解は ・ でつなぐ） */
   var eng=(M.subject==='english');
   if(M.wr&&qt!=='w_write') return {skip:true};
   if(qt===''){
