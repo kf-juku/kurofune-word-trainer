@@ -4000,7 +4000,7 @@ function unifiedStudentHtml_(st, opts){
       var lbl=(md?('<span class="up-gdate">'+esc(md)+'</span>'):'')+'<span class="up-gmat">'+esc(mtLabelMt(it)||'(教材)')+'</span>';
       h+='<div class="up-ghead">'+lbl+'</div>';
     }
-    var tag=it.part_title?('<span class="up-tag">'+esc(_pnoT_(it.material_id,it.part_order,it.part_title))+'</span>'):'';   /* No 2026-10-10（part_order は teacher_mistakes が返す） */
+    var tag=it.part_title?('<span class="up-tag">'+esc(_pnoT_(it.material_id,it.part_order,it.part_title,it.part_no))+'</span>'):'';   /* No 2026-10-10（part_order は teacher_mistakes が返す。リアルタイムは rt_print の part_no＝2026-11-30） */
     if(kind==='table'){
       /* 【2026-09-13k・川上さん確定】表は**空いているところを全部書かせる**。
          きっかけ＝本番の be動詞の表は「答えの列が丸ごと穴」（7行ぜんぶが穴）で、
@@ -4488,18 +4488,78 @@ function fsProbe_(roomy){
    tag＝「問題」か「解答と解説」。score＝true のページだけ得点らんを出す。 */
 /* 【2026-10-10 川上さん確定】No＝カリキュラム表と共通のパート番号（parts.part_order・級ごとの通し番号）。カリキュラム表がある教材だけ出す。
    ★今後、カリキュラム表がなくてもチェックプリントなどを作ったら No を付けることがある＝この一覧に1行足すだけ（index.html の _NO_MATS_ と同じにする） */
+/*KT-KS:ここから（正＝kyotsu/kyozai_shiki.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
+/* ===== kyotsu/kyozai_shiki.js：教材の名前・No.・並べかえの札・紙の版の印・まとめテストの一覧（データと式）=====
+   2026-11-30 共通部品化 段5 の 5-2。index.html（＝student.html）と teacher.html に同じ名前で別々に書いてあったものを1つにした。
+   ★直すのはこのファイルだけ。直したら KWT 直下で python3 ジョブス用/道具/共通部品化/gyo_kumikomu.py kumikomu（印 KT-KS の間に入る）→ APP_VERSION と kwt-ver を上げる。
+   ここに置くのは「画面を描かない式と表」だけ（DOM にさわらない・ほかの関数を呼ばない）。kwtGAS.gs に同じ数え方があるもの＝pnoOfPart_（No.）・eikenMtCodeOf_ と EIKEN_MT_（まとめテスト）・enrichTitles_（教材名）＝GAS は別に直す。 */
+/* --- HTML に出す字のにげ（null・undefined は空の字） --- */
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+/* --- 教材名（本＝シリーズ・章）。サーバー（enrichTitles_）が付けた整形の項目を先に使い、無ければ題名から決める。画面は題名をじかに出さず、必ず mt〜 を通す（2026-07-23）。
+       mtLabel は同じ名前を2回続けない（2026-11-26）。_mSeries：FD 中学地理の数字は学年／英検N級は「単元別」が付いていてもいなくても同じ本（2026-11-23）／中N数学・中N英語のぐるぐるは「中N数学 ぐるぐる」の本 --- */
+function _mSeries(t){t=String(t||'');
+  if(/中学理科【生命・地球】/.test(t)||(/理科/.test(t)&&/【生命・地球】/.test(t)))return {k:'sci',label:'メキメキ合格ノート 中学理科【生命・地球】'};
+  if(/中学歴史/.test(t))return {k:'hist',label:'メキメキ合格ノート 中学歴史'};
+  if(/語彙力アップ/.test(t))return {k:'goi',label:'語彙力アップ'};
+  var _nh=t.match(/教科書英単語 New Horizon 中([123])/);if(_nh){var _g=_nh[1],_j=/（日→英）|\(日→英\)/.test(t);return {k:'nh'+_g+'eng_'+(_j?'j2e':'e2j'),label:'教科書英単語 New Horizon 中'+_g+'（'+(_j?'日→英':'英→日')+'）'};} /* 英→日/日→英でシリーズを分ける 2026-07-29 */
+  var _fd=t.match(/^FD 中学地理 中([123])/);if(_fd){return {k:'fd_chiri_j'+_fd[1],label:'FD 中学地理 中'+_fd[1]};} /* FD 中学地理：数字は学年。中1の教材が何冊でも同じシリーズ 2026-08-14 */
+  var _ek=t.match(/^英検([0-9])級 (?:単元別 )?(?=[\u2460-\u2473])/);if(_ek)return {k:'eiken'+_ek[1]+'_unit',label:'英検'+_ek[1]+'級'}; /* 2026-11-23 18時 川上さん「もう単元別じゃないから名前変えて」＝教材名は「英検5級 ①文法編」（単元別を外した）。前の名前「英検5級 単元別 ①文法編」も同じ本にまとめる（シートを直す前と後のどちらでも動く） */ /* 4級も同じ形 2026-10-02。5級のキーは eiken5_unit のまま */ /* ①文法編・②会話編を1つの本にまとめる 2026-09-19 */
+  var _ws=t.match(/^(中[123]数学)[ 　]+(\S+)[ 　]+(.+)$/);if(_ws)return {k:'ws_'+_ws[1]+'_'+_ws[2],label:_ws[1]+' '+_ws[2]}; var _ge=t.match(/^(中[123]英語)[ 　]+(ぐるぐる)[ 　]+(.+)$/);if(_ge)return {k:'ws_'+_ge[1]+'_'+_ge[2],label:_ge[1]+' '+_ge[2]}; /* 2026-11-03 ぐるぐる英語も数学と同じく「中1英語 ぐるぐる」で1冊（教材ごとの本の見出し）。サーバーの _seriesOf_ と student.html の _mSeries はまだ数学だけ */ /* 単元ワークシート（数学）：本「中2数学 1次関数」・章「②直線の式を求める」。サーバー _seriesOf_ と同じ 2026-10-17 */
+  return null;
+}
+function _chapShort(t){t=String(t||'');var m=t.match(/[0-9０-９]+\s*章/);if(m){var i=t.indexOf(m[0]);if(i>=0)return t.slice(i).replace(/^\s+/,'');}var s=_mSeries(t);if(s&&/^fd_chiri_j/.test(s.k)){var _fp=t.match(/^FD 中学地理 中[123]\s*/);return (_fp?t.slice(_fp[0].length):t)||t;}if(s&&s.k==='goi')return t.replace(/^\s*語彙力アップ\s*/,'')||t;if(s&&/^eiken[0-9]_unit$/.test(s.k))return t.replace(/^\s*英検[0-9]級 (?:単元別 )?/,'')||t;if(s&&/^ws_/.test(s.k))return t.slice(s.label.length).replace(/^[ 　]+/,'')||t;if(s&&/^nh/.test(s.k)){var _mp=t.match(/^教科書英単語 New Horizon 中[123]\s*/);return (_mp?t.slice(_mp[0].length):t)||t;}return t;}
+function _bookPrefix(t){t=String(t||'');var m=t.match(/[0-9０-９]+\s*章/);if(m){var i=t.indexOf(m[0]);if(i>0)return t.slice(0,i).replace(/\s+$/,'');}return '';}
+function _chapNum(t){t=String(t||'');var m=t.match(/([0-9０-９]+)\s*章/);if(!m)return 99999;var n=m[1].replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);});return parseInt(n,10);}
+function mtShort(m){return !m?'':(m.short||_chapShort(m.title||'')||m.title||'');}
+function mtBook(m){return !m?'':(m.book||_bookPrefix(m.title||'')||m.title||'');}
+function mtSeriesKey(m){if(!m)return '';if(m.series_key!=null&&m.series_key!=='')return m.series_key;var s=_mSeries(m.title||'');return s?s.k:'';}
+function mtSeriesLabel(m){if(!m)return '';if(m.series_label)return m.series_label;var s=_mSeries(m.title||'');return s?s.label:mtBook(m);}
+function mtChapNo(m){return !m?99999:(m.chap_no!=null?m.chap_no:_chapNum(m.title||''));}
+function mtLabel(m){if(!m)return '';if(!mtSeriesKey(m))return mtBook(m);var L=mtSeriesLabel(m),S=mtShort(m);return (L===S||!S)?L:(!L?S:L+' '+S);}
+function mtShortMt(o){return !o?'':(o.material_short||_chapShort(o.material_title||'')||o.material_title||'');}
+function mtBookMt(o){return !o?'':(o.material_book||_bookPrefix(o.material_title||'')||o.material_title||'');}
+function mtSeriesKeyMt(o){if(!o)return '';if(o.series_key!=null&&o.series_key!=='')return o.series_key;var s=_mSeries(o.material_title||'');return s?s.k:'';}
+function mtSeriesLabelMt(o){if(!o)return '';if(o.series_label)return o.series_label;var s=_mSeries(o.material_title||'');return s?s.label:mtBookMt(o);}
+function mtLabelMt(o){if(!o)return '';return mtSeriesKeyMt(o)?(mtSeriesLabelMt(o)+' '+mtShortMt(o)):mtBookMt(o);}
+/* --- No.（カリキュラム表と同じパートの番号・2026-10-10）。出すのは _NO_MATS_ の教材だけ（チェックプリントなどを作って No. を付ける教材は、ここに1行足す）。
+       A-1 と A-2 は同じ番号（2026-11-12）＝_pnoReg_ が教材ごとに part_order→No. の表を作り、_pnoOf_ が引く。表が無いときは part_order。級ごとの通し番号（2026-11-13）＝_PNO_BASE_ は編の始まりの手前の数 --- */
 var _NO_MATS_={'mat-eiken5-unit-01':1,'mat-eiken5-scene':1,'mat-eiken5-kakehashi':1,'mat-eiken4-bunpo':1,'mat-eiken4-kaiwa':1,'mat-eiken4-dokkai':1,'mat-eiken3-bunpo':1,'mat-eiken3-writing':1,'mat-eiken3-kaiwa':1,'mat-eiken3-dokkai':1,'mat-sd-eng':1};
-/* 【2026-11-12 01:20 川上さん】No. は A-1 と A-2 で同じ番号（No.1 A-1・No.1 A-2・No.2 A-1…）。説明のパートも1つの No.。
-   データの part_order は A-1 の直後に A-2 の整数の通し番号のまま。画面で数え直す＝_pnoReg_ で教材ごとに part_order→No. の表を作り、_pnoOf_ がそれを引く。
-   表が無い（パートの一覧がまだ届いていない・A-2 の無い教材）ときは今までどおり part_order。kwtGAS.gs の pnoOfPart_ も同じ数え方（片方だけ直さない） */
 var _PNO_MAP_={};
-/* 【2026-11-13】No. は級ごとの通し番号（2026-10-10 の決まり）。数え直しは教材ごとに 0 からだったので、編の始まりの番号の手前を足す（カリキュラム表と同じ番号になる） */
 var _PNO_BASE_={'mat-eiken5-scene':54,'mat-eiken4-kaiwa':51,'mat-eiken4-dokkai':74,'mat-eiken3-writing':36,'mat-eiken3-kaiwa':56,'mat-eiken3-dokkai':81};
 function _pnoReg_(mid,parts){mid=String(mid||'');if(!_NO_MATS_[mid]||!parts||!parts.length)return;
   var ps=parts.map(function(p){return {id:String(p.part_id||p.id||''),o:Number(p.part_order)||0};}).filter(function(x){return x.o>0&&x.id;}).sort(function(a,b){return a.o-b.o;});
   if(!ps.some(function(x){return /-a2$/.test(x.id);})){delete _PNO_MAP_[mid];return;}
   var m={},byId={},n=_PNO_BASE_[mid]||0;ps.forEach(function(x){var b=/-a2$/.test(x.id)?x.id.slice(0,-3):'';m[x.o]=(b&&byId[b]!=null)?byId[b]:(++n);byId[x.id]=m[x.o];});_PNO_MAP_[mid]=m;}
 function _pnoOf_(mid,ord){ if(!_NO_MATS_[String(mid||'')])return ''; var n=parseInt(ord,10),mp=_PNO_MAP_[String(mid||'')]; if(mp&&mp[Number(ord)]!=null)n=mp[Number(ord)]; return (n>0)?('No.'+n):''; }
+/* --- 1周目の並べ方（アプリと紙で同じ）・並べかえの札（2026-11-12）。種＝問題の id。札＝qdata.tokens、無ければ素材の tokens、無ければ素材の en を語に分けたもの。使わない札＝qdata.extra。
+       枠の外の動かない語＝qdata.pre・qdata.post。_sentTok_：T-shirt・P.E.・don't は1語（文のビルドと検査.py と同じ正規表現） --- */
+function _ppHash_(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function _ppShuf_(arr,seed){var a=arr.slice(),h=_ppHash_(seed);for(var i=a.length-1;i>0;i--){h=Math.imul(h^(h>>>15),2246822507)>>>0;var j=h%(i+1);var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function _sentTok_(t){return String(t==null?'':t).match(/P\.E\.|[ap]\.m\.|[0-9]+(?:[:.,][0-9]+)*(?:st|nd|rd|th)?|[A-Za-z]+(?:[-'][A-Za-z]+)*|[.,?!]/g)||[];}
+function _sentJoin_(a){return (a||[]).join(' ').replace(/\s+([.,?!])/g,'$1');}
+function _roSpec_(q,pl){q=q||{};pl=pl||{};
+  var toks=(q.tokens&&q.tokens.length)?q.tokens.slice():((pl.tokens&&pl.tokens.length)?pl.tokens.slice():_sentTok_(pl.en));
+  var extra=(q.extra&&q.extra.length)?q.extra.slice():[];
+  var pre=String(q.pre||'').trim(),post=String(q.post||'').trim();
+  if(!pre&&!post&&q.tokens&&q.tokens.length&&pl.en){var ft=_sentTok_(pl.en),fq=_sentTok_(q.tokens.join(' ')),fn=fq.length;
+    if(ft.length>fn&&ft.slice(0,fn).join(' ').toLowerCase()===fq.join(' ').toLowerCase())post=_sentJoin_(ft.slice(fn));}
+  return {toks:toks,extra:extra,pre:pre,post:post};}
+function _roBank_(sp,id){var a=sp.toks.concat(sp.extra),t=sp.toks.join('\u0001');function same(b){var c=[],u=sp.extra.slice();b.forEach(function(x){var i=u.indexOf(x);if(i>=0&&sp.toks.indexOf(x)<0)u.splice(i,1);else c.push(x);});return c.join('\u0001')===t||b.join('\u0001')===a.join('\u0001');}var b=_ppShuf_(a,id);for(var k=1;k<=40&&sp.toks.length>1&&same(b);k++)b=_ppShuf_(a,String(id)+'#'+k);return b;}
+/* --- 英検タブのまとめテスト：一覧（after＝どのパートのあとに出すか・diag＝スタート診断テスト）と、紙の版の印（2026-11-24。json の items の問題文・小問の文・選択肢・正解から5字。放送の音の名前だけの直しでは変わらない） --- */
+var _EKMT_=[{"id":"mt-eiken3-bunpo-1","mid":"mat-eiken3-bunpo","title":"まとめテスト①（第1〜5回）","vers":["A1","A2"],"after":"part-eiken3-bunpo-rv-2-a2"},{"id":"mt-eiken3-bunpo-2","mid":"mat-eiken3-bunpo","title":"まとめテスト②（第6〜8回）","vers":["A1","A2"],"after":"part-eiken3-bunpo-rv-3-a2"},{"id":"mt-eiken3-dokkai-1","mid":"mat-eiken3-dokkai","title":"まとめテスト①（第19〜23回）","vers":["A1","A2"],"after":"part-eiken3-dokkai-23-12-a2"},{"id":"mt-eiken3-kaiwa-1","mid":"mat-eiken3-kaiwa","title":"まとめテスト①（第14〜18回）","vers":["A1","A2"],"after":"part-eiken3-kaiwa-rv-5-a2"},{"id":"mt-eiken3-writing-1","mid":"mat-eiken3-writing","title":"まとめテスト（第9〜13回）","vers":["A1","A2"],"after":"part-eiken3-writing-13-1"},{"id":"mt-eiken4-bunpo-1","mid":"mat-eiken4-bunpo","title":"まとめテスト①（第1〜5回）","vers":["A1","A2"],"after":"part-eiken4-bunpo-rv-2-a2"},{"id":"mt-eiken4-bunpo-2","mid":"mat-eiken4-bunpo","title":"まとめテスト②（第6〜8回）","vers":["A1","A2"],"after":"part-eiken4-bunpo-rv-3-a2"},{"id":"mt-eiken4-bunpo-3","mid":"mat-eiken4-bunpo","title":"まとめテスト③（第9〜11回）","vers":["A1","A2"],"after":"part-eiken4-bunpo-rv-4-a2"},{"id":"mt-eiken4-dokkai-1","mid":"mat-eiken4-dokkai","title":"まとめテスト①（第17〜21回）","vers":["A1","A2"],"after":"part-eiken4-dokkai-21-13-a2"},{"id":"mt-eiken4-kaiwa-1","mid":"mat-eiken4-kaiwa","title":"まとめテスト①（第12〜16回）","vers":["A1","A2"],"after":"part-eiken4-kaiwa-16-4-a2"},{"id":"mt-eiken5-bunpo-1","mid":"mat-eiken5-unit-01","title":"まとめテスト①（第1〜4回）","vers":["A1","A2"],"after":"part-eiken5-g2-rv-2-a2"},{"id":"mt-eiken5-bunpo-2","mid":"mat-eiken5-unit-01","title":"まとめテスト②（第5〜9回）","vers":["A1","A2"],"after":"part-eiken5-g2-rv-4-a2"},{"id":"mt-eiken5-kaiwa-1","mid":"mat-eiken5-scene","title":"まとめテスト①（第10〜14回）","vers":["A1","A2"],"after":"part-eiken5-g2-rv-7-a2"},{"id":"mt-kakehashi-1","mid":"mat-eiken5-kakehashi","title":"まとめテスト①（第0〜4回）","vers":["A1","A2"],"after":"part-eiken5-kh-rv-5-a2"},{"id":"mt-kakehashi-2","mid":"mat-eiken5-kakehashi","title":"まとめテスト②（第5〜8回）","vers":["A1","A2"],"after":"part-eiken5-kh-rv-8-a2"},{"id":"mt-kakehashi-3","mid":"mat-eiken5-kakehashi","title":"まとめテスト③（第9〜12回）","vers":["A1","A2"],"after":"part-eiken5-kh-rv-4-a2"},{"id":"mt-sd-eng-1","mid":"mat-sd-eng","title":"まとめテスト①（①〜⑧）","vers":["A1","A2"],"after":"part-sd-eng-08-a2"},{"id":"mt-sd-eng-2","mid":"mat-sd-eng","title":"まとめテスト②（⑨〜⑯）","vers":["A1","A2"],"after":"part-sd-eng-16-a2"},{"id":"mt-sd-eng-diag","mid":"mat-sd-eng","title":"スタート診断テスト","vers":["A1"],"after":"","diag":true}];
+function _ekMtVN_(t){return String(t==null?'':t).replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/⟦[^⟧]*⟧/g,'').replace(/<[^>]+>/g,'').replace(/\s+/g,'');}
+function _ekMtVer_(items){var s='';(items||[]).forEach(function(it){var L=(it&&it.ren&&Array.isArray(it.steps))?[it].concat(it.steps):[it];L.forEach(function(x){if(!x)return;s+='|'+_ekMtVN_(x.q)+'~'+_ekMtVN_(x.s)+'~'+(Array.isArray(x.c)?x.c.map(_ekMtVN_).join('^'):'')+'~'+(x.a==null?'':JSON.stringify(x.a));});});
+  var h=2166136261>>>0;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return ('0000'+h.toString(36)).slice(-5);}
+/*KT-KS:ここまで*/
+
+/* 【2026-11-12 01:20 川上さん】No. は A-1 と A-2 で同じ番号（No.1 A-1・No.1 A-2・No.2 A-1…）。説明のパートも1つの No.。
+   データの part_order は A-1 の直後に A-2 の整数の通し番号のまま。画面で数え直す＝_pnoReg_ で教材ごとに part_order→No. の表を作り、_pnoOf_ がそれを引く。
+   表が無い（パートの一覧がまだ届いていない・A-2 の無い教材）ときは今までどおり part_order。kwtGAS.gs の pnoOfPart_ も同じ数え方（片方だけ直さない） */
+
+/* 【2026-11-13】No. は級ごとの通し番号（2026-10-10 の決まり）。数え直しは教材ごとに 0 からだったので、編の始まりの番号の手前を足す（カリキュラム表と同じ番号になる） */
+
+
+
 /* GAS の返事に入っているパートの一覧で No. の表を作る（material_preview・materials_list・assignment_list）。call の返りで1回だけ通す */
 /* 2026-11-15 川上さん 03:12「ワークシートというデータ自体は残しておいていい。裏のデータにしたくて、生徒画面にも先生画面にも見えなくてもいい」：
    教材一覧（materials_list）と割り当て一覧（assignment_list）の返事から、ワークシート（content_type='worksheet'）の教材を外す。シートの行は消さない。
@@ -4511,7 +4571,7 @@ function _wsHide_(b,d){if(!d||!d.ok||!d.data||!b)return;var a=String(b.action||'
 function _pnoScan_(d){if(!d||!d.ok||!d.data)return;var D=d.data;
   if(Array.isArray(D.parts)){if(D.material_id)_pnoReg_(D.material_id,D.parts);else{var g={};D.parts.forEach(function(p){var k=String(p.material_id||'');if(k)(g[k]=g[k]||[]).push(p);});Object.keys(g).forEach(function(k){_pnoReg_(k,g[k]);});}}
   if(Array.isArray(D.assignments))D.assignments.forEach(function(a){if(a&&a.parts)_pnoReg_(a.material_id,a.parts);});}
-function _pnoT_(mid,ord,title){ var no=_pnoOf_(mid,ord); return (no?no+' ':'')+String(title||''); }
+function _pnoT_(mid,ord,title,no){ no=no||_pnoOf_(mid,ord); return (no?no+' ':'')+String(title||''); }   /* 2026-11-30 段5：4つ目＝サーバーが付けた No.（rt_print の part_no）。あればそれを使う（リアルタイムはパートの一覧を持たないので数え直せない） */
 function fsHeadHtml_(ctx,ttl,scope,tag,score){
   var tg=tag?('<div class="fs-tag">'+esc(tag)+'</div>'):'';
   var sc=score?('<div class="fs-score"><span class="fs-sc-l">得点</span><span class="fs-sc-box"></span>'
@@ -5721,16 +5781,7 @@ function _sortByDord_(arr){
     return ia<ib?-1:(ia>ib?1:0);
   });
 }
-function _mSeries(t){t=String(t||'');
-  if(/中学理科【生命・地球】/.test(t)||(/理科/.test(t)&&/【生命・地球】/.test(t)))return {k:'sci',label:'メキメキ合格ノート 中学理科【生命・地球】'};
-  if(/中学歴史/.test(t))return {k:'hist',label:'メキメキ合格ノート 中学歴史'};
-  if(/語彙力アップ/.test(t))return {k:'goi',label:'語彙力アップ'};
-  var _nh=t.match(/教科書英単語 New Horizon 中([123])/);if(_nh){var _g=_nh[1],_j=/（日→英）|\(日→英\)/.test(t);return {k:'nh'+_g+'eng_'+(_j?'j2e':'e2j'),label:'教科書英単語 New Horizon 中'+_g+'（'+(_j?'日→英':'英→日')+'）'};} /* 英→日/日→英でシリーズを分ける 2026-07-29 */
-  var _fd=t.match(/^FD 中学地理 中([123])/);if(_fd){return {k:'fd_chiri_j'+_fd[1],label:'FD 中学地理 中'+_fd[1]};} /* FD 中学地理：数字は学年。中1の教材が何冊でも同じシリーズ 2026-08-14 */
-  var _ek=t.match(/^英検([0-9])級 (?:単元別 )?(?=[\u2460-\u2473])/);if(_ek)return {k:'eiken'+_ek[1]+'_unit',label:'英検'+_ek[1]+'級'}; /* 2026-11-23 18時 川上さん「もう単元別じゃないから名前変えて」＝教材名は「英検5級 ①文法編」（単元別を外した）。前の名前「英検5級 単元別 ①文法編」も同じ本にまとめる（シートを直す前と後のどちらでも動く） */ /* 4級も同じ形 2026-10-02。5級のキーは eiken5_unit のまま */ /* ①文法編・②会話編を1つの本にまとめる 2026-09-19 */
-  var _ws=t.match(/^(中[123]数学)[ 　]+(\S+)[ 　]+(.+)$/);if(_ws)return {k:'ws_'+_ws[1]+'_'+_ws[2],label:_ws[1]+' '+_ws[2]}; var _ge=t.match(/^(中[123]英語)[ 　]+(ぐるぐる)[ 　]+(.+)$/);if(_ge)return {k:'ws_'+_ge[1]+'_'+_ge[2],label:_ge[1]+' '+_ge[2]}; /* 2026-11-03 ぐるぐる英語も数学と同じく「中1英語 ぐるぐる」で1冊（教材ごとの本の見出し）。サーバーの _seriesOf_ と student.html の _mSeries はまだ数学だけ */ /* 単元ワークシート（数学）：本「中2数学 1次関数」・章「②直線の式を求める」。サーバー _seriesOf_ と同じ 2026-10-17 */
-  return null;
-}
+
 function _mWorst(list){var lo=false,mi=false,hi=false,allNa=true;list.forEach(function(m){var a=m.acc;if(a===''||a==null)return;allNa=false;if(a<_accLine())lo=true;else if(a<80)mi=true;else hi=true;});return allNa?'m-na':(lo?'m-low':(mi?'m-mid':'m-hi'));}
 /* 未評価の畳み＋同シリーズのまとめ折りたたみ（2026-07-18）：評価済み単独教材は全部出し、同シリーズ（2件以上）と未評価は見出しに畳む（クリックで展開＝内容は消えない） */
 /* 【2026-09-13d・段A】1つの段（毎日学習／単元別）ぶんのピルを作る。
@@ -5841,7 +5892,7 @@ function _ekDgFill_(box,e){_ekMtJson_(e.part_id).then(function(D){box.innerHTML=
 
 /* 2026-11-25 単語タブ（スタートダッシュ）：生徒の詳細の英検の本の中に、回ごとの練習・小テスト・やり直しを出す（決まり D17〜D19） */
 var _tgDataP=null;
-function _tgData_(){if(!_tgDataP)_tgDataP=fetch('tango/sd_tango.json?v=20261125a',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('json');return r.json();}).catch(function(e){_tgDataP=null;throw e;});return _tgDataP;}
+function _tgData_(){if(!_tgDataP)_tgDataP=fetch('tango/sd_tango.json?v='+TANGO_V,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('json');return r.json();}).catch(function(e){_tgDataP=null;throw e;});return _tgDataP;}
 function _tgSc_(t){return (t&&t.n)?(t.ok+'/'+t.n+(t.ok<t.n&&t.miss&&t.miss.length?' <span class="t-sub">'+esc(t.miss.join('・'))+'</span>':'')):'<span class="t-sub">なし</span>';}
 function _tgFill_(list){
   [].forEach.call(document.querySelectorAll('#sdEiken .tg-slot'),function(sl){
@@ -6445,7 +6496,7 @@ function retentionCell(r){
   var chip=function(n,color){ return n>0?'<span style="display:inline-block;min-width:20px;padding:2px 5px;margin:1px;border-radius:6px;font-size:12px;font-weight:700;color:#fff;background:'+color+';">'+n+'</span>':''; };
   return '<span style="white-space:nowrap;">'+chip(g,'#22a06b')+chip(y,'#d9a514')+chip(b,'#2f6fd9')+chip(rd,'#d64545')+'</span>';
 }
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
 
 /* ===== 注目ファースト改修（teacher-dashboard-design）2026-07-05 ===== */
 /* --- フィルタ畳み --- */
@@ -6864,25 +6915,25 @@ function _holdersMap(){
   });
   return h;
 }
-function _bookPrefix(t){t=String(t||'');var m=t.match(/[0-9０-９]+\s*章/);if(m){var i=t.indexOf(m[0]);if(i>0)return t.slice(0,i).replace(/\s+$/,'');}return '';}
-function _chapShort(t){t=String(t||'');var m=t.match(/[0-9０-９]+\s*章/);if(m){var i=t.indexOf(m[0]);if(i>=0)return t.slice(i).replace(/^\s+/,'');}var s=_mSeries(t);if(s&&/^fd_chiri_j/.test(s.k)){var _fp=t.match(/^FD 中学地理 中[123]\s*/);return (_fp?t.slice(_fp[0].length):t)||t;}if(s&&s.k==='goi')return t.replace(/^\s*語彙力アップ\s*/,'')||t;if(s&&/^eiken[0-9]_unit$/.test(s.k))return t.replace(/^\s*英検[0-9]級 (?:単元別 )?/,'')||t;if(s&&/^ws_/.test(s.k))return t.slice(s.label.length).replace(/^[ 　]+/,'')||t;if(s&&/^nh/.test(s.k)){var _mp=t.match(/^教科書英単語 New Horizon 中[123]\s*/);return (_mp?t.slice(_mp[0].length):t)||t;}return t;}
-function _chapNum(t){t=String(t||'');var m=t.match(/([0-9０-９]+)\s*章/);if(!m)return 99999;var n=m[1].replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);});return parseInt(n,10);}
+
+
+
 function _bookKey(m){var k=mtSeriesKey(m);return k?('S:'+k):('M:'+String(m.title||''));}
 function _bookLabel(m){return mtSeriesLabel(m);}
 /* ===== 教材名アクセサ（唯一の使い口）2026-07-23 =====
    サーバー(res→enrichTitles_)が付けた整形フィールドを優先。無ければ従来ヘルパにフォールバック。
    画面は生タイトル(.title/.material_title)を直接描画せず、必ず mt*() を通す。新画面もこれだけ。 */
-function mtShort(m){return !m?'':(m.short||_chapShort(m.title||'')||m.title||'');}
-function mtBook(m){return !m?'':(m.book||_bookPrefix(m.title||'')||m.title||'');}
-function mtSeriesKey(m){if(!m)return '';if(m.series_key!=null&&m.series_key!=='')return m.series_key;var s=_mSeries(m.title||'');return s?s.k:'';}
-function mtSeriesLabel(m){if(!m)return '';if(m.series_label)return m.series_label;var s=_mSeries(m.title||'');return s?s.label:mtBook(m);}
-function mtChapNo(m){return !m?99999:(m.chap_no!=null?m.chap_no:_chapNum(m.title||''));}
-function mtLabel(m){if(!m)return '';if(!mtSeriesKey(m))return mtBook(m);var L=mtSeriesLabel(m),S=mtShort(m);return (L===S||!S)?L:(!L?S:L+' '+S);}   /* 2026-11-26 同じ名前を2回続けない（ぐるぐる英語のプレビューの題名が「中1英語 ぐるぐる be動詞と一般動詞」を2回出していた） */
-function mtShortMt(o){return !o?'':(o.material_short||_chapShort(o.material_title||'')||o.material_title||'');}
-function mtBookMt(o){return !o?'':(o.material_book||_bookPrefix(o.material_title||'')||o.material_title||'');}
-function mtSeriesKeyMt(o){if(!o)return '';if(o.series_key!=null&&o.series_key!=='')return o.series_key;var s=_mSeries(o.material_title||'');return s?s.k:'';}
-function mtSeriesLabelMt(o){if(!o)return '';if(o.series_label)return o.series_label;var s=_mSeries(o.material_title||'');return s?s.label:mtBookMt(o);}
-function mtLabelMt(o){if(!o)return '';return mtSeriesKeyMt(o)?(mtSeriesLabelMt(o)+' '+mtShortMt(o)):mtBookMt(o);}
+
+
+
+
+
+   /* 2026-11-26 同じ名前を2回続けない（ぐるぐる英語のプレビューの題名が「中1英語 ぐるぐる be動詞と一般動詞」を2回出していた） */
+
+
+
+
+
 /* 教科（2026-08-26 川上さん確定）：社会を 歴史／地理／公民 に分けた。social は移行前の行のための保険＝新しい教材には付けない。 */
 function _subjOrder(s){var o={english:1,science:2,history:3,geography:4,civics:5,japanese:6,math:7,social:8};return o[s]||9;}
 function _subjLabel(s){var o={english:'英語',science:'理科',history:'歴史',geography:'地理',civics:'公民',social:'社会',japanese:'国語',math:'数学'};return o[s]||(s||'その他');}
@@ -7139,6 +7190,7 @@ function _wsLoadLibs_(){
    ノートの書き方の絵は guru/img/gg/*.svg（画面に出たときに読む）。部品を直したら GG_LIB_V を上げる
    2026-11-02 段3 速くした：開いたときは［中身］の最初の material_preview の返事（ぐるぐるは words を読まない＝parts の行と表紙の説明だけ）で一覧を出す（ggBuildData の lazy）。
    回・［確かめる］・章まとめを開いたときに、そのパートの行だけ gg_preview_part で読む（gg_shell.js の opt.loadParts → ggFillWords）。読んだパートはこの窓を閉じるまで覚えておく */
+var TANGO_V='20261130c';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
 var GG_LIB_V='20261130a',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
 var KYOTSU_V='20261130l';
 function _ggLoadLibs_(){
@@ -12204,23 +12256,17 @@ function _ppMatDraw_(scr){var el=$('ppMatList');if(!el)return;var pk={};_ppSel.f
     onOpen:function(k){_ppMatOpen[k]=!_ppMatOpen[k];_ppMatDraw_();}});
   _ppMatNow_();
   if(scr){var on=el.querySelector('.pk-cb.on');var r=on&&on.closest('.pk-row');if(r){el.scrollTop+=r.getBoundingClientRect().top-el.getBoundingClientRect().top-40;}else el.scrollTop=0;}}
-function _ppHash_(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
-function _ppShuf_(arr,seed){var a=arr.slice(),h=_ppHash_(seed);for(var i=a.length-1;i>0;i--){h=Math.imul(h^(h>>>15),2246822507)>>>0;var j=h%(i+1);var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+
 /* ===== 2026-11-12 英検タブ・書き込みプリント：並べ替えの札（アプリと紙で同じ1つ）=====
    student.html の renderRO_ と同じ決め方（_sentTok_・_sentJoin_・_roSpec_・_roBank_ は student.html にも同じ中身で置いてある。片方だけ直さない）。
    ・札＝qdata.tokens、無ければ素材の tokens、無ければ素材の en を語に分けたもの。使わない札＝qdata.extra
    ・枠の外の動かない語＝qdata.pre・qdata.post。無いとき、架け橋の札の段（素材の en の頭の数語だけが札）は残りを post にする
    ・1周目の並び＝_roBank_（種＝問題の id・_ppShuf_ と同じ計算。元の並びのままにならないよう種をずらす）。紙も句読点の札（. ? ,）をアプリと同じに出す（2026-11-12 01:20 川上さん） */
-function _sentTok_(t){return String(t==null?'':t).match(/P\.E\.|[ap]\.m\.|[0-9]+(?:[:.,][0-9]+)*(?:st|nd|rd|th)?|[A-Za-z]+(?:[-'][A-Za-z]+)*|[.,?!]/g)||[];}
-function _sentJoin_(a){return (a||[]).join(' ').replace(/\s+([.,?!])/g,'$1');}
-function _roSpec_(q,pl){q=q||{};pl=pl||{};
-  var toks=(q.tokens&&q.tokens.length)?q.tokens.slice():((pl.tokens&&pl.tokens.length)?pl.tokens.slice():_sentTok_(pl.en));
-  var extra=(q.extra&&q.extra.length)?q.extra.slice():[];
-  var pre=String(q.pre||'').trim(),post=String(q.post||'').trim();
-  if(!pre&&!post&&q.tokens&&q.tokens.length&&pl.en){var ft=_sentTok_(pl.en),fq=_sentTok_(q.tokens.join(' ')),fn=fq.length;
-    if(ft.length>fn&&ft.slice(0,fn).join(' ').toLowerCase()===fq.join(' ').toLowerCase())post=_sentJoin_(ft.slice(fn));}
-  return {toks:toks,extra:extra,pre:pre,post:post};}
-function _roBank_(sp,id){var a=sp.toks.concat(sp.extra),t=sp.toks.join('\u0001');function same(b){var c=[],u=sp.extra.slice();b.forEach(function(x){var i=u.indexOf(x);if(i>=0&&sp.toks.indexOf(x)<0)u.splice(i,1);else c.push(x);});return c.join('\u0001')===t||b.join('\u0001')===a.join('\u0001');}var b=_ppShuf_(a,id);for(var k=1;k<=40&&sp.toks.length>1&&same(b);k++)b=_ppShuf_(a,String(id)+'#'+k);return b;}   /* 2026-11-12 川上さん「答えのまんまの順番」：使わない札を除いた並びも正解の順にならないようにする */
+
+
+
+   /* 2026-11-12 川上さん「答えのまんまの順番」：使わない札を除いた並びも正解の順にならないようにする */
 function _roPn_(t){return /^[.,?!]$/.test(String(t));}
 /* 札の並ぶ所に書く線。書くのは札の部分だけ。前後の動かない語は線の外に刷る。入りきらなければ線を2段以上にする（前の語は1段目の頭・後ろの語は最後の段の終わり） */
 function _roLine_(sp,ans,mm){mm=mm||170;var pre=sp.pre?'<span class="pp-rofx">'+esc(sp.pre)+'</span>':'',post=sp.post?'<span class="pp-rofx">'+esc(sp.post)+'</span>':'';
@@ -13064,13 +13110,12 @@ function _ppMakeMulti_(how,opt){   /* opt＝テストを単体で印刷（2026-1
 }
 /* ===== 英検のまとめテストの紙（2026-11-13・川上さん 17:30 質問B「ア」＝問題用紙と解答用紙を刷る。紙の答え合わせ（QR）はぐるぐると共通で次に作る）=====
    問題＝eiken_mt/<id>.json（生徒アプリと同じ）。紙の形＝eiken_mt/ekmt_paper.js の ekMtPaper.ctEn（2026-11-15 にぐるぐるの紙から写して分けた）。練習プリントの窓で英検の教材を選ぶと、範囲の上に出る */
-var _EKMT_=[{"id":"mt-eiken3-bunpo-1","mid":"mat-eiken3-bunpo","title":"まとめテスト①（第1〜5回）","vers":["A1","A2"]},{"id":"mt-eiken3-bunpo-2","mid":"mat-eiken3-bunpo","title":"まとめテスト②（第6〜8回）","vers":["A1","A2"]},{"id":"mt-eiken3-dokkai-1","mid":"mat-eiken3-dokkai","title":"まとめテスト①（第19〜23回）","vers":["A1","A2"]},{"id":"mt-eiken3-kaiwa-1","mid":"mat-eiken3-kaiwa","title":"まとめテスト①（第14〜18回）","vers":["A1","A2"]},{"id":"mt-eiken3-writing-1","mid":"mat-eiken3-writing","title":"まとめテスト（第9〜13回）","vers":["A1","A2"]},{"id":"mt-eiken4-bunpo-1","mid":"mat-eiken4-bunpo","title":"まとめテスト①（第1〜5回）","vers":["A1","A2"]},{"id":"mt-eiken4-bunpo-2","mid":"mat-eiken4-bunpo","title":"まとめテスト②（第6〜8回）","vers":["A1","A2"]},{"id":"mt-eiken4-bunpo-3","mid":"mat-eiken4-bunpo","title":"まとめテスト③（第9〜11回）","vers":["A1","A2"]},{"id":"mt-eiken4-dokkai-1","mid":"mat-eiken4-dokkai","title":"まとめテスト①（第17〜21回）","vers":["A1","A2"]},{"id":"mt-eiken4-kaiwa-1","mid":"mat-eiken4-kaiwa","title":"まとめテスト①（第12〜16回）","vers":["A1","A2"]},{"id":"mt-eiken5-bunpo-1","mid":"mat-eiken5-unit-01","title":"まとめテスト①（第1〜4回）","vers":["A1","A2"]},{"id":"mt-eiken5-bunpo-2","mid":"mat-eiken5-unit-01","title":"まとめテスト②（第5〜9回）","vers":["A1","A2"]},{"id":"mt-eiken5-kaiwa-1","mid":"mat-eiken5-scene","title":"まとめテスト①（第10〜14回）","vers":["A1","A2"]},{"id":"mt-kakehashi-1","mid":"mat-eiken5-kakehashi","title":"まとめテスト①（第0〜4回）","vers":["A1","A2"]},{"id":"mt-kakehashi-2","mid":"mat-eiken5-kakehashi","title":"まとめテスト②（第5〜8回）","vers":["A1","A2"]},{"id":"mt-kakehashi-3","mid":"mat-eiken5-kakehashi","title":"まとめテスト③（第9〜12回）","vers":["A1","A2"]},{"id":"mt-sd-eng-1","mid":"mat-sd-eng","title":"まとめテスト①（①〜⑧）","vers":["A1","A2"]},{"id":"mt-sd-eng-2","mid":"mat-sd-eng","title":"まとめテスト②（⑨〜⑯）","vers":["A1","A2"]},{"id":"mt-sd-eng-diag","mid":"mat-sd-eng","title":"スタート診断テスト","vers":["A1"]}];
+
 /* 英検のまとめテストの解答用紙の番号（2026-11-13）＝「GQ5-12345」：kwtGAS.gs の eikenMtCodeOf_ と同じ式（架け橋0・5級5・4級4・3級3）。解答用紙の QR＝このテストを開く／問題用紙の QR＝リスニングの音だけ（&listen=1） */
 function _ekMtCode_(rid){var s=String(rid||''),m=/^mt-(kakehashi|sd-eng|eiken([345]))-/.exec(s);if(!m)return '';var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=(h+(h<<1)+(h<<4)+(h<<7)+(h<<8)+(h<<24))>>>0;}var t=String(Math.floor(h/9)%100000);while(t.length<5)t='0'+t;return 'GQ'+(m[1]==='kakehashi'?'0':m[1]==='sd-eng'?'6':m[2])+'-'+t;}
 /* 2026-11-24 英検タブのまとめテストの紙の版の印（川上さん 19:38「Yア」）：json の items（問題文・小問の文・選択肢・正解）から5字。ぐるぐるの ggVer（guru\gg_load.js）と同じ式を英検の側に写した（英検とぐるぐるは別物＝ぐるぐるの部品を読まない）。teacher.html と index.html に同じものを置く＝直すときは両方 */
-function _ekMtVN_(t){return String(t==null?'':t).replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/⟦[^⟧]*⟧/g,'').replace(/<[^>]+>/g,'').replace(/\s+/g,'');}
-function _ekMtVer_(items){var s='';(items||[]).forEach(function(it){var L=(it&&it.ren&&Array.isArray(it.steps))?[it].concat(it.steps):[it];L.forEach(function(x){if(!x)return;s+='|'+_ekMtVN_(x.q)+'~'+_ekMtVN_(x.s)+'~'+(Array.isArray(x.c)?x.c.map(_ekMtVN_).join('^'):'')+'~'+(x.a==null?'':JSON.stringify(x.a));});});
-  var h=2166136261>>>0;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return ('0000'+h.toString(36)).slice(-5);}
+
+
 function _ekMtQr_(meas,cd,listen,key,v){[].slice.call(meas.querySelectorAll('.sh-qr')).forEach(function(q){q.classList.add('has');q.innerHTML='<div class="ekqr-ls">'+(listen?'🎧 リスニング用':'✎ 答え合わせ用')+'</div>'+fsQrHtml_(cd.replace('-','')+(key?'&qa='+key:'')+(v&&!listen?'&v='+v:''),!!listen)+'<div class="ekqr-cd">'+esc(cd)+' '+_ptDayLab_()+' 刷</div>';});}
 
 /* ===== 単語タブ（スタートダッシュ）の書き込みプリント 単語編（2026-11-25・決まり ぐるぐる英語_作り方の決まり.md の D3・D7・D16）=====
@@ -13115,7 +13160,7 @@ function _tgCssOnce_(){if(document.getElementById('tgPaperCss'))return;var st=do
    +'.tgpp-bl .tgpp-bfe{width:19%;border-right:0.5mm dashed #111}.tgpp-bl.ph .tgpp-bfe{width:27%}.tgpp-bl .tgpp-bfe b{font-size:13pt}.tgpp-bl.ph .tgpp-bfe b{font-size:11pt}.tgpp-bl .tgpp-bja{width:17%;font-size:10.5pt}.tgpp-bg{display:grid;grid-template-columns:1fr 1fr;column-gap:4mm}.tgpp-bl.ph .tgpp-bg{grid-template-columns:1fr}.tgpp-bg .pp-l4.blk{margin:0.8mm 0;height:9.5mm}.tgpp-bl.ph .tgpp-bg .pp-l4.blk{height:7.5mm;margin:0.3mm 0}';document.head.appendChild(st);}
 var _tgPDataP=null;
 function tgPrint_(how){var st=$('ppTgSt'),a=+$('ppTgA').value,b=+$('ppTgB').value;if(b<a){var t=a;a=b;b=t;}st.textContent='組んでいます…';
-  if(!_tgPDataP)_tgPDataP=fetch('tango/sd_tango.json?v=20261125a',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('tango/sd_tango.json');return r.json();});
+  if(!_tgPDataP)_tgPDataP=fetch('tango/sd_tango.json?v='+TANGO_V,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('tango/sd_tango.json');return r.json();});
   _tgPDataP.then(function(D){_tgCssOnce_();var host=$('printArea');host.innerHTML='';var n=0;
     D.rounds.forEach(function(rd){if(rd.no<a||rd.no>b)return;host.appendChild(_tgPage_(D,rd));host.appendChild(_tgPage2_(D,rd));n++;});   /* 2026-11-26 D25：裏の面（見ないで書く）＝両面で1回1枚 */
     var msg=n+'回分／'+(n*2)+'ページ（両面で印刷）';st.textContent=msg;window.__tgDone={tot:n,a:a,b:b};if(how==='none')return;if(how==='pdf')st.textContent=msg+'　印刷の画面で送り先を「PDFに保存」にしてください';

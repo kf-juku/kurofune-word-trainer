@@ -324,6 +324,12 @@ body{font-family:'Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif;backgroun
   .up-tbl thead th{background:#eef0f3;font-weight:700;}
   .up-tbl tbody th{background:#f6f7f9;font-weight:700;}
 /* PQCSS:END */
+/* 2026-11-30 段5：読み確認の「語・つづり」の4本線（teacher.html の .pp-l4 の3行の写し。道具 pqcopy_kumikomu.py が入れる） */
+/* PQCSS2:BEGIN */
+  .pp-l4{position:relative;display:inline-block;height:7mm;vertical-align:-2.1mm;border-top:0.25mm solid #444;border-bottom:0.25mm solid #444;margin:0.5mm 0}
+  .pp-l4:before{content:"";position:absolute;left:0;right:0;top:33%;border-top:0.3mm dotted #444}
+  .pp-l4:after{content:"";position:absolute;left:0;right:0;top:66%;border-top:0.6mm solid #000}
+/* PQCSS2:END */
 .p-unit{width:100%;display:flex;flex-direction:column;align-items:center;}   /* 生徒1人ぶんのまとまり（画面プレビューは中央）2026-07-28 */
 .p-filler{display:none;}   /* 両面印刷の仕切りページ。1ページで終わる子にだけJSで挿入。画面では出さず印刷時のみ */
 @media print{
@@ -712,6 +718,8 @@ function esc_(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){retu
    写しと本体が同じことは ジョブス用/テスト/20260915b_リアルタイムの紙_写しの一致_実機テスト.mjs が見張る。
    esc は realtime.html の esc_ を使う（下の1行）。教材名の出し方 mtLabelMt は realtime.html のもの（rt_print は series を返さない）。 */
 function esc(s){ return esc_(s); }
+/* 2026-11-30 段5：パート名の頭の No.。リアルタイムはパートの一覧を持たないので、サーバー（rt_print の part_no）が付けた No. だけを使う。古い GAS は part_no を返さない＝No. なし（今までどおり） */
+function _pnoT_(mid,ord,title,no){ return (no?String(no)+' ':'')+String(title||''); }
 /* PQCOPY:BEGIN */
 /* ===== 【2026-09-13j・段E】問題の形式ごとに紙を組む =====
    正＝`要件定義書_先生画面の再編` §5 段E ／ `要件定義書_弱点集計とプリント` §3-4・段4〜6。
@@ -854,7 +862,7 @@ function _pqGlossText_(it){
   for(var i=0;i<tk.length;i++){
     var g=String(gl[i]||'').trim(); if(!g) continue;            /* 記号は空 */
     /* ★区切りは「＝」にしない。be動詞の gloss は文字そのものが「＝」なので am＝＝ になる（17i）*/
-    out.push(String(tk[i])+'（'+g+'）');
+    out.push(/（/.test(g)?String(tk[i])+' '+g:String(tk[i])+'（'+g+'）');   /* 2026-11-07 be動詞の訳を ＝（です）・≠（ではない）にした＝かっこが二重にならないよう、訳にかっこがあるときは空白でつなぐ */
   }
   return out.join('　');
 }
@@ -936,7 +944,7 @@ function _pqPhQHtml_(it,cls){
   var head=(m==='read'||m==='say')?('<span class="pq-phw">'+esc(w)+'</span>'):'';
   var line=(m==='say')?'言えた <span class="pq-phchk"></span>'
        :((m==='read')?'読み方 <span class="pq-phline"></span>'
-       :((m==='blend')?'語 <span class="pq-phline"></span>':'つづり <span class="pq-phline"></span>'));
+       :((m==='blend')?'語 <span class="pp-l4" style="width:30mm"></span>':'つづり <span class="pp-l4" style="width:30mm"></span>'));   /* 4線（2026-10-19 川上さん OK）＝つづり・組み立て・ブレンド */
   return head+_pqPhBoxHtml_(pk,m)+'<div class="'+cls+'-lisans">'+line+'</div>';
 }
 /* 音の足し算の原稿。チェックプリントでは先生がこれを読む */
@@ -1027,8 +1035,9 @@ function _pqLxSeq_(it){
   var o=_pqLxOrder_(it); if(!o) return [];
   var seq=[];
   o.lines.forEach(function(l){ seq.push({en:String(l.en||''),audios:(l.audio?[String(l.audio)]:[])}); });
-  if(o.print){ if(o.q) seq.push({en:String(o.q.en||''),audios:(o.q.audio?[String(o.q.audio)]:[])}); return seq; }   /* 第2部型＝会話→Question。選択肢は紙に印刷してあるので鳴らさない */
+  if(o.print){ if(o.q){ seq.push({en:String(o.q.en||''),audios:(o.q.audio?[String(o.q.audio)]:[])}); seq.push({en:'@lx:q',audios:[]}); } return seq; }   /* 2026-11-17 印「@lx:q」＝最後が質問（生徒側 _shPlay_ が質問の前を1.5秒あける） */   /* 第2部型＝会話→Question。選択肢は紙に印刷してあるので鳴らさない */
   o.order.forEach(function(ci){ var c=o.chs[ci]||{}; seq.push({en:String(c.en||''),audios:(c.audio?[String(c.audio)]:[])}); });
+  if(o.order.length===3) seq.push({en:'@lx:c',audios:[]});   /* 2026-11-17 印「@lx:c」＝最後の3つが選択肢（生徒側 _shPlay_ が番号の声と間を入れる） */
   return seq;
 }
 /* ===== 英検の大問2型（dialog_fill）＝会話文の空所補充。2026-09-18 =====
@@ -1163,7 +1172,7 @@ function _pqRdQJa_(it){ var q=_pqData_(it)||{}; return (String(q.kind||'')==='rq
    opt_ja（選択肢を読んで何を聞かれそうか答える）のように、紙の部品が想定していない形が刷られないように */
 function _pqIsIntro_(it){
   if(!it) return false;
-  if(/-in$/.test(String(it.part_id||''))) return true;
+  if(/-in$|^part-eiken3-writing-\d+-(0|w)$/.test(String(it.part_id||''))) return true;   /* 2026-10-28：3級ライティング編のウォームアップ・全体像（09-0・09-w・10-w）は id が -in で終わらないが、導入パートとして扱う（点検で見つけた・部品一覧「id は最後が -in」） */
   var q=_pqData_(it); return !!(q&&(q.intro===1||q.intro==='1'||q.intro===true));
 }
 /* 答えの側。記号＋日本語＋**英文**（チェックプリントでは先生の読み上げ原稿になる） */
@@ -1298,7 +1307,7 @@ function unifiedStudentHtml_(st, opts){
       var lbl=(md?('<span class="up-gdate">'+esc(md)+'</span>'):'')+'<span class="up-gmat">'+esc(mtLabelMt(it)||'(教材)')+'</span>';
       h+='<div class="up-ghead">'+lbl+'</div>';
     }
-    var tag=it.part_title?('<span class="up-tag">'+esc(it.part_title)+'</span>'):'';
+    var tag=it.part_title?('<span class="up-tag">'+esc(_pnoT_(it.material_id,it.part_order,it.part_title,it.part_no))+'</span>'):'';   /* No 2026-10-10（part_order は teacher_mistakes が返す。リアルタイムは rt_print の part_no＝2026-11-30） */
     if(kind==='table'){
       /* 【2026-09-13k・川上さん確定】表は**空いているところを全部書かせる**。
          きっかけ＝本番の be動詞の表は「答えの列が丸ごと穴」（7行ぜんぶが穴）で、
