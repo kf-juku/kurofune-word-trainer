@@ -70,3 +70,7 @@ function ktRdChs_(q,w){var a=(q&&q.choices&&q.choices.length)?q.choices:((w&&w.c
 function ktRdChoTxt_(rq,c){return rq?String(c.en||''):String(c.en||c.ja||'');}
 /* ktAltList_＝別解（qdata.alt）。字なら | で分け、前後の空白を取る。紙ごとの言い方（も可・も正解）は紙の側 */
 function ktAltList_(q){var a=q&&q.alt;if(!a)return [];var l=(typeof a==='string')?String(a).split('|'):(a.slice?a.slice():[]);return l.map(function(x){return String(x==null?'':x).trim();}).filter(function(x){return !!x;});}
+/* 紙の「自分で書いた文」（質問AT ア・2026-11-30）。アプリは qdata.me の行をオレンジで見せる。紙に色は無い＝その行を太い字にし、質問と解説の「オレンジ」を「太い字」と読みかえる（下線は James の質問の「下線①②」に使っているので使わない）。
+   ktMeLines_＝qdata.me の行の番号（無ければ空）／ktKamiMe_＝me のある問題の文だけ読みかえる */
+function ktMeLines_(q){var m=q&&q.me;if(m==null)return [];var l=(m.slice?m.slice():[m]).map(function(x){return parseInt(x,10);}).filter(function(x){return x===x;});return l;}
+function ktKamiMe_(q,s){s=String(s==null?'':s);return ktMeLines_(q).length?s.replace(/オレンジ/g,'太い字'):s;}

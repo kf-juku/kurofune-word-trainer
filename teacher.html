@@ -571,6 +571,7 @@
   .pq-psgt{font-weight:800;text-align:center;font-size:13px;margin-bottom:3px;}
   .pq-psgl{overflow-wrap:anywhere;}
   .pq-psg-n .pq-psgl{text-align:center;}
+  .pq-psgme{font-weight:800;}   /* 2026-11-30 質問AT：自分で書いた文（アプリのオレンジ）は紙では太い字。下線は使わない＝「下線①②」は James の質問のこと */
   .pq-psgh{font-size:11px;color:#333;}
   .pq-psgsep{border-top:1px dashed #888;margin:5px 0;}
   .pq-psgp{margin:0 0 4px;text-indent:1em;overflow-wrap:anywhere;}
@@ -3814,7 +3815,8 @@ function _pqRdHow_(pl){ return _PQ_RD_HOW_[String((pl&&pl.kind)||'')]||''; }
 function _pqRdKindName_(pl){ return _PQ_RD_KIND_[String((pl&&pl.kind)||'')]||'本文'; }
 /* 本文。掲示＝題名＋1行ずつ／メール＝見出し行（From・To・Date・Subject）は行のまま・2通目の From: の前に区切り／
    説明文＝題名＋段落（p=true が段落の頭）。和訳は出さない。cls＝'up'（チェック）／'fs'（仕上げ） */
-function _pqPsgHtml_(pl,cls){
+function _pqPsgHtml_(pl,cls,me){   /* me＝太い字にする行の番号（自分で書いた文。2026-11-30 質問AT ア）。説明文には引かない */
+  me=me||[];
   var kind=String((pl&&pl.kind)||''), lines=(pl&&pl.lines)||[];
   var h='<div class="pq-psg pq-psg-'+(kind==='メール'?'m':(kind==='説明文'?'s':'n'))+' '+cls+'-psg">';
   if(kind!=='メール'&&pl.title) h+='<div class="pq-psgt">'+esc(String(pl.title))+'</div>';
@@ -3825,11 +3827,11 @@ function _pqPsgHtml_(pl,cls){
     flush();
   }else{
     var seenFrom=false;
-    lines.forEach(function(l){
+    lines.forEach(function(l,li){
       var en=String((l&&l.en)||'');
       var hd=(kind==='メール')&&/^(From|To|Date|Subject):/.test(en);
       if(kind==='メール'&&/^From:/.test(en)){ if(seenFrom) h+='<div class="pq-psgsep"></div>'; seenFrom=true; }
-      h+='<div class="pq-psgl'+(hd?' pq-psgh':'')+'">'+esc(en)+'</div>';
+      h+='<div class="pq-psgl'+(hd?' pq-psgh':'')+'">'+(me.indexOf(li)>=0?'<span class="pq-psgme">'+esc(en)+'</span>':esc(en))+'</div>';
     });
   }
   return h+'</div>';
@@ -3841,7 +3843,10 @@ function _pqRdQHtml_(it,cls){
       return '<span class="pq-rdc"><b>'+(j+1)+'</b>'+esc(_pqRdChoTxt_(o,o.chs[ci]||{}))+'</span>'; }).join('')+'</div>';
 }
 /* 質問の文。rq＝英語の質問／rc＝日本語の質問（japanese と同じ） */
-function _pqRdQText_(it){ var q=_pqData_(it)||{}; return String(q.q||it.japanese||''); }
+function _pqRdQText_(it){ var q=_pqData_(it)||{}; return ktKamiMe_(q,String(q.q||it.japanese||'')); }
+/* 自分で書いた文のある本文か（返信）。まとまりの問題の me を合わせた行の番号。無ければ空（2026-11-30 質問AT ア） */
+function _pqRdMe_(items){ var m=[]; (items||[]).forEach(function(g){ ktMeLines_(_pqData_(g)||{}).forEach(function(i){ if(m.indexOf(i)<0) m.push(i); }); }); return m; }
+function _pqRdKai_(it){ return ktKamiMe_(_pqData_(it)||{},String(it.kaisetsu||'')); }
 /* 答えのありか＝qdata.loc の行（数かリスト。-1＝題名）の英文。問題の側には出さない */
 function _pqRdLocText_(it){
   var pk=_pqPack_(it); if(!pk) return '';
@@ -4046,10 +4051,11 @@ function unifiedStudentHtml_(st, opts){
            問題が次のページから始まる紙にしない。本文そのものもページの境目で割れない。
          ★答えのありか（黄色）・質問の意味・正解の訳は右（答えの側）にだけ出す */
       var rpk=_pqPack_(it), grpR=_pqRdSort_(_rdItems[_pqRdAid_(it)]||[it]);
-      var _rdHw=_pqRdHow_(rpk.pl),_rdHk='rd:'+String((rpk.pl&&rpk.pl.kind)||''),_rdHh='';
+      var _rdMe=_pqRdMe_(grpR);   /* 返信（自分で書いた文が太い字）のときは「掲示」と言わない・掲示の解き方も出さない */
+      var _rdHw=_rdMe.length?'':_pqRdHow_(rpk.pl),_rdHk='rd:'+String((rpk.pl&&rpk.pl.kind)||''),_rdHh='';
       if(_rdHw&&!_howDone[_rdHk]){ _howDone[_rdHk]=1; _rdHh='<div class="up-how">'+esc(_rdHw)+'</div>'; }   /* 解き方の1行（4-41 ⑥）＝本文と同じ割れない箱の中 */
-      var psgH='<div class="up-psgbox">'+_rdHh+'<div class="up-psglead">'+esc(_pqRdKindName_(rpk.pl))+'を読んで、下の問題に番号で答える'+tag+'</div>'
-        +_pqPsgHtml_(rpk.pl,'up')+'</div>';
+      var psgH='<div class="up-psgbox">'+_rdHh+'<div class="up-psglead">'+esc(_rdMe.length?'返信':_pqRdKindName_(rpk.pl))+'を読んで、下の問題に番号で答える'+tag+'</div>'
+        +_pqPsgHtml_(rpk.pl,'up',_rdMe)+'</div>';
       grpR.forEach(function(g,gi){
         n++;
         var loc=_pqRdLocText_(g), qja=_pqRdQJa_(g);
@@ -4058,7 +4064,7 @@ function unifiedStudentHtml_(st, opts){
           +'<div class="up-a"><div class="up-ans">'+esc(_pqRdAText_(g))+'</div>'
           +(qja?('<div class="up-rdqja">質問の意味：'+esc(qja)+'</div>'):'')
           +(loc?('<div class="up-rdloc"><span class="pq-rdlocl">答えのありか</span><span class="pq-rdloc">'+esc(loc)+'</span></div>'):'')
-          +(g.kaisetsu?'<div class="up-kai">解説：'+esc(g.kaisetsu)+'</div>':'')
+          +(g.kaisetsu?'<div class="up-kai">解説：'+esc(_pqRdKai_(g))+'</div>':'')
           +'</div></div>';
         h+=(gi===0)?('<div class="up-item up-psgw">'+psgH+row+'</div>'):row;
       });
@@ -4559,6 +4565,10 @@ function ktRdChs_(q,w){var a=(q&&q.choices&&q.choices.length)?q.choices:((w&&w.c
 function ktRdChoTxt_(rq,c){return rq?String(c.en||''):String(c.en||c.ja||'');}
 /* ktAltList_＝別解（qdata.alt）。字なら | で分け、前後の空白を取る。紙ごとの言い方（も可・も正解）は紙の側 */
 function ktAltList_(q){var a=q&&q.alt;if(!a)return [];var l=(typeof a==='string')?String(a).split('|'):(a.slice?a.slice():[]);return l.map(function(x){return String(x==null?'':x).trim();}).filter(function(x){return !!x;});}
+/* 紙の「自分で書いた文」（質問AT ア・2026-11-30）。アプリは qdata.me の行をオレンジで見せる。紙に色は無い＝その行を太い字にし、質問と解説の「オレンジ」を「太い字」と読みかえる（下線は James の質問の「下線①②」に使っているので使わない）。
+   ktMeLines_＝qdata.me の行の番号（無ければ空）／ktKamiMe_＝me のある問題の文だけ読みかえる */
+function ktMeLines_(q){var m=q&&q.me;if(m==null)return [];var l=(m.slice?m.slice():[m]).map(function(x){return parseInt(x,10);}).filter(function(x){return x===x;});return l;}
+function ktKamiMe_(q,s){s=String(s==null?'':s);return ktMeLines_(q).length?s.replace(/オレンジ/g,'太い字'):s;}
 /*KT-KS:ここまで*/
 
 /* 【2026-11-12 01:20 川上さん】No. は A-1 と A-2 で同じ番号（No.1 A-1・No.1 A-2・No.2 A-1…）。説明のパートも1つの No.。
@@ -4694,11 +4704,11 @@ function fsFigBlockHtml_(block,startNo){
      この紙に出ていない穴は番号なしの空欄＝ほかの穴の答えを見せない。 */
   /* 【2026-09-30・4-54①】読解＝本文は左・問題は右（案B）。本文は和訳なしで1回だけ */
   if(block.psg){
-    var qs='';
+    var qs='',_bMe=_pqRdMe_(block.items);
     block.items.forEach(function(it,i){ qs+=fsQBodyHtml_(it,startNo+i); });
     return '<div class="fs-figblk fs-psgblk" data-n="'+block.items.length+'">'
-      +'<div class="fs-psgcol">'+((block.how&&_pqRdHow_(block.psg.pl))?'<div class="fs-psghow">'+esc(_pqRdHow_(block.psg.pl))+'</div>':'')+'<div class="fs-psglead">'+esc(_pqRdKindName_(block.psg.pl))+'を読んで、右の問題に番号で答える</div>'
-      +_pqPsgHtml_(block.psg.pl,'fs')+'</div><div class="fs-qs">'+qs+'</div></div>';
+      +'<div class="fs-psgcol">'+((block.how&&!_bMe.length&&_pqRdHow_(block.psg.pl))?'<div class="fs-psghow">'+esc(_pqRdHow_(block.psg.pl))+'</div>':'')+'<div class="fs-psglead">'+esc(_bMe.length?'返信':_pqRdKindName_(block.psg.pl))+'を読んで、右の問題に番号で答える</div>'
+      +_pqPsgHtml_(block.psg.pl,'fs',_bMe)+'</div><div class="fs-qs">'+qs+'</div></div>';
   }
   if(block.tbl){
     var noByRC={}, lst='';
@@ -4730,7 +4740,7 @@ function fsAnsRowHtml_(it,no){
   if(_pqKind_(it)==='order'){ var gl=_pqGlossText_(it); if(gl) kai=(kai?(kai+'　'):'')+gl; }
   var kaiH=esc(kai).replace(/\n/g,'<br>');   /* 解説は3行。改行を紙でも残す（2026-10-02） */
   if(_pqKind_(it)==='read'){   /* 読解（2026-09-30・4-54④）＝解説＋質問の意味（rq）＋答えのありか（黄色）。問題用紙には出さない */
-    var _qja=_pqRdQJa_(it), _loc=_pqRdLocText_(it);
+    var _qja=_pqRdQJa_(it), _loc=_pqRdLocText_(it); kai=ktKamiMe_(_pqData_(it)||{},kai);   /* 2026-11-30 質問AT ア：解説の「オレンジ」も紙では「太い字」 */
     kaiH=(_loc?('<div class="fs-rdloc"><span class="pq-rdlocl">答えのありか</span><span class="pq-rdloc">'+esc(_loc)+'</span></div>'):'')
       +(_qja?('<div>質問の意味：'+esc(_qja)+'</div>'):'')+(kai?('<div>'+esc(kai).replace(/\n/g,'<br>')+'</div>'):'');
   }
