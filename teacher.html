@@ -1324,7 +1324,7 @@
   #matPreviewModal.mp-ro-off .mp-ro{display:none;}   /* ワークシート・ぐるぐるは直せないので「クリックで編集」を出さない */
   .mp-fig{margin:4px 0 8px 32px;}
   .mp-fig img{max-height:160px;width:auto;max-width:100%;border:1px solid var(--border);border-radius:8px;display:block;background:#fff;cursor:zoom-in;}
-  .mp-fig .zoomhint{font-size:10.5px;color:var(--accent);font-weight:700;margin-top:2px;}
+  .mp-fig .zoomhint{font-size:10.5px;color:var(--blue-dark);font-weight:700;margin-top:2px;}
   .mp-fig .cap{font-size:11px;color:var(--text-light);margin-top:3px;}
   .mp-kai{font-size:12px;color:var(--text-muted);margin:2px 0 8px 32px;line-height:1.65;white-space:pre-wrap;border-left:2px solid var(--border);padding-left:8px;}
   .mp-kai b{color:var(--text);}
@@ -3266,18 +3266,8 @@ function setFilter(f,el){
   renderTable();
 }
 
-function rateCell(v){
-  if(v==='' || v===null || v===undefined)return '<span class="dash">–</span>';
-  var cls=v>=80?'rate-good':(v>=50?'rate-mid':'rate-low');
-  return '<span class="'+cls+' num">'+v+'%</span>';
-}
-function fmtDate(s){
-  if(!s)return '<span class="dash">未学習</span>';
-  // 'yyyy-MM-ddTHH:mm:ss' → 'M/D'
-  var m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if(!m)return s;
-  return (parseInt(m[2],10))+'/'+(parseInt(m[3],10));
-}
+
+
 
 /* 学年・教室フィルタ＋学年ソート 2026-07-02 川上さん指示：学年ソート＋学年の複数選択・教室(class_name)フィルタ */
 var _gradeSel={};var _classSel={};var _schoolSel={};var _sortKey='next',_sortDir=-1;
@@ -3488,7 +3478,14 @@ function _pqTokens_(it){
   var pk=_pqPack_(it); if(!pk) return [];
   /* 本番の形（番号で答える）は、問題用紙と解答用紙を別の日に刷っても番号がずれないよう、word_id で決まった並びにする 2026-09-28 */
   if(_pqPosOf_(it,pk)) return (_pqOrdCache[k]=_pqSeedShuf_(_pqOrdSrc_(it,pk),k));
-  return (_pqOrdCache[k]=_pqShuffle_(_pqOrdSrc_(it,pk)));
+  /* 2026-11-30 川上さん（質問AS ア）：札の並ぶ順はアプリの1周目・練習プリントと同じ（_roBank_・種＝問題の id）。出す札は今までどおり正しい文の札だけ（使わない札 extra は出さない）。
+     問題の id が無い・札の決め方がアプリとちがうときだけ、今までの混ぜ方 */
+  var src=_pqOrdSrc_(it,pk), wid=String(it.word_id||''), sp=_roSpec_(pk.qd,pk.pl);
+  if(wid&&src.length>1&&sp.toks.join('\u0001')===src.join('\u0001')){
+    var ex=sp.extra.slice(), bank=_roBank_(sp,wid).filter(function(x){ var i=ex.indexOf(x); if(i>=0&&src.indexOf(x)<0){ ex.splice(i,1); return false; } return true; });
+    if(bank.length===src.length) return (_pqOrdCache[k]=bank);
+  }
+  return (_pqOrdCache[k]=_pqShuffle_(src));
 }
 /* 紙の札のもと（2026-09-27 川上さん確定）。生徒アプリ（student.html 6187・7848）と同じ選び方＝
    qdata.tokens があればそれ（架け橋v2 の「札」「かたまり」、5級文法編の段階3）、無ければ素材の tokens。
@@ -5264,10 +5261,7 @@ function fsDrawSheet_(b){
   return '<div class="fs-sheet'+(roomy?' fs-roomy':'')+'">'+h+'</div>';
 }
 /* 段3までの入口。組んで描くところまで一気にやる（既存のテストはここを呼ぶ） */
-function finishSheetHtml_(st,base){
-  var b=fsBuildSheet_(st,base); if(!b) return null;
-  return {html:fsDrawSheet_(b), tailOdd:b.tailOdd, total:b.total, figs:b.figs};
-}
+
 /* 範囲（教材名）のラベル。生タイトルは描かず mtLabel を通す（教材名_描画ガード 0件を保つ） */
 function fsScopeLabel_(mats){
   var names=[];
@@ -5553,12 +5547,7 @@ function fsGo_(how){
 var H2P_MARGIN_=[16,16,8.2146,8];
 /* 【2026-10-10 印刷の決まり】html2pdf の PDF にも「n / 総数」を下の真ん中に入れる（印刷の @bottom-center と同じ）。
    skip＝番号を出さないページ（1始まり。仕切りの白紙）。数字と「/」だけなので jsPDF の標準フォントで出る */
-function _pdfPageNo_(pdf,skip){
-  try{ var n=pdf.internal.getNumberOfPages(),W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight();
-    pdf.setFontSize(8.5); pdf.setTextColor(85,85,85);
-    for(var i=1;i<=n;i++){ if(skip&&skip.indexOf(i)>=0)continue; pdf.setPage(i); pdf.text(i+' / '+n,W/2,H-6,{align:'center'}); }
-  }catch(e){}
-}
+
 var _fsPdfBusy=false;
 function fsPdf_(){ /* 2026-10-30 川上さん「推奨１で統一」＝PDF ボタンは全部、印刷の画面から「PDFに保存」で作る（練習プリントと同じ）。
      前は html2pdf で1人ずつ画像に撮っていた（8/31⑨）。数百ページで止まる・ページずれ・右はしの切れの地雷があったのでやめた。
@@ -5742,14 +5731,7 @@ function insertDuplexFillers_(host, done){
 function lastStudiedCell(s){var da=daysAgo(s.last_studied_at);if(da===null)return '<div class="dash">未学習</div>';var lbl=da<=0?'今日':(da===1?'昨日':da+'日前');var warn=(da>=_inactiveDays)?' warn':'';var m=String(s.last_studied_at).match(/^(\d{4})-(\d{2})-(\d{2})/);var md=m?(parseInt(m[2],10)+'/'+parseInt(m[3],10)):'';return '<div class="num" style="font-size:12px;">'+md+'</div><div class="last-ago'+warn+'">'+lbl+'</div>';}
 /* 割当教材ピル：全割当を表示（青=毎日学習/金=テスト配信・3件目からは+◯・川上さん承認モック 2026-07-05）
    旧GAS（assignments無し）でも s.material にフォールバックして壊れない */
-function matPills(s){
-  var a=s.assignments;
-  if(!a){return s.material?esc(s.material):'<span class="dash">未割当</span>';}
-  if(!a.length)return '<span class="dash">未割当</span>';
-  var h=a.slice(0,2).map(function(m){return '<span class="mat-pill '+(m.type==='test'?'test':'daily')+'">'+esc(mtLabel(m)||'(無題)')+'</span>';}).join('');
-  if(a.length>2)h+='<span class="mat-pill more" title="「教材」ボタンで全件見られます">+'+(a.length-2)+'</span>';
-  return h;
-}
+
 /* 未評価の畳み（2026-07-17）：評価済みmchipは全部出し、未評価(m-na)だけ1個のまとめチップに畳む（クリックで展開＝内容は消さない） */
 /* 周バッジ＝2周目以降だけ出す（川上さん確定 2026-07-03。生徒画面も教材モーダルも同じ）。
    ★2026-09-02⑬：先生ダッシュボードの一覧だけ出ていなかったので足した。
@@ -5787,45 +5769,12 @@ function _sortByDord_(arr){
   });
 }
 
-function _mWorst(list){var lo=false,mi=false,hi=false,allNa=true;list.forEach(function(m){var a=m.acc;if(a===''||a==null)return;allNa=false;if(a<_accLine())lo=true;else if(a<80)mi=true;else hi=true;});return allNa?'m-na':(lo?'m-low':(mi?'m-mid':'m-hi'));}
+
 /* 未評価の畳み＋同シリーズのまとめ折りたたみ（2026-07-18）：評価済み単独教材は全部出し、同シリーズ（2件以上）と未評価は見出しに畳む（クリックで展開＝内容は消えない） */
 /* 【2026-09-13d・段A】1つの段（毎日学習／単元別）ぶんのピルを作る。
    中身は 2026-07-18 の実装をそのまま移しただけ（畳み方・色・クリック先を1つも変えていない）。
    変えたのは ①段ごとに呼ぶので id に段の印（tag）を足した ②未合格Nを添えた の2つ。 */
-function _matPills_(s, mv, tag){
-  if(!mv.length) return '<span class="mnone">なし</span>';
-  var groups={},order=[],standalone=[],na=[];
-  mv.forEach(function(m){
-    var acc=m.acc, isNa=(acc===''||acc==null);
-    var sk=_mSeries(m.title);
-    if(sk){ if(!groups[sk.k]){groups[sk.k]={label:sk.label,items:[]};order.push(sk.k);} groups[sk.k].items.push(m); }
-    else if(isNa){ na.push(m); }
-    else standalone.push(m);
-  });
-  var out=''; var sid=esc(String(s.student_id));
-  standalone.forEach(function(m){out+=_mChipHtml(m,false,_ngOf(s,m.material_id));});
-  order.forEach(function(k){
-    var g=groups[k];
-    if(g.items.length===1){ out+=_mChipHtml(g.items[0],false,_ngOf(s,g.items[0].material_id)); return; }
-    var col=_worstColorOf(g.items); var gid='mf_'+sid+'_'+tag+'_'+k;
-    var gng=0; g.items.forEach(function(m){gng+=_ngOf(s,m.material_id);}); /* 畳んだままでも未合格に気づけるように、見出しに合計を出す */
-    out+='<span class="mfold">'
-      +'<span class="mfold-h" style="border-left-color:'+col+'" title="クリックで章を開閉" onclick="event.stopPropagation();mFoldToggle(\''+gid+'\',this)"><span class="fic">📚</span><span class="fbk">'+esc(g.label)+'</span><span class="fcount">・'+g.items.length+'教材</span>'+_ngChip(gng)+'<span class="fcaret">▾ ひらく</span></span>'
-      +'<span id="'+gid+'" class="mfold-b" style="display:none;">'
-      +g.items.map(function(m){ var isNa=(m.acc===''||m.acc==null), c=_accColor(m.acc);
-          return '<span class="chrow" title="クリックで教材ごとの名簿へ" onclick="event.stopPropagation();jumpToMaterial(\''+esc(String(m.material_id))+'\')"><span class="cdot" style="background:'+c+'"></span><span class="cnm">'+esc(mtShort(m))+_lapBadge(m)+'</span><span class="chere">→'+esc(m.here||'-')+'</span><span class="cacc" style="color:'+c+'">'+(isNa?'未評価':m.acc+'%')+'</span>'+_ngChip(_ngOf(s,m.material_id))+'</span>'; }).join('')
-      +'</span>'
-    +'</span>'; /* フォルダ型：本のまとめ＝見出しバー／中の章＝インデント行 2026-07-23（川上さん承認） */
-  });
-  if(na.length){
-    var nid='na_'+sid+'_'+tag;
-    out+='<span class="mchip m-na na-fold" title="クリックで未評価の教材をすべて表示" onclick="event.stopPropagation();mGroupToggle(\''+nid+'\',this)"><span class="mtop"><span class="mdot"></span>未評価 '+na.length+'</span><span class="mbot">▾ 展開</span></span>';
-    out+='<span id="'+nid+'" class="na-more" style="display:none;">';
-    na.forEach(function(m){out+=_mChipHtml(m,false,_ngOf(s,m.material_id));});
-    out+='</span>';
-  }
-  return out;
-}
+
 /* 【2026-09-13d・段A】割り当てている教材を1つも欠かさず出す。毎日学習と単元別を段で分ける。
    「単元別」＝content_type==='test' の教材（＝教材の種類）。文法の「第N単元」とは別のもの。 */
 /* 【2026-10-04】一覧の教材の列。毎日＝教材名と →いまの回／単元別＝本の名前と印（未合格N・未練習）だけ。
@@ -6007,25 +5956,14 @@ function matViewCell(s){
    CSS（.rp-tst / .rp-ok / .rp-ng / .rp-ms）は #view-report の <style> にあるが、
    セレクタに #view-report が付いていないので画面全体で効く。
    数の出どころ＝dashboard の quiz（判定は本番の quizStatus_ 1本＝確認テストタブと同じ材料・同じ判定）。 */
-function quizSumCell(s){
-  var q=s.quiz||{};
-  var ok=parseInt(q.ok,10)||0, ng=parseInt(q.ng,10)||0, ms=parseInt(q.miss,10)||0;
-  if(ok+ng+ms===0) return '<span class="rp-tst"><b class="rp-ms">未配信</b></span>';
-  return '<span class="rp-tst"><b class="rp-ok">合格'+ok+'</b>・<b class="rp-ng">未合格'+ng+'</b>・<b class="rp-ms">未受験'+ms+'</b></span>';
-}
+
 function mGroupToggle(id,btn){var el=document.getElementById(id);if(!el)return;var open=el.style.display==='none';el.style.display=open?'inline':'none';var b=btn.querySelector('.mbot');if(b)b.textContent=b.textContent.replace(/(▾ 展開|▴ 閉じる)/, open?'▴ 閉じる':'▾ 展開');}
 /* フォルダ型（案A・2026-07-23）：色ヘルパ＋開閉 */
 function _accColor(acc){var isNa=(acc===''||acc==null);return isNa?'#c3cbd6':(acc<_accLine()?'#d64545':(acc<80?'#c98a12':'#1f9d57'));}
 function _worstColorOf(items){var lo=false,mi=false,hi=false;items.forEach(function(m){var a=m.acc;if(a===''||a==null)return;if(a<_accLine())lo=true;else if(a<80)mi=true;else hi=true;});return lo?'#d64545':(mi?'#c98a12':(hi?'#1f9d57':'#c3cbd6'));}
 function mFoldToggle(id,btn){var el=document.getElementById(id);if(!el)return;var open=el.style.display==='none';el.style.display=open?'block':'none';var c=btn.querySelector('.fcaret');if(c)c.textContent=open?'▴ とじる':'▾ ひらく';}
 function gearBtn(s){return '<button class="asg-btn" onclick="openAssign('+"'"+esc(String(s.student_id))+"'"+')">⚙ 教材</button>';}
-function retentionCell2(s){
-  var r=s.retention||{green:0,yellow:0,blue:0,red:0};
-  var tot=(r.green||0)+(r.yellow||0)+(r.blue||0)+(r.red||0);
-  if(tot===0) return '<span class="dash">–</span>';
-  var mastered=Math.round((r.green||0)/tot*100), weak=r.red||0;
-  return '<span class="reten">覚えた <b>'+mastered+'%</b>　<span class="weak">弱点 '+weak+'</span></span>';
-}
+
 /* 【2026-10-04】検索欄をワンボタンで消す。デイリーのカードの名前を押して1人に絞ったあと、学年などで絞り直すときに使う。 */
 function clearSearch_(){var i=$('searchInput');if(i){i.value='';}_alertFilter=null;renderTable();if(i)i.focus();}
 function searchClearSync_(){var i=$('searchInput'),b=$('searchClear');if(b)b.style.display=(i&&i.value)?'':'none';}
@@ -6109,9 +6047,9 @@ function renderTable(){try{searchClearSync_();}catch(eSc){}try{fltResetSync_();}
 }
 
 /* 学習時間セル：直近セッションの実解答時間（active_ms）を 分:秒 で。0は「–」。2026-07-06 */
-function timeCell(ms){ms=parseInt(ms,10)||0;if(ms<=0)return '<span class="dash">–</span>';var sec=Math.round(ms/1000);var m=Math.floor(sec/60),ss=sec%60;return '<span class="num">'+(m>0?(m+'分'+('0'+ss).slice(-2)+'秒'):(ss+'秒'))+'</span>';}
+
 /* 生徒 個人詳細モーダル（item5・2026-07-07）：一覧の行クリックで開く。サマリは_students、履歴はstudent_sessions。 */
-function fmtMs_(ms){ms=parseInt(ms,10)||0;if(ms<=0)return '–';var sec=Math.round(ms/1000);return Math.floor(sec/60)+':'+('0'+(sec%60)).slice(-2);}
+
 function printOne(sid){closeModal('studentModal');openTargetModal('print',[sid]);}
 /* 【2026-09-13e・段B】その生徒・その教材だけを対象にチェックプリントを出す（個別詳細の🖨）。
    旧「覚える一覧」「まちがいプリント」は用語を「チェックプリント」に統一（要件定義書 §7）。 */
@@ -6190,15 +6128,8 @@ function naWhy(s,k){
   if(k==='na')return {t:'👀 未評価',why:'まだ一度も学習していません（未着手・データなし）。',btn:'<span class="sd-actnote">学習を始めるよう声かけ</span>'};
   return {t:k,why:'',btn:''};
 }
-function naDetailBlock(s){var ks=naList(s);if(!ks.length)return '';
-  return '<div class="sd-acts"><div class="sd-sec" style="margin-top:0;">次の一手（この子にいま必要なこと）</div>'+ks.map(function(k){var o=naWhy(s,k);return '<div class="sd-actrow"><div class="sd-actwhy"><b>'+o.t+'</b>　'+o.why+'</div>'+o.btn+'</div>';}).join('')+'</div>';
-}
-function trendStrip(s){var r=s.recent||[];if(r.length<2)return '';
-  var col=function(v){return (v<_accLine()?'#d64545':(v<80?'#c98a12':'#1f9d57'));};
-  var bars=r.map(function(v){var h=Math.max(6,Math.round(v*0.30));return '<div class="sd-bar1" style="height:'+h+'px;background:'+col(v)+'"><span>'+v+'</span></div>';}).join('');
-  var d=r[r.length-1]-r[0];var ar=d>3?'<span style="color:#1f9d57;font-weight:800;">↑ 上向き</span>':(d<-3?'<span style="color:#d64545;font-weight:800;">↓ 下向き</span>':'<span style="color:var(--text-muted);font-weight:800;">→ 横ばい</span>');
-  return '<div class="sd-trend"><span class="t-sub" style="line-height:1.3;">直近の推移<br>（正答率・古→新）</span><div class="sd-bars">'+bars+'</div>'+ar+'</div>';
-}
+
+
 function partsBlock(mv){if(!mv||!mv.length)return '<div style="font-size:12px;color:var(--text-light);">いま割り当てている教材はありません</div>';
   mv=_sortByDord_(mv);   /* 番号順 2026-09-02⑨ */
   var col=function(a){return (a==null||a===''?'#c3cbd6':(a<_accLine()?'#d64545':(a<80?'#c98a12':'#1f9d57')));};
@@ -6263,7 +6194,7 @@ function abandonBlock_(d){
   }
   var rec=d.recent||[];
   if(rec.length){
-    out+='<div style="margin-top:8px;border-top:1px solid var(--line);padding-top:6px;">'
+    out+='<div style="margin-top:8px;border-top:1px solid var(--border);padding-top:6px;">'
       +rec.map(function(r){
         var ans=parseInt(r.answered,10)||0, cor=parseInt(r.correct,10)||0;
         var rate=ans?Math.round(cor/ans*100):null;
@@ -6411,22 +6342,7 @@ function _sdAct_(e){
 }
 function _sdMatTitle_(mats,mid){ for(var i=0;i<(mats||[]).length;i++){ if(String(mats[i].material_id)===String(mid)) return mats[i].title||''; } return ''; }
 /* 毎日学習の表＝教材・進み・🖨。確認テストは毎日学習には無いので列を作らない（空の列を並べない） */
-function sdDailyBlock_(s){
-  var mv=_sortByDord_((s.materials_view||[]).filter(function(m){return String(m.type)!=='test';}));
-  var sid=esc(String(s.student_id));
-  if(!mv.length) return '<div class="sd-none">毎日学習の割り当てはありません</div>';
-  var col=function(a){return (a==null||a===''?'#c3cbd6':(a<_accLine()?'#d64545':(a<80?'#c98a12':'#1f9d57')));};
-  return '<table class="qsu-tbl sd-qtbl"><tbody>'
-    +'<tr class="qsu-hd"><td>教材</td><td class="qsu-prac">進み</td><td class="qsu-a">紙</td></tr>'
-    +mv.map(function(m){
-      var mid=esc(String(m.material_id));
-      var acc=(m.acc===''||m.acc==null)?'未評価':(m.acc+'%');
-      return '<tr><td class="qsu-u">'+esc(mtLabel(m))+_lapBadge(m)+'</td>'
-        +'<td class="qsu-prac"><span class="qsu-pr">→'+esc(m.here||'-')+'</span> <b style="color:'+col(m.acc)+'">'+esc(acc)+'</b></td>'
-        +'<td class="qsu-a"><span class="qsu-print" onclick="printOneMat(\''+sid+'\',\''+mid+'\',\'daily\')">🖨 チェックプリント</span></td></tr>';
-    }).join('')
-  +'</tbody></table>';
-}
+
 /* 単元別の表＝確認テストタブ「生徒ごと」と同じ中身・同じ列見出し。
    ちがうのは「開いた状態で出す」ことだけ（1人に絞って開いた画面なので、たたむ意味がない）。 */
 function sdUnitBlock_(s,pack){
@@ -6489,18 +6405,9 @@ function sdLoadQuiz_(sid,cb){
 }
 /* 発音セル：直近セッションの「成功/試行」。試行0は「–」。2026-06-22
    川上さん確定：参考値・合否に使わない。セッション単位の集計のみ表示。 */
-function pronCell(s){
-  if(!s||!s.pron_en)return '<span class="dash">–</span>';
-  return s.pron_done?'<span class="badge badge-green">○</span>':'<span class="dash">–</span>';
-}
+
 /* 定着度セル：緑/黄/青/赤の語数を色チップ表示。新構造2026-06-23。未学習(グレー)は別スライス。 */
-function retentionCell(r){
-  if(!r) return '<span class="dash">–</span>';
-  var g=r.green||0, y=r.yellow||0, b=r.blue||0, rd=r.red||0;
-  if(g+y+b+rd===0) return '<span class="dash">–</span>';
-  var chip=function(n,color){ return n>0?'<span style="display:inline-block;min-width:20px;padding:2px 5px;margin:1px;border-radius:6px;font-size:12px;font-weight:700;color:#fff;background:'+color+';">'+n+'</span>':''; };
-  return '<span style="white-space:nowrap;">'+chip(g,'#22a06b')+chip(y,'#d9a514')+chip(b,'#2f6fd9')+chip(rd,'#d64545')+'</span>';
-}
+
 
 
 /* ===== 注目ファースト改修（teacher-dashboard-design）2026-07-05 ===== */
@@ -6521,20 +6428,8 @@ function ensureMatParts(cb){
     if(cb)cb();
   });
 }
-function partCellK(s){
-  var mid=String(s.material_id||'');
-  if(!mid||!_partsByMat||!_partsByMat[mid]||!_partsByMat[mid].length){return s.part?esc(s.part):'<span class="dash">–</span>';}
-  var h='<select class="inline-sel js-part" data-sid="'+esc(String(s.student_id))+'" data-mid="'+esc(mid)+'" data-prev="'+esc(String(s.part_id||''))+'">';
-  _partsByMat[mid].forEach(function(pp){h+='<option value="'+esc(String(pp.id))+'"'+(String(pp.id)===String(s.part_id)?' selected':'')+'>'+esc(pp.title?_pnoT_(mid,pp.part_order,pp.title):('パート'+pp.part_order))+'</option>';});
-  return h+'</select>';
-}
-function dailyCellK(s){
-  if(!s.material_id)return '<span class="dash">–</span>';
-  var cur=parseInt(s.daily_parts,10)||1;
-  var h='<select class="inline-sel js-daily" data-sid="'+esc(String(s.student_id))+'" data-mid="'+esc(String(s.material_id))+'" data-prev="'+cur+'">';
-  [1,2,3,4,5].forEach(function(n){h+='<option value="'+n+'"'+(n===cur?' selected':'')+'>'+n+'</option>';});
-  return h+'</select>';
-}
+
+
 function rowPartChange(sel){
   var sid=sel.getAttribute('data-sid'),mid=sel.getAttribute('data-mid'),prev=sel.getAttribute('data-prev'),val=sel.value;
   sel.disabled=true;toast('⏳ 保存中…');
@@ -6942,8 +6837,8 @@ function _bookLabel(m){return mtSeriesLabel(m);}
 /* 教科（2026-08-26 川上さん確定）：社会を 歴史／地理／公民 に分けた。social は移行前の行のための保険＝新しい教材には付けない。 */
 function _subjOrder(s){var o={english:1,science:2,history:3,geography:4,civics:5,japanese:6,math:7,social:8};return o[s]||9;}
 function _subjLabel(s){var o={english:'英語',science:'理科',history:'歴史',geography:'地理',civics:'公民',social:'社会',japanese:'国語',math:'数学'};return o[s]||(s||'その他');}
-function _gradeOrder(g){var o={'中1':1,'中2':2,'中3':3,'全学年':8};return o[g]||9;}
-function _gradeLabel(g){return g||'学年未設定';}
+
+
 function _levelLabel(t){var o={beginner:'基礎',junior_high:'中学',entrance_exam:'受験',eiken:'英検',school_test:'学校テスト'};return o[t]||'';}
 function _ordNum(v){var n=parseInt(v,10);return isNaN(n)?99999:n;}
 function renderMatTab(){
@@ -7916,7 +7811,7 @@ function _qsAct(e,sid){
   if(e.status==='ok'&&e.prev_rate!=null&&e.latest_rate<e.prev_rate)return '<span class="qsu-warn">⚠ 前回より低い</span>';
   return '';
 }
-function qsToggle(i){var t=document.querySelector('.qsbody-'+i);if(!t)return;var hide=t.style.display!=='none';t.style.display=hide?'none':'';var c=$('qsc'+i);if(c)c.textContent=hide?'▸':'▾';}
+
 /* 単元別（練習）の進みを materials_view/completed_view から結合（part名で対応）2026-08-07 スライス2 */
 function _practiceIndex(){
   var idx={};
@@ -8137,17 +8032,7 @@ function openQuizCell(sid,pid){
 }
 /* 確認テスト 配信（教材ごとタブの「確認テストを配信」ボタンから）2026-07-10 */
 var _qdMid=null,_qdSel={};
-function openQuizDeliver(mid){
-  _qdMid=String(mid);
-  var m=null;(bulkMaterials||[]).forEach(function(x){if(String(x.id)===_qdMid)m=x;});
-  $('qdTitle').textContent='確認テストを配信：'+(mtLabel(m)||'教材');
-  $('qdErr').textContent='';
-  var init={};(_students||[]).forEach(function(s){(s.materials_view||[]).forEach(function(mm){if(String(mm.material_id)===_qdMid)init[String(s.student_id)]=1;});});
-  _qdSel={};Object.keys(init).forEach(function(id){_qdSel[id]=1;});
-  Picker.open({container:$('qdBody'),sel:_qdSel,cand:function(){return _students||[];},showStatus:false,rightTitle:'配信する子',onChange:function(ids){var c=$('qdCount');if(c)c.textContent=ids.length+'名に配信';}});
-  $('qdCount').textContent=Object.keys(_qdSel).length+'名に配信';
-  $('quizDeliverModal').classList.add('show');
-}
+
 function doQuizAssign(){
   var ids=Object.keys(_qdSel).filter(function(k){return _qdSel[k];});
   if(!ids.length){$('qdErr').textContent='配信する子を選んでください';return;}
@@ -8462,7 +8347,7 @@ function openMembers(id){
   renderMemEditor();
   $('memModal').classList.add('show');
 }
-function memUniq_(field){var m={};Object.keys(_memMeta).forEach(function(k){var v=String(_memMeta[k][field]||'').trim();if(v)m[v]=1;});var a=Object.keys(m);return field==='grade'?a.sort(function(x,y){return gradeRank(x)-gradeRank(y);}):a.sort(function(x,y){return String(x).localeCompare(String(y),'ja');});}
+
 function renderMemEditor(){
   var host=$('memPicker'); if(!host) return;
   Picker.open({
@@ -8482,13 +8367,8 @@ function renderMemEditor(){
     }
   });
 }
-function memAdd_(sid){
-  var other=_memOther[sid];
-  if(other){var nm=(_memMeta[sid]&&_memMeta[sid].name)||'この生徒';
-    if(!confirm(nm+' さんを「'+other+'」から このチームに移動します。よろしいですか？'))return;}
-  _memSel[sid]=1;renderMemEditor();
-}
-function memRemove_(sid){delete _memSel[sid];renderMemEditor();}
+
+
 function saveMembers(){
   // 統合モーダル：チーム名・学年（team_update）→ メンバー（team_member_set）を続けて保存
   var name=($('mmName').value||'').trim();
@@ -9001,8 +8881,8 @@ function tmNext(){
   }
   if(tmMode==='assign')applyBulk();else tmPrint();
 }
-function tmQuick(fn){tmPool().forEach(function(s){if(fn(s))tmSel[String(s.student_id)]=1;});tmRender();}
-function tmUniq(k){var m={};tmPool().forEach(function(s){var v=String(s[k]||'').trim();if(v)m[v]=1;});var a=Object.keys(m);return (k==='grade')?a.sort(function(x,y){return gradeRank(x)-gradeRank(y);}):a.sort(function(x,y){return String(x).localeCompare(String(y),'ja');});}
+
+
 function tmUpdateFoot(){
   $('tmSt1').className='tm-step'+(tmStep===1?' on':'');
   $('tmSt2').className='tm-step'+(tmStep===2?' on':'');
@@ -10510,7 +10390,7 @@ function _rpQuiz(){     /* sid → mid → {ok,ng,miss,rs,rn} 確認テスト（
 function _rpJstNow(){ return new Date(Date.now()+9*3600*1000); }   /* getUTC* で読むとJSTの壁時計になる */
 function _rpYmdU(d){ return d.getUTCFullYear()+'-'+('0'+(d.getUTCMonth()+1)).slice(-2)+'-'+('0'+d.getUTCDate()).slice(-2); }
 function _rpWeekFrom(){ var d=_rpJstNow(); d.setUTCDate(d.getUTCDate()-6); return _rpYmdU(d); }
-function _rpYmd(d){ var m=String(d.getMonth()+1),dd=String(d.getDate()); return d.getFullYear()+'-'+(m.length<2?'0'+m:m)+'-'+(dd.length<2?'0'+dd:dd); }
+
 function _rpToday(){ return _rpYmdU(_rpJstNow()); }
 function rpAgg(s,AS,QZ){
   var sid=String(s.student_id), a=AS[sid]||{}, q=QZ[sid]||{};
@@ -10582,12 +10462,7 @@ function rpPaceQHtml(a,cp){
   return cp?('<div class="rp-pace '+cls+'">1日 '+per+'<span class="lb">（残'+a.restQ+'）</span></div>')
            :('<div class="rp-pace '+cls+'">1日 '+per+'回 必要<span class="lb">（残り'+a.restQ+'／'+dl+'日）</span></div>');
 }
-function rpPaceText_(a){
-  var dl=rpDaysLeft_(); if(dl===null||!a.assigned)return '–';
-  if(a.restP<=0)return '終わり';
-  if(dl<=0)return '期限すぎ 残'+a.restP;
-  return '1日 '+(Math.round(a.restP/dl*10)/10)+'（残'+a.restP+'）';
-}
+
 function rpRateCls(r){return r==null?'':(r>=80?'acc-hi':(r>=60?'acc-mid':'acc-low'));}
 function rpRateHtml(lbl,r){return r==null?'<span class="rp-prsub"><span class="lb">'+lbl+'</span> <span class="rp-na">–</span></span>'
   :'<span class="rp-prsub"><span class="lb">'+lbl+'</span> <span class="'+rpRateCls(r)+'">'+r+'%</span></span>';}
@@ -10673,7 +10548,7 @@ var RP_TY_SIG=null;
    面ごとに別々＝プリント面で外してもレポートの一覧は変わらない（絞り込みと同じ考え方）。 */
 var RP_DROP={rep:{},prn:{}};
 function _rpDrop_(useP){ return RP_DROP[useP?'prn':'rep']; }
-function rpMatsLoading_(){ return RP_MATS_ST==='loading'; }
+
 function rpLoadMats_(){
   if(RP_MATS_ST==='loading')return;
   RP_MATS_ST='loading';
@@ -10733,8 +10608,8 @@ function rpOutFold(k,cur){ RP_OOPEN[k]=!cur; rpRenderMat(); }
 function rpOutClearAll(){ RP_OUT_TOUCHED=true; RP_OUT={}; rpRenderMat(); rpRenderPaper(); }   /* 本の開閉はそのまま 2026-09-16 */
 function rpOutSameAsReport(){ RP_OUT_TOUCHED=false; RP_OOPEN={}; rpRenderMat(); rpRenderPaper(); }
 /* 旧名でも動くようにしておく（ほかから呼ばれていないか分からないため）2026-09-14 */
-function rpOutPickAll(){ RP_OUT_TOUCHED=true; RP_SEL.forEach(function(id){RP_OUT[String(id)]=1;}); rpRenderMat(); rpRenderPaper(); }
-function rpOutClear(){ rpOutClearAll(); }
+
+
 
 /* 【2026-09-14・段F】プリント側の生徒の絞り込み。さわるまではレポートと同じ。
    ★レポートの一覧（RP_F）は変えない＝「見る範囲と出す範囲は別」（段D の確定と同じ）。 */
@@ -12203,14 +12078,7 @@ function rpPrint(){
   _applyPrintTitle_(_rpPdfName_(list).replace(/\.pdf$/,''));   /* 2026-09-02⑭ */
   window.print();
 }
-function _rpEnsureH2P(cb,ecb){
-  if(window.html2pdf)return cb();
-  var s=document.createElement('script');
-  s.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
-  s.onload=function(){cb();};
-  s.onerror=function(){toast('PDFの部品を読み込めませんでした。「印刷」から「PDFに保存」を選んでください'); if(ecb)ecb();};
-  document.head.appendChild(s);
-}
+
 function rpPdf(){ /* 2026-10-30 川上さん「推奨１で統一」＝印刷の画面から「PDFに保存」で作る（前は html2pdf） */
   if(!rpPrintList_().length){toast('PDFにする生徒がいません');return;}
   toast('印刷の画面が開いたら、送り先（プリンター）を「PDFに保存」にして［保存］を押してください');
@@ -12272,7 +12140,7 @@ function _ppMatDraw_(scr){var el=$('ppMatList');if(!el)return;var pk={};_ppSel.f
 
 
    /* 2026-11-12 川上さん「答えのまんまの順番」：使わない札を除いた並びも正解の順にならないようにする */
-function _roPn_(t){return /^[.,?!]$/.test(String(t));}
+
 /* 札の並ぶ所に書く線。書くのは札の部分だけ。前後の動かない語は線の外に刷る。入りきらなければ線を2段以上にする（前の語は1段目の頭・後ろの語は最後の段の終わり） */
 function _roLine_(sp,ans,mm){mm=mm||170;var pre=sp.pre?'<span class="pp-rofx">'+esc(sp.pre)+'</span>':'',post=sp.post?'<span class="pp-rofx">'+esc(sp.post)+'</span>':'';
   var need=_ppNeedMm_(ans)+(sp.pre?_ppNeedMm_(sp.pre):0)+(sp.post?_ppNeedMm_(sp.post):0),nl=Math.max(1,Math.ceil(need/mm)),h='';
@@ -12369,14 +12237,7 @@ function _ppBlank_(s,en){
 function _ppCho_(ch,seed,marks){var s=_ppShuf_(ch,seed);var mx=Math.max.apply(null,s.map(function(c){return String(c).length;}).concat([0]));marks=marks||PP_KANA_;
   return {html:'<div class="pp-ch'+(mx>18?' one':'')+'">'+s.map(function(c,i){return '<span>'+marks[i]+'　'+esc(c)+'</span>';}).join('')+'</div>',order:s};}
 function _ppRuby_(qr){return qr.map(function(x){return x[1]?'<ruby>'+esc(x[0])+'<rt>'+esc(x[1])+'</rt></ruby>':esc(x[0]);}).join('');}
-function _ppOtoUrl_(paths){
-  paths=(paths||[]).filter(Boolean).map(function(p){return String(p).replace(/^img\/audio\//,'').replace(/\.mp3$/,'');});
-  if(!paths.length) return '';
-  var dirs=paths.map(function(p){var i=p.lastIndexOf('/');return i<0?'':p.slice(0,i);});
-  var d=dirs[0], same=dirs.every(function(x){return x===d;});
-  var items=paths.map(function(p){var n=same?p.slice(d.length+(d?1:0)):p;Object.keys(PP_VOICE_).forEach(function(k){n=n.split(k).join(PP_VOICE_[k]);});return n;});
-  return location.href.replace(/[?#].*$/,'').replace(/[^\/]*$/,'')+'oto.html?d='+encodeURIComponent(same?d:'')+'&a='+items.join(',');
-}
+
 /* 問題ごとのQRは出さない（2026-10-30 川上さん「1個ずつ読み込むの面倒くさい」）。音のある問題に印（pp-lism）だけ付け、パートの見出しにQRを1つ出す（_ppPartHead_） */
 function _ppQr_(paths){return (paths||[]).filter(Boolean).length?'<i class="pp-lism"></i>':'';}
 function _ppQrSvg_(url){
