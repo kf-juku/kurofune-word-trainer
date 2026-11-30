@@ -301,7 +301,7 @@ window.ggShellMount=function(root,GG,opt){
  /* 一覧を出したら、続きのパート（解き始めて全部は終わっていない最初のパート）を先に読む */
  function prefetchNext(){if(!LZ)return;const all=BOOKS().filter(b=>b.grade===GR&&b.subj===SUBJ);for(const b of all)for(const p of b.parts){if(!p.ready)continue;const st=RS.filter(R=>hasR(p.id,R)).map(R=>rState(p.id,R).k);if(st.some(k=>k!=='mada')&&st.some(k=>k!=='done')){prefetch('part',p.id);return;}}}
  function withData(kind,id,R,go){const n=needOf(kind,id,R);if(!n.L.length)return go();const tk=++LDTOK;
-  M.innerHTML=`${BACKB}<div class="card"><div class="cv-note" style="margin:0">問題を読み込み中…</div></div>`;bindHome();
+  M.innerHTML=`${BACKB}<div class="card">${(typeof window.ktLoadHtml_==='function')?window.ktLoadHtml_('問題を読み込み中…',{css:true}):'<div class="cv-note" style="margin:0">問題を読み込み中…</div>'}</div>`;bindHome();
   loadL(n.L,!!n.backs).then(()=>{
    if(tk!==LDTOK)return;go();})
   .catch(e=>{if(tk!==LDTOK)return;M.innerHTML=`${BACKB}<div class="card"><div class="cv-note" style="margin:0;color:#b91c1c">問題を読めませんでした（${esc_(e&&e.message||e)}）。もう一度、左の一覧から開いてください。</div></div>`;bindHome();});}

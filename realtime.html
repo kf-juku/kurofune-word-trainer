@@ -558,6 +558,73 @@ function ktAltList_(q){var a=q&&q.alt;if(!a)return [];var l=(typeof a==='string'
 function ktMeLines_(q){var m=q&&q.me;if(m==null)return [];var l=(m.slice?m.slice():[m]).map(function(x){return parseInt(x,10);}).filter(function(x){return x===x;});return l;}
 function ktKamiMe_(q,s){s=String(s==null?'':s);return ktMeLines_(q).length?s.replace(/オレンジ/g,'太い字'):s;}
 /*KT-KS:ここまで*/
+/*KT-YK:ここから（正＝kyotsu/yomikomi.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
+/* 読み込み中の表示（全部の画面で1つ）＝回る小さい印＋「〇〇を読み込み中…」。2026-12-01 共通部品化 3-c。
+   形の決まり＝UI標準 §22-B（2026-09-14 先生画面の .rp-load／.rp-spin）をそのまま全部の画面に。通信を足したら、その場でこれを出す（KWT_先生画面.md【2026-09-14・地雷】）。
+   使い方：ktLoadHtml_('教材を読み込み中…') が HTML の字を返す。画面全体を止める待ち（先生画面の showLoading・生徒アプリの showPracticeLoading_／bigWait_）は別の部品。
+   生徒アプリで待つ画面には TIPS も出す＝ktLoadHtml_(字, {tip:true})（waitTipHtml_ がある画面だけ）。
+   ページから切り離した中（shadow DOM＝ぐるぐるの一覧）では {css:true}＝見た目の決まりを一緒に入れる。TIPS の見た目は中に届かないので出さない（切り離した作りをやめるときに入れる＝共通部品化の番号8）。
+   ★直すのはこのファイルだけ。直したら KWT 直下で python3 ジョブス用/道具/共通部品化/gyo_kumikomu.py kumikomu（印 KT-YK）。 */
+var KT_LOAD_CSS_='.kt-load{display:inline-flex;align-items:center;gap:6px;color:var(--text-muted,var(--sub,#6b717c));font-size:12px;font-weight:700;line-height:1.4}'
+   +'.kt-spin{display:inline-block;flex:none;width:12px;height:12px;border:2px solid var(--border-strong,var(--line,#cbd0d8));border-top-color:var(--text,var(--ink,#334155));border-radius:50%;animation:ktSpin .8s linear infinite}'
+   +'.kt-load-box{padding:14px 0;text-align:center}.kt-load-box .wait-tip{margin-top:10px;text-align:left}'
+   +'@keyframes ktSpin{to{transform:rotate(360deg)}}';
+function ktLoadCss_(){try{if(document.getElementById('kt-load-css'))return;var s=document.createElement('style');s.id='kt-load-css';s.textContent=KT_LOAD_CSS_;
+  (document.head||document.documentElement).appendChild(s);}catch(e){}}
+function ktLoadHtml_(msg,o){ktLoadCss_();o=o||{};var h='<span class="kt-load"><span class="kt-spin"></span>'+String(msg||'読み込み中…')+'</span>';
+  if(o.tip&&!o.css&&typeof waitTipHtml_==='function'){var t='';try{t=waitTipHtml_();}catch(e){}if(t)return '<div class="kt-load-box">'+h+t+'</div>';}
+  if(o.css)return '<style>'+KT_LOAD_CSS_+'</style><div class="kt-load-box">'+h+'</div>';
+  return o.box?'<div class="kt-load-box">'+h+'</div>':h;}
+try{if(typeof window!=='undefined'){window.ktLoadHtml_=ktLoadHtml_;ktLoadCss_();}}catch(e){}
+/*KT-YK:ここまで*/
+/*KT-TS:ここから（正＝kyotsu/tsushin.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
+/* サーバー（GAS）を呼ぶ部品と、問題データ（json）を読む部品（全部の画面で1つ）。2026-12-01 共通部品化 3-a（質問BA ア）。
+   ktGas_(GAS の場所, 送る中身, 決まり)：送る・受ける・返事の形を確かめる・やり直す、をここだけでやる。
+   画面ごとの call は「合言葉（token）を付ける」と「その画面の決まり（下の o）」だけを持つ。
+   o.timeoutMs   この時間で打ち切る（無ければ打ち切らない）
+   o.retryBad(b) 返事の形がおかしい（JSON でない・doGet の返事）とき、やり直してよいか（3回まで・600ms×回数あけて）
+   o.retryNet(b) 通信が切れたとき（時間切れはのぞく）、やり直してよいか
+   o.badMsg(b,回) / o.netMsg(b,時間切れか)  やり直さない・やり直しが尽きたときの返事（無ければ {ok:false,error:'通信に失敗しました'}）
+   o.netThrow    通信が切れたら、呼び出し元の catch に渡す（リアルタイムモード）
+   o.onRec(action,d) 返事の記録（生徒アプリの _netRec）  o.onOk(b,d) ふつうの返事のときに呼ぶ（先生画面の No. の表など）
+   2回目からのやり直しには、send_id を持つ呼び出しだけ resend:true を付ける（サーバーで二重に入れない印・2026-09-02）。
+   ktBeacon_(GAS の場所, 送る中身)：ページを閉じるときに送る（navigator.sendBeacon・text/plain）。送れたら true。
+   ktJson_(道, 版)：同じ場所の json は {cache:'no-cache'} で読み、読めなければ Error を投げる。覚えておく（memo）のは呼び出し元。
+   ★直すのはこのファイルだけ。直したら KWT 直下で python3 ジョブス用/道具/共通部品化/gyo_kumikomu.py kumikomu（印 KT-TS）。 */
+function ktSleep_(ms){return new Promise(function(r){setTimeout(r,ms);});}
+function ktGasBad_(d){if(!d||typeof d!=='object')return true;return !!(d.ok===true&&d.data&&typeof d.data==='object'&&d.data.method==='GET'&&d.data.service);}
+function ktGas_(url,b,o,_try){
+  o=o||{};_try=_try||1;
+  if(_try>1&&b.send_id)b.resend=true;
+  var ac=null,tid=null,timedOut=false;
+  if(o.timeoutMs){try{if(window.AbortController){ac=new AbortController();tid=setTimeout(function(){timedOut=true;try{ac.abort();}catch(e){}},o.timeoutMs);}}catch(e){ac=null;}}
+  var opt={method:'POST',body:JSON.stringify(b)};if(ac)opt.signal=ac.signal;
+  var clr=function(){if(tid){clearTimeout(tid);tid=null;}};
+  var rec=function(d){try{if(o.onRec)o.onRec(b.action,d);}catch(e){}};
+  var again=function(){return ktSleep_(600*_try).then(function(){return ktGas_(url,b,o,_try+1);});};
+  return fetch(url,opt).then(function(r){
+    return r.text().then(function(t){var d=null;try{d=JSON.parse(t);}catch(e){d=null;}return d;},function(e){if(timedOut)throw e;return null;});
+  }).then(function(d){
+    clr();
+    if(ktGasBad_(d)){
+      rec({ok:false,error:'bad_reply'});
+      if(o.retryBad&&o.retryBad(b)&&_try<3)return again();
+      return o.badMsg?o.badMsg(b,_try):{ok:false,error:'通信に失敗しました'};
+    }
+    try{if(o.onOk)o.onOk(b,d);}catch(e){}
+    rec(d);return d;
+  },function(e){
+    clr();
+    if(!timedOut&&o.retryNet&&o.retryNet(b)&&_try<3)return again();
+    rec({ok:false,error:(timedOut?'timeout':'network')});
+    if(o.netThrow)throw e;
+    return o.netMsg?o.netMsg(b,timedOut):{ok:false,error:'通信に失敗しました'};
+  });
+}
+function ktBeacon_(url,body){try{return !!navigator.sendBeacon(url,new Blob([typeof body==='string'?body:JSON.stringify(body)],{type:'text/plain;charset=UTF-8'}));}catch(e){return false;}}
+function ktJson_(path,v){return fetch(path+(v?((path.indexOf('?')<0?'?':'&')+'v='+encodeURIComponent(v)):''),{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(path+' '+r.status);return r.json();});}
+try{if(typeof window!=='undefined'){window.ktGas_=ktGas_;window.ktJson_=ktJson_;window.ktBeacon_=ktBeacon_;}}catch(e){}
+/*KT-TS:ここまで*/
 /* 教材名アクセサ（唯一の使い口）2026-07-23：サーバー(quiz_live→enrichTitles_)の整形フィールドを表示。生タイトルを直接描画しない。
    リアルタイムでは本名（メキメキ合格ノート…）がカードごとに繰り返し出るので、本名はレーンに1回だけ（mtBookMt）、カードは章だけ（mtChapMt）に分ける。 */
 function _stripBook(t){ if(!t) return ''; var m=t.match(/(第?\s*\d+\s*章.*)$/); return m?m[1].replace(/^\s+/,''):t; }   // 「◯章 …」以降＝章だけ
@@ -576,17 +643,13 @@ var TOKEN=(window.opener&&window.opener.token)||((new URLSearchParams(location.s
    ・おかしな返事は ok:false にする＝呼び出し元は「接続が切れています」を出し、いまの表示を残す。
    ・quiz_live は5秒ごとに取り直すので、ここでは重ねて取り直さない。rt_print（紙）は3回まで取り直す。
    ・通信の失敗（fetch の失敗）はいままでどおり呼び出し元の catch に渡す。 */
-function _rtBadReply_(d){
-  if(!d||typeof d!=='object')return true;
-  return !!(d.ok===true&&d.data&&typeof d.data==='object'&&d.data.method==='GET'&&d.data.service);
-}
-function call(b,_try){
-  b.token=TOKEN; _try=_try||1;
-  return fetch(GAS_URL,{method:'POST',body:JSON.stringify(b)}).then(function(r){ return r.json().then(null,function(){ return null; }); }).then(function(d){
-    if(!_rtBadReply_(d)) return d;
-    if(b.action==='rt_print' && _try<3){ return new Promise(function(res){ setTimeout(res,600*_try); }).then(function(){ return call(b,_try+1); }); }
-    return {ok:false,error:'サーバーが混み合っています。少し待ってから、もう一度お試しください。'};
-  });
+/* _rtBadReply_ は 2026-12-01 に kyotsu/tsushin.js の ktGasBad_ にまとめた */
+function call(b){
+  /* 2026-12-01 共通部品化 3-a：送る・受ける・やり直すは kyotsu/tsushin.js の ktGas_ だけ。決まり＝rt_print（紙）だけ3回までやり直す・通信が切れたら呼び出し元の catch に渡す（netThrow） */
+  b.token=TOKEN;
+  var rp=function(x){return x.action==='rt_print';};
+  return ktGas_(GAS_URL,b,{retryBad:rp,retryNet:function(){return false;},netThrow:true,
+    badMsg:function(){return {ok:false,error:'サーバーが混み合っています。少し待ってから、もう一度お試しください。'};}});
 }
 var resetAt=+(localStorage.getItem('kwt_rt_reset_at')||0);  // この時刻(クライアントms)以降のぶんだけ表示（授業の区切り）
 
@@ -1533,7 +1596,7 @@ function openPrint(pickIds,since){
   var $sheets=document.getElementById('printSheets'), $n=document.getElementById('printN');
   document.getElementById('printOv').classList.add('show');
   if(!ids.length){ $sheets.innerHTML='<div style="padding:40px;color:#64748b;">印刷できる記録がありません。</div>'; $n.textContent='0名分'; return; }
-  $sheets.innerHTML='<div style="padding:40px;color:#64748b;">恒久データ（学習記録）から読み込み中…</div>'; $n.textContent='読み込み中…';
+  $sheets.innerHTML='<div style="padding:40px;color:#64748b;">'+ktLoadHtml_('恒久データ（学習記録）から読み込み中…')+'</div>'; $n.textContent='読み込み中…';
   call({action:'rt_print', student_ids:ids.join(','), date:pdate, since:(since?_hm_(since):'')}).then(function(r){   /* since＝この時刻（HH:mm）より前の記録は紙に入れない。古い GAS は無視する＝今日の分ぜんぶ */
     if(!r||!r.ok){ $sheets.innerHTML='<div style="padding:40px;color:#c0121e;">取得に失敗しました：'+esc_((r&&r.error)||'')+'</div>'; $n.textContent=''; return; }
     _pqSetAssets_(r.data);   /* 【2026-09-15b】形式ごとの紙の素材（表・文）。古いGASなら来ない＝今までの紙に落ちる */
