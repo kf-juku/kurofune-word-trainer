@@ -26,7 +26,7 @@ var CSS='.tg{font-family:inherit;color:var(--ink);max-width:560px;margin:0 auto;
 +'.tg-teach{border:2px solid var(--ink);border-radius:10px;padding:10px;text-align:center;font-weight:800;margin:10px 0;background:var(--surface)}.tg-teach small{display:block;font-weight:400;font-size:12px;color:var(--sub);margin-top:2px}'
 +'.tg-ml{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px 12px}.tg-ml div{display:flex;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.tg-ml div:first-child{border-top:0}.tg-ml .x{color:var(--ng);font-weight:800}.tg-ml .o{color:var(--ok);font-weight:800}.tg-ml .a{font-weight:800}.tg-ml .y{color:var(--sub);font-size:13px}'
 +'.tg-row3{display:flex;gap:6px;margin-top:12px}.tg .tg-row3 .tg-btn{padding:12px 6px;font-size:15px}.tg .rp-row{margin:-4px 0 6px}.tg-bj{font-size:26px;font-weight:800;margin:6px 0 2px}.tg-ans{font-family:inherit;font-size:30px;font-weight:800;margin:8px 0 0;color:var(--accent);min-height:38px}'
-+'.tg-perf{font-size:22px;font-weight:800;color:var(--gold);margin:4px 0}';
++'.tg-perf{font-size:22px;font-weight:800;color:var(--gold-ink);margin:4px 0}';
 var cssDone=false;
 /* 2026-11-26 単語タブ：書き順つきの字（決まり D23）。tango_app.js の中に入れて使う部品の下書き。
    座標＝4本線：y 0＝1本目・1＝2本目・2＝3本目（下の太い線）・3＝4本目。x は字の左はしを0。
