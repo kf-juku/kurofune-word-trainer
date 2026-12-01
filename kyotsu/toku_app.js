@@ -99,7 +99,12 @@
    決まり：選択肢を2列に並べてみて、どれも1行に入るなら2列、1つでも折れたら1列（その端末の画面で実際に測る）。
      画面に出ていない（幅が0）ときは、見える字数でいちばん長い選択肢が10字以下なら2列（07-05 の決まり）。字のファイルを読み終えたら測り直す。
    使い方：本体＝ktCh.fit(入れ物,'g2')（2列のとき入れ物に .g2）／解く画面の部品＝ktCh.fitAll(根)（根の中の .ch。1列のとき .long）。
-   見た目（ボタンの形・2列の格子）は kyotsu/sentaku.css。 */
+   見た目（ボタンの形・2列の格子）は kyotsu/sentaku.css。
+   2026-12-01 番号4③：選択肢のボタンを作る所（ktCh.html）と、すぐ答え合わせするときの印（ktCh.mark）もここに1つ。
+     ktCh.html(選択肢,{order:[k…] 並べる順, wrap:false で入れ物 <div class="ch "> を付けない, base:'choice' 決まったクラス, cls:k=>クラス, val:true で data-val, noK:true で data-k を付けない, type:'button' で type 属性, attr:k=>足す属性, label:(c,k)=>中身})
+     ktCh.mark(入れ物,押したボタン,正解か,ボタン=>正解のボタンか,{ok:'ok',ng:'ng'}) … 全部押せなくする → 押したボタンに ok か ng → まちがいなら正解のボタンにも ok。
+     本体は {ok:'correct',ng:'wrong'}、解く画面の部品は ok/ng（見た目は sentaku.css の同じ決まり）。
+   */
 (function(){
   function vlen(c){c=String(c==null?'':c);var v=c.replace(/<[^>]+>/g,'').replace(/\\\(|\\\)/g,'').replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g,function(m,a,b){return (a.length>=b.length?a:b)+'_';}).replace(/\\[a-zA-Z]+/g,'#').replace(/[{}\s]/g,'');return v.length;}
   function atoms(el,out){
@@ -127,7 +132,16 @@
     try{if(document.fonts&&document.fonts.status!=='loaded'&&!box.__ktFw){box.__ktFw=1;document.fonts.ready.then(function(){box.__ktFw=0;if(box.isConnected)fit(box,mode);});}}catch(e){}
   }
   function fitAll(root){try{(root&&root.querySelectorAll?root:document).querySelectorAll('.ch').forEach(function(b){fit(b,'long');});}catch(e){}}
-  window.ktCh={fit:fit,fitAll:fitAll,vlen:vlen};
+  function ea(v){return String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;');}
+  function html(c,o){o=o||{};c=c||[];var ks=o.order||c.map(function(_,k){return k;});
+    var h=ks.map(function(k){var cl=o.cls?o.cls(k):null,base=o.base||'';var cs=base?(base+(cl?' '+cl:'')):cl;
+      return '<button'+(o.type?' type="'+o.type+'"':'')+(o.noK?'':' data-k="'+k+'"')+(cs!=null?' class="'+cs+'"':'')+(o.val?' data-val="'+ea(c[k])+'"':'')+(o.attr?o.attr(k):'')+'>'+(o.label?o.label(c[k],k):c[k])+'</button>';}).join('');
+    return o.wrap===false?h:'<div class="ch ">'+h+'</div>';}
+  function mark(box,picked,ok,isAns,cl){cl=cl||{};var O=cl.ok||'ok',N=cl.ng||'ng';var bs=[].filter.call(box.children,function(e){return e.tagName==='BUTTON';});
+    bs.forEach(function(b){b.disabled=true;});
+    if(picked)picked.classList.add(ok?O:N);
+    if(!ok&&isAns)bs.forEach(function(b){if(isAns(b))b.classList.add(O);});}
+  window.ktCh={fit:fit,fitAll:fitAll,vlen:vlen,html:html,mark:mark};
 })();
 /*KT-SJ:ここまで*/
 /*KT-SB:ここから（正＝kyotsu/shinchoku.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
@@ -811,7 +825,7 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
    if(g.i===n){const un=L.map((x,i)=>A[i]==null?i:-1).filter(i=>i>=0);
     ph.innerHTML=`<div class="phone">${head}${__gRBar(n,n,two)}${strip}<div class="tvh">見直し${un.length?`<span class="tvu">未回答 ${un.length}問</span>`:'<span class="tvok">全部答えた</span>'}</div>${__gMinao}<div class="tvl">${L.map((x,i)=>`<button type="button" class="tvr ${A[i]==null?'un':''}" data-g="${i}"><span class="dn">${i+1}</span><span class="tva">${A[i]==null?'未回答':__eAV(x,A[i])}</span></button>`).join('')}</div><button class="next gsub" ${un.length?'disabled':''}>採点する</button>${un.length?'<div class="tsneed">全部答えると採点できる</div>':''}</div>`;}
    else{const x=L[g.i];
-    ph.innerHTML=`<div class="phone">${head}${__gRBar(g.i+1,n,two)}${strip}<div class="q"><div class="gqh"><span class="dn">${g.i+1}</span><span class="gqht">${x.gh||''}</span>${needCalc(x.w)?__gCalc(x.w):''}</div>${x.q}${x.s?`<div class="stepq">${x.s}</div>`:''}</div><div class="tsd">${__gTn(x.ty)}</div>${__eO(x)?__eUI(x,'r'+g.round+'_'+g.i,A[g.i],''):`<div class="ch ">${x.c.map((c,k)=>`<button data-k="${k}" class="${__eIs(x,__eM(x)&&__eMS['r'+g.round+'_'+g.i]?__eMS['r'+g.round+'_'+g.i].join(','):A[g.i],k)?'sel':''}"${__eOpA(x,__eM(x)&&__eMS['r'+g.round+'_'+g.i]?__eMS['r'+g.round+'_'+g.i].join(','):A[g.i],k)}>${__gCK(c,k)}</button>`).join('')}</div>`}<button class="next gnx2">${g.i<n-1?'次の問題 ▶':'見直しへ ▶'}</button></div>`;
+    ph.innerHTML=`<div class="phone">${head}${__gRBar(g.i+1,n,two)}${strip}<div class="q"><div class="gqh"><span class="dn">${g.i+1}</span><span class="gqht">${x.gh||''}</span>${needCalc(x.w)?__gCalc(x.w):''}</div>${x.q}${x.s?`<div class="stepq">${x.s}</div>`:''}</div><div class="tsd">${__gTn(x.ty)}</div>${__eO(x)?__eUI(x,'r'+g.round+'_'+g.i,A[g.i],''):ktCh.html(x.c,{cls:k=>__eIs(x,__eM(x)&&__eMS['r'+g.round+'_'+g.i]?__eMS['r'+g.round+'_'+g.i].join(','):A[g.i],k)?'sel':'',attr:k=>__eOpA(x,__eM(x)&&__eMS['r'+g.round+'_'+g.i]?__eMS['r'+g.round+'_'+g.i].join(','):A[g.i],k),label:__gCK})}<button class="next gnx2">${g.i<n-1?'次の問題 ▶':'見直しへ ▶'}</button></div>`;
     ph.querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{if(__eM(x)){const v=__eMTap(x,'r'+g.round+'_'+g.i,A[g.i],+b.dataset.k);A[g.i]=v===undefined?null:v;__gRSave();const __a=__eMS['r'+g.round+'_'+g.i]||[];ph.querySelectorAll('.ch button').forEach(z=>{z.classList.toggle('sel',__a.includes(+z.dataset.k));const n=__a.indexOf(+z.dataset.k);if(x.op&&n>=0)z.dataset.op=x.op[n]+'番目';else delete z.dataset.op;});return;}A[g.i]=+b.dataset.k;__gRSave();ph.querySelectorAll('.ch button').forEach(z=>z.classList.toggle('sel',z===b));});
     if(__EN)__eBind(ph,()=>x,(k,v)=>{A[g.i]=v===undefined?null:v;__gRSave();});
     ph.querySelector('.gnx2').onclick=()=>{g.i++;__gRSave();drawPhone();};}
@@ -1390,12 +1404,12 @@ var drawPhone=function(){
  if(st.fill){
   ph.innerHTML=`<div class="phone ${P.wu?'wu':''}">${head}<div class="stepq">${stq}</div><div class="fillbox">${blHtml(st.t,'app')}<div class="pt-left"></div><div class="pt-pick"><div class="pt-chs"></div></div></div><div class="fb"></div></div>`;
   K(ph);fillRun(ph.querySelector('.fillbox'),()=>{const fb=ph.querySelector('.fb');fb.className='fb ok';fb.innerHTML=`<div class="okm">うまった！</div>${__eRW(st,-1)}`;K(fb);nextBtn(ph,P,it);});return}
- ph.innerHTML=`<div class="phone ${P.wu?'wu':''}">${head}<div class="stepq">${blk.ren?'':stq}</div>${needCalc(st.w)?(GURU?'':CALC):''}<div class="ch ">${RVORD(P,st).map(k=>`<button data-k="${k}">${st.c[k]}</button>`).join('')}</div><div class="fb"></div></div>`;
+ ph.innerHTML=`<div class="phone ${P.wu?'wu':''}">${head}<div class="stepq">${blk.ren?'':stq}</div>${needCalc(st.w)?(GURU?'':CALC):''}${ktCh.html(st.c,{order:RVORD(P,st)})}<div class="fb"></div></div>`;
  K(ph);
  ph.querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{
   const k=+b.dataset.k,fb=ph.querySelector('.fb');__first(P,it,st,k===st.a);__fx(k===st.a,cur.n+'_'+cur.i+'_'+cur.s,null);
-  __wrecAdd(P,k===st.a,k);if(k===st.a){b.classList.add('ok');fb.className='fb ok';fb.innerHTML=`<div class="okm">正解！</div>${__eRW(st,-1)}`;ph.querySelectorAll('.ch button').forEach(x=>x.disabled=true);nextBtn(ph,P,it);}
-  else if(isRV(P)){RV.miss.add(cur.i);b.classList.add('ng');ph.querySelector(`.ch button[data-k="${st.a}"]`).classList.add('ok');ph.querySelectorAll('.ch button').forEach(x=>x.disabled=true);fb.className='fb ng';fb.innerHTML=`<div>正解は ${st.c[st.a]}（緑の枠）。解説を読もう。この問題は、あとでもう一度出る。</div>${__eRW(st,k)}`;nextBtn(ph,P,it);}
+  __wrecAdd(P,k===st.a,k);if(k===st.a){ktCh.mark(b.parentElement,b,true);fb.className='fb ok';fb.innerHTML=`<div class="okm">正解！</div>${__eRW(st,-1)}`;nextBtn(ph,P,it);}
+  else if(isRV(P)){RV.miss.add(cur.i);ktCh.mark(b.parentElement,b,false,z=>+z.dataset.k===st.a);fb.className='fb ng';fb.innerHTML=`<div>正解は ${st.c[st.a]}（緑の枠）。解説を読もう。この問題は、あとでもう一度出る。</div>${__eRW(st,k)}`;nextBtn(ph,P,it);}
   else{b.classList.add('ng');fb.className='fb ng';fb.innerHTML='もう一度。'+(P.wu?'先生と一緒に確かめよう。<div style="font-size:13px">右上の「Point を見る」で確かめられる。</div>':'<div style="font-size:13px">式をもう一度たどってみよう。</div>');}
   K(fb);
  });
@@ -1623,10 +1637,10 @@ function drawRedo(ph){const L=REDO.list;
  const x=L[REDO.i],it=x.it,st=it.steps[REDO.s],B=BACK(x.id);
  const ren=it.steps.length>1;
  const sq=ren?`<div class="sqs">${it.steps.map((y,k)=>`<div class="sq ${k<REDO.s?'fin':k===REDO.s?'cur':'fut'}">${SN(k)}${STRIP(y.s)}${k===REDO.s?'<span class="now">いまここ</span>':''}</div>`).join('')}</div>`:'';
- ph.innerHTML=`<div class="phone"><div class="prog"><span class="tag X">やり直し</span>　${B?B.name:''}</div>${WD1([{cls:'now',ic:'pen',t:`類題 <b>${REDO.i+1}/${L.length}</b>`,v:REDO.i/L.length},WD1G])}<div class="q">${it.q}${sq}</div><div class="stepq">${ren?'':STRIP(st.s)}</div>${needCalc(st.w)?(GURU?'':CALC):''}<div class="ch ">${st.c.map((c,k)=>`<button data-k="${k}">${c}</button>`).join('')}</div><div class="fb"></div></div>`;
- K(ph);ph.querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,fb=ph.querySelector('.fb');ph.querySelectorAll('.ch button').forEach(z=>z.disabled=true);__fx(k===st.a,'r'+REDO.i+'_'+REDO.s,REDO);(REDO.res||(REDO.res=[])).push({id:x.id,h:H32(it.q),k:REDO.s,o:k===st.a?1:0,p:k});
-  if(k===st.a){b.classList.add('ok');fb.className='fb ok';fb.innerHTML=`<div class="okm">正解！</div>${__eRW(st,-1)}`;}
-  else{b.classList.add('ng');ph.querySelectorAll('.ch button')[st.a].classList.add('ok');fb.className='fb ng';fb.innerHTML=`<div>解説を読んで、同じ型をもう1問。</div>${__eRW(st,k)}`;
+ ph.innerHTML=`<div class="phone"><div class="prog"><span class="tag X">やり直し</span>　${B?B.name:''}</div>${WD1([{cls:'now',ic:'pen',t:`類題 <b>${REDO.i+1}/${L.length}</b>`,v:REDO.i/L.length},WD1G])}<div class="q">${it.q}${sq}</div><div class="stepq">${ren?'':STRIP(st.s)}</div>${needCalc(st.w)?(GURU?'':CALC):''}${ktCh.html(st.c)}<div class="fb"></div></div>`;
+ K(ph);ph.querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,fb=ph.querySelector('.fb');ktCh.mark(b.parentElement,b,k===st.a,z=>+z.dataset.k===st.a);__fx(k===st.a,'r'+REDO.i+'_'+REDO.s,REDO);(REDO.res||(REDO.res=[])).push({id:x.id,h:H32(it.q),k:REDO.s,o:k===st.a?1:0,p:k});
+  if(k===st.a){fb.className='fb ok';fb.innerHTML=`<div class="okm">正解！</div>${__eRW(st,-1)}`;}
+  else{fb.className='fb ng';fb.innerHTML=`<div>解説を読んで、同じ型をもう1問。</div>${__eRW(st,k)}`;
    if(!REDO.extra[x.id]){const more=redoNext(x.id,REDO.used);if(more){REDO.extra[x.id]=1;REDO.used.add(more.q);L.splice(REDO.i+1,0,{id:x.id,it:more});}}}
   K(fb);const nb=document.createElement('button');nb.className='next';nb.textContent='次へ';nb.onclick=()=>{if(REDO.s<it.steps.length-1)REDO.s++;else{REDO.i++;REDO.s=0;}drawRedo(ph);};ph.querySelector('.phone').appendChild(nb);});}
 {const _drF=drawRedo;drawRedo=function(ph){__toTop();const r=_drF.apply(this,arguments);__fitL(ph);return r;};} /* 類題も1問ごとに上へ・はみ出しを収める（2026-10-18）*/
@@ -1678,7 +1692,7 @@ function drawTestTaking(ph){const T=TEST,B=T.blocks,show=!LIVE();
  const __gcw=GURU?js.map(j=>TFL[j].st.w).find(w=>needCalc(w)):null;const __gch=__gcw?__gCalc(__gcw):'';
  const __gqr=__gch?`<div class="gqrow">${DN(b.num)}${__gch}</div>`:DN(b.num);const __sp=__tSp(b,js);if(!__sp)__TK=0;else if(__TK>=js.length)__TK=js.length-1;const q=b.ren?`<div class="q${__sp?' tpsg':''}">${__gqr}${it0.q}</div>`:b.grp?`<div class="q">${DN(b.num)}${b.head}${__gch}</div>`:`<div class="q">${__gqr}${it0.q}</div>`;
  const subs=(__sp?'<div class="tpsgh">本文は枠の中でスクロールできます</div>':'')+(__sp?[js[__TK]]:js).map(j=>{const x=TFL[j],st=x.st;const sq=b.ren?`${SN(x.k)}${STRIP(st.s)}`:b.grp?`${SNB(b,x.k)}${x.it.q}`:(x.it.ins||T.ins||'');
-  return `<div class="tsq" data-j="${j}"><div class="stepq">${sq}</div>${needCalc(st.w)?(GURU?'':CALC):''}${__eO(st)?__eUI(st,'t'+j,tans[j],show?'show':''):`<div class="ch ">${st.c.map((c,k)=>`<button data-k="${k}" class="${__eIs(st,__eM(st)&&__eMS['t'+j]?__eMS['t'+j].join(','):tans[j],k)?'sel':''}${show&&__eIs(st,st.a,k)?' ok':''}"${__eOpA(st,__eM(st)&&__eMS['t'+j]?__eMS['t'+j].join(','):tans[j],k)}>${__gCK(c,k)}</button>`).join('')}</div>`}</div>`;}).join('');
+  return `<div class="tsq" data-j="${j}"><div class="stepq">${sq}</div>${needCalc(st.w)?(GURU?'':CALC):''}${__eO(st)?__eUI(st,'t'+j,tans[j],show?'show':''):ktCh.html(st.c,{cls:k=>(__eIs(st,__eM(st)&&__eMS['t'+j]?__eMS['t'+j].join(','):tans[j],k)?'sel':'')+(show&&__eIs(st,st.a,k)?' ok':''),attr:k=>__eOpA(st,__eM(st)&&__eMS['t'+j]?__eMS['t'+j].join(','):tans[j],k),label:__gCK})}</div>`;}).join('');
  const last=bi===B.length-1;
  ph.innerHTML=`<div class="phone">${head}${GURU?GBAR('guru',{k:tans.filter(a=>a!==undefined&&a!==null).length,n:TFL.length}):''}${tStrip()}${q}${subs}<div class="tnav">${__sp&&__TK>0?'<button class="next sub" data-a="prev">◀ 前の小問</button>':bi>0?'<button class="next sub" data-a="prev">◀ 前の大問</button>':''}<button class="next" data-a="next">${__sp&&__TK<js.length-1?'次の小問 ▶':last?'見直しへ':'次の大問 ▶'}</button></div></div>`;
  K(ph);bindStrip(ph);
