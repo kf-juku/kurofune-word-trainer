@@ -10,7 +10,7 @@
    stamp(kind,t,cls)：kind＝'g'（緑）・'r'（赤）・'y'（金）、t＝字（完了・合格・全問正解・クリア）
    tiles(o)：o.rate（%・null で出さない）・o.time（ミリ秒・null で出さない）・o.combo（null で出さない）・o.perfect（コンボが最大）・o.play（出るときの動き）・o.id。本体は id dt-rate・dt-combo の数を後から数え上げる */
 (function(){
-  if(window.ktKc&&window.ktKc.v==='20261201b')return;
+  if(window.ktKc&&window.ktKc.v==='20261201c')return;
   var S=':is(.wres,.kg-host) ';
   var CARD=[
    '.wr-card{position:relative;background:var(--wr-sf);border:1px solid var(--wr-line);border-radius:20px;box-shadow:0 2px 20px var(--wr-shadow,rgba(20,24,40,.06));padding:16px}',
@@ -26,6 +26,7 @@
    '.wr-state{text-align:center;font-weight:800;font-size:20px;margin:2px 0 4px;color:var(--wr-gold)}',
    '.wr-state.wr-cm{color:var(--wr-ink);font-size:17px}',
    '.wr-hkw{position:absolute;right:14px;top:62px}',
+   '.wr-card:has(>.wr-score:empty) .wr-hkw,.wr-card:has(>.wr-score[style*="none"]) .wr-hkw{top:12px}',   /* 点を出さないカード（おさらい・間違いノート）は、はんこを上の行の横に（下の字と重ねない）2026-12-01 */
    '.wr-card>.dfx-ring{position:absolute;right:5px;top:53px;width:80px;height:80px;border-radius:50%;border:3px solid var(--hk-g);opacity:0;pointer-events:none;box-sizing:border-box}',
    '.wr-card>.dfx-ring.go{animation:dfxRing .7s ease-out forwards}',
    '.dtiles{display:flex;justify-content:center;gap:9px;margin:12px 0 2px}',
@@ -75,5 +76,5 @@
     if(o.time!=null)h+='<div class="dtile blue"><div class="dtl">タイム</div><div class="dtv">'+dur(o.time)+'</div></div>';
     if(o.combo!=null)h+='<div class="dtile gold"><div class="dtl">コンボ</div><div class="dtv"><span id="dt-combo">'+o.combo+'</span>'+(o.perfect?'<span class="dtag">'+(o.maxLb||'最大！')+'</span>':'')+'</div></div>';
     return h?'<div class="dtiles'+(o.play?' play':'')+'"'+(o.id?' id="'+o.id+'"':'')+'>'+h+'</div>':'';}
-  window.ktKc={v:'20261201b',css:CSS,card:card,score:score,pt:pt,stamp:stamp,tiles:tiles,dur:dur};
+  window.ktKc={v:'20261201c',css:CSS,card:card,score:score,pt:pt,stamp:stamp,tiles:tiles,dur:dur};
 })();
