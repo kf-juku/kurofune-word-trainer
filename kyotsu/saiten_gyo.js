@@ -88,7 +88,7 @@
   function loc(lines,o){o=o||{};if(!lines||!lines.length)return '';
     return '<div class="wr-loc"><b class="wr-loc-t">'+(o.label||'答えのある文')+'</b>'+lines.map(function(l){return '<div><mark>'+l.en+'</mark>'+(l.ja?'<small>'+l.ja+'</small>':'')+'</div>';}).join('')+'</div>';
   }
-  /* kai(o)：答えた直後の解説の箱（本体の練習の #explain・まとめテストの類題）。2026-12-01 番号5。
+  /* kai(o)：答えた直後の解説の箱（本体の練習の #explain。まとめテストの類題は 2026-12-01 質問BS ア でぐるぐるの流れになり使わなくなった）。2026-12-01 番号5。
      o.ok 正解か（true/false。null＝印を出さない）／o.lbl「正解」の字（ふりがな入りを渡してよい）／o.ans 正解の答えの HTML／o.rd 読み（無ければ出さない）
      o.mid 答えの下・解説の上に置く HTML（音を聞くなど）／o.body 解説の HTML（描き方は呼ぶ側のまま。1問の行と同じ見え方にするなら <div class="wr-x">…</div> で包んで渡す）／o.note 箱の下の1行／o.foot ボタンなど
      head(o) は1行目（印・正解・答え・読み）だけ。本体は決まった場所（#ex-ans）にこれだけ入れる */
