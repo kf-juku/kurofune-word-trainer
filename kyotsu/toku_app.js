@@ -102,7 +102,7 @@
    見た目（ボタンの形・2列の格子）は kyotsu/sentaku.css。
    2026-12-01 番号4③：選択肢のボタンを作る所（ktCh.html）と、すぐ答え合わせするときの印（ktCh.mark）もここに1つ。
      ktCh.html(選択肢,{order:[k…] 並べる順, wrap:false で入れ物 <div class="ch "> を付けない, base:'choice' 決まったクラス, cls:k=>クラス, val:true で data-val, noK:true で data-k を付けない, type:'button' で type 属性, attr:k=>足す属性, label:(c,k)=>中身})
-     ktCh.mark(入れ物,押したボタン,正解か,ボタン=>正解のボタンか,{ok:'ok',ng:'ng'}) … 全部押せなくする → 押したボタンに ok か ng → まちがいなら正解のボタンにも ok。
+     ktCh.mark(入れ物,押したボタン,正解か,ボタン=>正解のボタンか,{ok:'ok',ng:'ng',sel:'選択肢のボタンを探すセレクタ（ボタンが入れ物の直下に無いとき）'}) … 全部押せなくする → 押したボタンに ok か ng → まちがいなら正解のボタンにも ok。
      本体は {ok:'correct',ng:'wrong'}、解く画面の部品は ok/ng（見た目は sentaku.css の同じ決まり）。
    */
 (function(){
@@ -137,7 +137,7 @@
     var h=ks.map(function(k){var cl=o.cls?o.cls(k):null,base=o.base||'';var cs=base?(base+(cl?' '+cl:'')):cl;
       return '<button'+(o.type?' type="'+o.type+'"':'')+(o.noK?'':' data-k="'+k+'"')+(cs!=null?' class="'+cs+'"':'')+(o.val?' data-val="'+ea(c[k])+'"':'')+(o.attr?o.attr(k):'')+'>'+(o.label?o.label(c[k],k):c[k])+'</button>';}).join('');
     return o.wrap===false?h:'<div class="ch ">'+h+'</div>';}
-  function mark(box,picked,ok,isAns,cl){cl=cl||{};var O=cl.ok||'ok',N=cl.ng||'ng';var bs=[].filter.call(box.children,function(e){return e.tagName==='BUTTON';});
+  function mark(box,picked,ok,isAns,cl){cl=cl||{};var O=cl.ok||'ok',N=cl.ng||'ng';var bs=cl.sel?[].slice.call(box.querySelectorAll(cl.sel)):[].filter.call(box.children,function(e){return e.tagName==='BUTTON';});
     bs.forEach(function(b){b.disabled=true;});
     if(picked)picked.classList.add(ok?O:N);
     if(!ok&&isAns)bs.forEach(function(b){if(isAns(b))b.classList.add(O);});}
