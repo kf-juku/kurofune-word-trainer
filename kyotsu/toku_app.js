@@ -170,6 +170,78 @@
   window.ktAna={html:html,sync:sync};
 })();
 /*KT-AN:ここまで*/
+/*KT-NB:ここから（正＝kyotsu/narabe.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
+/* クロトレの共通部品：並べかえの札を並べる所（枠・空き・入れた札・下の札）と、その動き。2026-12-01 共通部品化 番号4 の③（質問BJ ア）。見た目は kyotsu/narabekae.css。
+   正＝このファイル。手で直すのはここだけ。直したら 道具 ジョブス用/道具/共通部品化/gyo_kumikomu.py で index.html（＝student.html）と kyotsu/toku_app.js の印 KT-NB の間に入れる。
+   決まり（全部の画面で同じ）：
+     ・下の札を押すと、枠のいちばん前の空きに入る。入れた札は下のその場に薄く残る（押せない）。
+     ・枠の札を押すと下に戻る。後ろの札は前に詰まる（keep のときは空きのまま＝単語タブ。語の途中の空白や ' の前後がずれないように）。
+     ・枠の札はドラッグで入れかえられる。枠の外（まわり 16px より外）へ出して離すと下に戻る。
+     ・答え合わせのしかた（これでいい・まとめて採点・全部入ると答え合わせ）は使う側が決める（onChange で受け取る）。
+   ktNarabe.mount(枠, 下, o) → {get(), set(ids, toks), lock(真偽), draw()}。ktNarabe.html(o) → {slots, bank}（最初の画面と、動かさない画面の HTML）。
+   o：p（クラスの頭 'ro'|'eo'）・toks（下の札の字・並びのまま）・n（空きの数）・ids（入れた札の番号。keep なら長さ n で空きは null）・keep・pre・post（枠の外の動かない語）・
+      lay（keep のとき：[{fx:'字',cls:'クラス'} か 'S'] の並び。'S' が空き）・tc(字)（札に足すクラス）・chipTag・slTag（'div'|'span'|'button'）・
+      ak（真なら札と空きに data-s／data-ec を付ける形：'s'＝data-s（単語タブ）・'ec'＝data-ec（部品））・tokAttr（'et'＝data-et・'i'＝data-i・''）・dis（全部押せない）・onChange(ids)。 */
+(function(){
+  function E(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function pack(S){var a=S.filter(function(x){return x!=null;});return a;}
+  function slotsHtml(o,S){var p=o.p,h='',tc=o.tc||function(){return '';},ct=o.chipTag||'div',st=o.slTag||'div';
+    var lay=o.lay||[].concat(o.pre?[{fx:o.pre,cls:p+'-fx pre'}]:[],Array(o.n).fill('S'),o.post?[{fx:o.post,cls:p+'-fx'+(o.p==='ro'?' post':'')}]:[]);
+    var k=0;lay.forEach(function(L){
+      if(L!=='S'){h+='<span class="'+L.cls+'">'+E(L.fx)+'</span>';return;}
+      var i=S[k],a=o.ak==='s'?' data-s="'+k+'"':(o.ak==='ec'&&i!=null?' data-ec="'+k+'"':'');
+      if(i!=null){var t=o.toks[i],x=tc(t);h+='<'+ct+(ct==='button'?' type="button"':'')+' class="'+p+'-chip'+(x?' '+x:'')+'"'+a+(o.ak?'':' data-t="'+E(t)+'"')+(ct==='button'&&o.dis?' disabled':'')+'>'+E(t)+'</'+ct+'>';}
+      else h+='<'+st+' class="'+p+'-sl"'+(o.ak==='s'?a:'')+'></'+st+'>';
+      k++;});
+    return h;}
+  function bankHtml(o,S){var p=o.p,tc=o.tc||function(){return '';},used={};S.forEach(function(i){if(i!=null)used[i]=1;});
+    return o.toks.map(function(t,i){var x=tc(t),a=o.tokAttr==='et'?' data-et="'+i+'"':o.tokAttr==='i'?' data-i="'+i+'"':'';
+      return '<button type="button" class="'+p+'-tok'+(x?' '+x:'')+'"'+a+((o.dis||used[i])?' disabled':'')+'>'+E(t)+'</button>';}).join('');}
+  function norm(o,ids){var S=[];for(var k=0;k<o.n;k++)S.push(ids&&ids[k]!=null&&ids[k]>=0?ids[k]:null);return o.keep?S:pack(S).concat(Array(o.n).fill(null)).slice(0,o.n);}
+  function html(o){var S=norm(o,o.ids);return {slots:slotsHtml(o,S),bank:bankHtml(o,S)};}
+  function mount(sl,bk,o){var S=norm(o,o.ids),locked=!!o.dis,drag=null,p=o.p;
+    function out(){return o.keep?S.slice():pack(S);}
+    function changed(){if(o.onChange)o.onChange(out());}
+    function draw(){sl.innerHTML=slotsHtml(o,S);bk.innerHTML=bankHtml(o,S);bind();}
+    function chips(){return [].filter.call(sl.children,function(e){return e.classList.contains(p+'-chip');});}
+    function slots(){return [].filter.call(sl.children,function(e){return e.classList.contains(p+'-chip')||e.classList.contains(p+'-sl');});}
+    function take(k){S[k]=null;if(!o.keep)S=norm(o,pack(S));draw();changed();}
+    function bind(){
+      [].forEach.call(bk.children,function(b,i){b.onclick=function(){if(locked||b.disabled)return;var k=S.indexOf(null);if(k<0)return;S[k]=i;draw();changed();};});
+      slots().forEach(function(c,k){if(!c.classList.contains(p+'-chip'))return;
+        c.addEventListener('pointerdown',function(e){startDrag(e,c,k);});
+        c.addEventListener('click',function(e){if(e.detail===0&&!locked)take(k);});});}   /* キーボードで押したとき（指・マウスは pointer の側で見る） */
+    function startDrag(e,chip,k){if(locked)return;if(e.button!=null&&e.button>0)return;
+      var r=chip.getBoundingClientRect(),R=sl.getRootNode&&sl.getRootNode();var host=(R&&R!==document&&R.appendChild)?R:document.body;
+      var g=chip.cloneNode(true);g.className=chip.className+' ghost';g.style.left=r.left+'px';g.style.top=r.top+'px';g.style.width=r.width+'px';
+      drag={chip:chip,k:k,g:g,host:host,snap:slots().map(function(c){var b=c.getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2};}),dx:e.clientX-r.left,dy:e.clientY-r.top,x0:e.clientX,y0:e.clientY,moved:false,out:false,to:k};
+      document.addEventListener('pointermove',onMove);document.addEventListener('pointerup',onUp);document.addEventListener('pointercancel',onUp);e.preventDefault();}
+    function onMove(e){if(!drag)return;
+      if(!drag.moved&&(Math.abs(e.clientX-drag.x0)>6||Math.abs(e.clientY-drag.y0)>6)){drag.moved=true;drag.host.appendChild(drag.g);drag.chip.classList.add('dragging');}
+      if(!drag.moved)return;
+      drag.g.style.left=(e.clientX-drag.dx)+'px';drag.g.style.top=(e.clientY-drag.dy)+'px';
+      var R=sl.getBoundingClientRect(),M=16,out=(e.clientX<R.left-M||e.clientX>R.right+M||e.clientY<R.top-M||e.clientY>R.bottom+M);
+      if(out!==drag.out){drag.out=out;drag.g.classList.toggle('out',out);drag.chip.classList.toggle('leaving',out);}
+      if(out)return;
+      var best=0,bd=Infinity,lim=o.keep?drag.snap.length:pack(S).length;
+      for(var i=0;i<lim;i++){var s=drag.snap[i],d=(e.clientX-s.x)*(e.clientX-s.x)+(e.clientY-s.y)*(e.clientY-s.y)*4;if(d<bd){bd=d;best=i;}}   /* 縦のずれは重く見る（折り返しても行をまちがえない） */
+      if(best===drag.to)return;drag.to=best;
+      if(o.keep)return;   /* 空きを残す形は、離したところで入れかえる */
+      var cs=chips().filter(function(c){return c!==drag.chip;});
+      var ref=best<cs.length?cs[best]:(sl.querySelector('.'+p+'-sl')||sl.querySelector('.'+p+'-fx:last-child:not(.pre)')||null);   /* うしろへ動かすとき＝空きの前（後ろの動かない語より前） */
+      sl.insertBefore(drag.chip,ref);}
+    function onUp(){if(!drag)return;var d=drag;drag=null;
+      document.removeEventListener('pointermove',onMove);document.removeEventListener('pointerup',onUp);document.removeEventListener('pointercancel',onUp);
+      if(d.g.parentNode)d.g.parentNode.removeChild(d.g);d.chip.classList.remove('dragging');d.chip.classList.remove('leaving');
+      if(!d.moved||d.out){take(d.k);return;}
+      if(o.keep){if(d.to!==d.k){var t=S[d.to];S[d.to]=S[d.k];S[d.k]=t;}}
+      else{var a=pack(S),v=a.splice(d.k,1)[0];a.splice(Math.min(d.to,a.length),0,v);S=norm(o,a);}
+      draw();changed();}
+    draw();
+    return {get:out,set:function(ids,toks){if(toks)o.toks=toks;S=norm(o,ids||[]);draw();},lock:function(b){locked=!!b;},draw:draw};}
+  window.ktNarabe={mount:mount,html:html};
+})();
+/*KT-NB:ここまで*/
 /*KT-SB:ここから（正＝kyotsu/shinchoku.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
 /* クロトレの共通部品：学習中の画面の進み具合（名前つきの帯）。2026-11-30 共通部品化 段4。
    正＝このファイル。手で直すのはここだけ。直したら 道具 ジョブス用\道具\共通部品化\gyo_kumikomu.py で index.html（＝student.html）と kyotsu\toku_app.js の印の間に入れる（1字でもちがえば dodai_tenken.py が止める）。
@@ -244,15 +316,14 @@ const __NK_CSS=String.raw`/* クロトレの共通部品：並べかえの見た
    正＝このファイル。手で直すのはここだけ。直したら 道具 ジョブス用/道具/共通部品化/gyo_kumikomu.py で index.html（＝student.html）と kyotsu/toku_app.js の印の間に入れる。
    本体＝.ro-slots .ro-sl .ro-chip .ro-bank .ro-tok／解く画面の部品＝.eo-slots .eo-sl .eo-chip .eo-bank .eo-tok。同じ決まりを2つの名前に当てている。
    見た目は本体の形が正（選択肢のボタンと同じ考え＝2026-11-29 質問N ア）。指で引っぱって入れかえる動き（本体だけ）・幅のせまい画面で詰める決まり・1語不要の札の置き場所は、それぞれの側に残す。
-   色は入れ物が渡す：--nk-bg（枠の地）--nk-line（空きの□の点線）--nk-chipbg --nk-chip（入れた語）--nk-tokline --nk-sf --nk-ink --nk-shadow（下に並ぶ語）。 */
+   色は入れ物が渡す：--nk-bg（枠の地）--nk-line（空きの□の点線）--nk-chipbg --nk-chip（入れた語）--nk-tokline --nk-sf --nk-ink --nk-shadow（下に並ぶ語）--nk-ghost（ドラッグ中の札の影）。札の動きは kyotsu/narabe.js。 */
 .ro-slots,.eo-slots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;min-height:48px;padding:10px 6px;border-radius:14px;background:var(--nk-bg);}
 .ro-slots{margin:4px 0 14px;}
 .eo-slots{margin:0 0 12px;}
 /* 空き□は全部おなじ幅。記号のところだけ細くすると「カンマはここ」が見えてしまう */
 .ro-sl,.eo-sl{min-width:58px;height:48px;border:2px dashed var(--nk-line);border-radius:12px;box-sizing:border-box;}
 .ro-chip,.eo-chip{height:48px;min-width:58px;padding:0 14px;display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:17px;font-weight:700;border:none;border-radius:12px;background:var(--nk-chipbg);color:var(--nk-chip);box-sizing:border-box;}
-.ro-chip{cursor:grab;touch-action:none;user-select:none;transition:opacity .12s;}
-.eo-chip{cursor:pointer;}
+.ro-chip,.eo-chip{cursor:grab;touch-action:none;user-select:none;transition:opacity .12s;}
 .ro-bank,.eo-bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:48px;margin-bottom:4px;}
 .ro-tok,.eo-tok{height:48px;min-width:58px;padding:0 14px;display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:17px;font-weight:700;border:1px solid var(--nk-tokline);border-radius:12px;background:var(--nk-sf);color:var(--nk-ink);cursor:pointer;box-shadow:var(--nk-shadow);box-sizing:border-box;}
 /* 枠の中に動かない語（文の頭・終わりなど）があるときは詰める。本体は入れ物に .fx、解く画面の部品は中に .eo-fx があるかで見る */
@@ -261,7 +332,13 @@ const __NK_CSS=String.raw`/* クロトレの共通部品：並べかえの見た
 .ro-slots.fx .ro-chip,.eo-slots:has(.eo-fx) .eo-chip{padding:0 8px;font-size:16px;}
 /* 【A⑤ 2026-10-02】枠の外の語が長い文のとき、1行のまま枠と画面からはみ出していた。入らないときだけ折り返す */
 .ro-slots.fx .ro-fx{white-space:normal;max-width:100%;overflow-wrap:anywhere;text-align:center;}
-@media (max-width:380px){.ro-slots.fx .ro-chip,.eo-slots:has(.eo-fx) .eo-chip{padding:0 6px;font-size:15px;}.ro-slots.fx .ro-sl,.ro-slots.fx .ro-chip,.eo-slots:has(.eo-fx) .eo-sl,.eo-slots:has(.eo-fx) .eo-chip{min-width:38px;}}`;
+@media (max-width:380px){.ro-slots.fx .ro-chip,.eo-slots:has(.eo-fx) .eo-chip{padding:0 6px;font-size:15px;}.ro-slots.fx .ro-sl,.ro-slots.fx .ro-chip,.eo-slots:has(.eo-fx) .eo-sl,.eo-slots:has(.eo-fx) .eo-chip{min-width:38px;}}
+/* 2026-12-01 番号4③（質問BJ ア）：札の動き（kyotsu/narabe.js）は全部の画面で同じ。下の札は入れたあともその場に薄く残す・ドラッグ中の札・枠の外へ出した札 */
+.ro-tok:disabled,.eo-tok:disabled{opacity:.35;cursor:default;}
+.ro-chip.dragging,.eo-chip.dragging{opacity:.22;}
+.ro-chip.ghost,.eo-chip.ghost{position:fixed;pointer-events:none;z-index:99;margin:0;box-shadow:0 10px 26px var(--nk-ghost);transform:scale(1.06);opacity:.96;cursor:grabbing;}
+.ro-chip.ghost.out,.eo-chip.ghost.out{opacity:.55;transform:scale(.94);box-shadow:none;}
+.ro-chip.leaving,.eo-chip.leaving{opacity:.25;}`;
 /*KT-NK:ここまで*/
 /*KT-SEN:ここから（正＝kyotsu/sentaku.css。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
 const __SEN_CSS=String.raw`/* クロトレの共通部品：選択肢のボタンの見た目（2026-11-29 共通部品化 段2 の2つ目）。
@@ -566,7 +643,7 @@ window.tokuMount=function(root,D,opt){
  const __bare=window.ktFuri.bare;
  try{const sy3=__realDoc.createElement('style');sy3.textContent='.tgl::after{content:"";display:inline-block;width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-3px) rotate(45deg);margin-left:7px}.tgl.up::after,.rdr[open] .rdv.tgl::after{transform:translateY(1px) rotate(-135deg)}.rdr[open] .rdv.tgl{font-size:0}.rdr[open] .rdv.tgl::before{content:"閉じる";font-size:12px}.rdr[open] .rdv.tgl::after{width:5px;height:5px}';sh.appendChild(sy3);}catch(x){}   /* 2026-11-27 開く・閉じるの矢印（fix1127_toggle）。数学・英語の両方 */
  /* 2026-11-03 ぐるぐる英語：英語の CSS・音のボタン（.eau の data-au）。数学（opt.en なし）では何もしない */
- if(opt.en){const __es=__realDoc.createElement('style');__es.textContent='.eaf{display:none}.wres .eaf,.tr .eaf,.tfl .eaf,.rdr .eaf,.gtr .eaf,.wr-q .eaf{display:block;margin:8px 0 2px;padding:8px 10px;border-radius:8px;background:var(--tk-bg);font-size:14px;line-height:1.6}.eafh{font-size:12px;font-weight:700;color:var(--tk-ink2);margin-bottom:2px}.ejp{font-size:16px;font-weight:700;line-height:1.6;margin:2px 0 6px}.een{font-size:19px;line-height:1.7;font-family:inherit}.ebl{display:inline-block;min-width:3.2em;text-align:center;color:var(--acink,var(--tk-blue-ink))}.ebl.wide{min-width:5em}.eword{font-size:26px;font-weight:700;letter-spacing:.02em;margin:4px 0 8px}.edlg{display:grid;gap:4px;margin:4px 0 8px}.edl{display:flex;gap:8px;align-items:baseline;font-size:17px;line-height:1.6}.esp{flex:none;min-width:2.6em;font-weight:700;color:var(--tk-ink2)}.edoc{border:1.5px solid var(--tk-faint);border-radius:10px;padding:8px 10px;margin:4px 0 10px;background:var(--tk-surface)}.edoct{font-weight:700;text-align:center;margin-bottom:4px}.edtb{border-collapse:collapse;width:100%;font-size:15px}.edtb td{border:1px solid var(--tk-line2);padding:4px 8px}.ememo{border-collapse:collapse;margin:6px 0 8px;font-size:15px}.ememo th,.ememo td{border:1px solid var(--tk-line2);padding:4px 10px;text-align:left}.ememo th{background:var(--tk-bg2);font-weight:700}.eqq{font-weight:700;margin:6px 0 2px}.egh{font-weight:700;margin:2px 0 8px}:host{--kk-bg:var(--tk-blue-soft);--kk-ink:var(--tk-blue);--kk-line:var(--tk-0a6cff-a28);--kk-sub:var(--sub);--kk-on:var(--tk-blue);--kk-onsub:var(--tk-blue-soft);--kk-offbg:var(--tk-bg);--kk-off:var(--tk-sub);--kk-offline:var(--tk-000000-a09)}'+__KK_CSS+'.eex{font-size:18px;font-weight:700}.eexj{font-size:14px;color:var(--tk-ink2);margin-left:4px}.eo{margin:8px 0 4px}.eo-ex{display:inline-block;margin:0 0 8px;padding:2px 9px;border-radius:20px;background:var(--tk-e0574b-a12);border:1px solid var(--tk-e0574b-a3);color:var(--tk-ng-ink);font-size:12px;font-weight:800}:host{--nk-bg:var(--tk-bg);--nk-line:var(--tk-faint);--nk-chipbg:var(--tk-blue-soft);--nk-chip:var(--acink);--nk-tokline:var(--tk-line2);--nk-sf:var(--tk-surface);--nk-ink:var(--tk-ink);--nk-shadow:0 1px 2px var(--tk-000000-a08)}'+__NK_CSS+'.eo-chip:disabled{cursor:default;opacity:1}.eo-fx{font-size:17px;font-weight:700;padding:0 2px;white-space:normal;overflow-wrap:anywhere}.eo-tok:disabled{opacity:.35;cursor:default}.eo-hint{text-align:center;font-size:12px;color:var(--sub,var(--tk-sub));margin-top:6px}@media (max-width:380px){.eo-chip,.eo-tok{padding:0 8px;font-size:16px;min-width:44px}.eo-sl{min-width:44px}}';sh.appendChild(__es);
+ if(opt.en){const __es=__realDoc.createElement('style');__es.textContent='.eaf{display:none}.wres .eaf,.tr .eaf,.tfl .eaf,.rdr .eaf,.gtr .eaf,.wr-q .eaf{display:block;margin:8px 0 2px;padding:8px 10px;border-radius:8px;background:var(--tk-bg);font-size:14px;line-height:1.6}.eafh{font-size:12px;font-weight:700;color:var(--tk-ink2);margin-bottom:2px}.ejp{font-size:16px;font-weight:700;line-height:1.6;margin:2px 0 6px}.een{font-size:19px;line-height:1.7;font-family:inherit}.ebl{display:inline-block;min-width:3.2em;text-align:center;color:var(--acink,var(--tk-blue-ink))}.ebl.wide{min-width:5em}.eword{font-size:26px;font-weight:700;letter-spacing:.02em;margin:4px 0 8px}.edlg{display:grid;gap:4px;margin:4px 0 8px}.edl{display:flex;gap:8px;align-items:baseline;font-size:17px;line-height:1.6}.esp{flex:none;min-width:2.6em;font-weight:700;color:var(--tk-ink2)}.edoc{border:1.5px solid var(--tk-faint);border-radius:10px;padding:8px 10px;margin:4px 0 10px;background:var(--tk-surface)}.edoct{font-weight:700;text-align:center;margin-bottom:4px}.edtb{border-collapse:collapse;width:100%;font-size:15px}.edtb td{border:1px solid var(--tk-line2);padding:4px 8px}.ememo{border-collapse:collapse;margin:6px 0 8px;font-size:15px}.ememo th,.ememo td{border:1px solid var(--tk-line2);padding:4px 10px;text-align:left}.ememo th{background:var(--tk-bg2);font-weight:700}.eqq{font-weight:700;margin:6px 0 2px}.egh{font-weight:700;margin:2px 0 8px}:host{--kk-bg:var(--tk-blue-soft);--kk-ink:var(--tk-blue);--kk-line:var(--tk-0a6cff-a28);--kk-sub:var(--sub);--kk-on:var(--tk-blue);--kk-onsub:var(--tk-blue-soft);--kk-offbg:var(--tk-bg);--kk-off:var(--tk-sub);--kk-offline:var(--tk-000000-a09)}'+__KK_CSS+'.eex{font-size:18px;font-weight:700}.eexj{font-size:14px;color:var(--tk-ink2);margin-left:4px}.eo{margin:8px 0 4px}.eo-ex{display:inline-block;margin:0 0 8px;padding:2px 9px;border-radius:20px;background:var(--tk-e0574b-a12);border:1px solid var(--tk-e0574b-a3);color:var(--tk-ng-ink);font-size:12px;font-weight:800}:host{--nk-bg:var(--tk-bg);--nk-line:var(--tk-faint);--nk-chipbg:var(--tk-blue-soft);--nk-chip:var(--acink);--nk-tokline:var(--tk-line2);--nk-sf:var(--tk-surface);--nk-ink:var(--tk-ink);--nk-shadow:0 1px 2px var(--tk-000000-a08);--nk-ghost:var(--tk-0a6cff-a28,rgba(10,108,255,.28))}'+__NK_CSS+'.eo-chip:disabled{cursor:default;opacity:1}.eo-fx{font-size:17px;font-weight:700;padding:0 2px;white-space:normal;overflow-wrap:anywhere}.eo-hint{text-align:center;font-size:12px;color:var(--sub,var(--tk-sub));margin-top:6px}@media (max-width:380px){.eo-chip,.eo-tok{padding:0 8px;font-size:16px;min-width:44px}.eo-sl{min-width:44px}}';sh.appendChild(__es);
   const __eAu=(base,au,el)=>{const L=[];String(au||'').split('|').filter(Boolean).forEach(x=>{if(x.charAt(0)==='@'){if(L.length)L[L.length-1].g=+x.slice(1)||0;return;}L.push({u:base+x,g:700});});const A=el||ktAudio_();if(L.length<2){A.src=(L[0]&&L[0].u)||'';return A;}let i=0,stop=false;const o={prog(){const d=A.duration;const f=(isFinite(d)&&d>0)?A.currentTime/d:0;return Math.min(1,(Math.max(0,i-1)+f)/L.length);},onended:null,pause(){stop=true;try{A.pause();}catch(x){}},play(){return new Promise((ok,ng)=>{const nx=()=>{if(stop)return;if(i>=L.length){if(o.onended)o.onended();return;}const c=L[i++];A.src=c.u;A.onended=()=>setTimeout(nx,c.g);const first=(i===1);const p=A.play();if(first)p.then(ok,ng);else p.catch(()=>setTimeout(nx,0));};nx();});}};return o;};   /* 2026-11-14 iPad：押したときに作った1つの音の部品（el）を、続きの音と2回目にも使い回す（iPad は押した直後に作った部品でないと鳴らさない） */   /* 2026-11-13 英検のまとめテスト：「|」で区切った音を続けて流す */
   let __eA=null,__eAB=null;const __eT=!opt.guru&&!(opt.preview&&!opt.live);   /* 章まとめテスト（opt.guru なし）＝放送は2回まで（2026-11-03 20:45 川上さん）。先生のプレビューは何回でも流せる */
 const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used'):'gg_tk_used');   /* 2026-11-30 3-d：使い方の案内を見た印は生徒ごと（先生のプレビューでは端末で1つ） */
@@ -656,16 +733,14 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
  /* 並び替えの札の画面。mode＝''（解く）｜'show'（先生のプレビューの答え）｜'note'（解き直しのノート＝使う語だけ） */
  function __eUI(st,key,v,mode){const o=st.ord,n=__eNeed(o),dis=mode==='note'||mode==='show';
   const ids=mode==='show'?__eIds(st,st.a):(__eOS[key]=__eOS[key]||__eIds(st,v));
-  let sl='';for(let k=0;k<n;k++){const i=ids[k];sl+=i==null?'<span class="eo-sl"></span>':`<button type="button" class="eo-chip" data-ec="${k}"${dis?' disabled':''}>${__eE(o.tok[i])}</button>`;}
-  const fx=o.post?`<span class="eo-fx">${__eE(o.post)}</span>`:'';
-  const bank=o.tok.map((t,i)=>`<button type="button" class="eo-tok" data-et="${i}"${dis||ids.includes(i)?' disabled':''}>${__eE(t)}</button>`).join('');
-  if(mode==='note')return `<div class="eo"><div class="eo-bank">${bank}</div></div>`;
-  return `<div class="eo" data-ek="${key}"><div class="eo-slots">${sl}${fx}</div><div class="eo-bank">${bank}</div>${dis?'':'<div class="eo-hint">語をタップして並べる。枠の中の語をタップすると戻る</div>'}</div>`;}
+  const H=ktNarabe.html(__eNO(o,n,ids,dis));   /* 札と枠の HTML は共通の部品（kyotsu/narabe.js）2026-12-01 番号4③ */
+  if(mode==='note')return `<div class="eo"><div class="eo-bank">${H.bank}</div></div>`;
+  return `<div class="eo" data-ek="${key}"><div class="eo-slots">${H.slots}</div><div class="eo-bank">${H.bank}</div>${dis?'':'<div class="eo-hint">語をタップして並べる。枠の中の語はタップで戻る・ドラッグで入れかえ</div>'}</div>`;}
+ const __eNO=(o,n,ids,dis)=>({p:'eo',toks:o.tok,n:n,ids:ids,post:o.post||'',chipTag:'button',slTag:'span',ak:'ec',tokAttr:'et',dis:dis});
  /* 札を押したとき：__eOS[key] を変えて、全部並んだら set(key, 英文)・途中なら set(key, undefined) */
- function __eBind(ph,find,set){ph.querySelectorAll('.eo[data-ek]').forEach(box=>{const key=box.dataset.ek,st=find(key);if(!st||!st.ord)return;
-  const go=()=>{const ids=__eOS[key]||[];const v=ids.length===__eNeed(st.ord)?__eNorm(st,__eS(st.ord,ids)):undefined;set(key,v);box.outerHTML=__eUI(st,key,v,'');__eBind(ph,find,set);};
-  box.querySelectorAll('[data-et]').forEach(b=>b.onclick=()=>{const ids=__eOS[key]=__eOS[key]||[];const i=+b.dataset.et;if(ids.includes(i)||ids.length>=__eNeed(st.ord))return;ids.push(i);go();});
-  box.querySelectorAll('[data-ec]').forEach(b=>b.onclick=()=>{const ids=__eOS[key]||[];ids.splice(+b.dataset.ec,1);__eOS[key]=ids;go();});});}
+ function __eBind(ph,find,set){ph.querySelectorAll('.eo[data-ek]').forEach(box=>{const key=box.dataset.ek,st=find(key);if(!st||!st.ord)return;const o=st.ord,n=__eNeed(o);
+  /* 押す・ドラッグ・枠の外へ出すは共通の部品（kyotsu/narabe.js）。変わるたびに __eOS[key] を変えて、全部並んだら set(key, 英文)・途中なら set(key, undefined) */
+  ktNarabe.mount(box.querySelector('.eo-slots'),box.querySelector('.eo-bank'),Object.assign(__eNO(o,n,__eOS[key]||[],false),{onChange:ids=>{__eOS[key]=ids;set(key,ids.length===n?__eNorm(st,__eS(o,ids)):undefined);}}));});}
  /* 配点が問題ごと（章まとめテスト・TEST.wpt）のときの点。無いときは 問題の数×T.pt（今まで） */
  const __ePt=j=>{const x=TFL[j];return +(x.st.pt||x.it.pt||TEST.pt)||0;};
  function __eGot(ok,T){if(!(T||TEST).wpt)return ok*(T||TEST).pt;return TFL.reduce((s,x,j)=>s+(tans[j]===x.st.a?__ePt(j):0),0);}

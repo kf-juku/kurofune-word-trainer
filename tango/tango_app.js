@@ -18,9 +18,9 @@ var CSS='.tg{font-family:inherit;color:var(--ink);max-width:560px;margin:0 auto;
 +'.tg-cells{position:absolute;left:8px;right:8px;top:12%;bottom:9%;display:flex;gap:4px;pointer-events:none}.tg-cells span{flex:1;border:2px dashed var(--accent);opacity:.5;border-radius:8px}'
 +'.tg-tr{position:relative;width:100%;height:210px;border:1px solid var(--line);border-radius:10px;background:var(--surface);touch-action:none;overflow:hidden}.tg-tr canvas{position:absolute;inset:0;width:100%;height:100%}'
 +'.tg-chc:not(.g2) .choice:last-child{margin-bottom:0}.tg .g2.tg-chc{margin-bottom:0}'
-+'.tg .tg-slots{margin:6px 0 12px}.tg-slots .tg-fix{font-size:22px;font-weight:700;min-width:10px;padding:0 1px;display:flex;align-items:center}.tg .tg-slots .ro-chip{cursor:pointer}'
++'.tg .tg-slots{margin:6px 0 12px}.tg-slots .tg-fix{font-size:22px;font-weight:700;min-width:10px;padding:0 1px;display:flex;align-items:center}.tg '
 +'.tg-c .tg-slots{gap:5px}.tg-c .tg-slots .ro-sl,.tg-c .tg-slots .ro-chip{min-width:38px;height:46px;padding:0 6px;font-size:22px}.tg-c .tg-tiles{gap:6px}.tg-c .tg-tiles .ro-tok{min-width:44px;padding:0 10px;font-size:21px}'
-+'.tg .tg-tiles .ro-tok:disabled{opacity:.25}'
++'.tg '
 +'.tg-fb{margin-top:12px;font-size:15px;min-height:24px}.tg-fb.ok{color:var(--ok);font-weight:700}.tg-fb.ng{color:var(--ng)}'
 +'.tg-res .tg-sc{font-size:40px;font-weight:800}.tg-res .tg-sc small{font-size:16px}.tg-two{display:flex;gap:8px;margin:12px 0}.tg-two>div{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--surface)}.tg-two b{font-size:26px}.tg-two .k{font-size:12px;color:var(--sub)}'
 +'.tg-teach{border:2px solid var(--ink);border-radius:10px;padding:10px;text-align:center;font-weight:800;margin:10px 0;background:var(--surface)}.tg-teach small{display:block;font-weight:400;font-size:12px;color:var(--sub);margin-top:2px}'
@@ -279,20 +279,20 @@ function mount(host,o){
     if(P.kind==='w'){(D.rounds||[]).some(function(r){return r.items.some(function(x){if(extra.length>=2)return true;if(x.en===it.en||!isPh(x))return false;var w=(x.en.match(/[A-Za-z']+/g)||[]).filter(function(y){return P.ans.indexOf(y)<0;});if(w[0]&&extra.indexOf(w[0])<0)extra.push(w[0]);return false;});});}
     var tiles=shuffle(P.ans.concat(extra),k+11),fill=P.ans.map(function(){return null;});   /* fill[i]＝i番目の箱に入れた札の番号 */
     /* 2026-11-28 修正メモ箱：1文字まちがえた時点で×にしていた＝全部の箱が埋まってから採点。入れた札は箱を押すと外せる。画面が出たら音を1回流し、［聞く］で何度でも */
-    function slotsHtml(){var n=0;return P.fix.map(function(c){if(!/[A-Za-z]/.test(c))return '<span class="tg-fix">'+esc(c===' '?' ':c)+'</span>';var i=n++,f=fill[i];return '<span class="'+(f!=null?'ro-chip':'ro-sl')+'" data-s="'+i+'">'+(f!=null?esc(tiles[f]):'')+'</span>';}).join('');}
-    root.innerHTML=bar()+'<div class="card tg-card'+(P.kind==='c'?' tg-c':'')+'">'+(test?'<div class="tg-cnt">単語小テスト　'+(st.ti+1)+' / '+st.test.length+(st.nPrev?(st.ti<st.nPrev?'（前回）':'（今回）'):'')+'</div>':'')+'<div class="tg-q">「'+esc(it.ja)+'」を'+rb('英語','えいご')+'で'+rb('書','か')+'こう'+(P.kind==='c'?'（1'+rb('文字','もじ')+'ずつ'+rb('選','えら')+'ぶ）':'（'+rb('語','ご')+'を'+rb('順','じゅん')+'に'+rb('選','えら')+'ぶ）')+'</div><button type="button" class="ex-spk tg-spk" data-a="au" style="margin:0 auto 6px">'+SPK+'</button><div class="ro-slots tg-slots">'+slotsHtml()+'</div><div class="ro-bank tg-tiles">'+tiles.map(function(t,i){return '<button type="button" class="ro-tok" data-i="'+i+'">'+esc(t)+'</button>';}).join('')+'</div><div class="tg-cnt tg-sh">'+'入れた'+(P.kind==='c'?'文字':'語')+'は、箱を押すと外せる</div><div class="tg-fb"></div></div>';
+    /* 2026-12-01 番号4③（質問BJ ア）：札を並べる所と動き（押す・ドラッグ・枠の外へ出す）は共通の部品（kyotsu/narabe.js の ktNarabe）。単語タブは外した所を空きのまま残す（keep）＝語の途中の空白や ' の前後がずれない */
+    var NBO={p:'ro',toks:tiles,n:fill.length,ids:fill,keep:true,lay:P.fix.map(function(c){return /[A-Za-z]/.test(c)?'S':{fx:(c===' '?' ':c),cls:'tg-fix'};}),chipTag:'span',slTag:'span',ak:'s',tokAttr:'i'},NB=null;
+    root.innerHTML=bar()+'<div class="card tg-card'+(P.kind==='c'?' tg-c':'')+'">'+(test?'<div class="tg-cnt">単語小テスト　'+(st.ti+1)+' / '+st.test.length+(st.nPrev?(st.ti<st.nPrev?'（前回）':'（今回）'):'')+'</div>':'')+'<div class="tg-q">「'+esc(it.ja)+'」を'+rb('英語','えいご')+'で'+rb('書','か')+'こう'+(P.kind==='c'?'（1'+rb('文字','もじ')+'ずつ'+rb('選','えら')+'ぶ）':'（'+rb('語','ご')+'を'+rb('順','じゅん')+'に'+rb('選','えら')+'ぶ）')+'</div><button type="button" class="ex-spk tg-spk" data-a="au" style="margin:0 auto 6px">'+SPK+'</button><div class="ro-slots tg-slots"></div><div class="ro-bank tg-tiles"></div><div class="tg-cnt tg-sh">'+'入れた'+(P.kind==='c'?'文字':'語')+'は、箱を押すと外せる</div><div class="tg-fb"></div></div>';
     var card=root.querySelector('.tg-card');
     root.querySelector('[data-a=au]').onclick=function(){play(it,base);};play(it,base);
-    function draw(){root.querySelector('.tg-slots').innerHTML=slotsHtml();root.querySelectorAll('.tg-tiles button').forEach(function(b){b.disabled=done||fill.indexOf(+b.dataset.i)>=0;});
-      root.querySelectorAll('.tg-slots span[data-s]').forEach(function(sp){sp.onclick=function(){if(done)return;var i=+sp.dataset.s;if(fill[i]==null)return;fill[i]=null;draw();};});}
+    function draw(){if(done){NB.lock(true);root.querySelectorAll('.tg-tiles button').forEach(function(b){b.disabled=true;});}}
     function judge(){done=true;var got=fill.map(function(f){return tiles[f];});
       var ok=got.every(function(t,i){var w=P.ans[i];return t===w||(P.kind==='c'&&i===0&&t.toLowerCase()===w.toLowerCase());});
       draw();var sh=root.querySelector('.tg-sh');if(sh)sh.remove();
       var fb=root.querySelector('.tg-fb');fb.className='tg-fb '+(ok?'ok':'ng');
       if(test){fb.textContent=ok?'正解！':'×　正しくは '+it.en;play(it,base);cb(ok,ok?'':got.join(P.kind==='c'?'':' '));}
       else{fb.textContent=ok?'正解！':'正しくは '+it.en+'。あとでもう一度出ます';play(it,base);fin(k,ok,card);}}
-    root.querySelectorAll('.tg-tiles button').forEach(function(b){b.onclick=function(){if(done)return;var i=fill.indexOf(null);if(i<0)return;fill[i]=+b.dataset.i;draw();if(fill.indexOf(null)<0)judge();};});
-    draw();}
+    NBO.onChange=function(S){fill=S;if(!done&&fill.indexOf(null)<0)judge();};
+    NB=ktNarabe.mount(root.querySelector('.tg-slots'),root.querySelector('.tg-tiles'),NBO);}
   /* 5 小テスト：前の回の5語（順を変えて先に）＋その回の5語（D17）。やり直しも同じ10問 */
   function startTest(){var pv=PREV?shuffle(PREV.items.map(function(x){return {it:x,prev:1};}),o.no*31):[],cu=shuffle(R.items.map(function(x){return {it:x,prev:0};}),o.no*17);
     st.test=pv.concat(cu);st.nPrev=pv.length;st.ti=0;st.res=[];tq();}
