@@ -1,0 +1,35 @@
+/* クロトレの共通部品：選択肢の並べ方（2列か1列か）。2026-12-01 共通部品化 番号4 の②（質問BH ア）。
+   正＝このファイル。手で直すのはここだけ。直したら 道具 ジョブス用/道具/共通部品化/gyo_kumikomu.py で index.html（＝student.html）と kyotsu/toku_app.js の印 KT-SJ の間に入れる。
+   決まり：選択肢を2列に並べてみて、どれも1行に入るなら2列、1つでも折れたら1列（その端末の画面で実際に測る）。
+     画面に出ていない（幅が0）ときは、見える字数でいちばん長い選択肢が10字以下なら2列（07-05 の決まり）。字のファイルを読み終えたら測り直す。
+   使い方：本体＝ktCh.fit(入れ物,'g2')（2列のとき入れ物に .g2）／解く画面の部品＝ktCh.fitAll(根)（根の中の .ch。1列のとき .long）。
+   見た目（ボタンの形・2列の格子）は kyotsu/sentaku.css。 */
+(function(){
+  function vlen(c){c=String(c==null?'':c);var v=c.replace(/<[^>]+>/g,'').replace(/\\\(|\\\)/g,'').replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g,function(m,a,b){return (a.length>=b.length?a:b)+'_';}).replace(/\\[a-zA-Z]+/g,'#').replace(/[{}\s]/g,'');return v.length;}
+  function atoms(el,out){
+    for(var n=el.firstChild;n;n=n.nextSibling){
+      if(n.nodeType===3){if(!/\S/.test(n.nodeValue))continue;var r=document.createRange();r.selectNodeContents(n);var L=r.getClientRects();for(var i=0;i<L.length;i++)out.push(L[i]);}
+      else if(n.nodeType===1){var d=getComputedStyle(n).display;if(d==='none')continue;
+        if(d==='inline'||/^(block|flex|grid|list-item|table)$/.test(d))atoms(n,out);else out.push(n.getBoundingClientRect());}
+    }
+  }
+  function wraps(b){
+    if(b.scrollWidth>b.clientWidth+1)return true;
+    var R=[];atoms(b,R);R=R.filter(function(r){return r.width>0&&r.height>0;});
+    for(var i=0;i<R.length;i++)for(var j=i+1;j<R.length;j++){if(R[j].top>=R[i].bottom-1||R[i].top>=R[j].bottom-1)return true;}
+    return false;
+  }
+  function set2(box,mode,two){if(mode==='g2')box.classList.toggle('g2',two);else box.classList.toggle('long',!two);}
+  function fit(box,mode){
+    if(!box||!box.children)return;
+    var bs=[].filter.call(box.children,function(e){return e.tagName==='BUTTON';});if(!bs.length)return;
+    var had=box.hasAttribute('class');
+    set2(box,mode,true);
+    if(!box.offsetWidth){set2(box,mode,bs.every(function(b){return vlen(b.innerHTML)<=10;}));}
+    else set2(box,mode,!bs.some(wraps));
+    if(!had&&!box.className)box.removeAttribute('class');   /* 試しに付けた印の跡（空の class）を残さない */
+    try{if(document.fonts&&document.fonts.status!=='loaded'&&!box.__ktFw){box.__ktFw=1;document.fonts.ready.then(function(){box.__ktFw=0;if(box.isConnected)fit(box,mode);});}}catch(e){}
+  }
+  function fitAll(root){try{(root&&root.querySelectorAll?root:document).querySelectorAll('.ch').forEach(function(b){fit(b,'long');});}catch(e){}}
+  window.ktCh={fit:fit,fitAll:fitAll,vlen:vlen};
+})();

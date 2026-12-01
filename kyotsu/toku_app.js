@@ -93,6 +93,43 @@
   window.ktGyo={v:'20261130b',css:CSS,row:row,chs:chs,long:long,psg:psg,loc:loc,stk:STK};
 })();
 /*KT-GYO:ここまで*/
+/*KT-SJ:ここから（正＝kyotsu/sentaku.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
+/* クロトレの共通部品：選択肢の並べ方（2列か1列か）。2026-12-01 共通部品化 番号4 の②（質問BH ア）。
+   正＝このファイル。手で直すのはここだけ。直したら 道具 ジョブス用/道具/共通部品化/gyo_kumikomu.py で index.html（＝student.html）と kyotsu/toku_app.js の印 KT-SJ の間に入れる。
+   決まり：選択肢を2列に並べてみて、どれも1行に入るなら2列、1つでも折れたら1列（その端末の画面で実際に測る）。
+     画面に出ていない（幅が0）ときは、見える字数でいちばん長い選択肢が10字以下なら2列（07-05 の決まり）。字のファイルを読み終えたら測り直す。
+   使い方：本体＝ktCh.fit(入れ物,'g2')（2列のとき入れ物に .g2）／解く画面の部品＝ktCh.fitAll(根)（根の中の .ch。1列のとき .long）。
+   見た目（ボタンの形・2列の格子）は kyotsu/sentaku.css。 */
+(function(){
+  function vlen(c){c=String(c==null?'':c);var v=c.replace(/<[^>]+>/g,'').replace(/\\\(|\\\)/g,'').replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g,function(m,a,b){return (a.length>=b.length?a:b)+'_';}).replace(/\\[a-zA-Z]+/g,'#').replace(/[{}\s]/g,'');return v.length;}
+  function atoms(el,out){
+    for(var n=el.firstChild;n;n=n.nextSibling){
+      if(n.nodeType===3){if(!/\S/.test(n.nodeValue))continue;var r=document.createRange();r.selectNodeContents(n);var L=r.getClientRects();for(var i=0;i<L.length;i++)out.push(L[i]);}
+      else if(n.nodeType===1){var d=getComputedStyle(n).display;if(d==='none')continue;
+        if(d==='inline'||/^(block|flex|grid|list-item|table)$/.test(d))atoms(n,out);else out.push(n.getBoundingClientRect());}
+    }
+  }
+  function wraps(b){
+    if(b.scrollWidth>b.clientWidth+1)return true;
+    var R=[];atoms(b,R);R=R.filter(function(r){return r.width>0&&r.height>0;});
+    for(var i=0;i<R.length;i++)for(var j=i+1;j<R.length;j++){if(R[j].top>=R[i].bottom-1||R[i].top>=R[j].bottom-1)return true;}
+    return false;
+  }
+  function set2(box,mode,two){if(mode==='g2')box.classList.toggle('g2',two);else box.classList.toggle('long',!two);}
+  function fit(box,mode){
+    if(!box||!box.children)return;
+    var bs=[].filter.call(box.children,function(e){return e.tagName==='BUTTON';});if(!bs.length)return;
+    var had=box.hasAttribute('class');
+    set2(box,mode,true);
+    if(!box.offsetWidth){set2(box,mode,bs.every(function(b){return vlen(b.innerHTML)<=10;}));}
+    else set2(box,mode,!bs.some(wraps));
+    if(!had&&!box.className)box.removeAttribute('class');   /* 試しに付けた印の跡（空の class）を残さない */
+    try{if(document.fonts&&document.fonts.status!=='loaded'&&!box.__ktFw){box.__ktFw=1;document.fonts.ready.then(function(){box.__ktFw=0;if(box.isConnected)fit(box,mode);});}}catch(e){}
+  }
+  function fitAll(root){try{(root&&root.querySelectorAll?root:document).querySelectorAll('.ch').forEach(function(b){fit(b,'long');});}catch(e){}}
+  window.ktCh={fit:fit,fitAll:fitAll,vlen:vlen};
+})();
+/*KT-SJ:ここまで*/
 /*KT-SB:ここから（正＝kyotsu/shinchoku.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
 /* クロトレの共通部品：学習中の画面の進み具合（名前つきの帯）。2026-11-30 共通部品化 段4。
    正＝このファイル。手で直すのはここだけ。直したら 道具 ジョブス用\道具\共通部品化\gyo_kumikomu.py で index.html（＝student.html）と kyotsu\toku_app.js の印の間に入れる（1字でもちがえば dodai_tenken.py が止める）。
@@ -717,7 +754,6 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
    return `<div class="gnb">${q}${subs}</div>`;}).join('');
   return `<div class="gnote-h"><b>解き直し</b><small>まちがえた ${wr.length}問を、ノートにもう一度解こう。解説は閉じて、自分の力で。</small>${GURU.noteSvg?`<div class="gnfx"><b>始める前にあけておいた、ノートの<span class="gnR">右側</span>に解き直す</b><span>左の自分の式は消さない。どこでまちがえたか、ポイントを赤で書く。</span><div class="gnfs" role="img" aria-label="見本：左の×の問題を、右側に解き直したノート">${GURU.noteSvg.fix}</div></div>`:""}</div><div class="gnote">${body}</div><button class="next tsgo" data-go="note">ノートに解き直した</button>`;}
  /* 16:32 ノートのきまり1行（解く画面の「ノートに式を書いて計算しよう」の横。押すとその決まりの絵） */
- const __gLong=c=>{c=String(c);if(/<svg/.test(c))return c.length>14;const v=c.replace(/<[^>]+>/g,'').replace(/\\\(|\\\)/g,'').replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g,(m,a,b)=>(a.length>=b.length?a:b)+'_').replace(/\\[a-zA-Z]+/g,'#').replace(/[{}\s]/g,'');return v.length>10;};
  const __gNR=['＝は縦にそろえる','途中式は1行ずつ書く','分数は2行で書く'];
  function __gCalc(w){return '';/* 2026-11-18 川上さん Bア：問題の画面にノートの札を出さない（下は使わない） */const L=(Array.isArray(w)?w:[w]).filter(l=>typeof l==='string');if(L.some(l=>l.includes('筆算')||l.includes('begin{array}{r}')))return '<div class="gcal"><span class="gcalt">✎ ノートに式を書いて計算しよう</span></div>';const r=L.some(l=>l.includes('frac'))?2:L.filter(l=>l.startsWith('\\(')).length>=4?1:0;const im=GURU&&GURU.noteSvg&&GURU.noteSvg['r'+r];
   return `<div class="gcal"><span class="gcalt">✎ ノートに式を書いて計算しよう</span>${im?`<button type="button" class="gcalr" onclick="this.parentNode.classList.toggle('open')">${__gNR[r]} <i>⌄</i></button><div class="gcali" role="img" aria-label="${__gNR[r]}（ノートの例）"><span class="gcalx">（例）</span>${im}</div>`:`<span class="gcalr0">${__gNR[r]}</span>`}</div>`;}
@@ -775,7 +811,7 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
    if(g.i===n){const un=L.map((x,i)=>A[i]==null?i:-1).filter(i=>i>=0);
     ph.innerHTML=`<div class="phone">${head}${__gRBar(n,n,two)}${strip}<div class="tvh">見直し${un.length?`<span class="tvu">未回答 ${un.length}問</span>`:'<span class="tvok">全部答えた</span>'}</div>${__gMinao}<div class="tvl">${L.map((x,i)=>`<button type="button" class="tvr ${A[i]==null?'un':''}" data-g="${i}"><span class="dn">${i+1}</span><span class="tva">${A[i]==null?'未回答':__eAV(x,A[i])}</span></button>`).join('')}</div><button class="next gsub" ${un.length?'disabled':''}>採点する</button>${un.length?'<div class="tsneed">全部答えると採点できる</div>':''}</div>`;}
    else{const x=L[g.i];
-    ph.innerHTML=`<div class="phone">${head}${__gRBar(g.i+1,n,two)}${strip}<div class="q"><div class="gqh"><span class="dn">${g.i+1}</span><span class="gqht">${x.gh||''}</span>${needCalc(x.w)?__gCalc(x.w):''}</div>${x.q}${x.s?`<div class="stepq">${x.s}</div>`:''}</div><div class="tsd">${__gTn(x.ty)}</div>${__eO(x)?__eUI(x,'r'+g.round+'_'+g.i,A[g.i],''):`<div class="ch ${x.c.some(c=>GURU?__gLong(c):String(c).length>14)?'long':''}">${x.c.map((c,k)=>`<button data-k="${k}" class="${__eIs(x,__eM(x)&&__eMS['r'+g.round+'_'+g.i]?__eMS['r'+g.round+'_'+g.i].join(','):A[g.i],k)?'sel':''}"${__eOpA(x,__eM(x)&&__eMS['r'+g.round+'_'+g.i]?__eMS['r'+g.round+'_'+g.i].join(','):A[g.i],k)}>${__gCK(c,k)}</button>`).join('')}</div>`}<button class="next gnx2">${g.i<n-1?'次の問題 ▶':'見直しへ ▶'}</button></div>`;
+    ph.innerHTML=`<div class="phone">${head}${__gRBar(g.i+1,n,two)}${strip}<div class="q"><div class="gqh"><span class="dn">${g.i+1}</span><span class="gqht">${x.gh||''}</span>${needCalc(x.w)?__gCalc(x.w):''}</div>${x.q}${x.s?`<div class="stepq">${x.s}</div>`:''}</div><div class="tsd">${__gTn(x.ty)}</div>${__eO(x)?__eUI(x,'r'+g.round+'_'+g.i,A[g.i],''):`<div class="ch ">${x.c.map((c,k)=>`<button data-k="${k}" class="${__eIs(x,__eM(x)&&__eMS['r'+g.round+'_'+g.i]?__eMS['r'+g.round+'_'+g.i].join(','):A[g.i],k)?'sel':''}"${__eOpA(x,__eM(x)&&__eMS['r'+g.round+'_'+g.i]?__eMS['r'+g.round+'_'+g.i].join(','):A[g.i],k)}>${__gCK(c,k)}</button>`).join('')}</div>`}<button class="next gnx2">${g.i<n-1?'次の問題 ▶':'見直しへ ▶'}</button></div>`;
     ph.querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{if(__eM(x)){const v=__eMTap(x,'r'+g.round+'_'+g.i,A[g.i],+b.dataset.k);A[g.i]=v===undefined?null:v;__gRSave();const __a=__eMS['r'+g.round+'_'+g.i]||[];ph.querySelectorAll('.ch button').forEach(z=>{z.classList.toggle('sel',__a.includes(+z.dataset.k));const n=__a.indexOf(+z.dataset.k);if(x.op&&n>=0)z.dataset.op=x.op[n]+'番目';else delete z.dataset.op;});return;}A[g.i]=+b.dataset.k;__gRSave();ph.querySelectorAll('.ch button').forEach(z=>z.classList.toggle('sel',z===b));});
     if(__EN)__eBind(ph,()=>x,(k,v)=>{A[g.i]=v===undefined?null:v;__gRSave();});
     ph.querySelector('.gnx2').onclick=()=>{g.i++;__gRSave();drawPhone();};}
@@ -920,7 +956,7 @@ const __gArrDraw=(host,d)=>{host.querySelectorAll(':scope>svg.garsv').forEach(s=
 const __gArrObs=host=>{if(host._gro)return;host._gro=1;try{new ResizeObserver(()=>__gArrDraw(host)).observe(host);}catch(e){__gArrDraw(host);}[300,1000,2500].forEach(t=>setTimeout(()=>{if(host.isConnected)__gArrDraw(host);},t));try{const F=document.fonts;if(F){F.ready.then(()=>{if(host.isConnected)__gArrDraw(host);});F.addEventListener('loadingdone',()=>{if(host.isConnected)__gArrDraw(host);});}}catch(e){}};
 const __gArrPaper=el=>{if(!el||!el.querySelectorAll)return 0;const H=[];el.querySelectorAll('.katex').forEach(k=>{if(!k.querySelector('[data-af],[data-afb]'))return;const host=k.closest('.we,.eqr,.eqc,div')||k.parentNode;host.classList.add('garh');if(k.querySelector('[data-atd],[data-atdb]'))host.classList.add('garhd');if(host.closest('.gbox')){k.classList.add('garK');if(k.querySelector('[data-atd],[data-atdb]'))k.classList.add('garKd');}if(!H.includes(host))H.push(host);});
  let n=0;H.forEach(h=>{__gArrDraw(h);if(h.querySelector(':scope>svg.garsv'))n++;__gArrObs(h);});return n;};
-const __gRC={'rgb(194, 65, 12)':'#FF4B00','rgb(37, 99, 235)':'#005AFF','rgb(21, 128, 61)':'#03AF7A','rgb(22, 163, 74)':'#03AF7A','rgb(217, 119, 6)':'#F6AA00'};const __gRH={'#c2410c':'#FF4B00','#2563eb':'#005AFF','#15803d':'#03AF7A','#16a34a':'#03AF7A','#d97706':'#F6AA00'};const __gIsBr=e=>{const mu=e.closest('.munder,.mover');if(!mu)return false;const vl=mu.querySelector(':scope>.vlist-t>.vlist-r>.vlist');if(!vl)return false;const rows=[...vl.children];const r=rows.find(x=>x.contains(e));if(!r||r.classList.contains('svg-align')||r.querySelector('.svg-align'))return false;return rows.some(x=>x!==r&&!x.classList.contains('svg-align')&&x.querySelector('.svg-align'));};const __gRecol=el=>{try{if(!el||!el.querySelectorAll)return;el.querySelectorAll('[style]').forEach(e=>{if(e.closest('.gwm')||e.closest('svg')||e.closest('.katex-mathml')||!e.closest('.katex-html,.gbox,.trw,.wr-x,.wr-a,.exp,.dv,.q,.tsq'))return;const st=e.style;const c=st.color;if(c){if(c==='rgb(194, 65, 12)'&&e.closest('.katex-html')&&__gIsBr(e))st.color='#374151';else if(__gRC[c])st.color=__gRC[c];}['borderTopColor','borderRightColor','borderBottomColor','borderLeftColor'].forEach(k=>{const v=st[k];if(v&&__gRC[v])st[k]=__gRC[v];});});el.querySelectorAll('svg [stroke],svg [fill],svg [style]').forEach(e=>{if(e.closest('.gwm'))return;['stroke','fill'].forEach(k=>{const v=(e.getAttribute(k)||'').toLowerCase();if(__gRH[v])e.setAttribute(k,__gRH[v]);const sv=e.style&&e.style[k];if(sv&&__gRC[sv])e.style[k]=__gRC[sv];});if(e.style&&e.style.color&&__gRC[e.style.color])e.style.color=__gRC[e.style.color];});}catch(x){}};const K=el=>{try{renderMathInElement(el,{delimiters:[{left:'\\(',right:'\\)',display:false}],throwOnError:false,trust:true,strict:false,macros:__gMAC});__gDeco(el)}catch(e){}__gRecol(el)};
+const __gRC={'rgb(194, 65, 12)':'#FF4B00','rgb(37, 99, 235)':'#005AFF','rgb(21, 128, 61)':'#03AF7A','rgb(22, 163, 74)':'#03AF7A','rgb(217, 119, 6)':'#F6AA00'};const __gRH={'#c2410c':'#FF4B00','#2563eb':'#005AFF','#15803d':'#03AF7A','#16a34a':'#03AF7A','#d97706':'#F6AA00'};const __gIsBr=e=>{const mu=e.closest('.munder,.mover');if(!mu)return false;const vl=mu.querySelector(':scope>.vlist-t>.vlist-r>.vlist');if(!vl)return false;const rows=[...vl.children];const r=rows.find(x=>x.contains(e));if(!r||r.classList.contains('svg-align')||r.querySelector('.svg-align'))return false;return rows.some(x=>x!==r&&!x.classList.contains('svg-align')&&x.querySelector('.svg-align'));};const __gRecol=el=>{try{if(!el||!el.querySelectorAll)return;el.querySelectorAll('[style]').forEach(e=>{if(e.closest('.gwm')||e.closest('svg')||e.closest('.katex-mathml')||!e.closest('.katex-html,.gbox,.trw,.wr-x,.wr-a,.exp,.dv,.q,.tsq'))return;const st=e.style;const c=st.color;if(c){if(c==='rgb(194, 65, 12)'&&e.closest('.katex-html')&&__gIsBr(e))st.color='#374151';else if(__gRC[c])st.color=__gRC[c];}['borderTopColor','borderRightColor','borderBottomColor','borderLeftColor'].forEach(k=>{const v=st[k];if(v&&__gRC[v])st[k]=__gRC[v];});});el.querySelectorAll('svg [stroke],svg [fill],svg [style]').forEach(e=>{if(e.closest('.gwm'))return;['stroke','fill'].forEach(k=>{const v=(e.getAttribute(k)||'').toLowerCase();if(__gRH[v])e.setAttribute(k,__gRH[v]);const sv=e.style&&e.style[k];if(sv&&__gRC[sv])e.style[k]=__gRC[sv];});if(e.style&&e.style.color&&__gRC[e.style.color])e.style.color=__gRC[e.style.color];});}catch(x){}};const K=el=>{try{renderMathInElement(el,{delimiters:[{left:'\\(',right:'\\)',display:false}],throwOnError:false,trust:true,strict:false,macros:__gMAC});__gDeco(el)}catch(e){}__gRecol(el);try{window.ktCh&&ktCh.fitAll(el)}catch(e){}};   /* 2026-12-01 番号4②：選択肢の並べ方は共通の部品（kyotsu/sentaku.js） */
 const esc=s=>s;
 const TBA=(xs,ys,yn,xn)=>{const n=xs.length;const gap=(arr,cls)=>arr?`<tr class="${cls}"><th></th><td class="g"></td>${arr.map(t=>`<td colspan="2" class="g">${t?`<span>${t}</span>`:''}</td>`).join('')}<td class="g"></td></tr>`:'';
  return `<table class="tb tba">${gap(xn,'xn')}<tr><th>\\(x\\)</th>${xs.map(v=>`<td colspan="2">${v}</td>`).join('')}</tr><tr><th>\\(y\\)</th>${ys.map(v=>`<td colspan="2">${v}</td>`).join('')}</tr>${gap(yn,'yn')}</table>`;};
@@ -1354,7 +1390,7 @@ var drawPhone=function(){
  if(st.fill){
   ph.innerHTML=`<div class="phone ${P.wu?'wu':''}">${head}<div class="stepq">${stq}</div><div class="fillbox">${blHtml(st.t,'app')}<div class="pt-left"></div><div class="pt-pick"><div class="pt-chs"></div></div></div><div class="fb"></div></div>`;
   K(ph);fillRun(ph.querySelector('.fillbox'),()=>{const fb=ph.querySelector('.fb');fb.className='fb ok';fb.innerHTML=`<div class="okm">うまった！</div>${__eRW(st,-1)}`;K(fb);nextBtn(ph,P,it);});return}
- ph.innerHTML=`<div class="phone ${P.wu?'wu':''}">${head}<div class="stepq">${blk.ren?'':stq}</div>${needCalc(st.w)?(GURU?'':CALC):''}<div class="ch ${st.c.some(c=>c.length>14)?'long':''}">${RVORD(P,st).map(k=>`<button data-k="${k}">${st.c[k]}</button>`).join('')}</div><div class="fb"></div></div>`;
+ ph.innerHTML=`<div class="phone ${P.wu?'wu':''}">${head}<div class="stepq">${blk.ren?'':stq}</div>${needCalc(st.w)?(GURU?'':CALC):''}<div class="ch ">${RVORD(P,st).map(k=>`<button data-k="${k}">${st.c[k]}</button>`).join('')}</div><div class="fb"></div></div>`;
  K(ph);
  ph.querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{
   const k=+b.dataset.k,fb=ph.querySelector('.fb');__first(P,it,st,k===st.a);__fx(k===st.a,cur.n+'_'+cur.i+'_'+cur.s,null);
@@ -1587,7 +1623,7 @@ function drawRedo(ph){const L=REDO.list;
  const x=L[REDO.i],it=x.it,st=it.steps[REDO.s],B=BACK(x.id);
  const ren=it.steps.length>1;
  const sq=ren?`<div class="sqs">${it.steps.map((y,k)=>`<div class="sq ${k<REDO.s?'fin':k===REDO.s?'cur':'fut'}">${SN(k)}${STRIP(y.s)}${k===REDO.s?'<span class="now">いまここ</span>':''}</div>`).join('')}</div>`:'';
- ph.innerHTML=`<div class="phone"><div class="prog"><span class="tag X">やり直し</span>　${B?B.name:''}</div>${WD1([{cls:'now',ic:'pen',t:`類題 <b>${REDO.i+1}/${L.length}</b>`,v:REDO.i/L.length},WD1G])}<div class="q">${it.q}${sq}</div><div class="stepq">${ren?'':STRIP(st.s)}</div>${needCalc(st.w)?(GURU?'':CALC):''}<div class="ch ${st.c.some(c=>GURU?__gLong(c):String(c).length>14)?'long':''}">${st.c.map((c,k)=>`<button data-k="${k}">${c}</button>`).join('')}</div><div class="fb"></div></div>`;
+ ph.innerHTML=`<div class="phone"><div class="prog"><span class="tag X">やり直し</span>　${B?B.name:''}</div>${WD1([{cls:'now',ic:'pen',t:`類題 <b>${REDO.i+1}/${L.length}</b>`,v:REDO.i/L.length},WD1G])}<div class="q">${it.q}${sq}</div><div class="stepq">${ren?'':STRIP(st.s)}</div>${needCalc(st.w)?(GURU?'':CALC):''}<div class="ch ">${st.c.map((c,k)=>`<button data-k="${k}">${c}</button>`).join('')}</div><div class="fb"></div></div>`;
  K(ph);ph.querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,fb=ph.querySelector('.fb');ph.querySelectorAll('.ch button').forEach(z=>z.disabled=true);__fx(k===st.a,'r'+REDO.i+'_'+REDO.s,REDO);(REDO.res||(REDO.res=[])).push({id:x.id,h:H32(it.q),k:REDO.s,o:k===st.a?1:0,p:k});
   if(k===st.a){b.classList.add('ok');fb.className='fb ok';fb.innerHTML=`<div class="okm">正解！</div>${__eRW(st,-1)}`;}
   else{b.classList.add('ng');ph.querySelectorAll('.ch button')[st.a].classList.add('ok');fb.className='fb ng';fb.innerHTML=`<div>解説を読んで、同じ型をもう1問。</div>${__eRW(st,k)}`;
@@ -1642,7 +1678,7 @@ function drawTestTaking(ph){const T=TEST,B=T.blocks,show=!LIVE();
  const __gcw=GURU?js.map(j=>TFL[j].st.w).find(w=>needCalc(w)):null;const __gch=__gcw?__gCalc(__gcw):'';
  const __gqr=__gch?`<div class="gqrow">${DN(b.num)}${__gch}</div>`:DN(b.num);const __sp=__tSp(b,js);if(!__sp)__TK=0;else if(__TK>=js.length)__TK=js.length-1;const q=b.ren?`<div class="q${__sp?' tpsg':''}">${__gqr}${it0.q}</div>`:b.grp?`<div class="q">${DN(b.num)}${b.head}${__gch}</div>`:`<div class="q">${__gqr}${it0.q}</div>`;
  const subs=(__sp?'<div class="tpsgh">本文は枠の中でスクロールできます</div>':'')+(__sp?[js[__TK]]:js).map(j=>{const x=TFL[j],st=x.st;const sq=b.ren?`${SN(x.k)}${STRIP(st.s)}`:b.grp?`${SNB(b,x.k)}${x.it.q}`:(x.it.ins||T.ins||'');
-  return `<div class="tsq" data-j="${j}"><div class="stepq">${sq}</div>${needCalc(st.w)?(GURU?'':CALC):''}${__eO(st)?__eUI(st,'t'+j,tans[j],show?'show':''):`<div class="ch ${st.c.some(c=>GURU?__gLong(c):String(c).length>14)?'long':''}">${st.c.map((c,k)=>`<button data-k="${k}" class="${__eIs(st,__eM(st)&&__eMS['t'+j]?__eMS['t'+j].join(','):tans[j],k)?'sel':''}${show&&__eIs(st,st.a,k)?' ok':''}"${__eOpA(st,__eM(st)&&__eMS['t'+j]?__eMS['t'+j].join(','):tans[j],k)}>${__gCK(c,k)}</button>`).join('')}</div>`}</div>`;}).join('');
+  return `<div class="tsq" data-j="${j}"><div class="stepq">${sq}</div>${needCalc(st.w)?(GURU?'':CALC):''}${__eO(st)?__eUI(st,'t'+j,tans[j],show?'show':''):`<div class="ch ">${st.c.map((c,k)=>`<button data-k="${k}" class="${__eIs(st,__eM(st)&&__eMS['t'+j]?__eMS['t'+j].join(','):tans[j],k)?'sel':''}${show&&__eIs(st,st.a,k)?' ok':''}"${__eOpA(st,__eM(st)&&__eMS['t'+j]?__eMS['t'+j].join(','):tans[j],k)}>${__gCK(c,k)}</button>`).join('')}</div>`}</div>`;}).join('');
  const last=bi===B.length-1;
  ph.innerHTML=`<div class="phone">${head}${GURU?GBAR('guru',{k:tans.filter(a=>a!==undefined&&a!==null).length,n:TFL.length}):''}${tStrip()}${q}${subs}<div class="tnav">${__sp&&__TK>0?'<button class="next sub" data-a="prev">◀ 前の小問</button>':bi>0?'<button class="next sub" data-a="prev">◀ 前の大問</button>':''}<button class="next" data-a="next">${__sp&&__TK<js.length-1?'次の小問 ▶':last?'見直しへ':'次の大問 ▶'}</button></div></div>`;
  K(ph);bindStrip(ph);
