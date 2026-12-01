@@ -11,7 +11,7 @@
    psg(title,lines,o)：読解の本文（題・英文・訳）。同じ本文の最初の小問の上に1回だけ置く。lines＝[{en:HTML,ja:HTML}]。o.label＝見出しの字（書かなければ「本文」）
    loc(lines,o)：答えのある文と訳。シールの下（o.ans の中）に置く＝はがす前は見えない。o.label＝見出しの字（書かなければ「答えのある文」） */
 (function(){
-  if(window.ktGyo&&window.ktGyo.v==='20261130b')return;
+  if(window.ktGyo&&window.ktGyo.v==='20261201b')return;
   var S=':is(.wres,.kg-host) ';
   var CSS=[
    '.wr-q{background:var(--wr-sf);border:1px solid var(--wr-line);border-radius:16px;padding:12px 14px;margin-bottom:10px;overflow:hidden;line-height:1.6}',
@@ -58,10 +58,19 @@
    '.wr-hid{position:relative;cursor:pointer}',
    '.wr-stk{position:absolute;inset:-2px;border-radius:10px;background:repeating-linear-gradient(135deg,var(--wr-stk1) 0 10px,var(--wr-stk2) 10px 20px);display:flex;align-items:center;justify-content:center;gap:4px;color:var(--wr-stki);font-size:12px;font-weight:700;transform-origin:100% 0;transition:transform .35s ease,opacity .35s ease;box-shadow:0 1px 3px rgba(0,0,0,.12);z-index:1}',
    '.wr-stk svg{width:15px;height:15px}',
+   '.wr-kai{margin:8px 0 0;animation:wrKaiIn .18s ease}',   /* 答えた直後の解説の箱（2026-12-01 番号5 質問BP ア）。外側は1問の行と同じ。中の解説の描き方は変えない */
+   '.wr-kh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}',
+   '.wr-kh>.wr-mk{width:auto}',
+   '.wr-kh>.wr-a{flex:1;min-width:0}',
+   '.wr-rd{font-size:13px;color:var(--wr-sub);font-weight:400;margin-left:4px}',
+   '.wr-kx{margin-top:8px;border-top:1px dashed var(--wr-line);padding-top:4px}',
+   '.wr-knt{margin-top:8px;font-size:13.5px;font-weight:700;color:var(--wr-ng)}',
    '.wr-hid.peel>.wr-stk{transform:rotate(-14deg) translate(30%,-60%);opacity:0;pointer-events:none}'
   ].map(function(r){return S+r;}).join('\n')
+   +'\n@keyframes wrKaiIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}'
    +'\n@media (max-width:640px){'+S+'.wr-qh{flex-wrap:wrap;row-gap:6px}'+S+'.wr-qb{flex-basis:calc(100% - 6px)}}';
-  var STK='<span class="wr-stk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13v-8.5a1.5 1.5 0 0 1 3 0v7.5"/><path d="M11 11.5v-2a1.5 1.5 0 0 1 3 0v2.5"/><path d="M14 10.5a1.5 1.5 0 0 1 3 0v1.5"/><path d="M17 11.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1 -6 6h-2h.208a6 6 0 0 1 -5.012 -2.7l-.196 -.3c-.312 -.479 -1.407 -2.388 -3.286 -5.728a1.5 1.5 0 0 1 .536 -2.022a1.867 1.867 0 0 1 2.28 .28l1.47 1.47"/></svg>タップしてはがす</span>';   /* 答えと解説をかくすシール */
+  var HAND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13v-8.5a1.5 1.5 0 0 1 3 0v7.5"/><path d="M11 11.5v-2a1.5 1.5 0 0 1 3 0v2.5"/><path d="M14 10.5a1.5 1.5 0 0 1 3 0v1.5"/><path d="M17 11.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1 -6 6h-2h.208a6 6 0 0 1 -5.012 -2.7l-.196 -.3c-.312 -.479 -1.407 -2.388 -3.286 -5.728a1.5 1.5 0 0 1 .536 -2.022a1.867 1.867 0 0 1 2.28 .28l1.47 1.47"/></svg>';
+  var STK='<span class="wr-stk">'+HAND+'タップしてはがす</span>';   /* 答えと解説をかくすシール */
   function row(o){
     return '<div class="wr-q'+(o.ok?' wr-okq':'')+'"'+(o.attr?' '+o.attr:'')+'><div class="wr-qh">'+(o.ok?'<span class="wr-mk ok">○</span>':'<span class="wr-mk ng">×</span>')+'<span class="wr-no">'+o.no+'</span><div class="wr-qb">'+o.body+(o.you!=null?'<div class="wr-you"><b>× あなた</b>'+o.you+'</div>':'')+'</div></div><div class="wr-ansb"><div class="wr-hid'+(o.peel?' peel':'')+'"'+(o.hattr?' '+o.hattr:'')+'>'+o.ans+(o.stk||STK)+'</div></div></div>';
   }
@@ -79,5 +88,20 @@
   function loc(lines,o){o=o||{};if(!lines||!lines.length)return '';
     return '<div class="wr-loc"><b class="wr-loc-t">'+(o.label||'答えのある文')+'</b>'+lines.map(function(l){return '<div><mark>'+l.en+'</mark>'+(l.ja?'<small>'+l.ja+'</small>':'')+'</div>';}).join('')+'</div>';
   }
-  window.ktGyo={v:'20261130b',css:CSS,row:row,chs:chs,long:long,psg:psg,loc:loc,stk:STK};
+  /* kai(o)：答えた直後の解説の箱（本体の練習の #explain・まとめテストの類題）。2026-12-01 番号5。
+     o.ok 正解か（true/false。null＝印を出さない）／o.lbl「正解」の字（ふりがな入りを渡してよい）／o.ans 正解の答えの HTML／o.rd 読み（無ければ出さない）
+     o.mid 答えの下・解説の上に置く HTML（音を聞くなど）／o.body 解説の HTML（描き方は呼ぶ側のまま。1問の行と同じ見え方にするなら <div class="wr-x">…</div> で包んで渡す）／o.note 箱の下の1行／o.foot ボタンなど
+     head(o) は1行目（印・正解・答え・読み）だけ。本体は決まった場所（#ex-ans）にこれだけ入れる */
+  function head(o){return (o.ok===true?'<span class="wr-mk ok">○</span>':o.ok===false?'<span class="wr-mk ng">×</span>':'')+'<div class="wr-a"><small>'+(o.lbl||'正解')+'</small>'+(o.ans==null?'':o.ans)+(o.rd?'<span class="wr-rd">（'+o.rd+'）</span>':'')+'</div>';}
+  function kai(o){return '<div class="wr-q wr-kai'+(o.ok===true?' wr-okq':'')+'"><div class="wr-kh">'+head(o)+'</div>'+(o.mid||'')+(o.body?'<div class="wr-kx">'+o.body+'</div>':'')+(o.note?'<div class="wr-knt">'+o.note+'</div>':'')+(o.foot||'')+'</div>';}
+  /* 答えたあとの［次へ］（2026-12-01 番号5 の2つ目）。見た目は kyotsu/tsugi.css。
+     nx(o)：ボタンの並びの HTML。o.id ボタンの id／o.label 字（ふりがな入りでよい・書かなければ「次へ」）／o.extra 横に並べるボタンの HTML
+     waitMs(o)：押せるまでの時間（決まり＝2026-07-26 読み飛ばし防止・09-02 最後の1問は止めない）。o.ok===false＝o.read（解説を読む時間）か 2500／正解＝1000／o.last＝最後の1問は 0
+     readMs(n)：解説の字の数 n から読む時間（1字85ミリ秒・1.2〜5秒）
+     wait(btn,ms)：ms のあいだ押せなくして .waiting を付ける（0 なら何もしない） */
+  function nx(o){o=o||{};return '<div class="ex-actions"><button type="button" class="ex-next"'+(o.id?' id="'+o.id+'"':'')+'>'+HAND+'<span>'+(o.label||'次へ')+'</span></button>'+(o.extra||'')+'</div>';}
+  function readMs(n){return Math.min(5000,Math.max(1200,(+n||0)*85));}
+  function waitMs(o){return o.ok===false?(o.read||2500):(o.last?0:1000);}
+  function wait(btn,ms){if(!btn||!(ms>0))return;btn.disabled=true;btn.classList.add('waiting');setTimeout(function(){btn.disabled=false;btn.classList.remove('waiting');},ms);}
+  window.ktGyo={v:'20261201b',css:CSS,row:row,chs:chs,long:long,psg:psg,loc:loc,stk:STK,kai:kai,head:head,nx:nx,readMs:readMs,waitMs:waitMs,wait:wait};
 })();

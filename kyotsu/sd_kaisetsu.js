@@ -58,9 +58,10 @@ function sdKaiHtml_(t,o){o=o||{};var L=String(t||'').split('\n');if(!/^正解：
     if(l.charAt(0)==='!'){var p=l.slice(1).split('|');un.push('<div class="sdk-t">使わない語：<b>'+sdkEsc_(p[0])+'</b><span style="color:#dc2626;font-weight:700;margin-left:2px">×</span>'+(p[1]?'　'+sdkEsc_(p[1]):'')+'</div>');return;}
     h+='<div class="sdk-t" style="margin:2px 0 4px">'+sdkEsc_(l)+'</div>';});
   if(mo.length)h+='<button type="button" class="sdk-more" style="display:inline-block;border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:3px 12px;font:inherit;font-size:13px;cursor:pointer;margin:2px 0;color:#111" onclick="event.stopPropagation();var b=this.nextElementSibling;b.hidden=!b.hidden;this.textContent=b.hidden?\'もっと見る ⌄\':\'閉じる ⌃\'">もっと見る ⌄</button><div hidden>'+mo.join('')+'</div>';
-  if(wm.length)h+='<div style="border:1.5px solid #f59e0b;border-radius:8px;padding:6px 10px;margin:8px 0 0;text-align:left"><div style="font-size:12px;color:#92400e;font-weight:700;margin-bottom:2px">ほかの選択肢がちがう理由</div>'+wm.join('')+'</div>';
+  if(wm.length)h+='<div style="border:1.5px solid #f59e0b;border-radius:8px;padding:6px 10px;margin:8px 0 0;text-align:left"><div style="font-size:12px;color:var(--sdk-wh,#92400e);font-weight:700;margin-bottom:2px">ほかの選択肢がちがう理由</div>'+wm.join('')+'</div>';
   if(un.length)h+='<div style="margin:6px 0 0">'+un.join('')+'</div>';
-  return '<div class="sdk" style="white-space:normal;text-align:left;color:#111;font-size:14px;line-height:1.6">'+h+'</div>';}
+  return '<div class="sdk" style="white-space:normal;text-align:left;color:var(--sdk-ink,#111);font-size:14px;line-height:1.6">'+h+'</div>';}
+/* 2026-12-01 質問BQ ア：字の色は土台の変数 --sdk-ink・--sdk-wh（kyotsu/dodai.css。明るい画面は前と同じ #111・#92400e、暗い画面は明るい字）。先生画面は変数が無いので前の色のまま。箱（.sdk-box）の中は明るい地のままなので #111 のまま */
 /* 文字だけの長さ（なぞりの時間を決める）＝正解・この問題ではどうなるか・選択肢の理由・使わない語 */
 function sdKaiTextLen_(t){return String(t||'').split('\n').filter(function(l){return l&&l.charAt(0)!=='&';}).join('').replace(/^#\[[^\]]*\]/gm,'').length;}
 /* 画面の解説のなぞり（1文字85ミリ秒＝ほかの解説と同じ）。文字の行（.sdk-t）だけを1字ずつ .kc にして下線を伸ばす。箱は最初から見せる */
