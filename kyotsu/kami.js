@@ -184,6 +184,9 @@ function qr(text,o){o=o||{};var m=null;try{m=qrModules_(String(text==null?'':tex
   for(r=0;r<n;r++){c=0;while(c<n){if(!m[r][c]){c++;continue;}var st=c;while(c<n&&m[r][c])c++;d+='M'+(st+q)+' '+(r+q)+'h'+(c-st)+'v1h-'+(c-st)+'z';}}   /* 横に続く黒は1つの長方形 */
   return '<svg'+(o.cls?' class="'+o.cls+'"':'')+(o.w!=null?' width="'+o.w+'" height="'+(o.h!=null?o.h:o.w)+'"':'')+' viewBox="0 0 '+s+' '+s+'"'+(o.soft?'':' shape-rendering="crispEdges"')
     +(o.label!=null?' role="img" aria-label="'+esc_(o.label)+'"':'')+'><rect width="'+s+'" height="'+s+'" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>';}
-function day(){var d=new Date(Date.now()+9*3600*1000);return (d.getUTCMonth()+1)+'/'+d.getUTCDate();}
-window.ktKami={v:'20261201a',qr:qr,day:day,mods:qrModules_};
+/* 日本の今（getUTC* で読むと日本の壁時計）。紙の刷った日・レポートの今日・リアルタイムの紙の日付はここから（2026-12-02 番号9 9-3 ②。前は teacher の _rpJstNow・ここ・realtime の端末の時刻の3通り） */
+function jst(){return new Date(Date.now()+9*3600*1000);}
+function today(){var d=jst();return d.getUTCFullYear()+'-'+('0'+(d.getUTCMonth()+1)).slice(-2)+'-'+('0'+d.getUTCDate()).slice(-2);}
+function day(){var d=jst();return (d.getUTCMonth()+1)+'/'+d.getUTCDate();}
+window.ktKami={v:'20261202a',qr:qr,day:day,today:today,jst:jst,mods:qrModules_};
 })();
