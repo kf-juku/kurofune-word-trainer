@@ -3184,7 +3184,7 @@ try{var q=location.search||'',tk='';try{tk=localStorage.getItem('kwt_token')||''
 <div id="ws-ov"><div class="subhead"><button class="btn-back" type="button" onclick="wsBack_()"><i class="ti ti-arrow-left"></i> <span><ruby>戻<rt class="uf">もど</rt></ruby>る</span></button><div class="subttl" id="ws-ttl"></div><button class="rp-btn" type="button" id="ws-rp" onclick="kwtReportWs_()" style="margin-left:auto;flex:0 0 auto" aria-label="おかしい所を知らせる"><i class="ti ti-alert-triangle"></i><span><ruby>知<rt class="uf">し</rt></ruby>らせる</span></button><button class="btn-back ws-reload" type="button" id="ws-reload" onclick="wsReload_()" style="margin-left:6px;flex:0 0 auto"><i class="ti ti-refresh"></i> <span><ruby>更新<rt class="uf">こうしん</rt></ruby></span></button></div><div id="ws-host"></div></div>
 <script>
 var GAS_URL="https://script.google.com/macros/s/AKfycbwUP7g-Ki7RJbJ8g3w04E5CBorkxx-RUQF_cx_zeR0obuXYqlapTF2Fcc0IgiqgwkuLaA/exec";
-var APP_VERSION="kwt-2026-12-02l"; /* バグ報告に自動添付するアプリ版。★デプロイのたびに必ずこの日付を上げる（原因究明で「実際に動いていた版」を特定するため。2026-07-11から更新漏れで固まっていた反省）2026-07-29 */
+var APP_VERSION="kwt-2026-12-03a"; /* バグ報告に自動添付するアプリ版。★デプロイのたびに必ずこの日付を上げる（原因究明で「実際に動いていた版」を特定するため。2026-07-11から更新漏れで固まっていた反省）2026-07-29 */
 
 /* ===== バグ報告の原因究明用：JSエラーのリングバッファ＋直近レスポンス要約を常時ためる（機微情報は入れない）2026-07-29 ===== */
 window.__kwtErrs=[]; window.__kwtNet={};
@@ -3197,6 +3197,7 @@ function _netRec(action,d){try{if(!action)return;var sum={ok:!!(d&&d.ok)};if(d&&
 /* 報告時のクライアント状態をJSON文字列にまとめる（トークン等の機微情報は入れない）2026-07-29 */
 function _buildDiag_(){var d={};try{
   d.app=APP_VERSION;d.url=location.href;d.ref=document.referrer||'';d.ua=navigator.userAgent;
+  try{var _sz=0;for(var _i=0;_i<localStorage.length;_i++){var _k=localStorage.key(_i);_sz+=_k.length+String(localStorage.getItem(_k)||'').length;}d.ls_chars=_sz;d.ls_n=localStorage.length;}catch(_e){}
   d.online=navigator.onLine;d.vw=window.innerWidth;d.vh=window.innerHeight;d.dpr=window.devicePixelRatio||1;
   d.now=new Date().toISOString();try{d.tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
   d.theme=document.documentElement.getAttribute('data-theme')||'';d.furi=document.documentElement.className||'';
@@ -3218,12 +3219,14 @@ function _buildDiag_(){var d={};try{
    ③エラー（イ）：画面のエラー（error・unhandledrejection）→「自動：エラー」。同じ文は1日1回・1台1日3種類まで
    ④遅い通信（ウ）：15秒より長くかかった通信・時間切れを日ごとにためる（kwt_slow_v1）。次の日に開いたときに前の日の分を「自動：遅い通信」で1行
    ⑤読めなかった画像・音（エ）：img の読み込みの失敗と ktAudio_ の失敗（kyotsu/oto.js の受け口 ktAudioErr_）を日ごとにためる（kwt_miss_v1）。次の日に「自動：読めなかった画像・音」で1行 */
-(function(){var K='kwt_hb_v1';var last=Date.now(),taps=[],stalls=[];var PEND={},pn=0;
+(function(){var K='kwt_hb_v1';var last=Date.now(),taps=[],stalls=[];var PEND={},pn=0,FIN=[];
  function scr(){try{return currentScreenName();}catch(e){return '';}}
  /* 共有の iPad では、止まった子と次に開いた子がちがうことがある＝記録に生徒の id（kwt_sid）を入れる。送る行は今ログインしている子の名前で入るので、message の sid がだれに起きたかの正（2026-12-02 番号 3-d の仕分けで足した） */
  function sidNow(){try{return localStorage.getItem('kwt_sid')||'';}catch(e){return '';}}
  function day(){try{return todayStr_();}catch(e){return new Date().toISOString().slice(0,10);}}
- function pend(){var n=0,old=0,oa='',now=Date.now();for(var k in PEND){n++;var w=now-PEND[k].t;if(w>=old){old=w;oa=PEND[k].a;}}return {n:n,oldMs:old,oldA:oa};}
+ function pend(){var n=0,old=0,oa='',now=Date.now(),l=[];for(var k in PEND){n++;var w=now-PEND[k].t;if(w>=old){old=w;oa=PEND[k].a;}if(l.length<10)l.push(PEND[k].a+':'+Math.round(w/1000));}return {n:n,oldMs:old,oldA:oa,l:l,fin:FIN.slice(-8)};}
+ /* 2026-12-03 止まった画面の手がかりを足す（川上さん「最近頻発してて直す必要がある」）：返事待ちの通信を全部（l＝種類:秒）・終わった通信の最後の8つ（fin＝種類:ミリ秒:ok）・押したあと押した所の処理が終わったか（taps の3つ目 1＝終わった）・止まったときに動いていた関数（kwt_hb_fn）・開いていた確認の窓（kwt_hb_dlg） */
+ function hhmm(){var d=new Date(Date.now()+9*3600000);return d.toISOString().slice(11,19);}
  function snap(closed){var s=null;try{s=(typeof _actSes==='function'?_actSes():null)||session;}catch(e){}
   return {t:Date.now(),v:APP_VERSION,sid:sidNow(),scr:scr(),part:s&&(s.quizPartId||s.part||s.partId||s.part_id||s.pid)||(function(){try{return sessionStorage.getItem('kwt_view')||'';}catch(e){return '';}})(),idx:s&&typeof s.idx==='number'?s.idx:null,taps:taps.slice(),stalls:stalls.slice(-3),pend:pend(),vw:window.innerWidth,vh:window.innerHeight,theme:document.documentElement.getAttribute('data-theme')||'',rd:!!document.getElementById('rd-box'),fl:!!(document.querySelector('.rdx-float')),closed:!!closed};}
  function save(c){try{localStorage.setItem(K,JSON.stringify(snap(c)));}catch(e){}}
@@ -3232,33 +3235,69 @@ function _buildDiag_(){var d={};try{
  function mark(key){try{var o=JSON.parse(localStorage.getItem('kwt_auto_sent')||'{}');if(o.d!==day())o={d:day(),k:{}};o.k=o.k||{};o.k[key]=1;localStorage.setItem('kwt_auto_sent',JSON.stringify(o));}catch(e){}}
  function nKeys(pre){try{var o=JSON.parse(localStorage.getItem('kwt_auto_sent')||'{}');if(o.d!==day())return 0;return Object.keys(o.k||{}).filter(function(k){return k.indexOf(pre)===0;}).length;}catch(e){return 0;}}
  function send(key,cat,o,wait){if(sent(key))return;mark(key);
-  setTimeout(function(){try{if(typeof call!=='function'||!localStorage.getItem('kwt_token'))return;var d='';try{d=_buildDiag_();}catch(e){}
-   call({action:'bug_report',student_name:(typeof nickname!=='undefined'&&nickname)||'',screen:(o&&o.scr)||scr(),category:'自動：'+cat,message:JSON.stringify(o).slice(0,1500),user_agent:navigator.userAgent,app_version:APP_VERSION,report_id:'AU_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),diag:d});}catch(e){}},wait||8000);}
+  setTimeout(function(){var d='';try{d=_buildDiag_();}catch(e){}
+   var b={action:'bug_report',student_name:'',screen:(o&&o.scr)||scr(),category:'自動：'+cat,message:JSON.stringify(o).slice(0,1500),user_agent:navigator.userAgent,app_version:APP_VERSION,report_id:'AU_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),diag:String(d).slice(0,6000)};
+   obAdd(b);obFlush();},wait||8000);}
+ /* 2026-12-03 送れなかった知らせを捨てない（川上さん「追えなくて解決までいかない可能性があるものは全て対策」）：
+    ログインしていない・通信が失敗した知らせは kwt_auto_ob に20件までためて、ログインしているときに送る。届いたら消す（report_id で2回入らない） */
+ function obGet(){try{return JSON.parse(localStorage.getItem('kwt_auto_ob')||'[]')||[];}catch(e){return [];}}
+ function obPut(a){try{localStorage.setItem('kwt_auto_ob',JSON.stringify(a.slice(-20)));}catch(e){}}
+ function obAdd(b){var a=obGet();a.push(b);obPut(a);}
+ var obBusy=false;
+ function obFlush(){if(obBusy)return;try{if(typeof call!=='function'||!localStorage.getItem('kwt_token'))return;}catch(e){return;}
+  var a=obGet();if(!a.length)return;var b=a[0];obBusy=true;
+  try{b.student_name=(typeof nickname!=='undefined'&&nickname)||b.student_name||'';}catch(e){}
+  Promise.resolve(call(b)).then(function(r){obBusy=false;if(r&&r.ok){var x=obGet().filter(function(y){return y.report_id!==b.report_id;});obPut(x);if(x.length)setTimeout(obFlush,1500);}},function(){obBusy=false;});}
+ setInterval(obFlush,30000);setTimeout(obFlush,12000);
  /* 日ごとにためるもの（遅い通信・読めなかったファイル）：前の日の分を開いたときに送って消す */
- function addDay(K2,item,max){try{var o=JSON.parse(localStorage.getItem(K2)||'null');if(!o||o.d!==day()){flushDay(K2,o);o={d:day(),n:0,items:[]};}o.n++;item.sid=sidNow();if(o.items.length<(max||15))o.items.push(item);localStorage.setItem(K2,JSON.stringify(o));}catch(e){}}
- function flushDay(K2,o){try{if(!o||!o.n||o.d===day())return;var cat=K2==='kwt_slow_v1'?'遅い通信（'+o.d+'）':'読めなかった画像・音（'+o.d+'）';send(K2+o.d,cat,{day:o.d,n:o.n,items:o.items},12000);localStorage.removeItem(K2);}catch(e){}}
+ function addDay(K2,item,max){try{var o=JSON.parse(localStorage.getItem(K2)||'null');if(!o||o.d!==day()){flushDay(K2,o,1);o={d:day(),n:0,items:[],t0:Date.now()};}o.n++;item.at2=hhmm();item.sid=sidNow();if(o.items.length<(max||15))o.items.push(item);localStorage.setItem(K2,JSON.stringify(o));}catch(e){}}
+ function flushDay(K2,o,force){try{if(!o||!o.n)return;if(!force&&o.d===day()&&Date.now()-(o.t0||0)<3600000&&o.n<5)return;var cat=K2==='kwt_slow_v1'?'遅い通信（'+o.d+'）':'読めなかった画像・音（'+o.d+'）';send(K2+o.d+'_'+(o.t0||0),cat,{day:o.d,n:o.n,items:o.items},12000);localStorage.removeItem(K2);}catch(e){}}
+ setInterval(function(){['kwt_slow_v1','kwt_miss_v1'].forEach(function(K2){try{flushDay(K2,JSON.parse(localStorage.getItem(K2)||'null'));}catch(e){}});},600000);
  ['kwt_slow_v1','kwt_miss_v1'].forEach(function(K2){try{flushDay(K2,JSON.parse(localStorage.getItem(K2)||'null'));}catch(e){}});
  /* ①前のページ */
  var prev=null;try{prev=JSON.parse(localStorage.getItem(K)||'null');}catch(e){}
  if(prev&&!prev.closed&&Date.now()-prev.t<30*60*1000){_kwtPushErr({kind:'prev_unclosed',prev:prev});
-  if(/毎日学習|確認テスト|おさらい|間違いノート|英検|ぐるぐる/.test(String(prev.scr||'')))send('hang','前の画面が止まったまま閉じられた',prev);}
- document.addEventListener('pointerdown',function(e){try{var t=e.target;var c=t&&t.closest?t.closest('button,[onclick],a,.choice,.rd-ch'):null;var el=c||t;taps.push([new Date().toISOString().slice(11,19),String(el.id||el.className||el.tagName||'').slice(0,40)]);if(taps.length>6)taps.shift();}catch(_){}},true);
+  try{prev.fn=JSON.parse(localStorage.getItem('kwt_hb_fn')||'null');prev.dlg=JSON.parse(localStorage.getItem('kwt_hb_dlg')||'null');}catch(_){}
+  if(/毎日学習|確認テスト|おさらい|間違いノート|英検|ぐるぐる/.test(String(prev.scr||''))&&nKeys('hang')<10)send('hang'+prev.t,'前の画面が止まったまま閉じられた',prev);}
+ try{localStorage.removeItem('kwt_hb_fn');localStorage.removeItem('kwt_hb_dlg');}catch(_){}
+ document.addEventListener('pointerdown',function(e){try{var t=e.target;var c=t&&t.closest?t.closest('button,[onclick],a,.choice,.rd-ch'):null;var el=c||t;taps.push([hhmm(),String(el.id||el.className||el.tagName||'').slice(0,40)]);if(taps.length>6)taps.shift();save(false);}catch(_){}},true);
+ window.addEventListener('click',function(){try{var x=taps[taps.length-1];if(x&&!x[2]){x[2]=1;save(false);}}catch(_){}},false);
+ /* 確認の窓（confirm・alert・prompt）を開いている間は画面の処理が止まる＝開く前に印を書き、閉じたら消す */
+ ['confirm','alert','prompt'].forEach(function(nm){var f=window[nm];if(typeof f!=='function')return;window[nm]=function(m){try{localStorage.setItem('kwt_hb_dlg',JSON.stringify({k:nm,m:String(m||'').slice(0,40),at:hhmm()}));}catch(_){}try{return f.apply(window,arguments);}finally{try{localStorage.removeItem('kwt_hb_dlg');}catch(_){}}};});
+ /* 大きな処理の入口で「いまどの処理の中か」を書く（止まったら、そのとき中にいた処理が残る）。読み込みが終わってから包む */
+ window.addEventListener('load',function(){var st=[];
+  ['show','renderDaily','renderQ','renderQuiz','renderStep','renderIMG','renderSENT','renderRD_','renderPH_','renderRO_','renderLX_','renderDF_','nextWord','showExplain','startPractice','startQuiz','_startPracticeWith_','finishSession','finishQuizSubmit_','finishNote','finishSrs','_renderResumeCard_'].forEach(function(nm){
+   var f=window[nm];if(typeof f!=='function'||f.__hb)return;
+   var w=function(){st.push(nm);try{localStorage.setItem('kwt_hb_fn',JSON.stringify({f:st.join('>'),at:hhmm()}));}catch(_){}
+    try{return f.apply(this,arguments);}finally{st.pop();try{if(st.length)localStorage.setItem('kwt_hb_fn',JSON.stringify({f:st.join('>'),at:hhmm()}));else localStorage.removeItem('kwt_hb_fn');}catch(_){}}};
+   w.__hb=1;try{window[nm]=w;}catch(_){}});});
  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')save(true);else{last=Date.now();save(false);}});
  window.addEventListener('pagehide',function(){save(true);});
  setInterval(function(){var now=Date.now(),gap=now-last;last=now;
-  if(gap>3000&&document.visibilityState==='visible'){var o={gap:gap,scr:scr(),at:new Date().toISOString()};stalls.push(o);if(stalls.length>5)stalls.shift();_kwtPushErr({kind:'stall',gap:gap,scr:o.scr});if(gap>8000)send('stall','画面が'+Math.round(gap/1000)+'秒止まった',snap(false));}
+  if(gap>3000&&document.visibilityState==='visible'){var o={gap:gap,scr:scr(),at:new Date().toISOString()};stalls.push(o);if(stalls.length>5)stalls.shift();_kwtPushErr({kind:'stall',gap:gap,scr:o.scr});if(gap>8000&&nKeys('stall')<10)send('stall'+now,'画面が'+Math.round(gap/1000)+'秒止まった',snap(false));}
   save(false);},1000);
  /* ②④ call が出した通信（kyotsu/tsushin.js の ktGas_ に渡すところで1回だけ呼ぶ） */
  window._kwtNetWatch_=function(a,p){if(!p||!p.then)return;var id=++pn,t0=Date.now();a=String(a||'');PEND[id]={a:a,t:t0};
-  var done=function(r,err){delete PEND[id];var ms=Date.now()-t0;var to=!!(r&&r.ok===false&&/時間|timeout|time out/i.test(String(r.error||'')));
-   if(ms>15000||to||err)addDay('kwt_slow_v1',{a:a,ms:ms,to:to||undefined,err:err?String(err).slice(0,80):undefined,at:new Date().toISOString().slice(11,19),scr:scr()});};
+  var done=function(r,err){delete PEND[id];var ms=Date.now()-t0;FIN.push(a+':'+ms+':'+(err||(r&&r.ok===false)?'ng':'ok'));if(FIN.length>8)FIN.shift();var to=!!(r&&r.ok===false&&/時間|timeout|time out/i.test(String(r.error||'')));
+   var nf=!!(r&&r.ok===false&&/通信|network|failed to fetch|load failed/i.test(String(r.error||'')));
+   if(r&&r.ok===false&&!to&&!nf&&!/login|whoami|bug_report/.test(a)&&!/パスワード|already|すでに|期限|ログイン|権限/i.test(String(r.error||''))){var ek='se:'+a+':'+String(r.error||'').slice(0,40);if(nKeys('se:')<10){var so=snap(false);so.act=a;so.error=String(r.error||'').slice(0,300);so.ms=ms;send(ek,'サーバーのエラー',so,500);}}
+   if(ms>15000||to||err||nf)addDay('kwt_slow_v1',{a:a,ms:ms,to:to||undefined,nf:nf||undefined,err:err?String(err).slice(0,80):undefined,at:new Date().toISOString().slice(11,19),scr:scr()});};
   p.then(function(r){done(r,null);},function(e){done(null,(e&&e.message)||e||'err');});};
+ /* ⑥端末の保存領域がいっぱい（2026-12-03）：書けなかった名前と、いまの大きさ（字数）を1台1日1回 */
+ try{var _si=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){try{return _si.call(this,k,v);}catch(e){if(window.__qBusy)throw e;window.__qBusy=1;try{if(!sent('quota')){var sz=0,n=0;for(var i=0;i<localStorage.length;i++){var kk=localStorage.key(i);n++;sz+=kk.length+String(localStorage.getItem(kk)||'').length;}var oq=snap(false);oq.key=String(k).slice(0,60);oq.len=String(v).length;oq.ls_chars=sz;oq.ls_keys=n;oq.e=String(e&&e.name||e).slice(0,60);send('quota','端末の保存がいっぱいで書けなかった',oq,500);}}catch(_){}window.__qBusy=0;throw e;}};}catch(_){}
+ /* ⑦まだ届いていない記録（未送信キュー kwt_sendq_v1）が1時間より古く残っている＝送り直しが失敗し続けている。開いたときに見て1台1日1回 */
+ setTimeout(function(){try{var q=JSON.parse(localStorage.getItem('kwt_sendq_v1')||'[]')||[];var old=q.filter(function(x){var t=Date.parse(x.client_completed_at||'');return t&&Date.now()-t>3600000;});
+  if(old.length&&!sent('sq_old'))send('sq_old','まだ届いていない記録が残っている',{n:q.length,old:old.length,items:old.slice(0,10).map(function(x){return [x.action,x.part_id||'',x.client_completed_at||'',x.sid||''].join('|');}),scr:scr()},500);}catch(_){}},20000);
+ /* ⑧開くのが遅い（「ブラウザの更新も重い」2026-12-02）：読み込みの終わりまで 8 秒より長いとき、かかった時間と端末の保存の大きさを1台1日1回 */
+ window.addEventListener('load',function(){setTimeout(function(){try{var nt=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||null;var ms=nt?Math.round(nt.loadEventEnd||performance.now()):Math.round(performance.now());
+  if(ms>8000&&!sent('slowload')){var sz=0,n=0;for(var i=0;i<localStorage.length;i++){var kk=localStorage.key(i);n++;sz+=kk.length+String(localStorage.getItem(kk)||'').length;}
+   send('slowload','開くのが遅い（'+Math.round(ms/1000)+'秒）',{ms:ms,dom:nt?Math.round(nt.domContentLoadedEventEnd):null,resp:nt?Math.round(nt.responseEnd):null,ls_chars:sz,ls_keys:n,vw:innerWidth,scr:scr()},15000);}}catch(_){}},0);});
  /* ③エラー */
- function onErr(kind,msg,src){var m=String(msg||'').slice(0,200);if(!m)return;var key='err:'+m.slice(0,60);if(sent(key)||nKeys('err:')>=3)return;send(key,'エラー',{kind:kind,msg:m,src:String(src||'').slice(0,120),scr:scr()},3000);}
+ function onErr(kind,msg,src,stack){var m=String(msg||'').slice(0,200);if(!m)return;var key='err:'+m.slice(0,60);if(sent(key)||nKeys('err:')>=10)return;var o=snap(false);o.kind=kind;o.msg=m;o.src=String(src||'').slice(0,120);o.stack=String(stack||'').slice(0,600);try{o.fn=JSON.parse(localStorage.getItem('kwt_hb_fn')||'null');}catch(_){}send(key,'エラー',o,3000);}
  window.addEventListener('error',function(e){try{var t=e&&e.target;
    if(t&&t!==window&&(t.tagName==='IMG'||t.tagName==='AUDIO'||t.tagName==='SOURCE')){addDay('kwt_miss_v1',{f:String(t.currentSrc||t.src||'').replace(/^https?:\/\/[^/]+\//,'').slice(0,120),scr:scr()});return;}
-   onErr('error',e&&e.message,(e&&e.filename||'')+':'+(e&&e.lineno||0));}catch(_){}},true);
- window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;onErr('reject',(r&&r.message)?r.message:String(r),'');}catch(_){}});
+   onErr('error',e&&e.message,(e&&e.filename||'')+':'+(e&&e.lineno||0)+':'+(e&&e.colno||0),e&&e.error&&e.error.stack);}catch(_){}},true);
+ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;onErr('reject',(r&&r.message)?r.message:String(r),'',r&&r.stack);}catch(_){}});
  /* ⑤音（kyotsu/oto.js の ktAudio_ が呼ぶ） */
  window.ktAudioErr_=function(src){if(!src)return;addDay('kwt_miss_v1',{f:String(src).replace(/^https?:\/\/[^/]+\//,'').slice(0,120),au:1,scr:scr()});};
 })();
