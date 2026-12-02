@@ -102,3 +102,7 @@ function insertDuplexFillers_(host, done){
     setTimeout(finish,1500); // 保険（キャッシュ済みでもすぐ来ないことがある）
   }catch(e){ done(); }
 }
+/* 白紙のページ（ページを1枚ずつ組む紙＝練習・書き込み・ぐるぐる・英検まとめテスト）。両面印刷で次の紙を表から始めるために足す。
+   流して刷る紙（チェック・仕上げ・ログイン用ペラ）の白紙は上の insertDuplexFillers_ の .p-filler。見た目がちがうので形は2つ・正はこのファイル1つ（2026-12-02 番号9 9-3 ②）。
+   いつ足すか（奇数ページのとき・解答用紙の前 など）は紙ごとに決まりがちがう＝呼ぶ側に書く */
+function _ppBlankPg_(){ var p=document.createElement('div'); p.className='pp-pg pp-blank'; p.innerHTML='<div class="pp-body"><span>（白紙＝両面印刷で次の紙を表から始めるためのページ）</span></div><div class="pp-ft">（白紙）</div>'; return p; }
