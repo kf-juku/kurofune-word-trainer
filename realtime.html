@@ -526,6 +526,8 @@ function _pnoReg_(mid,parts){mid=String(mid||'');if(!_NO_MATS_[mid]||!parts||!pa
   if(!ps.some(function(x){return /-a2$/.test(x.id);})){delete _PNO_MAP_[mid];return;}
   var m={},byId={},n=_PNO_BASE_[mid]||0;ps.forEach(function(x){var b=/-a2$/.test(x.id)?x.id.slice(0,-3):'';m[x.o]=(b&&byId[b]!=null)?byId[b]:(++n);byId[x.id]=m[x.o];});_PNO_MAP_[mid]=m;}
 function _pnoOf_(mid,ord){ if(!_NO_MATS_[String(mid||'')])return ''; var n=parseInt(ord,10),mp=_PNO_MAP_[String(mid||'')]; if(mp&&mp[Number(ord)]!=null)n=mp[Number(ord)]; return (n>0)?('No.'+n):''; }
+/* パート名の頭に No. を付ける（先生画面・リアルタイムで1つ。2026-12-02 番号10）。no＝サーバーが付けた No.（rt_print の part_no）。無ければ No. の表（_pnoOf_） */
+function _pnoT_(mid,ord,title,no){ no=no||_pnoOf_(mid,ord); return (no?no+' ':'')+String(title||''); }
 /* --- 1周目の並べ方（アプリと紙で同じ）・並べかえの札（2026-11-12）。種＝問題の id。札＝qdata.tokens、無ければ素材の tokens、無ければ素材の en を語に分けたもの。使わない札＝qdata.extra。
        枠の外の動かない語＝qdata.pre・qdata.post。_sentTok_：T-shirt・P.E.・don't は1語（文のビルドと検査.py と同じ正規表現） --- */
 function _ppHash_(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
@@ -556,9 +558,15 @@ function ktKamiVer_(items){var s='';(items||[]).forEach(function(it){var L=(it&&
        ktLisChs_＝聞き取り（意味を選ぶ）の選択肢。先頭が正解／ktDfChs_・ktDfIsWord_＝会話の空所の選択肢と「全部1語か」（1語なら紙では書かせる）
        ktRdChs_・ktRdChoTxt_＝読解の選択肢。英検と同じ形の質問（kind が rq）は英語だけを出す --- */
 function ktLisChs_(q,w){q=q||{};return (q.choices_ja&&q.choices_ja.length)?q.choices_ja:((w&&w.choices_ja&&w.choices_ja.length)?w.choices_ja:null);}
-function ktDfChs_(pl){return ((pl&&pl.choices)||[]).map(function(c){return (c&&typeof c==='object')?String(c.en||''):String(c||'');});}
+/* 素材の選択肢（payload.choices）を読むのはここだけ。文字だけの選択肢も {en:文字} にそろえて返す（2026-12-02 9-3 ③。前は生徒アプリ・先生画面・リアルタイムの十数か所が pl.choices をじかに読んでいた） */
+/* 選択肢1つを読む形にそろえる：中身のある物はそのまま・文字だけなら {en:文字,ja:''}（2026-12-02 9-3 ③） */
+function ktChoObj_(c){return (c&&typeof c==='object')?c:{en:String(c==null?'':c),ja:''};}
+function ktPlChs_(pl){return ((pl&&pl.choices)||[]).map(ktChoObj_);}
+function ktDfChs_(pl){return ktPlChs_(pl).map(function(c){return String(c.en||'');});}
 function ktDfIsWord_(pl){var chs=ktDfChs_(pl);if(chs.length<2)return false;for(var i=0;i<chs.length;i++){if(/\s/.test(chs[i].trim()))return false;}return true;}
-function ktRdChs_(q,w){var a=(q&&q.choices&&q.choices.length)?q.choices:((w&&w.choices)||[]);return a.map(function(c){return (c&&typeof c==='object')?{en:String(c.en||''),ja:String(c.ja||'')}:{en:'',ja:String(c==null?'':c)};});}
+/* 読解の選択肢（qdata.choices。無ければ行の choices）。2026-12-02 9-3 ③：文字だけの選択肢を前は {ja:文字} にしていた（先生画面）・生徒アプリは {en:文字}＝読み方が2通りだった。
+   本番の文字だけの選択肢は 3級ライティング編の rc の14問（日本語）で、生徒アプリは en に入れて出し、先生画面の紙は ktRdChoTxt_（en が無ければ ja）で出す＝どちらにしても同じ字＝生徒アプリの形（ktChoObj_）にそろえた */
+function ktRdChs_(q,w){var a=(q&&q.choices&&q.choices.length)?q.choices:((w&&w.choices)||[]);return a.map(ktChoObj_);}
 function ktRdChoTxt_(rq,c){return rq?String(c.en||''):String(c.en||c.ja||'');}
 /* ktAltList_＝別解（qdata.alt）。字なら | で分け、前後の空白を取る。紙ごとの言い方（も可・も正解）は紙の側 */
 function ktAltList_(q){var a=q&&q.alt;if(!a)return [];var l=(typeof a==='string')?String(a).split('|'):(a.slice?a.slice():[]);return l.map(function(x){return String(x==null?'':x).trim();}).filter(function(x){return !!x;});}
@@ -649,8 +657,8 @@ try{if(typeof window!=='undefined'){window.ktGas_=ktGas_;window.ktJson_=ktJson_;
    リアルタイムでは本名（メキメキ合格ノート…）がカードごとに繰り返し出るので、本名はレーンに1回だけ（mtBookMt）、カードは章だけ（mtChapMt）に分ける。 */
 function _stripBook(t){ if(!t) return ''; var m=t.match(/(第?\s*\d+\s*章.*)$/); return m?m[1].replace(/^\s+/,''):t; }   // 「◯章 …」以降＝章だけ
 function _bookOf(t){ if(!t) return ''; var m=t.match(/(第?\s*\d+\s*章)/); return m?t.slice(0,m.index).replace(/\s+$/,''):t; } // 「◯章」より前＝本名
-function mtLabelMt(o){ if(!o) return ''; return (o.series_key&&o.series_label)?(o.series_label+' '+(o.material_short||'')):(o.material_title||''); }
-function mtBookMt(o){ if(!o) return ''; if(o.series_label) return o.series_label; if(o.material_book) return o.material_book; return _bookOf(o.material_title||''); } // 本名（レーンに1回）
+/* mtLabelMt は kyotsu/kyozai_shiki.js の1つ（2026-12-02 番号10。前はここに別の mtLabelMt があり、リアルタイムの紙の教材名だけ先生画面の紙とちがう決め方になっていた） */
+function _rtLaneBook_(o){ if(!o) return ''; if(o.series_label) return o.series_label; if(o.material_book) return o.material_book; return _bookOf(o.material_title||''); } // 本名（レーンに1回）。2026-12-02 番号10：前の名前は mtBookMt で、共通の mtBookMt（kyozai_shiki.js）を上書きしていた＝レーン用の名前に分けた
 function mtChapMt(o){ if(!o) return ''; if(o.material_short) return o.material_short; var c=_stripBook(o.material_title||''); return c||(o.material_title||''); } // 章だけ（カード）
 var _idx={};   // カードid → {lane, student}
 var _cardCount={};   // sid → 前回の表示カード数（横スクロール保持の判定用）
@@ -722,7 +730,7 @@ function mapLive(d){
       if(!(eid in _entrySeen)) fresh=(e.status==='doing' && e.kind!=='prog');
       else if(_entrySeen[eid]!=='done' && e.status==='done') fresh=true;
       _entrySeen[eid]=e.status;
-      return { id:eid, type:(e.type||'quiz'), kind:(e.kind||''), mat:mtChapMt(e), book:mtBookMt(e), part:e.part_title||'', subject:e.subject||'',
+      return { id:eid, type:(e.type||'quiz'), kind:(e.kind||''), mat:mtChapMt(e), book:_rtLaneBook_(e), part:e.part_title||'', subject:e.subject||'',
         status:e.status, startAt:Math.floor((e.start_ts+serverSkew)/1000), updatedAt:Math.floor(((e.updated_ts||e.start_ts)+serverSkew)/1000),
         rate:(e.rate==null?null:e.rate), correct:(e.correct==null?0:e.correct), total:(e.total==null?0:e.total), answered:(e.answered==null?0:e.answered),
         missed:(e.missed_words||[]), fresh:fresh, test:!!e.test, over:(e.over||0), missN:((e.type==='ws'&&e.status==='done'&&e.total)?Math.max(e.miss_n||0,e.total-(e.correct||0)):(e.miss_n==null?(e.missed_words||[]).length:e.miss_n)),   /* ワークシートのテストはサーバーが まちがえた問題の一覧を持たない（miss_n＝0）ので、全部−正解 で数える。前は 90点でも「全問正解でした」と出た（2026-10-19 17:53 川上さん） */
@@ -888,9 +896,9 @@ function esc_(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){retu
    ★ここは手で直さない。teacher.html の同じ部分を直したら、そのまま写し直す。
    写しと本体が同じことは ジョブス用/テスト/20260915b_リアルタイムの紙_写しの一致_実機テスト.mjs が見張る。
    esc は realtime.html の esc_ を使う（下の1行）。教材名の出し方 mtLabelMt は realtime.html のもの（rt_print は series を返さない）。 */
-function esc(s){ return esc_(s); }
+/* esc は kyotsu/kyozai_shiki.js の1つ（2026-12-02 番号10。ここにも同じ働きの esc があった） */
 /* 2026-11-30 段5：パート名の頭の No.。リアルタイムはパートの一覧を持たないので、サーバー（rt_print の part_no）が付けた No. だけを使う。古い GAS は part_no を返さない＝No. なし（今までどおり） */
-function _pnoT_(mid,ord,title,no){ return (no?String(no)+' ':'')+String(title||''); }
+/* _pnoT_ は kyotsu/kyozai_shiki.js の1つ（2026-12-02 番号10）。リアルタイムは No. の表を持たない＝_pnoOf_ は空を返す＝サーバー（rt_print の part_no）が付けた No. だけが出る＝前と同じ */
 /* PQCOPY:BEGIN */
 /* ===== 【2026-09-13j・段E】問題の形式ごとに紙を組む =====
    正＝`要件定義書_先生画面の再編` §5 段E ／ `要件定義書_弱点集計とプリント` §3-4・段4〜6。
@@ -1186,7 +1194,7 @@ function _pqLxOrder_(it){
   var k='lx|'+(String(it.word_id||'')||String(it.english||''));
   if(_pqChoCache[k]) return _pqChoCache[k];
   var pk=_pqPack_(it); if(!pk) return null;
-  var chs=pk.pl.choices||[]; if(chs.length<2) return null;
+  var chs=ktPlChs_(pk.pl); if(chs.length<2) return null;
   var a=chs.map(function(c,i){ return i; });
   for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
   var ans=a.indexOf(0);
@@ -1228,7 +1236,7 @@ function _pqDfOrder_(it){
   var k='df|'+(String(it.word_id||'')||String(it.english||''));
   if(_pqChoCache[k]) return _pqChoCache[k];
   var pk=_pqPack_(it); if(!pk) return null;
-  var chs=pk.pl.choices||[]; if(chs.length<2) return null;
+  var chs=ktPlChs_(pk.pl); if(chs.length<2) return null;
   var a=chs.map(function(c,i){ return i; });
   for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
   var ans=a.indexOf(0);

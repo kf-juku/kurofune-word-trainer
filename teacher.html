@@ -3083,7 +3083,7 @@ function alertFilterClick(e,k){
 function clearAlertFilter(){_alertFilter=null;renderTable();}
 function alPrint(k){openTargetModal('print',(window._alIds&&window._alIds[k])||[]);}
 function $(id){return document.getElementById(id);}
-function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._tid);t._tid=setTimeout(function(){t.classList.remove('show');},2000);}
+var TOAST_MS_=2000;   /* トーストを出す時間（先生画面は 2 秒）。toast は kyotsu/bu_yomu.js（印 KT-BY）の1つ（2026-12-02 番号10） */
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
 /* 処理中オーバーレイ（ui-standards 22-B）2026-07-02 */
 /* 【2026-09-14】やめる。押したら「このあとの処理を捨てる」。
@@ -3125,11 +3125,11 @@ function call(b){
 
 /* ツールチップ（JS制御・画面端対応） */
 (function(){var PAD=6,tip=null;
-function ensure(){if(!tip){tip=document.createElement('div');tip.className='tt-float';document.body.appendChild(tip);}return tip;}
+function _ttEnsure_(){if(!tip){tip=document.createElement('div');tip.className='tt-float';document.body.appendChild(tip);}return tip;}
 document.addEventListener('mouseover',function(e){
   var tt=e.target.closest('.tt');if(!tt)return;
   var src=tt.querySelector('.tt-body');if(!src)return;
-  var t=ensure();t.textContent=src.textContent;
+  var t=_ttEnsure_();t.textContent=src.textContent;
   t.style.cssText='position:fixed;z-index:99999;display:block;visibility:hidden;left:0;top:0;max-width:260px;';
   var bw=t.offsetWidth||240,bh=t.offsetHeight||40;var r=tt.getBoundingClientRect();
   var left=r.left+r.width/2-bw/2;
@@ -3727,7 +3727,7 @@ function _pqLxOrder_(it){
   var k='lx|'+(String(it.word_id||'')||String(it.english||''));
   if(_pqChoCache[k]) return _pqChoCache[k];
   var pk=_pqPack_(it); if(!pk) return null;
-  var chs=pk.pl.choices||[]; if(chs.length<2) return null;
+  var chs=ktPlChs_(pk.pl); if(chs.length<2) return null;
   var a=chs.map(function(c,i){ return i; });
   for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
   var ans=a.indexOf(0);
@@ -3769,7 +3769,7 @@ function _pqDfOrder_(it){
   var k='df|'+(String(it.word_id||'')||String(it.english||''));
   if(_pqChoCache[k]) return _pqChoCache[k];
   var pk=_pqPack_(it); if(!pk) return null;
-  var chs=pk.pl.choices||[]; if(chs.length<2) return null;
+  var chs=ktPlChs_(pk.pl); if(chs.length<2) return null;
   var a=chs.map(function(c,i){ return i; });
   for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
   var ans=a.indexOf(0);
@@ -4558,6 +4558,8 @@ function _pnoReg_(mid,parts){mid=String(mid||'');if(!_NO_MATS_[mid]||!parts||!pa
   if(!ps.some(function(x){return /-a2$/.test(x.id);})){delete _PNO_MAP_[mid];return;}
   var m={},byId={},n=_PNO_BASE_[mid]||0;ps.forEach(function(x){var b=/-a2$/.test(x.id)?x.id.slice(0,-3):'';m[x.o]=(b&&byId[b]!=null)?byId[b]:(++n);byId[x.id]=m[x.o];});_PNO_MAP_[mid]=m;}
 function _pnoOf_(mid,ord){ if(!_NO_MATS_[String(mid||'')])return ''; var n=parseInt(ord,10),mp=_PNO_MAP_[String(mid||'')]; if(mp&&mp[Number(ord)]!=null)n=mp[Number(ord)]; return (n>0)?('No.'+n):''; }
+/* パート名の頭に No. を付ける（先生画面・リアルタイムで1つ。2026-12-02 番号10）。no＝サーバーが付けた No.（rt_print の part_no）。無ければ No. の表（_pnoOf_） */
+function _pnoT_(mid,ord,title,no){ no=no||_pnoOf_(mid,ord); return (no?no+' ':'')+String(title||''); }
 /* --- 1周目の並べ方（アプリと紙で同じ）・並べかえの札（2026-11-12）。種＝問題の id。札＝qdata.tokens、無ければ素材の tokens、無ければ素材の en を語に分けたもの。使わない札＝qdata.extra。
        枠の外の動かない語＝qdata.pre・qdata.post。_sentTok_：T-shirt・P.E.・don't は1語（文のビルドと検査.py と同じ正規表現） --- */
 function _ppHash_(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
@@ -4588,9 +4590,15 @@ function ktKamiVer_(items){var s='';(items||[]).forEach(function(it){var L=(it&&
        ktLisChs_＝聞き取り（意味を選ぶ）の選択肢。先頭が正解／ktDfChs_・ktDfIsWord_＝会話の空所の選択肢と「全部1語か」（1語なら紙では書かせる）
        ktRdChs_・ktRdChoTxt_＝読解の選択肢。英検と同じ形の質問（kind が rq）は英語だけを出す --- */
 function ktLisChs_(q,w){q=q||{};return (q.choices_ja&&q.choices_ja.length)?q.choices_ja:((w&&w.choices_ja&&w.choices_ja.length)?w.choices_ja:null);}
-function ktDfChs_(pl){return ((pl&&pl.choices)||[]).map(function(c){return (c&&typeof c==='object')?String(c.en||''):String(c||'');});}
+/* 素材の選択肢（payload.choices）を読むのはここだけ。文字だけの選択肢も {en:文字} にそろえて返す（2026-12-02 9-3 ③。前は生徒アプリ・先生画面・リアルタイムの十数か所が pl.choices をじかに読んでいた） */
+/* 選択肢1つを読む形にそろえる：中身のある物はそのまま・文字だけなら {en:文字,ja:''}（2026-12-02 9-3 ③） */
+function ktChoObj_(c){return (c&&typeof c==='object')?c:{en:String(c==null?'':c),ja:''};}
+function ktPlChs_(pl){return ((pl&&pl.choices)||[]).map(ktChoObj_);}
+function ktDfChs_(pl){return ktPlChs_(pl).map(function(c){return String(c.en||'');});}
 function ktDfIsWord_(pl){var chs=ktDfChs_(pl);if(chs.length<2)return false;for(var i=0;i<chs.length;i++){if(/\s/.test(chs[i].trim()))return false;}return true;}
-function ktRdChs_(q,w){var a=(q&&q.choices&&q.choices.length)?q.choices:((w&&w.choices)||[]);return a.map(function(c){return (c&&typeof c==='object')?{en:String(c.en||''),ja:String(c.ja||'')}:{en:'',ja:String(c==null?'':c)};});}
+/* 読解の選択肢（qdata.choices。無ければ行の choices）。2026-12-02 9-3 ③：文字だけの選択肢を前は {ja:文字} にしていた（先生画面）・生徒アプリは {en:文字}＝読み方が2通りだった。
+   本番の文字だけの選択肢は 3級ライティング編の rc の14問（日本語）で、生徒アプリは en に入れて出し、先生画面の紙は ktRdChoTxt_（en が無ければ ja）で出す＝どちらにしても同じ字＝生徒アプリの形（ktChoObj_）にそろえた */
+function ktRdChs_(q,w){var a=(q&&q.choices&&q.choices.length)?q.choices:((w&&w.choices)||[]);return a.map(ktChoObj_);}
 function ktRdChoTxt_(rq,c){return rq?String(c.en||''):String(c.en||c.ja||'');}
 /* ktAltList_＝別解（qdata.alt）。字なら | で分け、前後の空白を取る。紙ごとの言い方（も可・も正解）は紙の側 */
 function ktAltList_(q){var a=q&&q.alt;if(!a)return [];var l=(typeof a==='string')?String(a).split('|'):(a.slice?a.slice():[]);return l.map(function(x){return String(x==null?'':x).trim();}).filter(function(x){return !!x;});}
@@ -4727,7 +4735,7 @@ function _wsHide_(b,d){if(!d||!d.ok||!d.data||!b)return;var a=String(b.action||'
 function _pnoScan_(d){if(!d||!d.ok||!d.data)return;var D=d.data;
   if(Array.isArray(D.parts)){if(D.material_id)_pnoReg_(D.material_id,D.parts);else{var g={};D.parts.forEach(function(p){var k=String(p.material_id||'');if(k)(g[k]=g[k]||[]).push(p);});Object.keys(g).forEach(function(k){_pnoReg_(k,g[k]);});}}
   if(Array.isArray(D.assignments))D.assignments.forEach(function(a){if(a&&a.parts)_pnoReg_(a.material_id,a.parts);});}
-function _pnoT_(mid,ord,title,no){ no=no||_pnoOf_(mid,ord); return (no?no+' ':'')+String(title||''); }   /* 2026-11-30 段5：4つ目＝サーバーが付けた No.（rt_print の part_no）。あればそれを使う（リアルタイムはパートの一覧を持たないので数え直せない） */
+/* _pnoT_ は kyotsu/kyozai_shiki.js の1つ（2026-12-02 番号10。リアルタイムにも別の _pnoT_ があった） */
 function fsHeadHtml_(ctx,ttl,scope,tag,score){
   var tg=tag?('<div class="fs-tag">'+esc(tag)+'</div>'):'';
   var sc=score?('<div class="fs-score"><span class="fs-sc-l">得点</span><span class="fs-sc-box"></span>'
@@ -7239,15 +7247,51 @@ var _mpMid='';
    教材のプレビューで、ワークシートの教材だけは生徒の画面と同じ ws_app.js で出す（モックのプレビューのバー＝◀ ▶・答え・解説を出す）。
    数式（KaTeX）・図（math_fig.js）は初めて開いたときだけ読む。問題はシートで直さない（要件定義書 2026-10-16 21:04）ので、ここでは直す欄を出さない。 */
 var WS_LIB_V='20261120a',_wsLibP=null;
+var _GG_WITH_WS_=true;   /* ぐるぐるの部品を読むとき、紙の CSS（ws/ws_app.js の WS_PAPER_CSS）のためにワークシートの部品も読む（kyotsu/bu_yomu.js の _ggLoadLibs_）2026-12-02 番号10 */
+/*KT-BY:ここから（正＝kyotsu/bu_yomu.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
+/* 部品（外の js・KaTeX）を読む所とトースト。生徒アプリ（index.html・student.html）と先生画面（teacher.html）で1つ（2026-12-02 番号10）。
+   前は同じ名前の関数が2つずつあった：_wsLoadLibs_（中身は同じ）・_ggLoadLibs_（生徒アプリは同時に読む・先生画面は1つずつ順に読む）・toast（1.7 秒と 2 秒・前の表示の時計を止めるかどうか）。
+   ページが持つもの：WS_LIB_V・GG_LIB_V・KYOTSU_V（版）・_wsLibP・_ggLibP（読んでいる途中の約束）・TOAST_MS_（トーストを出す時間。無ければ 1.7 秒）・_GG_WITH_WS_（先生画面だけ true） */
+var _tokuLibP;
 function _wsLoadLibs_(){
   if(_wsLibP)return _wsLibP;
+  /* 字の形（@font-face）は Shadow DOM の中では効かないので、ページにも読む。
+     さらに、Shadow DOM の中の数式だけでは字の形を取りに行かないことがある（Chrome で確かめた 2026-10-17）ので、よく使う形を先に読んでおく */
   var cssP=new Promise(function(ok){var l=document.querySelector('link[data-ws="katex"]');if(l){ok();return;}l=document.createElement('link');l.rel='stylesheet';l.href='ws/katex/katex.min.css';l.setAttribute('data-ws','katex');l.onload=function(){ok();};l.onerror=function(){ok();};document.head.appendChild(l);})
     .then(function(){try{return Promise.all(['20px KaTeX_Main','bold 20px KaTeX_Main','italic 20px KaTeX_Main','italic 20px KaTeX_Math','20px KaTeX_AMS','20px KaTeX_Size1','20px KaTeX_Size2','20px KaTeX_Size3','20px KaTeX_Size4'].map(function(f){return document.fonts.load(f).catch(function(){});}));}catch(e){}});
-  var js=function(src){return new Promise(function(ok,ng){var sc=document.createElement('script');sc.src=src+'?v='+WS_LIB_V;sc.onload=function(){ok();};sc.onerror=function(){ng(new Error(src));};document.head.appendChild(sc);});};
+  var js=function(src){return new Promise(function(ok,ng){var s=document.createElement('script');s.src=src+'?v='+WS_LIB_V;s.onload=function(){ok();};s.onerror=function(){ng(new Error(src));};document.head.appendChild(s);});};
   _wsLibP=cssP.then(function(){return js('ws/katex/katex.min.js');}).then(function(){return js('ws/katex/contrib/auto-render.min.js');}).then(function(){return Promise.all([js('ws/math_fig.js'),js('ws/ws_load.js')]);}).then(function(){return js('ws/ws_app.js');});
   _wsLibP.catch(function(){_wsLibP=null;});
   return _wsLibP;
 }
+function _tokuLoad_(){
+  if(_tokuLibP)return _tokuLibP;
+  _tokuLibP=new Promise(function(ok,ng){var sc=document.createElement('script');sc.src='kyotsu/toku_app.js?v='+KYOTSU_V;sc.onload=function(){ok();};sc.onerror=function(){ng(new Error('kyotsu/toku_app.js'));};document.head.appendChild(sc);});
+  _tokuLibP.catch(function(){_tokuLibP=null;});
+  return _tokuLibP;
+}
+function _ggLoadLibs_(){
+  if(_ggLibP)return _ggLibP;
+  /* 先生画面（_GG_WITH_WS_＝true）は、紙の CSS（ws/ws_app.js の WS_PAPER_CSS）も使うので、先にワークシートの部品を読んでから同じ手順で読む（KaTeX・math_fig は読み終わっている＝2回は読まない） */
+  _ggLibP=(typeof _GG_WITH_WS_!=='undefined'&&_GG_WITH_WS_)?_wsLoadLibs_().then(function(){return _ggLoadBu_();}):_ggLoadBu_();
+  _ggLibP.catch(function(){_ggLibP=null;});
+  return _ggLibP;
+}
+function _ggLoadBu_(){   /* 部品を読む中身（先生画面の _ggLoadParts_＝問題の行を読む、とは別。名前がぶつかったので変えた） */
+  /* 2026-11-17 川上さん 19:26「ぐるぐるの読み込みがとにかく遅い」：部品を1つずつ順に読んでいた（8回）のを、まとめて同時に読む（async=false＝読む順は今までどおり）。
+     ぐるぐるは ws/ws_load.js・ws/ws_app.js を使わない（kyotsu/toku_app.js が自分で持っている）ので読まない。数式の字の形は読み終わるのを待つが、部品の読み込みと同時に進める */
+  var vs=function(src,v){return new Promise(function(ok,ng){var sc=document.createElement('script');sc.async=false;sc.src=src+'?v='+v;sc.onload=function(){ok();};sc.onerror=function(){ng(new Error(src));};document.head.appendChild(sc);});};
+  var cssP=new Promise(function(ok){var l=document.querySelector('link[data-ws="katex"]');if(l){ok();return;}l=document.createElement('link');l.rel='stylesheet';l.href='ws/katex/katex.min.css';l.setAttribute('data-ws','katex');l.onload=function(){ok();};l.onerror=function(){ok();};document.head.appendChild(l);})
+    .then(function(){try{return Promise.all(['20px KaTeX_Main','bold 20px KaTeX_Main','italic 20px KaTeX_Main','italic 20px KaTeX_Math','20px KaTeX_AMS','20px KaTeX_Size1','20px KaTeX_Size2','20px KaTeX_Size3','20px KaTeX_Size4'].map(function(f){return document.fonts.load(f).catch(function(){});}));}catch(e){}});
+  var L=[];if(!window.katex)L.push(vs('ws/katex/katex.min.js',WS_LIB_V));if(!window.renderMathInElement)L.push(vs('ws/katex/contrib/auto-render.min.js',WS_LIB_V));if(!window.MathFig)L.push(vs('ws/math_fig.js',WS_LIB_V));
+  ['guru/gg_fig.js','guru/gg_load.js'].forEach(function(f){L.push(vs(f,GG_LIB_V));});L.push(_tokuLoad_());L.push(vs('guru/gg_shell.js',GG_LIB_V));   /* 解く画面の部品はまとめテストと同じ1回の読み込みを使う */
+  return Promise.all([cssP].concat(L)).then(function(r){if(!window.tokuMount)throw new Error('tokuMount');window.ggMount=window.tokuMount;return r;});
+}
+
+function _ktToast_(m,h){var t=$('toast');if(!t)return;if(h)t.innerHTML=m;else t.textContent=m;t.classList.add('show');clearTimeout(t._tid);t._tid=setTimeout(function(){t.classList.remove('show');},(typeof TOAST_MS_!=='undefined'?TOAST_MS_:1700));}   /* 続けて出したとき、前の表示の時計で新しい表示が早く消えないよう、前の時計を止める（先生画面の作り） */
+function toast(m){_ktToast_(m,false);}
+function toastH(m){_ktToast_(m,true);}
+/*KT-BY:ここまで*/
 /* ===== ぐるぐる（数学）のプレビュー 2026-11-02 本番係 段2 =====
    教材タブ［中身］でぐるぐるの教材（content_type 'guruguru'・1単元＝1教材）を開くと、guru/gg_shell.js の外側（左の一覧・表紙・回の選び方・類題・章まとめ）を
    先生のプレビュー（preview:true＝記録しない・全部の回を開ける）で出す。2026-11-03 ぐるぐる：上の帯の［確かめる］（確かめる画面）は外した＝ワークシートと同じ形（生徒と同じ解く画面＋下の黒いバー ◀ ▶・答え・解説を出す）だけ。
@@ -7260,13 +7304,6 @@ function _wsLoadLibs_(){
 var TANGO_V='20261201d';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
 var GG_LIB_V='20261202e',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
 var KYOTSU_V='20261202b';
-function _ggLoadLibs_(){
-  if(_ggLibP)return _ggLibP;
-  var js=function(src){return new Promise(function(ok,ng){var sc=document.createElement('script');sc.src=src+'?v='+GG_LIB_V;sc.onload=function(){ok();};sc.onerror=function(){ng(new Error(src));};document.head.appendChild(sc);});};
-  _ggLibP=_wsLoadLibs_().then(function(){return js('guru/gg_fig.js');}).then(function(){return js('guru/gg_load.js');}).then(function(){return new Promise(function(ok,ng){var sc=document.createElement('script');sc.src='kyotsu/toku_app.js?v='+KYOTSU_V;sc.onload=function(){ok();};sc.onerror=function(){ng(new Error('kyotsu/toku_app.js'));};document.head.appendChild(sc);});}).then(function(){if(!window.tokuMount)throw new Error('tokuMount');window.ggMount=window.tokuMount;})   /* 2026-11-29 共通部品化 段3：解く画面の部品は生徒アプリと同じ kyotsu/toku_app.js（前は guru/gg_app.js）。部品を直したら KYOTSU_V を上げる（index.html・student.html と同じ値） */.then(function(){return js('guru/gg_shell.js');});
-  _ggLibP.catch(function(){_ggLibP=null;});
-  return _ggLibP;
-}
 /* 2026-11-04 13:31 ぐるぐるの教材の名前の横：できたパート n / m（ふつうのパート）。n が 0 なら［準備中］も出す */
 function _ggDoneTag_(m){
   if(typeof m.gg_np!=='number')return m.gg_ready===false?'<span class="mgprep" title="問題の入っている回がまだありません">準備中</span>':'';
@@ -12506,20 +12543,20 @@ function _ppBuild1_(M,w,dir){_ppAnsNow=String((w&&w.english)||'');
       return '<div class="pp-dl'+(ps.length>1&&isWord?' l4':'')+'">'+(sp?'<b>'+esc(sp)+':</b>':'')+body+'</div>';}).join('');
     if(isWord) return {cls:'',q:lines,a:esc(chs[0]),x:_ppKai_(ks)};
     var c5=_ppCho_(chs,id);
-    return {cls:'',q:lines+'（　）に入るものを選ぼう　答え <span class="pp-ans" style="min-width:12mm"></span>'+c5.html,a:PP_KANA_[c5.order.indexOf(chs[0])]+'　'+esc(chs[0])+(pl.choices[0]&&pl.choices[0].ja?'（'+esc(pl.choices[0].ja)+'）':''),x:_ppKai_(ks)};
+    return {cls:'',q:lines+'（　）に入るものを選ぼう　答え <span class="pp-ans" style="min-width:12mm"></span>'+c5.html,a:PP_KANA_[c5.order.indexOf(chs[0])]+'　'+esc(chs[0])+(ktPlChs_(pl)[0].ja?'（'+esc(ktPlChs_(pl)[0].ja)+'）':''),x:_ppKai_(ks)};
   }
   if((qt==='listen_resp'||qt==='listen_pic'||qt==='listen_print')&&pl&&pl.choices&&pl.choices.length>1&&String(q.mode||'')!=='opt_ja'){
-    var ord=_ppShuf_(pl.choices.map(function(c,i){return i;}),id), ansN=ord.indexOf(0)+1;
+    var PC=ktPlChs_(pl),ord=_ppShuf_(PC.map(function(c,i){return i;}),id), ansN=ord.indexOf(0)+1;
     var aud=[]; (pl.lines||[]).forEach(function(l){ if(l.audio) aud.push(l.audio); });
     var printCho=(qt==='listen_print');
-    if(printCho){ if(pl.q&&pl.q.audio) aud.push(pl.q.audio); } else ord.forEach(function(ci){ var c=pl.choices[ci]||{}; if(c.audio) aud.push(c.audio); });
+    if(printCho){ if(pl.q&&pl.q.audio) aud.push(pl.q.audio); } else ord.forEach(function(ci){ var c=PC[ci]||{}; if(c.audio) aud.push(c.audio); });
     var lead=qt==='listen_print'?'会話と質問を聞いて、答えを選ぼう':(qt==='listen_pic'?'英文を聞いて、絵に合うものを選ぼう':'英文を聞いて、返事を選ぼう');
-    var body2=printCho?'<div class="pp-ch one">'+ord.map(function(ci,j){return '<span>'+(j+1)+'　'+esc(String((pl.choices[ci]||{}).en||''))+'</span>';}).join('')+'</div>'
+    var body2=printCho?'<div class="pp-ch one">'+ord.map(function(ci,j){return '<span>'+(j+1)+'　'+esc(String((PC[ci]||{}).en||''))+'</span>';}).join('')+'</div>'
       :((pl.img?'<img class="pp-lxpic" src="'+esc(String(pl.img))+'" alt="">':'')+'<div>'+ord.map(function(ci,j){return '<span class="pp-lxn">'+(j+1)+'</span>';}).join('')+'</div>');
-    var scr=(pl.lines||[]).map(function(l){var sp=String(l.sp||'').trim();return (sp?sp+': ':'')+String(l.en||'');}).join('　')+(pl.q&&pl.q.en?'　Question: '+pl.q.en:'')+'　／　'+ord.map(function(ci,j){return (j+1)+' '+String((pl.choices[ci]||{}).en||'');}).join('　');
+    var scr=(pl.lines||[]).map(function(l){var sp=String(l.sp||'').trim();return (sp?sp+': ':'')+String(l.en||'');}).join('　')+(pl.q&&pl.q.en?'　Question: '+pl.q.en:'')+'　／　'+ord.map(function(ci,j){return (j+1)+' '+String((PC[ci]||{}).en||'');}).join('　');
     if(/^mat-eiken[0-9]-dokkai$/.test(String(M.id||''))){   /* 2026-11-09 読解編：台本を1行ずつ。選択肢は出さない（問題用紙にある）。答えに英文 */
       var scr2=(pl.lines||[]).map(function(l){var sp=String(l.sp||'').trim();return esc((sp?sp+': ':'')+String(l.en||''));}).join('<br>')+(pl.q&&pl.q.en?'<br>Question: '+esc(String(pl.q.en)):'');
-      return {cls:'',q:_ppQr_(aud)+lead+'　答え <span class="pp-ans" style="min-width:12mm"></span>'+body2+'<div style="clear:both"></div>',a:String(ansN)+(printCho?'　'+esc(String((pl.choices[0]||{}).en||'')):''),x:scr2+(ks?'<br>'+_ppKai_(ks):'')};}
+      return {cls:'',q:_ppQr_(aud)+lead+'　答え <span class="pp-ans" style="min-width:12mm"></span>'+body2+'<div style="clear:both"></div>',a:String(ansN)+(printCho?'　'+esc(String((PC[0]||{}).en||'')):''),x:scr2+(ks?'<br>'+_ppKai_(ks):'')};}
     return {cls:'',q:_ppQr_(aud)+lead+'　答え <span class="pp-ans" style="min-width:12mm"></span>'+body2+'<div style="clear:both"></div>',a:String(ansN),x:esc(scr)+(ks?' ／ '+_ppKai_(ks):'')};
   }
   if(qt==='reading'&&pl&&pl.lines){
@@ -12566,6 +12603,14 @@ var WP_KANA_=['ア','イ','ウ','エ','オ','カ'];
 /* 2026-11-13 表の穴（table_fill）は、同じ素材を使う教材の中の全部の問題の穴を集めて、紙でもほかの問題の穴は空けておく。
    英検の改訂で1パートを A-1・A-2 に分けたため、片方の回の穴の答えがもう片方の紙に見えていた（4回目の検品・川上さん 11-13 01:20「推奨で」【質問A】ア）。
    生徒アプリは GAS の addAssetHoles_ が a.holes を付けて同じことをする。 */
+/* 練習プリント・書き込みプリント：教材の中身（material_preview の返事）から、紙を組むときに読む M を作る（2026-12-02 9-3 ③。前は同じ3行が3か所にあった）。
+   M.assets＝素材 id → {kind,p（payload を読んだもの）,url}・M.holes＝表の穴（_tblHolesOf_）・M.wr＝書く問題（w_*）がある＝ライティング編は書く紙だけ出す（2026-10-26） */
+function _ppMatM_(mid,dt){
+  var M={id:String(mid),title:mtLabel(dt)||dt.title||'',subject:String(dt.subject||''),ct:String(dt.content_type||''),assets:{}};
+  Object.keys(dt.assets||{}).forEach(function(k){var a=dt.assets[k],p=null;try{p=JSON.parse(a.payload||'{}');}catch(e){p={};}M.assets[k]={kind:a.kind,p:p||{},url:a.url||''};});M.holes=_tblHolesOf_(dt);
+  M.wr=(dt.parts||[]).some(function(p){return (p.words||[]).some(function(w){return /^w_/.test(String(w.qtype||''));});});
+  return M;
+}
 function _tblHolesOf_(dt){var h={};((dt&&dt.parts)||[]).forEach(function(p){(p.words||[]).forEach(function(w){if(String(w.qtype||'')!=='table_fill')return;var q={};try{q=JSON.parse(w.qdata||'{}');}catch(e){q={};}if(!q||q.asset==null)return;var k=String(q.asset);(h[k]=h[k]||{})[(q.r|0)+'_'+(q.c|0)]=1;});});return h;}
 function _tblOtherHole_(M,q,ri,ci){var h=M&&M.holes&&M.holes[String(q.asset)];return !!(h&&h[ri+'_'+ci]&&!(ri===q.r&&ci===q.c));}
 function _wpQ_(M,w,n){
@@ -12590,7 +12635,7 @@ function _wpQ_(M,w,n){
     return {html:'<div class="wp-it">'+no+'<span class="wp-q">'+esc(ja)+'</span><span class="pp-l4 blk"></span></div>'};
   }
   if(qt==='reading'||qt==='w_add'){
-    var raw=(qt==='w_add')?(pl.choices||[]):(q.choices||w.choices||[]);
+    var raw=(qt==='w_add')?ktPlChs_(pl):ktRdChs_(q,w);
     var chs=raw.map(function(c){return (c&&typeof c==='object')?String(c.en||c.ja||''):String(c==null?'':c);});
     if(chs.length<2)return null;
     var ord=_ppShuf_(chs.map(function(c,i){return i;}),id);   /* アプリの1周目と同じ並び（student.html の renderRD_・_wrAdd_） */
@@ -13168,9 +13213,7 @@ function _ppPagesOf_(mid,kind,dir,xref,pkOv){
       if(!d||!d.ok)throw new Error('読み込めませんでした：'+((d&&d.error)||'通信に失敗しました'));
       var dt=d.data,ids={};(dt.parts||[]).forEach(function(p){ids[String(p.part_id)]=1;});
       var parts=(dt.parts||[]).filter(function(p){return !picked||picked[String(p.part_id)];});
-      var M={id:String(mid),title:mtLabel(dt)||dt.title||'',subject:String(dt.subject||''),ct:String(dt.content_type||''),assets:{}};
-      Object.keys(dt.assets||{}).forEach(function(k){var a=dt.assets[k],p=null;try{p=JSON.parse(a.payload||'{}');}catch(e){p={};}M.assets[k]={kind:a.kind,p:p||{},url:a.url||''};});M.holes=_tblHolesOf_(dt);
-      M.wr=(dt.parts||[]).some(function(p){return (p.words||[]).some(function(w){return /^w_/.test(String(w.qtype||''));});});
+      var M=_ppMatM_(mid,dt);
       var meas=document.createElement('div');meas.style.cssText='position:absolute;left:-99999px;top:0;width:186mm;';document.body.appendChild(meas);
       _wpLayout_(meas,M,parts,ids);var out=[].slice.call(meas.querySelectorAll('.pp-pg'));out.forEach(function(p){meas.removeChild(p);});document.body.removeChild(meas);return out;});
   }
@@ -13195,9 +13238,7 @@ function _ppPagesOf_(mid,kind,dir,xref,pkOv){
   return _ppLoad_(mid).then(function(d){
     if(!d||!d.ok)throw new Error('読み込めませんでした：'+((d&&d.error)||'通信に失敗しました'));
     var dt=d.data,parts=(dt.parts||[]).filter(function(p){return !picked||picked[String(p.part_id)];});
-    var M={id:String(mid),title:mtLabel(dt)||dt.title||'',subject:String(dt.subject||''),ct:String(dt.content_type||''),assets:{}};
-    Object.keys(dt.assets||{}).forEach(function(k){var a=dt.assets[k],p=null;try{p=JSON.parse(a.payload||'{}');}catch(e){p={};}M.assets[k]={kind:a.kind,p:p||{},url:a.url||''};});M.holes=_tblHolesOf_(dt);
-    M.wr=(dt.parts||[]).some(function(p){return (p.words||[]).some(function(w){return /^w_/.test(String(w.qtype||''));});});   /* ライティング編＝書く紙だけ出す（2026-10-26） */
+    var M=_ppMatM_(mid,dt);   /* ライティング編＝書く紙だけ出す（2026-10-26） */
     var built=parts.map(function(p){var ws=p.words||[];var goi=ws.some(function(w){try{return !!JSON.parse(w.qdata||'{}').q_ruby;}catch(e){return false;}})||M.subject==='japanese';
       return {id:String(p.part_id),title:String(p.title||''),no:_pnoOf_(mid,p.part_order),crumb:_ppCrumbOf_(mid,p),goi:goi&&ws.every(function(w){return !w.qtype;}),items:ws.map(function(w){return _ppBuild_(M,w,dir);})};}).filter(function(b){return b.items.length;});
     if(!built.length)return [];
@@ -13447,9 +13488,7 @@ function ppMake_(how){
     var dt=d.data, parts=(dt.parts||[]).filter(function(p){return !picked||picked[String(p.part_id)];});
     var hasQ=parts.some(function(p){return (p.words||[]).some(function(w){return w.qdata!==undefined;});});
     if(!hasQ&&parts.some(function(p){return (p.words||[]).length;})){ $('ppErr').textContent='サーバー（GAS）の更新がまだです。GASを再デプロイしてから、もう一度押してください。'; fin(''); return; }
-    var M={id:String(mid),title:mtLabel(dt)||dt.title||'',subject:String(dt.subject||''),ct:String(dt.content_type||''),assets:{}};
-    Object.keys(dt.assets||{}).forEach(function(k){var a=dt.assets[k],p=null;try{p=JSON.parse(a.payload||'{}');}catch(e){p={};}M.assets[k]={kind:a.kind,p:p||{},url:a.url||''};});M.holes=_tblHolesOf_(dt);
-    M.wr=(dt.parts||[]).some(function(p){return (p.words||[]).some(function(w){return /^w_/.test(String(w.qtype||''));});});   /* ライティング編＝書く紙だけ出す（2026-10-26） */
+    var M=_ppMatM_(mid,dt);   /* ライティング編＝書く紙だけ出す（2026-10-26） */
     var built=parts.map(function(p){var ws=p.words||[];var goi=ws.some(function(w){try{return !!JSON.parse(w.qdata||'{}').q_ruby;}catch(e){return false;}})||M.subject==='japanese';
       return {id:String(p.part_id),title:String(p.title||''),no:_pnoOf_(mid,p.part_order),crumb:_ppCrumbOf_(mid,p),goi:goi&&ws.every(function(w){return !w.qtype;}),items:ws.map(function(w){return _ppBuild_(M,w,dir);})};}).filter(function(b){return b.items.length;});
     if(!built.length){ $('ppErr').textContent='この教材にはまだ問題がありません'; fin(''); return; }
@@ -13562,8 +13601,8 @@ function _ptDraw_(){
   var uniq=function(f){var m={};all.forEach(function(s){var v=String(s[f]||'');if(v)m[v]=1;});var a=Object.keys(m);return f==='grade'?a.sort(function(x,y){return gradeRank(x)-gradeRank(y);}):a.sort(function(x,y){return x.localeCompare(y,'ja');});};
   var chips=function(f,sel){return uniq(f).map(function(v){return '<button type="button" class="pt-chip'+(sel[v]?' on':'')+'" onclick="_ptFlt_(\''+f+'\',this.textContent)">'+esc(v)+'</button>';}).join('');};
   var h='<div class="pt-h">解答用紙の種類<small>刷るたびに選ぶ</small></div><div class="pt-kind">'
-    +'<button type="button" class="'+(_pt.kind==='name'?'on':'')+'" onclick="_ptKind_(\'name\')">名前入り（その子専用の QR）<span>✓ の生徒ごとに1枚。QR を読むと、その子でログインする（刷った日から30日）</span></button>'
-    +'<button type="button" class="'+(_pt.kind==='plain'?'on':'')+'" onclick="_ptKind_(\'plain\')">名前なし（標準の QR）<span>テストごとに全員同じ紙。QR を読むと、ログイン中のアカウントが合っているかを確かめる</span></button></div>';
+    +'<button type="button" class="'+(_pt.kind==='name'?'on':'')+'" onclick="_ptSetKind_(\'name\')">名前入り（その子専用の QR）<span>✓ の生徒ごとに1枚。QR を読むと、その子でログインする（刷った日から30日）</span></button>'
+    +'<button type="button" class="'+(_pt.kind==='plain'?'on':'')+'" onclick="_ptSetKind_(\'plain\')">名前なし（標準の QR）<span>テストごとに全員同じ紙。QR を読むと、ログイン中のアカウントが合っているかを確かめる</span></button></div>';
   h+='<div class="pt-h">渡す生徒<small>上で選んだテストの教材が割り当てられている生徒。✓ の数がそのまま部数（名前なしでも同じ）</small></div>';
   h+='<div class="pt-flt"><b>学年</b>'+chips('grade',_pt.grade)+'<b style="margin-left:8px">教室</b>'+chips('class_name',_pt.room)+'<span style="color:var(--text-muted)">（選ばなければ全部）</span></div>';
   h+='<div class="pt-lg"><span class="pt-c ok" style="width:auto;padding:0 6px">90</span>合格<span class="pt-c dn" style="width:auto;padding:0 6px">75</span>直し済み・まだ合格していない<span class="pt-c fx" style="width:auto;padding:0 6px">65</span>直しの途中<span class="pt-c nx" style="width:auto;padding:0 6px">次</span>次に受けるテスト<span style="display:inline-block;width:22px;height:12px;background:#eef0f3;border:1px solid var(--border)"></span>割り当てなし</div>';
@@ -13642,7 +13681,7 @@ function _ptReport_(){
 function _ptCell_(s,t,mine,nx){var r=mine[t.pid];
   if(r){var cls=r.ok?'ok':(r.fx==='fixing'?'fx':'dn');return '<span class="pt-c '+cls+'">'+(r.r==null?'－':Math.round(r.r))+(cls==='fx'?'<small>直しの途中</small>':'')+'</span>';}
   var pd=t.unit?_ptPartsDone_(s,t.mid):null,pt=pd&&pd.t?'<small class="pp">パート '+(pd.d>=pd.t?'済':(pd.d+'/'+pd.t))+'</small>':'';return '<span class="pt-c '+(nx[t.pid]?'nx':'no')+'">'+(nx[t.pid]?'次':'－')+pt+'</span>';}
-function _ptKind_(k){_pt.kind=k;_ptDraw_();}
+function _ptSetKind_(k){_pt.kind=k;_ptDraw_();}
 function _ptFlt_(f,v){var o=f==='grade'?_pt.grade:_pt.room;if(o[v])delete o[v];else o[v]=1;_ptDraw_();}
 function _ptPk_(sid,i){var t=_ptTests_()[i];if(!t)return;var o=_pt.pk[sid]||(_pt.pk[sid]={});if(o[t.pid])delete o[t.pid];else o[t.pid]=1;_ptDraw_();}
 function _ptCol_(i){var T=_ptTests_(),t=T[i];if(!t)return;var S=_ptStudents_(T).filter(function(s){return !!_ptMv_(s,t.mid);});var all=S.every(function(s){return (_pt.pk[String(s.student_id)]||{})[t.pid];});

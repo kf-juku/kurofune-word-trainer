@@ -40,6 +40,8 @@ function _pnoReg_(mid,parts){mid=String(mid||'');if(!_NO_MATS_[mid]||!parts||!pa
   if(!ps.some(function(x){return /-a2$/.test(x.id);})){delete _PNO_MAP_[mid];return;}
   var m={},byId={},n=_PNO_BASE_[mid]||0;ps.forEach(function(x){var b=/-a2$/.test(x.id)?x.id.slice(0,-3):'';m[x.o]=(b&&byId[b]!=null)?byId[b]:(++n);byId[x.id]=m[x.o];});_PNO_MAP_[mid]=m;}
 function _pnoOf_(mid,ord){ if(!_NO_MATS_[String(mid||'')])return ''; var n=parseInt(ord,10),mp=_PNO_MAP_[String(mid||'')]; if(mp&&mp[Number(ord)]!=null)n=mp[Number(ord)]; return (n>0)?('No.'+n):''; }
+/* パート名の頭に No. を付ける（先生画面・リアルタイムで1つ。2026-12-02 番号10）。no＝サーバーが付けた No.（rt_print の part_no）。無ければ No. の表（_pnoOf_） */
+function _pnoT_(mid,ord,title,no){ no=no||_pnoOf_(mid,ord); return (no?no+' ':'')+String(title||''); }
 /* --- 1周目の並べ方（アプリと紙で同じ）・並べかえの札（2026-11-12）。種＝問題の id。札＝qdata.tokens、無ければ素材の tokens、無ければ素材の en を語に分けたもの。使わない札＝qdata.extra。
        枠の外の動かない語＝qdata.pre・qdata.post。_sentTok_：T-shirt・P.E.・don't は1語（文のビルドと検査.py と同じ正規表現） --- */
 function _ppHash_(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
@@ -70,9 +72,15 @@ function ktKamiVer_(items){var s='';(items||[]).forEach(function(it){var L=(it&&
        ktLisChs_＝聞き取り（意味を選ぶ）の選択肢。先頭が正解／ktDfChs_・ktDfIsWord_＝会話の空所の選択肢と「全部1語か」（1語なら紙では書かせる）
        ktRdChs_・ktRdChoTxt_＝読解の選択肢。英検と同じ形の質問（kind が rq）は英語だけを出す --- */
 function ktLisChs_(q,w){q=q||{};return (q.choices_ja&&q.choices_ja.length)?q.choices_ja:((w&&w.choices_ja&&w.choices_ja.length)?w.choices_ja:null);}
-function ktDfChs_(pl){return ((pl&&pl.choices)||[]).map(function(c){return (c&&typeof c==='object')?String(c.en||''):String(c||'');});}
+/* 素材の選択肢（payload.choices）を読むのはここだけ。文字だけの選択肢も {en:文字} にそろえて返す（2026-12-02 9-3 ③。前は生徒アプリ・先生画面・リアルタイムの十数か所が pl.choices をじかに読んでいた） */
+/* 選択肢1つを読む形にそろえる：中身のある物はそのまま・文字だけなら {en:文字,ja:''}（2026-12-02 9-3 ③） */
+function ktChoObj_(c){return (c&&typeof c==='object')?c:{en:String(c==null?'':c),ja:''};}
+function ktPlChs_(pl){return ((pl&&pl.choices)||[]).map(ktChoObj_);}
+function ktDfChs_(pl){return ktPlChs_(pl).map(function(c){return String(c.en||'');});}
 function ktDfIsWord_(pl){var chs=ktDfChs_(pl);if(chs.length<2)return false;for(var i=0;i<chs.length;i++){if(/\s/.test(chs[i].trim()))return false;}return true;}
-function ktRdChs_(q,w){var a=(q&&q.choices&&q.choices.length)?q.choices:((w&&w.choices)||[]);return a.map(function(c){return (c&&typeof c==='object')?{en:String(c.en||''),ja:String(c.ja||'')}:{en:'',ja:String(c==null?'':c)};});}
+/* 読解の選択肢（qdata.choices。無ければ行の choices）。2026-12-02 9-3 ③：文字だけの選択肢を前は {ja:文字} にしていた（先生画面）・生徒アプリは {en:文字}＝読み方が2通りだった。
+   本番の文字だけの選択肢は 3級ライティング編の rc の14問（日本語）で、生徒アプリは en に入れて出し、先生画面の紙は ktRdChoTxt_（en が無ければ ja）で出す＝どちらにしても同じ字＝生徒アプリの形（ktChoObj_）にそろえた */
+function ktRdChs_(q,w){var a=(q&&q.choices&&q.choices.length)?q.choices:((w&&w.choices)||[]);return a.map(ktChoObj_);}
 function ktRdChoTxt_(rq,c){return rq?String(c.en||''):String(c.en||c.ja||'');}
 /* ktAltList_＝別解（qdata.alt）。字なら | で分け、前後の空白を取る。紙ごとの言い方（も可・も正解）は紙の側 */
 function ktAltList_(q){var a=q&&q.alt;if(!a)return [];var l=(typeof a==='string')?String(a).split('|'):(a.slice?a.slice():[]);return l.map(function(x){return String(x==null?'':x).trim();}).filter(function(x){return !!x;});}
