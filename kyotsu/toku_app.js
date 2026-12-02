@@ -988,15 +988,23 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
  /* 表紙の前回の結果（右上の小さい点数＋1行） */
  function __gPrev(){const S=(TSTATE&&TSTATE.got!=null)?TSTATE:null;if(!S)return null;const L=__entSteps(S),dn=L.every(x=>x[1]);return {S,dn,dt:__entDate(S.at),n:Math.round(S.got/TEST.pt)};}
 
- /* 2026-11-09 表紙の例：cover が {A,B,C} の形（入試パターン）ならその回の分だけ・出どころの行と札つき。配列なら今までどおり */
- const __gCvNY=c=>!!c&&typeof c==='object'&&!Array.isArray(c);
- const __gCvE=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
- function __gCvSrc(e){const S=Array.isArray(e&&e.src)?e.src:[];if(!S.length)return '';const t=e.tag==='落とせない'?'k':e.tag==='差がつく'?'s':'';
-  return `<div class="gnys">`+S.map(x=>{x=x||{};const v=x.rate,ok=v!=null&&v!==''&&isFinite(+v);const y=String(x.y||'').replace(/追$/,' 追検査');return `<span class="gnyr"><b>${__gCvE([y,x.q].filter(Boolean).join(' '))}</b>　正答率 ${ok?(+v).toFixed(1)+'%':'不明'}</span>`;}).join('<span class="gnysl">／</span>')+(t?`<span class="gnyc ${t}">${e.tag}</span>`:'')+`</div>`;}
- function __gCvEx(c){if(!__gCvNY(c)){const e=(c||[])[0];return e?`<div class="gcx"><span class="gcn">例</span><div class="gcq">${e.q}</div></div>`:'';}   /* 2026-11-26 例は1つ */
-  const L=(c[String(TEST.ver||'A1').charAt(0)]||[]).filter(Boolean),k=e=>(Array.isArray(e.src)?e.src:[]).map(x=>(x&&x.y)+'|'+(x&&x.q)).sort().join(',');
-  const E=L.length>1&&k(L[1])&&k(L[1])!==k(L[0])?L.slice(0,2):L.slice(0,1);   /* 形（出どころ）がちがうときだけ2つ・同じなら1つ */
-  return E.map((e,i)=>`<div class="gcx gnyx"><span class="gcn">${E.length>1?'例'+(i+1):'例'}</span><div class="gcq">${e.q||''}</div>${__gCvSrc(e)}</div>`).join('');}
+ /* 表紙の例題（2026-12-02 から kyotsu/hyoshi.js に1つ。紙の表紙＝guru/gg_paper.js も同じものを使う） */
+/*KT-HS:ここから（正＝kyotsu/hyoshi.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
+/* kyotsu/hyoshi.js：ぐるぐるの表紙の例題（2026-12-02 番号9 9-2・川上さん 12:42「ア」の前に1つにした）。
+   アプリの表紙（kyotsu/toku_app.js）と紙の表紙（guru/gg_paper.js の ggPaper.cover）の両方がこれを呼ぶ。直すのはここだけ → 道具 gyo_kumikomu.py（印 KT-HS）
+   決まり＝ぐるぐる_作り方の決まり.md 入試パターン 10 と 11-26「表紙の例は1つ」：通常回は例1つ。入試パターン（cover が {A,B,C}）はその文字の例のうち、出どころ（年度と問題番号）がちがうときだけ2つ・同じなら1つ。
+   例ごとに出どころの行（年度・問題番号・正答率。分からない＝「正答率 不明」・追検査＝「令和5 追検査」）と札（落とせない・差がつく）。
+   ktHsNY(c)＝入試パターンの形か ／ ktHsEx(c, 文字)＝例題の HTML（クラス gcx・gcn・gcq・gnys・gnyr・gnysl・gnyc。見た目はアプリと紙のそれぞれの CSS） */
+const ktHsNY=c=>!!c&&typeof c==='object'&&!Array.isArray(c);
+const ktHsE=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function ktHsSrc(e){const S=Array.isArray(e&&e.src)?e.src:[];if(!S.length)return '';const t=e.tag==='落とせない'?'k':e.tag==='差がつく'?'s':'';
+ return `<div class="gnys">`+S.map(x=>{x=x||{};const v=x.rate,ok=v!=null&&v!==''&&isFinite(+v);const y=String(x.y||'').replace(/追$/,' 追検査');return `<span class="gnyr"><b>${ktHsE([y,x.q].filter(Boolean).join(' '))}</b>　正答率 ${ok?(+v).toFixed(1)+'%':'不明'}</span>`;}).join('<span class="gnysl">／</span>')+(t?`<span class="gnyc ${t}">${e.tag}</span>`:'')+`</div>`;}
+function ktHsEx(c,L){if(!ktHsNY(c)){const e=(c||[])[0];return e?`<div class="gcx"><span class="gcn">例</span><div class="gcq">${e.q}</div></div>`:'';}
+ const A=(c[String(L||'A').charAt(0)]||[]).filter(Boolean),k=e=>(Array.isArray(e.src)?e.src:[]).map(x=>(x&&x.y)+'|'+(x&&x.q)).sort().join(',');
+ const E=A.length>1&&k(A[1])&&k(A[1])!==k(A[0])?A.slice(0,2):A.slice(0,1);
+ return E.map((e,i)=>`<div class="gcx gnyx"><span class="gcn">${E.length>1?'例'+(i+1):'例'}</span><div class="gcq">${e.q||''}</div>${ktHsSrc(e)}</div>`).join('');}
+/*KT-HS:ここまで*/
+ const __gCvNY=ktHsNY,__gCvEx=c=>ktHsEx(c,TEST.ver||'A1');
  function __gPvCov(){const g=GURU,ex=__gCvEx(g.examples);return `<div class="gpvcov"><div class="gcc">${g.catch||''}</div>`+(ex?`<div class="gcl">${__gCvNY(g.examples)?'この回で解けるようになる入試問題':'こんな問題が解けるようになる'}</div><div class="gcxs">${ex}</div>`:'')+'</div>';}   /* 2026-11-25 Hア：プレビューの開始画面に出す表紙の中身 */
  function __gEntHead(){const g=GURU,R=TEST.ver||'A1',P=__gPrev();
   const ex=__gCvEx(g.examples);
