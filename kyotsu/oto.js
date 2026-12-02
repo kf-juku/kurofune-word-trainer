@@ -5,7 +5,10 @@
                   マイク（発音の練習の音量）は聞き取る側で役目がちがうので別（index.html の micInit_）。
    ktSay_(言葉, {lang, rate, onEnd})  端末の読み上げ。前の読み上げを止めてから読む。読めない端末・言葉が空のときは false を返す（呼び出し元が mp3 や次へ進む）。
    ★直すのはこのファイルだけ。直したら KWT 直下で python3 ジョブス用/道具/共通部品化/gyo_kumikomu.py kumikomu（印 KT-OT）。音を変えたら audio_lint.py を回し、川上さんにタブレットで押してもらう。 */
-function ktAudio_(src){return (src===undefined)?new Audio():new Audio(src);}
+function ktAudio_(src){var a=(src===undefined)?new Audio():new Audio(src);
+ /* 2026-12-02 質問DM エ：音のファイルが読めなかったら、ページが用意した受け口（window.ktAudioErr_）に知らせる。受け口が無いページでは何もしない */
+ try{if(window.ktAudioErr_)a.addEventListener('error',function(){try{window.ktAudioErr_(a.currentSrc||a.src||'');}catch(_e){}});}catch(_e2){}
+ return a;}
 var _ktAc=null;
 function ktAc_(){if(!_ktAc){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;_ktAc=new C();}
   try{if(_ktAc.state==='suspended')_ktAc.resume();}catch(e){}   /* 共有なので、先に押していない時に作られて止まったままのことがある（iPad）＝渡すたびに起こす。押した瞬間なら起きる */
