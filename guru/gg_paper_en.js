@@ -36,7 +36,7 @@ const wOf=t=>[...vis(t)].reduce((s,ch)=>s+(/[\u0000-\u00ff]/.test(ch)?1:2),0);/*
 /* 選択肢（ア〜）の並べ方は英検もぐるぐるもこの1つ（2026-12-02 質問DI ア）：列の数は選択肢の数で割り切れる数から多い順（4択＝4・2・1、6択＝6・3・2・1）。
    紙に入れたあと fitCh が実際に測り、どれかが1行に入らなければ1段減らす。字数で決めない（画面の sentaku.js と同じ考え方）。
    lab＝記号だけ出す（英検の第1部型・第3部型＝選択肢は放送で読まれる） */
-const colsOf=n=>{const r=[];for(let k=Math.max(1,n);k>=1;k--)if(n%k===0)r.push(k);return r;};
+const colsOf=n=>PP.chCols(n);   /* 列の候補は gg_paper.js の1つ（2026-12-02 質問DO ア） */
 function chT(c,lab){c=c||[];const col=colsOf(c.length)[0];
  return `<div class="gch" data-n="${c.length}" data-c="${col}" style="--gc:${col}">${c.map((x,i)=>`<span><b>${KANA6(i)}</b><i>${lab?'':x}</i></span>`).join('')}</div>`;}
 const toks=it=>`<div class="etk">${(it.ord&&it.ord.tok||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`;
@@ -115,11 +115,7 @@ const callG=(GG,p,id,R)=>p&&p.kaiwa?`${HD(GG,id).unit} 会話表現 ${RD(R)}`:PP
 const limOf=sh=>{const b=sh.querySelector('.sbody'),ft=sh.querySelector('.sh-ft');return ft.offsetTop-16-b.offsetTop;};
 const usedOf=sh=>{const b=sh.querySelector('.sbody');const L=b.lastElementChild;return L?L.offsetTop+L.offsetHeight-b.offsetTop:0;};
 /* 選択肢の列：どれかが1行に入らなければ、選択肢の数で割り切れる次の列の数へ（chT の決まり） */
-function fitCh(root){root.querySelectorAll('.gch').forEach(g=>{const L=colsOf(+g.dataset.n||g.children.length);let i=Math.max(0,L.indexOf(+g.dataset.c));
- const set=()=>{const c=L[i];g.style.setProperty('--gc',c);g.classList.toggle('c1',c===1);};set();
- /* 字がちょうど入るだけだと次の記号と字がくっついて読みにくい＝半字分（0.5em）の空きが残るときだけ、その列の数にする */
- const bad=()=>{const em=parseFloat(getComputedStyle(g).fontSize)||13;return [...g.children].some(x=>{const t=x.lastElementChild;if(!t)return false;const w=x.scrollWidth>x.clientWidth+1?x.scrollWidth:(t.getBoundingClientRect().right-x.getBoundingClientRect().left);return w>x.clientWidth-em*0.5;});};
- while(i<L.length-1&&bad()){i++;set();}});}
+function fitCh(root){root.querySelectorAll('.gch').forEach(g=>{PP.chFitCols(g,+g.dataset.c||colsOf(g.children.length)[0],c=>{g.style.setProperty('--gc',c);g.classList.toggle('c1',c===1);});});}   /* 測って減らすのは gg_paper.js の chFitCols（数学の紙と同じ）2026-12-02 質問DO ア */
 /* 表と裏の分け方：番号の順に表へ入れ、入らない問題から後ろを裏へ。裏に入らなければ、字と行の間を1段ずつ詰める（z1〜z3）。それでも入らなければ data-over（はみ出す高さ px）を付ける */
 function layRoundG(sf){const sb=sf.nextElementSibling;const B1=sf.querySelector('.sbody'),B2=sb.querySelector('.sbody');
  const flow=()=>{[...B2.children].forEach(u=>B1.appendChild(u));[...B1.children].forEach(u=>u.style.marginBottom='');fitCh(sf);
