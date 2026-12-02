@@ -6,11 +6,12 @@
    使い方：
      ggPaper.cssEn                     ＝英語の紙の CSS（ggPaper.css のあとに入れる）
      ggPaper.roundEn(GG, パートid, 回)  ＝通常回・入試パターンの1回分（表と裏の2枚）
-     ggPaper.ctEn(GG, テストid, 回, 'q'|'a') ＝章まとめテストの問題用紙（'q'）・解答用紙（'a'）。英検のまとめテスト（c.ek）は前の作りのまま
+     ggPaper.ctEn(GG, テストid, 回, 'q'|'a') ＝テストの問題用紙（'q'）・解答用紙（'a'）。英検のまとめテスト（c.ek）とぐるぐるの章まとめテストは同じ関数（2026-12-02 質問DI ア）
      ggPaper.ansEn(GG, パートid か テストid, 回) ＝解答解説（正解の記号・2つ選ぶは記号2つ・並べかえは英文、と解説）
      ggPaper.layoutEn(root)            ＝入れたあとに呼ぶ：選択肢の列・1回の表と裏の分け方（番号の順・入らなければ字を詰める）・問題用紙と解答解説のページ分け
    紙の答え方（K3）：選ぶ問題（単語・穴うめ・書きかえ・リスニング・読解。全部6択）は記号を右の枠（章まとめテストは解答用紙）に書く／2つ選ぶ問題は枠2つ／並べかえは札（使わない語も入った語群）を見て英文を全部4本線に書く。
-   紙に出さないもの：.eaf（放送文・和訳＝答え合わせのあとだけ。解答解説には出す）・.eau（音のボタン。音は見出しの QR）・.egh。英検のまとめテスト（c.ek・it.pk）の部品（kindOf・secName・ghPaper・itemC・headEk）は前のまま */
+   紙に出さないもの：.eaf（放送文・和訳＝答え合わせのあとだけ。解答解説には出す）・.eau（音のボタン。音は見出しの QR）・.egh。
+   ★2026-12-02 質問DI ア：英検とぐるぐるで2通りあった描き方を1つにした＝1問 itemT・指示文 ghT／ghOnT・選択肢 chT（列は選択肢の数で割り切れる数から・fitCh が測る）・テストの見出し headT・テスト ctEn。ちがいはデータで決まる（c.ek・it.pk・T.secs・T.diag・大問の問題の数） */
 (function(G){
 const PP=G.ggPaper;const RD=PP.RD,HD=PP.HD;
 const KANA='アイウエオカキクケコ';   /* 並べかえの札は10個まで（決まり K5・11-17） */
@@ -30,16 +31,14 @@ function blocks(rd){const BK=[];let gk=null;rd.forEach((it,i)=>{if(it.ren){BK.pu
 function secName(it,ny){if(it.sec)return it.sec;const k=kindOf(it);return k==='blank'?'文法の穴埋め':(k==='goku'||k==='goku2')?'語句':k==='listen'?'リスニング':k==='order'?'並び替え':k==='order2'?'並べかえ':k==='read'?(ny||isDoc(it)?'資料つき読解':'短文読解'):'';}
 const SEC_OF=k=>k==='goku2'?'goku':k==='order2'?'order':k;
 const SECK=it=>kindOf(it)==='order'?'order':(it.sec||SEC_OF(kindOf(it)));   /* 2026-11-13 英検のまとめテスト：区切りは it.sec（語句・穴うめ・第1部型…）ごと */
-/* 紙の指示文。mode 'w'＝書いて答える（通常回・入試パターン）、'c'＝選んで解答用紙に書く（章まとめテストの問題用紙） */
-function ghPaper(it){   /* mode 'w'（書き込み）の形は呼ぶ所が無かった＝消した（2026-12-02 質問DH ア） */const k=kindOf(it),gh=String(it.gh||'');
- if(k==='order'&&it.pk)return '日本語に合うように並べかえて、英文を全部書きなさい。'+(it.ord&&+it.ord.ex?'使わない語があります。':'');
- if(k==='order')return '日本語に合うように並べかえて、英文を全部書きなさい。使わない語が1つあります。';
- if(k==='order2')return '対話が成り立つように並べかえて、（　　　）に入る英語を全部書きなさい。使わない語が1つあります。';
- return gh;}
 /* 選択肢（ア〜エ）。字の長さで 4列・2列・1列 */
 const wOf=t=>[...vis(t)].reduce((s,ch)=>s+(/[\u0000-\u00ff]/.test(ch)?1:2),0);/* 半角＝1・全角＝2 */
-function chHtml(c){const n=Math.max(...c.map(wOf));const cl=n<=15?'c4':n<=34?'c2':'c1';
- return `<div class="ech ${cl}">${c.map((x,i)=>`<span><b>${KANA[i]}</b>${x}</span>`).join('')}</div>`;}
+/* 選択肢（ア〜）の並べ方は英検もぐるぐるもこの1つ（2026-12-02 質問DI ア）：列の数は選択肢の数で割り切れる数から多い順（4択＝4・2・1、6択＝6・3・2・1）。
+   紙に入れたあと fitCh が実際に測り、どれかが1行に入らなければ1段減らす。字数で決めない（画面の sentaku.js と同じ考え方）。
+   lab＝記号だけ出す（英検の第1部型・第3部型＝選択肢は放送で読まれる） */
+const colsOf=n=>{const r=[];for(let k=Math.max(1,n);k>=1;k--)if(n%k===0)r.push(k);return r;};
+function chT(c,lab){c=c||[];const col=colsOf(c.length)[0];
+ return `<div class="gch" data-n="${c.length}" data-c="${col}" style="--gc:${col}">${c.map((x,i)=>`<span><b>${KANA6(i)}</b><i>${lab?'':x}</i></span>`).join('')}</div>`;}
 const toks=it=>`<div class="etk">${(it.ord&&it.ord.tok||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`;
 const postOf=it=>String(it.ord&&it.ord.post||'');
 const ansLine=(it,lab)=>`<div class="eol">${lab?`<span class="eoln">${lab}</span>`:''}${L4B}${postOf(it)?`<span class="epost">${esc(postOf(it))}</span>`:''}</div>`;
@@ -57,14 +56,6 @@ const qPaper=it=>strip(it.q,['.eau','.eaf','.egh']);
 const gKind=it=>it.ren?'read':it.ord?'order':/class="eau"/.test(String(it.q||''))?'listen':'choice';
 const isDlg=it=>/class="edlg"/.test(String(it.q||''));
 const KANA6=i=>KANA[i]||'';
-/* 紙の指示文。mode 'r'＝1回の紙（答えは紙に書く）、'c'＝章まとめテストの問題用紙（答えは解答用紙に書く） */
-function ghG(it,mode){const k=gKind(it);
- if(k==='order'){const where=mode==='c'?'解答用紙に':'4本線に';
-  return isDlg(it)?`日本語に合うように並べかえ、【　】の英文を全部${where}書きなさい。使わない語が1つあります。`:`日本語に合うように並べかえ、英文を全部${where}書きなさい。使わない語が1つあります。`;}
- return String(it.gh||'');}
-/* 選択肢 ア〜カ。列の数はまず字の長さで見当をつけ、layout で枠からはみ出したら列を減らす（6→3→2→1） */
-function chG(c){const n=Math.max(0,...(c||[]).map(wOf));const col=n<=12?6:n<=26?3:n<=54?2:1;
- return `<div class="gch" data-c="${col}" style="--gc:${col}">${(c||[]).map((x,i)=>`<span><b>${KANA6(i)}</b><i>${x}</i></span>`).join('')}</div>`;}
 /* 答えの枠。2つ選ぶ問題は枠を2つ（K12） */
 /* 2026-11-17 並べかえ（st.op＝[3,5]）：札に記号・答えは「3番目」「5番目」の枠2つ（決まり K5） */
 const anG=(st,lab)=>st&&st.op?`<div class="an2 op"><div class="an"><span class="ank">${st.op[0]}番目</span></div><div class="an"><span class="ank">${st.op[1]}番目</span></div></div>`:st&&st.m2?`<div class="an2"><div class="an"></div><div class="an">${lab?`<span class="ank">${lab}</span>`:''}</div></div>`:`<div class="an">${lab?`<span class="ank">${lab}</span>`:''}</div>`;
@@ -72,13 +63,33 @@ const m2Tag=st=>st&&st.m2?'<span class="m2t">2つ選ぶ</span>':'';
 /* qG は qPaper と1字同じだった＝qPaper の1つに（2026-12-02 番号9 9-3 ③） */
 /* tokG は toks と1字同じだった＝toks の1つに（2026-12-02 番号9 9-3 ③） */
 const lineG=it=>`<div class="eol">${L4B}${postOf(it)?`<span class="epost">${esc(postOf(it))}</span>`:''}</div>`;
-/* 1回の紙の1問（.su）。ghOn＝指示文を出すか */
-function itemG(it,num,ghOn,mode){const k=gKind(it);const gh=ghOn?`<div class="ggh">${ghG(it,mode)}</div>`:'';
- const NO=`<div class="no">${num}</div>`,SUB='<div class="no sub"></div>';
- if(k==='read'){const st=it.steps.map((s,si)=>`<div class="sq gst">${SUB}<div class="bd"><div class="qq">(${si+1}) ${s.s}${m2Tag(s)}</div>${chG(s.c)}</div>${mode==='c'?'':anG(s,`${num}(${si+1})`)}</div>`).join('');
-  return `<div class="su gu" data-k="read"><div class="sq grh">${NO}<div class="bd">${gh}<div class="erd">${qPaper(it)}</div></div></div>${st}</div>`;}
- if(k==='order')return `<div class="su gu" data-k="order"><div class="sq">${NO}<div class="bd">${gh}${qPaper(it)}${toks(it)}${mode==='c'?'':lineG(it)}</div></div></div>`;
- return `<div class="su gu" data-k="${k}"><div class="sq">${NO}<div class="bd">${gh}<div class="gq">${qPaper(it)}${m2Tag(it)}</div>${chG(it.c)}</div>${mode==='c'?'':anG(it,'')}</div></div>`;}
+/* ===== 紙の1問（英検のまとめテスト・ぐるぐるの1回・章まとめテストで同じ1つ。2026-12-02 質問DI ア） =====
+   ps＝blocks() の位置（num＝大問の番号・k＝大問の中の何問目・n＝大問の問題の数）。大問に問題が2つ以上あれば (1)(2)… を付ける（英検の形）。1問ずつの大問は番号だけ（ぐるぐるの形）。
+   o.mode：'r'＝答えを紙の右の枠に書く（ぐるぐるの1回）／'c'＝答えは解答用紙（テストの問題用紙）。o.gh＝指示文を出すか（ghOnT が決める）。o.sec＝区切りの見出し（その問題の上に出す） */
+const kindT=it=>it.pk||gKind(it);
+/* 指示文。並べかえは答え方で文が変わる：英検のまとめテスト（it.pk）＝英文を解答用紙に全部書く／ぐるぐる＝4本線（1回）か解答用紙（テスト）に書く */
+function ghT(it,mode){const k=kindT(it);
+ if(k==='order'&&it.pk)return '日本語に合うように並べかえて、英文を全部書きなさい。'+(it.ord&&+it.ord.ex?'使わない語があります。':'');
+ if(k==='order'){const where=mode==='c'?'解答用紙に':'4本線に';
+  return isDlg(it)?`日本語に合うように並べかえ、【　】の英文を全部${where}書きなさい。使わない語が1つあります。`:`日本語に合うように並べかえ、英文を全部${where}書きなさい。使わない語が1つあります。`;}
+ if(k==='order2')return '対話が成り立つように並べかえて、（　　　）に入る英語を全部書きなさい。使わない語が1つあります。';
+ return String(it.gh||'');}
+/* 指示文を出す所：大問の頭に出す。ただし1問だけの大問（読解は除く）で、同じ区切りの中で前の大問と同じ文なら出さない（同じ形が続くときは最初の1回だけ・ぐるぐる英語の決まり）。
+   読解は本文ごとに読む指示が要るので毎回出す。secAt(i)＝i 番目の問題の区切りの番号（区切りが無ければ 0） */
+function ghOnT(rd,POS,mode,secAt){let pg=null,psec=null;return rd.map((it,i)=>{const ps=POS[i];const sec=secAt?secAt(i):0;if(sec!==psec){pg=null;psec=sec;}
+ if(ps.k!==0)return false;const g=ghT(it,mode);const on=!(ps.n===1&&!it.ren&&g===pg);pg=g;return on;});}
+function itemT(it,ps,o){const k=kindT(it),mode=o.mode;const gh=o.gh?`<div class="ggh">${ghT(it,mode)}</div>`:'';
+ const sec=o.sec||'',SA=sec?' data-sec="1"':'';
+ const NO=`<div class="no${ps.k===0?'':' sub'}">${ps.k===0?ps.num:''}</div>`,SUB='<div class="no sub"></div>';
+ const box=(st,lab)=>mode==='r'?anG(st,lab):'';
+ if(k==='read'){const st=it.steps.map((s,si)=>`<div class="sq gst">${SUB}<div class="bd"><div class="qq">(${si+1}) ${s.s}${m2Tag(s)}</div>${chT(s.c)}</div>${box(s,`${ps.num}(${si+1})`)}</div>`).join('');
+  return `<div class="su gu" data-k="read"${SA}>${sec}<div class="sq grh">${NO}<div class="bd">${gh}<div class="erd">${qPaper(it)}</div></div></div>${st}</div>`;}
+ const sub=ps.n>1?`(${ps.k+1})`:'';
+ let bd;
+ if(k==='order'||k==='order2')bd=qPaper(it)+toks(it)+(mode==='r'?lineG(it):'');
+ else if(k==='goku')bd=`<div class="egr">${qPaper(it)}${chT(it.c)}</div>`;   /* 語句は見出し語と選択肢を1行に */
+ else bd=`<div class="gq">${qPaper(it)}${m2Tag(it)}</div>${chT(it.c,!!it.hd)}`;   /* it.hd＝選択肢は放送で読まれる（英検の第1部型・第3部型）＝記号だけ */
+ return `<div class="su gu" data-k="${SEC_OF(k)}"${SA}>${sec}<div class="sq">${NO}<div class="bd">${gh}${QX(sub,bd)}</div>${k==='order'||k==='order2'?'':box(it,'')}</div></div>`;}
 /* 小問の数（連問は steps の数） */
 const nqOf=rd=>rd.reduce((s,it)=>s+(it.ren?it.steps.length:1),0);
 
@@ -93,8 +104,8 @@ function headRound(GG,p,R,H,GN){
  <div class="sh-ins">選ぶ問題は ア〜カ から選び、右の枠に記号を書きなさい（2つ選ぶ問題は枠に1つずつ）。並べかえは英文をノートに全部書き、聞かれた2つの位置に来る語の記号を枠に書きなさい。リスニングの音声は右上の QR から聞きます。（${p.min||10}分）</div>`;}
 
 function roundEn(GG,id,R){const p=(GG.parts||[]).find(x=>x.id===id);if(!p||!p.rounds[R])return '';const rd=p.rounds[R];
- const H=HD(GG,id);const GN=nqOf(rd);const {POS}=blocks(rd);let pg='';
- const U=rd.map((it,i)=>{const g=ghG(it,'r');const on=g!==pg;pg=g;return itemG(it,POS[i].num,on,'r');});
+ const H=HD(GG,id);const GN=nqOf(rd);const {POS}=blocks(rd);const ON=ghOnT(rd,POS,'r');
+ const U=rd.map((it,i)=>itemT(it,POS[i],{mode:'r',gh:ON[i]}));
  const cont=`<div class="sh-cont">${callG(GG,p,id,R)}（裏）<small>　${H.main}</small></div>`;
  return `<div class="sheet sf en gge" data-r="${R}" data-id="${id}">${headRound(GG,p,R,H,GN)}<div class="sbody">${U.join('')}</div><div class="sh-ft">${RD(R)}　表　（裏に続く）</div></div>`
   +`<div class="sheet sb en gge" data-r="${R}" data-id="${id}">${cont}<div class="sbody"></div><div class="sh-ft">${RD(R)}　裏</div></div>`;}
@@ -103,11 +114,12 @@ function roundEn(GG,id,R){const p=(GG.parts||[]).find(x=>x.id===id);if(!p||!p.ro
 const callG=(GG,p,id,R)=>p&&p.kaiwa?`${HD(GG,id).unit} 会話表現 ${RD(R)}`:PP.CALL(GG,id,R);
 const limOf=sh=>{const b=sh.querySelector('.sbody'),ft=sh.querySelector('.sh-ft');return ft.offsetTop-16-b.offsetTop;};
 const usedOf=sh=>{const b=sh.querySelector('.sbody');const L=b.lastElementChild;return L?L.offsetTop+L.offsetHeight-b.offsetTop:0;};
-/* 選択肢の列：枠からはみ出す選択肢があれば列を減らす（6→3→2→1） */
-const COLS=[6,3,2,1];
-function fitCh(root){root.querySelectorAll('.gge .gch').forEach(g=>{let c=+g.dataset.c;g.style.setProperty('--gc',c);g.classList.toggle('c1',c===1);
- const bad=()=>[...g.children].some(x=>x.scrollWidth>x.clientWidth+1);
- while(c>1&&bad()){c=COLS[COLS.indexOf(c)+1];g.style.setProperty('--gc',c);g.classList.toggle('c1',c===1);}});}
+/* 選択肢の列：どれかが1行に入らなければ、選択肢の数で割り切れる次の列の数へ（chT の決まり） */
+function fitCh(root){root.querySelectorAll('.gch').forEach(g=>{const L=colsOf(+g.dataset.n||g.children.length);let i=Math.max(0,L.indexOf(+g.dataset.c));
+ const set=()=>{const c=L[i];g.style.setProperty('--gc',c);g.classList.toggle('c1',c===1);};set();
+ /* 字がちょうど入るだけだと次の記号と字がくっついて読みにくい＝半字分（0.5em）の空きが残るときだけ、その列の数にする */
+ const bad=()=>{const em=parseFloat(getComputedStyle(g).fontSize)||13;return [...g.children].some(x=>{const t=x.lastElementChild;if(!t)return false;const w=x.scrollWidth>x.clientWidth+1?x.scrollWidth:(t.getBoundingClientRect().right-x.getBoundingClientRect().left);return w>x.clientWidth-em*0.5;});};
+ while(i<L.length-1&&bad()){i++;set();}});}
 /* 表と裏の分け方：番号の順に表へ入れ、入らない問題から後ろを裏へ。裏に入らなければ、字と行の間を1段ずつ詰める（z1〜z3）。それでも入らなければ data-over（はみ出す高さ px）を付ける */
 function layRoundG(sf){const sb=sf.nextElementSibling;const B1=sf.querySelector('.sbody'),B2=sb.querySelector('.sbody');
  const flow=()=>{[...B2.children].forEach(u=>B1.appendChild(u));[...B1.children].forEach(u=>u.style.marginBottom='');fitCh(sf);
@@ -129,23 +141,6 @@ function layRoundG(sf){const sb=sf.nextElementSibling;const B1=sf.querySelector(
 /* ===== 章まとめテスト（ぐるぐる英語・M3）：問題用紙（何ページでも）・解答用紙（1枚）。英検のまとめテスト（c.ek）は下の ctEn の前からの作りのまま ===== */
 /* 大問の区切り＝T.secs（小問の数で区切る）。小問の通し番号 j → 区切りの番号 */
 function secOfJ(T){const S=T.secs||[];const at=[];let j0=0;S.forEach((s,si)=>{for(let k=0;k<s.n;k++)at[j0+k]=si;j0+=s.n;});return at;}
-function headCtG(c,T,R,GN,kind){const lis=(T.items||[]).some(x=>gKind(x)==='listen');
- const h=`<div class="sh-h"><div class="sh-l"><div class="sh-k">${c.grade}${SJN[c.subj]||'英語'}<b>ぐるぐる</b></div><div class="sh-tt">${c.unit} <span class="mr">${c.rng||''}</span></div><div class="sh-ps">章まとめテスト　${kind==='a'?'解答用紙':'問題用紙'}</div></div><div class="sh-r"><div class="sh-rd">${RD(R)}</div><div class="sh-rt">${GN}問・${T.min||30}分・100点</div></div>${kind==='a'||lis?`<div class="sh-qr${kind==='a'?' big':''}">QR<br>${kind==='a'?'このテストを開く':'音声を聞く'}</div>`:''}</div>`;
- const pt=`<div class="sh-pt">配点：${T.wpt||''}（100点満点）／制限時間：${T.min||30}分</div>`;
- if(kind==='a')return h+`<div class="sh-f"><span class="b" style="width:24mm">　月　　日</span><span class="b nm">名前</span><span class="b sc"><span>点数</span><span>／100</span></span></div>${pt}<div class="sh-ins">選ぶ問題は記号（ア〜カ）を枠に書きなさい。2つ選ぶ問題は枠に1つずつ書きなさい。並べかえは、聞かれた2つの位置（◯番目・◯番目）に来る語の記号を、枠の左と右に書きなさい。</div>`;
- return h+pt+`<div class="sh-ins">答えはすべて解答用紙に書きなさい。選ぶ問題は記号（ア〜カ）を、2つ選ぶ問題は記号を2つ、並べかえは聞かれた2つの位置に来る語の記号を書きなさい。${lis?'リスニングの音声は右上の QR から聞きます。':''}</div>`;}
-function ctG(GG,c,T,R,kind){const rd=T.items;const GN=nqOf(rd);const {POS}=blocks(rd);const SA=secOfJ(T);const S=T.secs||[];
- const id=c.id,CALLC=`章まとめテスト ${c.unit} ${c.rng||''} ${RD(R)}`;
- const secH=si=>{const s=S[si];if(!s)return '';return `<div class="sh-sec">${esc(s.name)}<small>（${s.n}問・各${T.pt||ptOf(rd[0])||''}点）</small></div>`;};
- if(kind!=='a'){let j=0,ps=-1,pg='';const U=rd.map((it,i)=>{const si=SA[j];j+=it.ren?it.steps.length:1;let h='';if(si!==ps){h=secH(si);ps=si;pg='';}const g=ghG(it,'c');const on=g!==pg;pg=g;const u=itemG(it,POS[i].num,on,'c');return h?u.replace('<div class="su gu"',`<div class="su gu" data-sec="1"`).replace(/^(<div class="su gu"[^>]*>)/,`$1${h}`):u;});
-  return `<div class="sheet ctq en gge" data-r="${R}" data-id="${id}" data-call="${esc(CALLC)}">${headCtG(c,T,R,GN,'q')}<div class="sbody">${U.join('')}</div><div class="sh-ft">問題用紙</div></div>`;}
- /* 解答用紙：大問ごとに、選ぶ問題は記号の枠（2つ選ぶ問題は2つ分の幅で枠2つ）、並べかえは4本線 */
- const Q=[];rd.forEach((it,i)=>{const ps=POS[i];if(it.ren){it.steps.forEach((s,si)=>Q.push({lab:`${ps.num}(${si+1})`,st:s,k:'read'}));return;}Q.push({lab:`${ps.num}`,st:it,it,k:gKind(it)});});
- const G2=[];Q.forEach((q,j)=>{const si=SA[j]!=null?SA[j]:0;if(!G2[si])G2[si]=[];G2[si].push(q);});
- const body=G2.map((L,si)=>{const hd=secH(si);if(L.every(q=>q.k==='order'))return `<div class="su" data-k="order">${hd}${L.map(q=>`<div class="eol"><span class="eoln"><b>${q.lab}</b></span>${L4B}${postOf(q.it)?`<span class="epost">${esc(postOf(q.it))}</span>`:''}</div>`).join('')}</div>`;
-  return `<div class="su" data-k="ch">${hd}<div class="eag">${L.map(q=>q.k==='order'?'':`<div class="eac${q.st.m2||q.st.op?' m2':''}"><span>${q.lab}${q.st.op?`（${q.st.op[0]}番目・${q.st.op[1]}番目）`:q.st.m2?'（2つ）':''}</span>${q.st.m2||q.st.op?'<i></i>':''}</div>`).join('')}</div>${L.filter(q=>q.k==='order').map(q=>`<div class="eol"><span class="eoln"><b>${q.lab}</b></span>${L4B}${postOf(q.it)?`<span class="epost">${esc(postOf(q.it))}</span>`:''}</div>`).join('')}</div>`;}).join('');
- return `<div class="sheet cta en gge" data-r="${R}" data-id="${id}">${headCtG(c,T,R,GN,'a')}<div class="sbody">${body}</div><div class="sh-ft">解答用紙　1／1</div></div>`;}
-
 /* ===== 解答解説（ぐるぐる英語の1回・章まとめテスト）：問題ごとに 正解（記号・2つ選ぶは記号2つ・並べかえは英文）と解説。リスニングは放送文と和訳も（答え合わせのあとに見る紙なので） ===== */
 function wLine(l,c){l=String(l==null?'':l);if(l.slice(0,2)==='&+')return '';if(l.charAt(0)==='&'){const bx=typeof window!=='undefined'&&window.ggEnBox?window.ggEnBox(l):null;return bx?`<div class="wbx">${bx}</div>`:'';}let m=/^#\{(\d+)\}(.*)$/.exec(l);if(m)return `<div class="wx"><b>${KANA6(+m[1])} を選んだ人</b>${m[2]}</div>`;
  if(l.charAt(0)==='#')return `<div class="wx">${l.slice(1)}</div>`;if(l.charAt(0)==='>')return `<div class="wu">${l.slice(1)}</div>`;return `<div class="wl">${l}</div>`;}
@@ -168,41 +163,38 @@ function ansEn(GG,id,R){let rd,head,call;const p=(GG.parts||[]).find(x=>x.id===i
 function ctOf(GG,id,R){const c=(GG.cts||[]).find(x=>x.id===id);if(!c||!c.rounds[R]||!c.rounds[R].items)return null;return {c,T:c.rounds[R],rd:c.rounds[R].items};}
 /* ctNQ は nqOf と1字同じだった＝nqOf の1つに（2026-12-02 番号9 9-3 ③） */
 const ptOf=it=>it.ren?(it.steps[0]&&it.steps[0].pt):it.pt;
-/* headCt の英検でない側は通らなかった（ctEn は英検でないとき先に ctG へ行く）＝消して headEk を呼ぶ（2026-12-02 質問DH ア） */
 
-/* 2026-11-13 英検のまとめテストの見出し（c.ek＝{book}）。形は章まとめテストと同じ・名前は「まとめテスト」 */
-function headEk(c,T,R,GN,kind){const lis=(T.items||[]).some(x=>/class="eau"/.test(String(x.q||''))||(x.steps||[]).some(s=>/class="eau"/.test(String(s.q||''))));const h=`<div class="sh-h"><div class="sh-l"><div class="sh-k">${esc(c.ek.book||'')}</div><div class="sh-tt">${esc(c.unit)}</div><div class="sh-ps">${kind==='a'?'解答用紙':'問題用紙'}</div></div><div class="sh-r">${T.diag?'':`<div class="sh-rd">${R}</div>`}<div class="sh-rt">${GN}問・${T.min||30}分${T.diag?'':'・100点'}</div></div>${kind==='a'||lis?`<div class="sh-qr${kind==='a'?' big':''}">QR<br>${kind==='a'?'このテストを開く':'音声を聞く'}</div>`:''}</div>`;   /* 解答用紙＝このテストを開く QR（答え合わせ）／問題用紙＝リスニングがあるときだけ音の QR（11-13 川上さん「ア」）。QR は teacher.html の ekMtPrint_ が入れる */
- const pt=T.diag?`<div class="sh-pt">${(T.items||[]).length}問／制限時間：${T.min||30}分</div>`:`<div class="sh-pt">配点：${T.wpt||'各5点'}（100点満点・80点で合格）／制限時間：${T.min||30}分</div>`;   /* 2026-11-24 スタート診断は配点と合格を出さない */   /* 2026-11-24 40問（各2.5点）・25問（各4点）のテストでも「各5点」と出ていた */
- if(kind==='a')return h+`<div class="sh-f"><span class="b" style="width:24mm">　月　　日</span><span class="b nm">名前</span><span class="b sc"><span>${T.diag?'正解':'点数'}</span><span>${T.diag?'／'+GN:'／100'}</span></span></div>${pt}<div class="sh-ins">選ぶ問題は記号（ア〜エ）を、並べかえは英文を全部、書きなさい。</div>`;
- return h+pt+`<div class="sh-ins">答えはすべて解答用紙に書きなさい。${lis?'リスニングの問題は、右上の「リスニング用 QR」から音を聞きます（1問につき2回流れます）。':''}</div>`;}
-function itemC(it,ps,sec){const k=kindOf(it);
- const head=sec?`<div class="sh-sec">${sec}</div>`:'';
- const gh=ps.k===0?`<div class="egh2">${ghPaper(it)}</div>`:'';
- if(k==='read'){const st=it.steps.map((s,si)=>`<div class="sq"><div class="no${si===0?'':' sub'}">${si===0?ps.num:''}</div><div class="bd">${si===0?`<div class="egh2">${ghPaper(it)}</div><div class="erd">${qPaper(it)}</div>`:''}<div class="qq">(${si+1}) ${s.s}</div>${chHtml(s.c)}</div></div>`).join('');return `<div class="su" data-k="read">${head}${st}</div>`;}
- const sub=ps.n>1?`(${ps.k+1})`:'';
- const lead=`<div class="no${ps.k===0?'':' sub'}">${ps.k===0?ps.num:''}</div>`;
- let bd;
- if(k==='order'||k==='order2')bd=QX(sub,qPaper(it)+toks(it));
- else if(k==='goku')bd=QX(sub,`<div class="egr">${qPaper(it)}${chHtml(it.c||[])}</div>`);/* 語句は見出し語と選択肢を1行に */
- else bd=QX(sub,qPaper(it)+(it.hd?`<div class="ech c4">${(it.c||[]).map((x,i)=>`<span><b>${KANA[i]}</b></span>`).join('')}</div>`:chHtml(it.c||[])));   /* it.hd＝選択肢は放送で読まれる（英検の第1部型・第3部型） */
- return `<div class="su" data-k="${SEC_OF(k)}">${head}<div class="sq k-${k}">${lead}<div class="bd">${gh}${bd}</div></div></div>`;}
-
-function ctEn(GG,id,R,kind){const o=ctOf(GG,id,R);if(!o)return '';const {c,T,rd}=o;if(!c.ek)return ctG(GG,c,T,R,kind);const GN=nqOf(rd);const {BK,POS}=blocks(rd);
- const CALLC=c.ek?`${c.ek.book||''} ${c.unit} ${R}`:`章まとめテスト ${c.unit} ${c.rng||''} ${RD(R)}`;
- if(kind!=='a'){let prev='';const U=rd.map((it,i)=>{const k=SECK(it);let sec='';if(k!==prev){const pt=ptOf(it);sec=`${secName(it)}${T.diag?'':`<small>（各${pt}点）</small>`}${/class="eau"/.test(String(it.q||''))?'<span class="ls-n">🎧 音は右上の QR（リスニング用）から聞く（1問2回）</span>':''}`;}prev=k;return itemC(it,POS[i],sec);});
-  return `<div class="sheet ctq en" data-r="${R}" data-id="${id}" data-call="${esc(CALLC)}">${headEk(c,T,R,GN,'q')}<div class="sbody">${U.join('')}</div><div class="sh-ft">問題用紙</div></div>`;}
- /* 解答用紙：区切り（語句・文法・リスニング・並び替え・読解）ごとに、選ぶ問題は記号の枠を並べ、並び替えは4本線 */
- const S=[];let cur=null;
- BK.forEach(b=>{const it0=rd[b.items[0]];const k=T.diag?('dg:'+it0.sec):SECK(it0);if(!cur||cur.k!==k){cur={k,name:secName(it0),pt:ptOf(it0),cells:[],n:0};S.push(cur);}
-  b.items.forEach(i=>{const it=rd[i],ps=POS[i];if(it.ren){it.steps.forEach((s,si)=>{cur.cells.push({lab:`${ps.num}(${si+1})`});cur.n++;});return;}
-   cur.cells.push({lab:ps.n>1?`${ps.num}(${ps.k+1})`:`${ps.num}`,it});cur.n++;});});
- const body=S.map(s=>{const hd=`<div class="sh-sec">${s.name}<small>（${T.diag?'':`各${s.pt}点・`}${s.n}問）</small></div>`;
-  if(T.diag){const ch=s.cells.filter(x=>!x.it||kindOf(x.it)!=='order'),od=s.cells.filter(x=>x.it&&kindOf(x.it)==='order');   /* 2026-11-24 スタート診断：区切りごとに、記号の枠（1行10個）のあとに並べかえの線 */
-   return `<div class="su" data-k="dg">${hd}${ch.length?`<div class="eag" style="grid-template-columns:repeat(10,1fr)">${ch.map(x=>`<div class="eac"><span>${x.lab}</span></div>`).join('')}</div>`:''}${od.map(x=>ansLine(x.it,`<b>${x.lab}</b>`)).join('')}</div>`;}
-  if(s.k==='order')return `<div class="su${c.ek&&s.n>5?' ekmany':''}" data-k="order">${hd}${s.cells.map(x=>ansLine(x.it,`<b>${x.lab}</b>`)).join('')}</div>`;
-  return `<div class="su" data-k="${s.k}">${hd}<div class="eag">${s.cells.map(x=>`<div class="eac"><span>${x.lab}</span></div>`).join('')}</div></div>`;}).join('');
- return `<div class="sheet cta en" data-r="${R}" data-id="${id}">${headEk(c,T,R,GN,'a')}<div class="sbody">${body}</div><div class="sh-ft">解答用紙　1／1</div></div>`;}
-
+/* ===== テスト（英検・かけはし・スタートダッシュのまとめテストとスタート診断テスト／ぐるぐる英語の章まとめテスト）の問題用紙と解答用紙。2026-12-02 質問DI ア で1つにした =====
+   ちがいはデータで決まる：c.ek（英検の教材の名前）があれば見出しは教材の名前・80点で合格の行・音は1問2回。区切りは、英検は問題の it.sec（語句・文法…）、ぐるぐるは T.secs（大問1…と問題の数）。
+   T.diag＝スタート診断テスト（配点と合格を出さない・解答用紙の枠は1行10個）。回の書き方はどちらも A-1（RD） */
+const hasEau=T=>(T.items||[]).some(x=>/class="eau"/.test(String(x.q||''))||(x.steps||[]).some(s=>/class="eau"/.test(String(s.q||''))));
+const chMax=rd=>Math.max(4,...rd.map(it=>it.ren?Math.max(0,...it.steps.filter(s=>!s.op).map(s=>(s.c||[]).length)):it.op?0:(it.c||[]).length));   /* 番目を答える並べかえ（op）の選択肢は語の札＝数えない */
+function headT(c,T,R,GN,kind,rd){const EK=!!c.ek,lis=hasEau(T),A=`ア〜${KANA[chMax(rd)-1]||'エ'}`;
+ const anyOp=rd.some(it=>it.op||(it.steps||[]).some(s=>s.op)),anyM2=rd.some(it=>it.m2||(it.steps||[]).some(s=>s.m2)),anyOrd=rd.some(it=>kindT(it)==='order');
+ const h=`<div class="sh-h"><div class="sh-l"><div class="sh-k">${EK?esc(c.ek.book||''):`${c.grade}${SJN[c.subj]||'英語'}<b>ぐるぐる</b>`}</div><div class="sh-tt">${EK?esc(c.unit):`${c.unit} <span class="mr">${c.rng||''}</span>`}</div><div class="sh-ps">${EK?'':'章まとめテスト　'}${kind==='a'?'解答用紙':'問題用紙'}</div></div><div class="sh-r">${T.diag?'':`<div class="sh-rd">${RD(R)}</div>`}<div class="sh-rt">${GN}問・${T.min||30}分${T.diag?'':'・100点'}</div></div>${kind==='a'||lis?`<div class="sh-qr${kind==='a'?' big':''}">QR<br>${kind==='a'?'このテストを開く':'音声を聞く'}</div>`:''}</div>`;   /* 解答用紙＝このテストを開く QR（答え合わせ）／問題用紙＝リスニングがあるときだけ音の QR（11-13 川上さん「ア」）。QR は teacher.html の ekMtPrint_・ぐるぐるの窓が入れる */
+ const pt=T.diag?`<div class="sh-pt">${(T.items||[]).length}問／制限時間：${T.min||30}分</div>`:`<div class="sh-pt">配点：${T.wpt||('各'+(T.pt||ptOf(rd[0])||5)+'点')}（100点満点${EK?'・80点で合格':''}）／制限時間：${T.min||30}分</div>`;   /* 2026-11-24 スタート診断は配点と合格を出さない */
+ /* 答え方の文：テストに入っている問題の形（2つ選ぶ m2・番目を答える op・英文を書く並べかえ）で決める */
+ const P=[`選ぶ問題は記号（${A}）を`];if(anyM2)P.push('2つ選ぶ問題は記号を2つ');if(anyOp)P.push('並べかえは聞かれた2つの位置に来る語の記号を');
+ if(kind==='a'){const ins=(anyM2||anyOp)?`選ぶ問題は記号（${A}）を枠に書きなさい。${anyM2?'2つ選ぶ問題は枠に1つずつ書きなさい。':''}${anyOp?'並べかえは、聞かれた2つの位置（◯番目・◯番目）に来る語の記号を、枠の左と右に書きなさい。':''}${anyOrd?'並べかえは英文を全部書きなさい。':''}`:(anyOrd?`選ぶ問題は記号（${A}）を、並べかえは英文を全部、書きなさい。`:`選ぶ問題は記号（${A}）を書きなさい。`);
+  return h+`<div class="sh-f"><span class="b" style="width:24mm">　月　　日</span><span class="b nm">名前</span><span class="b sc"><span>${T.diag?'正解':'点数'}</span><span>${T.diag?'／'+GN:'／100'}</span></span></div>${pt}<div class="sh-ins">${ins}</div>`;}
+ return h+pt+`<div class="sh-ins">答えはすべて解答用紙に書きなさい。${anyM2||anyOp?P.join('、')+'書きなさい。':''}${lis?(EK?'リスニングの問題は、右上の「リスニング用 QR」から音を聞きます（1問につき2回流れます）。':'リスニングの音声は右上の QR から聞きます。'):''}</div>`;}
+/* 区切り：英検は it.sec（スタート診断は大問ごと）・ぐるぐるは T.secs の問題の数。返すのは 問題ごとの区切りの番号 SI と区切りの中身 S（name・pt・n＝小問の数） */
+function secsT(c,T,rd,BK){const S=[],SI=[];
+ if(c.ek){let cur=null;BK.forEach(b=>{const it0=rd[b.items[0]];const k=T.diag?('dg:'+it0.sec):SECK(it0);if(!cur||cur.k!==k){cur={k,name:secName(it0),pt:ptOf(it0),n:0};S.push(cur);}b.items.forEach(i=>{SI[i]=S.length-1;cur.n+=rd[i].ren?rd[i].steps.length:1;});});}
+ else{const SA=secOfJ(T);let j=0;rd.forEach((it,i)=>{SI[i]=SA[j]!=null?SA[j]:0;j+=it.ren?it.steps.length:1;});(T.secs||[]).forEach(s=>S.push({name:esc(s.name),pt:T.pt||ptOf(rd[0])||'',n:s.n}));}
+ return {S,SI};}
+function ctEn(GG,id,R,kind){const o=ctOf(GG,id,R);if(!o)return '';const {c,T,rd}=o;const EK=!!c.ek,GE=EK?'':' gge';const GN=nqOf(rd);const {BK,POS}=blocks(rd);const {S,SI}=secsT(c,T,rd,BK);
+ const CALLC=EK?`${c.ek.book||''} ${c.unit} ${RD(R)}`:`章まとめテスト ${c.unit} ${c.rng||''} ${RD(R)}`;
+ const secH=(si,q)=>{const s=S[si];if(!s)return '';const ls=q&&rd.some((it,i)=>SI[i]===si&&/class="eau"/.test(String(it.q||'')));
+  return `<div class="sh-sec">${s.name}<small>（${s.n}問${T.diag?'':`・各${s.pt}点`}）</small>${ls?`<span class="ls-n">🎧 音は右上の QR（リスニング用）から聞く${EK?'（1問2回）':''}</span>`:''}</div>`;};
+ if(kind!=='a'){const ON=ghOnT(rd,POS,'c',i=>SI[i]);const U=rd.map((it,i)=>itemT(it,POS[i],{mode:'c',gh:ON[i],sec:i===0||SI[i]!==SI[i-1]?secH(SI[i],true):''}));
+  return `<div class="sheet ctq en${GE}" data-r="${R}" data-id="${id}" data-call="${esc(CALLC)}">${headT(c,T,R,GN,'q',rd)}<div class="sbody">${U.join('')}</div><div class="sh-ft">問題用紙</div></div>`;}
+ /* 解答用紙：区切りごとに、選ぶ問題は記号の枠（2つ選ぶ・番目を答える問題は2つ分の幅で真ん中に点線）を並べ、英文を書く並べかえは4本線。スタート診断は枠を1行10個 */
+ const C=S.map(()=>[]);rd.forEach((it,i)=>{const ps=POS[i];const L=C[SI[i]]||C[0];if(it.ren){it.steps.forEach((s,si)=>L.push({lab:`${ps.num}(${si+1})`,st:s}));return;}L.push({lab:ps.n>1?`${ps.num}(${ps.k+1})`:`${ps.num}`,st:it,it,ord:kindT(it)==='order'});});
+ const body=C.map((L,si)=>{const ch=L.filter(q=>!q.ord),od=L.filter(q=>q.ord);
+  const grid=ch.length?`<div class="eag"${T.diag?' style="grid-template-columns:repeat(10,1fr)"':''}>${ch.map(q=>{const w=q.st.m2||q.st.op;return `<div class="eac${w?' m2':''}"><span>${q.lab}${q.st.op?`（${q.st.op[0]}番目・${q.st.op[1]}番目）`:q.st.m2?'（2つ）':''}</span>${w?'<i></i>':''}</div>`;}).join('')}</div>`:'';
+  return `<div class="su${od.length>5?' ekmany':''}" data-k="${od.length&&!ch.length?'order':'ch'}">${secH(si,false)}${grid}${od.map(q=>ansLine(q.it,`<b>${q.lab}</b>`)).join('')}</div>`;}).join('');
+ return `<div class="sheet cta en${GE}" data-r="${R}" data-id="${id}">${headT(c,T,R,GN,'a',rd)}<div class="sbody">${body}</div><div class="sh-ft">解答用紙　1／1</div></div>`;}
 /* 問題用紙のページ分け：入らない .su から後ろを次の紙へ。続きの紙の頭は数学の裏と同じ .sh-cont */
 function layCt(first){const pages=[first];let sh=first;
  for(let guard=0;guard<20;guard++){const b=sh.querySelector('.sbody');const lim=limOf(sh);const U=[...b.children];
@@ -258,8 +250,9 @@ const CSS_EN=`
 .ggp .pp-l4.blk{display:block;width:100%;vertical-align:baseline}
 .ggp .sheet.en{font-size:12.5px}
 .ggp .sheet.en .sq{padding:4px 0 5px}
-.ggp .sheet.en .egh2{font-size:12px;margin:0 0 3px}
+.ggp .ggh{font-size:12px;margin:0 0 3px}
 .ggp .sheet.en .qq{line-height:1.5}
+.ggp .sheet.en .grh{border-bottom:0;padding-bottom:0}   /* 読解：本文と (1) のあいだに線を引かない */
 .ggp .qx{display:flex;gap:5px;align-items:flex-start}.ggp .qsub{flex:none;line-height:1.6;min-width:7mm}.ggp .qc{flex:1;min-width:0}
 .ggp .ejp{font-size:12.5px}
 .ggp .een,.ggp .eut,.ggp .eqq{font-size:14px}
@@ -278,9 +271,12 @@ const CSS_EN=`
 .ggp .edoct{font-weight:800;font-size:14px;text-align:center;margin-bottom:2px}
 .ggp .edoc .edtb{width:100%;margin:0}
 .ggp .erd{margin:2px 0 4px}
-.ggp .ech{display:grid;gap:3px 10px;margin:4px 0 1px;font-size:13.5px}
-.ggp .ech.c4{grid-template-columns:repeat(4,1fr)}.ggp .ech.c2{grid-template-columns:repeat(2,1fr)}.ggp .ech.c1{grid-template-columns:1fr}
-.ggp .ech span{line-height:1.35}.ggp .ech b{font-weight:800;margin-right:6px}
+/* 選択肢（chT・英検もぐるぐるも同じ部品）。列の数は --gc（fitCh が測って決める） */
+.ggp .gch{display:grid;grid-template-columns:repeat(var(--gc,3),minmax(0,1fr));gap:1px 8px;margin:3px 0 1px;font-size:13.5px}
+.ggp .gch>span{display:flex;gap:4px;white-space:nowrap;overflow:hidden;line-height:1.45;min-width:0}
+.ggp .gch>span b{flex:none;font-weight:800}
+.ggp .gch>span i{font-style:normal;white-space:nowrap}
+.ggp .gch.c1>span,.ggp .gch.c1>span i{white-space:normal}
 .ggp .etk{margin:4px 0 2px}
 .ggp .etk span{border:1px solid #555;border-radius:1.5mm;padding:0 2.2mm;margin:0 1.6mm 0.8mm 0;display:inline-block;line-height:1.45;font-size:14px}
 .ggp .eol{display:flex;align-items:flex-start;gap:2mm;margin:3px 0 1px}
@@ -297,7 +293,7 @@ const CSS_EN=`
 .ggp .eac{border:1.5px solid #111;border-radius:4px;height:12mm;position:relative}
 .ggp .eac span{position:absolute;top:0;left:3px;font-size:10px;color:#334155}
 .ggp .cta .eol{margin:4.2mm 0 0 2mm}.ggp .cta .su.ekmany .eol{margin-top:2.4mm}   /* 2026-11-14 英検のまとめテスト40問：並べかえが6問以上なら行の間を詰めて解答用紙を1枚に */.ggp .cta .eoln{min-width:11mm;font-size:12px}
-.ggp .egr{display:flex;align-items:center;gap:3mm}.ggp .egr .eword{flex:none;width:34mm;font-size:16px}.ggp .egr .ech{flex:1;margin:0}
+.ggp .egr{display:flex;align-items:center;gap:3mm}.ggp .egr .eword{flex:none;width:34mm;font-size:16px}.ggp .egr .gch{flex:1;margin:0}
 .ggp .sh-sec .ls-n{font-size:11px;font-weight:700;margin-left:8px;border:1.3px solid #111;border-radius:4px;padding:0 5px;color:#111}.ggp .sh-sec small{font-weight:600;font-size:11px;margin-left:4px;color:#334155}
 .ggp .sheet.blank{display:flex}
 `;
@@ -314,11 +310,6 @@ const CSS_GG=`
 .ggp .gge .eqq{font-weight:600}
 .ggp .gge .gq .eqq{display:inline}
 .ggp .gge .m2t{display:inline-block;margin-left:6px;border:1.3px solid #111;border-radius:4px;padding:0 4px;font-size:10.5px;font-weight:800;line-height:1.35;vertical-align:1px;white-space:nowrap}
-.ggp .gge .gch{display:grid;grid-template-columns:repeat(var(--gc,3),minmax(0,1fr));gap:1px 8px;margin:3px 0 1px;font-size:13.5px}
-.ggp .gge .gch>span{display:flex;gap:4px;white-space:nowrap;overflow:hidden;line-height:1.45;min-width:0}
-.ggp .gge .gch>span b{flex:none;font-weight:800}
-.ggp .gge .gch>span i{font-style:normal;white-space:nowrap}
-.ggp .gge .gch.c1>span,.ggp .gge .gch.c1>span i{white-space:normal}
 .ggp .gge .sq .an{height:11mm;width:16mm}
 .ggp .gge .an2{flex:none;display:flex;gap:1.2mm;align-self:center}
 .ggp .gge .an2 .an{width:12.5mm;align-self:auto}
@@ -330,7 +321,6 @@ const CSS_GG=`
 .ggp .gge .edoc{margin:2px 0 2px;padding:3px 8px 4px;max-width:100%}
 .ggp .gge .edoc .een{line-height:1.5}
 .ggp .gge .edtb td,.ggp .gge .edtb th{padding:1px 8px}
-.ggp .gge .grh{border-bottom:0;padding-bottom:0}
 .ggp .gge .gst .qq{font-weight:600}
 .ggp .gge .etk{margin:3px 0 1px}
 .ggp .gge .etk span{font-size:13.5px;line-height:1.4}
