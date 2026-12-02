@@ -484,7 +484,7 @@ window.ggShellMount=function(root,GG,opt){
   M.innerHTML=`${BACKB}<div class="card">${(typeof window.ktLoadHtml_==='function')?window.ktLoadHtml_('問題を読み込み中…',{tip:true}):'<div class="cv-note" style="margin:0">問題を読み込み中…</div>'}</div>`;bindHome();
   loadL(n.L,!!n.backs).then(()=>{
    if(tk!==LDTOK)return;go();})
-  .catch(e=>{if(tk!==LDTOK)return;M.innerHTML=`${BACKB}<div class="card"><div class="cv-note" style="margin:0;color:#b91c1c">問題を読めませんでした（${esc_(e&&e.message||e)}）。もう一度、左の一覧から開いてください。</div></div>`;bindHome();});}
+  .catch(e=>{if(tk!==LDTOK)return;M.innerHTML=`${BACKB}<div class="card"><div class="cv-note" style="margin:0;color:var(--tk-ng-ink)">問題を読めませんでした（${esc_(e&&e.message||e)}）。もう一度、左の一覧から開いてください。</div></div>`;bindHome();});}
  function openRound(id,R){const p=P_(id);if(!p)return;if(p.grade)GR=p.grade;if(SJS.includes(SJ_(p)))SUBJ=SJ_(p);VIEW='ws';SEL=id;CUR_R=R;drawLeft();inpart(true);API=null;withData('part',id,null,()=>openRound_(id,R));}
  function openRound_(id,R){const p=P_(id);if(!p)return;if(p.grade)GR=p.grade;VIEW='ws';SEL=id;CUR_R=R;drawLeft();inpart(true);
   const items=CL(p.rounds[R]);

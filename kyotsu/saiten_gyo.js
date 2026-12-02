@@ -44,9 +44,9 @@
    '.wr-psg-t{font-size:12px;font-weight:700;color:var(--wr-sub);margin-bottom:4px}',
    '.wr-psg-l{font-size:15.5px;margin-top:4px}',
    '.wr-psg-l small,.wr-loc small{display:block;font-size:12px;color:var(--wr-sub);font-weight:400;line-height:1.5}',
-   '.wr-loc{margin:6px 0;padding:4px 10px;border-left:3px solid var(--wr-lcline,rgba(250,204,21,.9));font-size:15px}',   /* 答えのある文（シールの下） */
+   '.wr-loc{margin:6px 0;padding:4px 10px;border-left:3px solid var(--wr-lcline,rgba(250,204,21,.9)/*iro:予備*/);font-size:15px}',   /* 答えのある文（シールの下） */
    '.wr-loc b.wr-loc-t{display:block;font-size:11px;color:var(--wr-sub);font-weight:700}',
-   '.wr-loc mark{background:linear-gradient(transparent 60%,var(--wr-lcmk,rgba(250,204,21,.55)) 60%);color:inherit;font-weight:700}',
+   '.wr-loc mark{background:linear-gradient(transparent 60%,var(--wr-lcmk,rgba(250,204,21,.55)/*iro:予備*/) 60%);color:inherit;font-weight:700}',
    '.wr-you{margin-top:8px;border:2px solid var(--wr-ng);border-radius:10px;padding:6px 10px;color:var(--wr-ng);font-weight:700;font-size:14px}',
    '.wr-you b{font-size:11px;margin-right:6px}',
    '.wr-ansb{display:block;margin-top:10px;border-top:1px dashed var(--wr-line);padding-top:8px}',
@@ -56,7 +56,7 @@
    '.wr-x{font-size:13.5px;margin-top:4px;overflow-x:auto}',
    '.wr-au{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--wr-ac);color:var(--wr-ac);background:var(--wr-acbg);border-radius:999px;padding:3px 12px;font-weight:700;font-size:13px;font-family:inherit;cursor:pointer;margin:4px 0}',   /* 行の中の「音を聞く」の小さいボタン（2026-11-29） */
    '.wr-hid{position:relative;cursor:pointer}',
-   '.wr-stk{position:absolute;inset:-2px;border-radius:10px;background:repeating-linear-gradient(135deg,var(--wr-stk1) 0 10px,var(--wr-stk2) 10px 20px);display:flex;align-items:center;justify-content:center;gap:4px;color:var(--wr-stki);font-size:12px;font-weight:700;transform-origin:100% 0;transition:transform .35s ease,opacity .35s ease;box-shadow:0 1px 3px rgba(0,0,0,.12);z-index:1}',
+   '.wr-stk{position:absolute;inset:-2px;border-radius:10px;background:repeating-linear-gradient(135deg,var(--wr-stk1) 0 10px,var(--wr-stk2) 10px 20px);display:flex;align-items:center;justify-content:center;gap:4px;color:var(--wr-stki);font-size:12px;font-weight:700;transform-origin:100% 0;transition:transform .35s ease,opacity .35s ease;box-shadow:0 1px 3px rgba(0,0,0,.12)/*iro:影*/;z-index:1}',
    '.wr-stk svg{width:15px;height:15px}',
    '.wr-kai{margin:8px 0 0;animation:wrKaiIn .18s ease}',   /* 答えた直後の解説の箱（2026-12-01 番号5 質問BP ア）。外側は1問の行と同じ。中の解説の描き方は変えない */
    '.wr-kh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}',

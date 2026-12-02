@@ -4,8 +4,8 @@
    生徒アプリで待つ画面には TIPS も出す＝ktLoadHtml_(字, {tip:true})（waitTipHtml_ がある画面だけ）。
    ページから切り離した中（shadow DOM）では、先に ktAdoptCss_(切り離した中) で共通の見た目を渡してから使う（2026-12-01）。{css:true}＝見た目の決まりを字の中に一緒に入れる（渡せないときの予備）。
    ★直すのはこのファイルだけ。直したら KWT 直下で python3 ジョブス用/道具/共通部品化/gyo_kumikomu.py kumikomu（印 KT-YK）。 */
-var KT_LOAD_CSS_='.kt-load{display:inline-flex;align-items:center;gap:6px;color:var(--text-muted,var(--sub,#6b717c));font-size:12px;font-weight:700;line-height:1.4}'
-   +'.kt-spin{display:inline-block;flex:none;width:12px;height:12px;border:2px solid var(--border-strong,var(--line,#cbd0d8));border-top-color:var(--text,var(--ink,#334155));border-radius:50%;animation:ktSpin .8s linear infinite}'
+var KT_LOAD_CSS_='.kt-load{display:inline-flex;align-items:center;gap:6px;color:var(--text-muted,var(--sub,#6b717c/*iro:予備*/));font-size:12px;font-weight:700;line-height:1.4}'
+   +'.kt-spin{display:inline-block;flex:none;width:12px;height:12px;border:2px solid var(--border-strong,var(--line,#cbd0d8/*iro:予備*/));border-top-color:var(--text,var(--ink,#334155/*iro:予備*/));border-radius:50%;animation:ktSpin .8s linear infinite}'
    +'.kt-load-box{padding:14px 0;text-align:center}.kt-load-box .wait-tip{margin-top:10px;text-align:left}'
    +'@keyframes ktSpin{to{transform:rotate(360deg)}}';
 function ktLoadCss_(){try{if(document.getElementById('kt-load-css'))return;var s=document.createElement('style');s.id='kt-load-css';s.textContent=KT_LOAD_CSS_;

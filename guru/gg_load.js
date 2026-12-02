@@ -105,38 +105,38 @@ function regFig_(words){var REF=(G.__ggRef=G.__ggRef||{});(words||[]).forEach(fu
    CSS に頼らず、字の飾りは全部 style に書く（先生画面の印刷・紙の CSS が別でも同じに出る）。書き方は honban\fix1124_box.py の頭のとおり */
 var EN_TAG_={'文法':1,'くらべる':1,'熟語・表現':1,'表':1};
 var EN_PC_='-webkit-print-color-adjust:exact;print-color-adjust:exact;';
-var EN_MK_='background:linear-gradient(transparent 45%,#fde68a 45%);font-weight:700;color:#111;'+EN_PC_;
-var EN_BX_='border:2px solid #374151;border-radius:3px;padding:0 3px;font-weight:700;color:#111;background:#fde68a;'+EN_PC_;
+var EN_MK_='background:linear-gradient(transparent 45%,#fde68a/*iro:解説*/ 45%);font-weight:700;color:#111/*iro:解説*/;'+EN_PC_;
+var EN_BX_='border:2px solid #374151/*iro:解説*/;border-radius:3px;padding:0 3px;font-weight:700;color:#111/*iro:解説*/;background:#fde68a/*iro:解説*/;'+EN_PC_;
 var EN_SERIF_="font-family:'Times New Roman','DejaVu Serif',serif;";
 function enMk_(t){return String(t).replace(/==(.+?)==/g,'<span class="emk" style="'+EN_MK_+'">$1</span>');}
 function enCell_(t){t=String(t);var m=/^\[(.+)\]$/.exec(t.trim());if(m)return {h:'<span class="ebx" style="'+EN_BX_+'">'+enMk_(m[1])+'</span>',bx:1};return {h:enMk_(t),bx:0};}
 function enGrid_(rows){var R=rows.map(function(r){return r.slice(1).split('/');});var nc=Math.max.apply(null,R.map(function(r){return r.length;}))-1;var h='',gr=1,prev=-1;
-  var L='position:absolute;top:6px;border-top:2px solid #374151;';
+  var L='position:absolute;top:6px;border-top:2px solid #374151/*iro:解説*/;';
   R.forEach(function(r,ri){var cs=r.slice(1).map(enCell_);var bi=-1;cs.forEach(function(c,k){if(c.bx&&bi<0)bi=k;});
     if(ri>0&&prev>=0&&bi>=0&&bi!==prev){var a=Math.min(prev,bi),b=Math.max(prev,bi);
       for(var k=a;k<=b;k++){var inner='';
-        if(k===prev){inner+='<span style="'+L+(prev<bi?'left:50%;right:-5px;':'left:-5px;right:50%;')+'"></span><span style="position:absolute;left:calc(50% - 1px);top:-3px;height:10px;border-left:2px solid #374151;"></span>';}
-        else if(k===bi){inner+='<span style="'+L+(prev<bi?'left:-5px;right:50%;':'left:50%;right:-5px;')+'"></span><span style="position:absolute;left:calc(50% - 5px);top:6px;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:9px solid #374151;"></span>';}
+        if(k===prev){inner+='<span style="'+L+(prev<bi?'left:50%;right:-5px;':'left:-5px;right:50%;')+'"></span><span style="position:absolute;left:calc(50% - 1px);top:-3px;height:10px;border-left:2px solid #374151/*iro:解説*/;"></span>';}
+        else if(k===bi){inner+='<span style="'+L+(prev<bi?'left:-5px;right:50%;':'left:50%;right:-5px;')+'"></span><span style="position:absolute;left:calc(50% - 5px);top:6px;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:9px solid #374151/*iro:解説*/;"></span>';}
         else inner+='<span style="'+L+'left:-5px;right:-5px;"></span>';
         h+='<span class="ea" style="position:relative;height:16px;grid-row:'+gr+';grid-column:'+(k+2)+'">'+inner+'</span>';}
       gr++;}
-    h+='<span class="el" style="grid-row:'+gr+';grid-column:1;font-family:sans-serif;font-size:11.5px;color:#6b7280;white-space:nowrap;align-self:center">'+(r[0]||'')+'</span>';
+    h+='<span class="el" style="grid-row:'+gr+';grid-column:1;font-family:sans-serif;font-size:11.5px;color:#6b7280/*iro:解説*/;white-space:nowrap;align-self:center">'+(r[0]||'')+'</span>';
     cs.forEach(function(c,k){h+='<span class="ec" style="grid-row:'+gr+';grid-column:'+(k+2)+';white-space:nowrap;padding:3px 0">'+c.h+'</span>';});
     gr++;prev=bi;});
   return '<div class="efg" style="display:grid;grid-template-columns:auto repeat('+nc+',auto) 1fr;column-gap:10px;align-items:center;margin:2px 0 4px;'+EN_SERIF_+'font-size:16.5px">'+h+'</div>';}
 function enTab_(rows){var h='<table class="etb" style="border-collapse:collapse;margin:4px 0;font-size:15px">';rows.forEach(function(r){var th=r.slice(0,2)!=='^^';var cs=r.slice(th?1:2).split('/');
-  h+='<tr>'+cs.map(function(c){return th?'<th style="border:1px solid #cbd5e1;padding:3px 12px;text-align:left;background:#eef2f7;font-size:12.5px;'+EN_PC_+'">'+enMk_(c)+'</th>':'<td style="border:1px solid #cbd5e1;padding:3px 12px;text-align:left">'+enMk_(c)+'</td>';}).join('')+'</tr>';});return h+'</table>';}
+  h+='<tr>'+cs.map(function(c){return th?'<th style="border:1px solid #cbd5e1/*iro:解説*/;padding:3px 12px;text-align:left;background:#eef2f7/*iro:解説*/;font-size:12.5px;'+EN_PC_+'">'+enMk_(c)+'</th>':'<td style="border:1px solid #cbd5e1/*iro:解説*/;padding:3px 12px;text-align:left">'+enMk_(c)+'</td>';}).join('')+'</tr>';});return h+'</table>';}
 function ggEnBox(l){l=String(l);if(l.charAt(0)==='&')l=l.slice(1);if(l.charAt(0)==='+')l=l.slice(1);var m=/^\[([^\]]+)\]/.exec(l);if(!m||!EN_TAG_[m[1]])return null;var n=m[1];var R=l.slice(m[0].length).split('|');var h='',i=0;
   while(i<R.length){var r=R[i];
     if(r.charAt(0)==='%'){var g=[];while(i<R.length&&R[i].charAt(0)==='%')g.push(R[i++]);h+=enGrid_(g);continue;}
     if(r.charAt(0)==='^'){var t=[];while(i<R.length&&R[i].charAt(0)==='^')t.push(R[i++]);h+=enTab_(t);continue;}
     if(r.charAt(0)==='='&&r.charAt(1)!=='=')h+='<div class="eru" style="font-size:14px;margin:4px 0 6px">'+enMk_(r.slice(1))+'</div>';
-    else if(r.charAt(0)==='~')h+='<div class="efu" style="display:inline-block;font-size:12px;color:#475569;border:1.5px dotted #94a3b8;border-radius:8px;padding:2px 8px;margin:4px 0 2px;background:#fff">'+enMk_(r.slice(1))+'</div>';
-    else if(r==='-')h+='<div class="esp" style="border-top:1px dashed #cbd5e1;margin:8px 0"></div>';
+    else if(r.charAt(0)==='~')h+='<div class="efu" style="display:inline-block;font-size:12px;color:#475569/*iro:解説*/;border:1.5px dotted #94a3b8/*iro:解説*/;border-radius:8px;padding:2px 8px;margin:4px 0 2px;background:#fff"/*iro:解説*/>'+enMk_(r.slice(1))+'</div>';
+    else if(r==='-')h+='<div class="esp" style="border-top:1px dashed #cbd5e1/*iro:解説*/;margin:8px 0"></div>';
     else if(r.charAt(0)==='<')h+='<div class="gbfig">'+r+'</div>';
     else h+='<div class="erl" style="'+EN_SERIF_+'font-size:15.5px;margin:2px 0 0 4px">'+enMk_(r)+'</div>';
     i++;}
-  return '<div class="gbox gen" style="float:none;clear:both;max-width:none;margin:8px 0;padding:6px 12px 10px;border:1px solid #c9ced6;border-radius:8px;background:#f5f6f8;'+EN_PC_+'"><div class="gbh" style="font-size:12px;font-weight:700;color:#475569;margin:0 0 2px">'+n+'</div>'+h+'</div>';}
+  return '<div class="gbox gen" style="float:none;clear:both;max-width:none;margin:8px 0;padding:6px 12px 10px;border:1px solid #c9ced6/*iro:解説*/;border-radius:8px;background:#f5f6f8/*iro:解説*/;'+EN_PC_+'"><div class="gbh" style="font-size:12px;font-weight:700;color:#475569/*iro:解説*/;margin:0 0 2px">'+n+'</div>'+h+'</div>';}
 /* 2026-11-24 紙の版の印（川上さん「Vア」）：回の問題（問題文・小問の文・選択肢・正解）から5字の印を作る。先生画面が紙の QR に &v=印 を入れ、生徒アプリが紙の QR を読んだときに今の問題の印とくらべる。
    図（<svg>・⟦F:…⟧）とタグと空白は数えない（先生画面は図を描いたデータ、生徒アプリは描かないデータで計算するため）。解説（w）は数えない＝解説だけの直しでは紙は古くならない */
 /* 式は kyotsu/kyozai_shiki.js の ktKamiVer_ へ移した（2026-12-02 番号9 9-3 ②）。生徒アプリと先生画面はそれを呼ぶ */

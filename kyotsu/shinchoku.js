@@ -21,7 +21,7 @@
    '.sb-p{display:block;width:100%;height:4px;border-radius:2px;background:var(--sb-dn);overflow:hidden;text-decoration:none}',
    '.sb-p>u{display:block;height:100%;border-radius:2px;background:var(--sb-ink);text-decoration:none;transition:width .25s}',
    '.sb-s.fx .sb-p{background:var(--sb-fxtr)}.sb-s.fx .sb-p>u{background:var(--sb-fx)}',
-   '.sbcmb{flex:none;white-space:nowrap;font-size:11.5px;font-weight:800;line-height:1.5;background:var(--sb-gold);color:var(--sb-cmbink,#15161a);border-radius:999px;padding:2px 9px}',
+   '.sbcmb{flex:none;white-space:nowrap;font-size:11.5px;font-weight:800;line-height:1.5;background:var(--sb-gold);color:var(--sb-cmbink,#15161a/*iro:予備*/);border-radius:999px;padding:2px 9px}',
    '.sbcmb:empty{display:none}',
    '.sb-fuda{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--sb-sub);background:var(--sb-dn);border-radius:999px;padding:2px 9px;margin-top:4px}'
   ].join('\n');
