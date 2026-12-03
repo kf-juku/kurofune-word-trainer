@@ -1864,10 +1864,7 @@ function TWO(C,o){const {x1,y1,x2,y2}=o;const a=(y2-y1)/(x2-x1),b=y1-a*x1,dx=x2-
   `>\\(a\\) に ${T(a)}、\\(b\\) に ${T(b)} を代入する`,M(EQ(a,b)+(o.lab?R`\quad\text{…${o.lab}}`:''))];
  return w;}
 /* 2点から傾き（変化の割合）。増加量 ＝ あと − まえ（決まり 2・3・9 の ⑧） */
-function SLOPE(C,o){const {x1,y1,x2,y2}=o;const dy=y2-y1,dx=x2-x1,a=dy/dx;
- const w=[M(R`a=\dfrac{y\text{ の増加量}}{x\text{ の増加量}}`),'>増加量 ＝ あと − まえ。代入する',M(R`a=${U(R`(\UA{${y2}}-\UB{${y1}})`,N(dy))}\div${U(R`(\UA{${x2}}-\UB{${x1}})`,N(dx))}`),
-  DAI(C,R`a=\dfrac{y\text{ の増加量}}{x\text{ の増加量}}`,R`a=(\UA{${y2}}-\UB{${y1}})\div(\UA{${x2}}-\UB{${x1}})`,false),BX.zouka(),M(R`a=${U(`${N(dy)}\\div ${N(dx)}`,N(a))}`),M(R`a=${N(a)}`),
-  `>\\(a\\) に ${T(a)} を代入する`,M(R`y=\UA{${N(a)}}x+b`)];return w;}
+
 /* 傾き a の直線が点 (x, y) を通る → b を求めて、式 …lab */
 function LINE(C,o){const {a,x,y}=o;const w=[M(R`\UA{y}=${N(a)}\UB{x}+b`),...(o.why?['>'+o.why]:[]),`>${o.why?'':(o.pre||'')}点 \\((${x},\\ ${y})\\) を通る → \\(x\\) に ${x}、\\(y\\) に ${y} を代入する`,M(R`\UA{${y}}=${U(R`${N(a)}\times\UB{${x}}`,N(a*x))}+b`)];
  const r=SOLVE(C,[tm(y)],[tm(a*x),tm(1,'b')],'b',{});push(w,...r.w);const b=XW.qv(r.x);

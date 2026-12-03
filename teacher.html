@@ -5929,15 +5929,8 @@ function _lapBadge(m){
    ・未合格が0の教材には何も出さない（川上さん確定 2026-09-13）
    ・合格数・配信数はここに出さない。そろった書き方は右の「✅ 確認テスト」列とレポートタブ */
 function _ngOf(s,mid){var q=(s&&s.quiz_by_mat)||{};var e=q[String(mid)];return e?(parseInt(e.ng,10)||0):0;}
-function _ngChip(n){return (n>0)?' <span class="mq-ng">未合格'+n+'</span>':'';}
-function _mChipHtml(m, short, ngN){
-  var acc=m.acc; var isNa=(acc===''||acc==null);
-  var cls=isNa?'m-na':(acc<_accLine()?'m-low':(acc<80?'m-mid':'m-hi'));
-  var pron=(m.subject==='english')?(' <span style="opacity:.75;font-size:10px;">🔊'+(m.pron==='o'?'○':(m.pron==='t'?'△':'–'))+'</span>'):'';
-  var disp=short?mtShort(m):mtLabel(m); /* シリーズ内の子は章だけ／単独チップはシリーズ名+章に圧縮（生タイトルを描画しない）2026-07-23 */
-  var lapB=_lapBadge(m); /* 2周目以降だけ。生徒画面・教材モーダルと同じ見せ方 2026-09-02⑬ */
-  return '<span class="mchip '+cls+'" title="クリックで教材ごとの名簿へ" style="cursor:pointer;" onclick="event.stopPropagation();jumpToMaterial(\''+esc(String(m.material_id))+'\')"><span class="mtop"><span class="mdot"></span>'+esc(disp)+lapB+'</span><span class="mbot">→'+esc(m.here||'-')+' ・ '+(isNa?'未評価':acc+'%')+pron+_ngChip(parseInt(ngN,10)||0)+'</span></span>';
-}
+
+
 /* 同じシリーズの教材はまとめて折りたたむ（2026-07-18 川上さん承認）。判定＝タイトルで分類。 */
 /* ===== 教材の並び順＝materials.display_order 昇順（KWTの並び順の唯一の基準・2026-09-02⑨）=====
    サーバー（dashboard / assignment_list）が番号順で返すようになったが、画面側でも必ず並べ直す。
@@ -6141,11 +6134,11 @@ function matViewCell(s){
    セレクタに #view-report が付いていないので画面全体で効く。
    数の出どころ＝dashboard の quiz（判定は本番の quizStatus_ 1本＝確認テストタブと同じ材料・同じ判定）。 */
 
-function mGroupToggle(id,btn){var el=document.getElementById(id);if(!el)return;var open=el.style.display==='none';el.style.display=open?'inline':'none';var b=btn.querySelector('.mbot');if(b)b.textContent=b.textContent.replace(/(▾ 展開|▴ 閉じる)/, open?'▴ 閉じる':'▾ 展開');}
+
 /* フォルダ型（案A・2026-07-23）：色ヘルパ＋開閉 */
 
 
-function mFoldToggle(id,btn){var el=document.getElementById(id);if(!el)return;var open=el.style.display==='none';el.style.display=open?'block':'none';var c=btn.querySelector('.fcaret');if(c)c.textContent=open?'▴ とじる':'▾ ひらく';}
+
 function gearBtn(s){return '<button class="asg-btn" onclick="openAssign('+"'"+esc(String(s.student_id))+"'"+')">⚙ 教材</button>';}
 
 /* 【2026-10-04】検索欄をワンボタンで消す。デイリーのカードの名前を押して1人に絞ったあと、学年などで絞り直すときに使う。 */
@@ -6292,26 +6285,10 @@ function _prnTypesForMats_(ids,kind){
   var a=['daily','unit','quiz'].filter(function(t){ return out[t]; });
   return a.length?a:['daily','unit','quiz'];
 }
-function sdAssign(sid){closeModal('studentModal');openAssign(sid);}
+
 function lastStudiedText(s){return s.last_studied_at?String(s.last_studied_at).slice(0,10):'まだ学習なし';}
-function weakPartName(s){var mv=s.materials_view||[];var w=null;mv.forEach(function(m){(m.parts||[]).forEach(function(p){if(p.status==='try'&&p.acc!=null&&p.acc<_accLine()&&(!w||p.acc<w.acc))w={n:p.name,acc:p.acc};});});return w?w.n:'';}
-function naWhy(s,k){
-  if(k==='done'){ /* 2026-09-08：何をいつ完走したかを出す。次が割当ずみかで文言とボタンを出し分ける */
-    var _dl=s.done_mains||[];
-    var _lst=_dl.length?('<div class="sd-donelist">'+_dl.map(function(d){return '<div>🎉 '+esc(mtLabel(d)||d.material_id)+'　<span class="t-sub">'+esc(doneDayText_(d))+'</span></div>';}).join('')+'</div>'):'';
-    if(s.has_active_main)return {t:'🎉 完走',why:'毎日学習を最後まで終えました。次の毎日学習は割当ずみです。'+_lst,btn:'<span class="sd-actnote">ひとことほめる（割り当ては不要）</span>'};
-    return {t:'🎉 完走',why:'毎日学習を最後まで終えました。<b>次の毎日学習が未割当です。</b>'+_lst,btn:'<button class="btn-primary sd-act" onclick="sdAssign('+"'"+esc(String(s.student_id))+"'"+')">＋ 次の教材を割り当てる</button>'};
-  }
-  if(k==='idle')return {t:'😴 未着手',why:'昨日、毎日学習をやっていません（最終学習 '+esc(lastStudiedText(s))+'）。',btn:'<span class="sd-actnote">「今日のをやろう」と声かけ</span>'};
-  if(k==='test_idle')return {t:'📘 未練習',why:'単元別対策を割当済みですが、昨日1つもさわっていません。',btn:'<span class="sd-actnote">テスト対策を進めるよう声かけ</span>'};
-  if(k==='stuck'){var ww=s.ws_weak||[],byR=hasTeach(s)&&s.teach_rate<_accLine();
-    if(ww.length&&!byR)return {t:'⚠️ つまずき',why:'ワークシートのテスト：'+ww.map(function(w){return esc(_wsWeakTxt_(w));}).join('／')+'。下の「ワークシート」を確認。',btn:'<span class="sd-act"><span class="qsu-print" onclick="_sdWsOpen_(\''+esc(String(ww[0].material_id))+'\',\'pp\')">📝 練習プリント</span> <span class="qsu-print" onclick="_sdWsOpen_(\''+esc(String(ww[0].material_id))+'\',\'pt\')">📝 テストを単体で印刷</span></span>'};   /* ワークシートは紙が別 2026-10-20 */
-    var wp=weakPartName(s);return {t:'⚠️ つまずき',why:'正答率が基準未満'+(wp?'（弱点：'+esc(wp)+'）':'')+(ww.length?'。ワークシートのテスト：'+ww.map(function(w){return esc(_wsWeakTxt_(w));}).join('／'):'')+'。下のパート内訳の赤を確認。',btn:'<span class="sd-actnote">→ 右の「まちがいを印刷」で対策プリント</span>'};}
-  if(k==='rush')return {t:'<svg class="na-scrib" viewBox="0 0 18 12" aria-hidden="true"><path d="M2 9C3.5 2 8 2 5.5 7S2.5 11 7 8.5 11.5 2 9 4.5 6.5 10.5 11 9 16.5 2.5 13.5 3.5 12 10 16.5 7.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg> 雑（パッと押し）',why:'2秒未満の誤答が目立ちます。答えを見ずに押している可能性。'+((parseInt(s.rush_pops_7,10)||0)>0?'（適当押しの注意 直近7日で'+(parseInt(s.rush_pops_7,10)||0)+'回）':''),btn:'<span class="sd-actnote">ていねいにやるよう声かけ</span>'};
-  if(k==='ok')return {t:'✅ 順調',why:'学習を続けていて基準クリア・弱点なし。',btn:'<span class="sd-actnote">手当て不要（そのまま）</span>'};
-  if(k==='na')return {t:'👀 未評価',why:'まだ一度も学習していません（未着手・データなし）。',btn:'<span class="sd-actnote">学習を始めるよう声かけ</span>'};
-  return {t:k,why:'',btn:''};
-}
+
+
 
 
 function partsBlock(mv){if(!mv||!mv.length)return '<div style="font-size:12px;color:var(--text-light);">いま割り当てている教材はありません</div>';
@@ -7304,8 +7281,8 @@ function toastH(m){_ktToast_(m,true);}
    2026-11-02 段3 速くした：開いたときは［中身］の最初の material_preview の返事（ぐるぐるは words を読まない＝parts の行と表紙の説明だけ）で一覧を出す（ggBuildData の lazy）。
    回・［確かめる］・章まとめを開いたときに、そのパートの行だけ gg_preview_part で読む（gg_shell.js の opt.loadParts → ggFillWords）。読んだパートはこの窓を閉じるまで覚えておく */
 var TANGO_V='20261203a';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
-var GG_LIB_V='20261203a',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
-var KYOTSU_V='20261203a';
+var GG_LIB_V='20261203b',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
+var KYOTSU_V='20261203b';
 /* 2026-11-04 13:31 ぐるぐるの教材の名前の横：できたパート n / m（ふつうのパート）。n が 0 なら［準備中］も出す */
 function _ggDoneTag_(m){
   if(typeof m.gg_np!=='number')return m.gg_ready===false?'<span class="mgprep" title="問題の入っている回がまだありません">準備中</span>':'';
@@ -8311,7 +8288,7 @@ function saveRoster(){
     call({action:'dashboard'}).then(function(r){ if(r&&r.ok&&r.data){_students=r.data.students||_students;renderTable();renderMatTab();} });
   });
 }
-function jumpToMaterial(mid){ if(!mid)return; switchTab('mat'); setTimeout(function(){openRosterMaterial(String(mid));},80); }
+
 
 /* ===== 名簿＋確認テスト配信（2列チェック・単元別対策）2026-07-13 ===== */
 var _rtMid=null,_rtSelA={},_rtSelB={},_rtA0={},_rtDeliver={},_rtDates={},_rtFilt={grade:{},cls:{},school:{},crs:{}},_rtSearch='';

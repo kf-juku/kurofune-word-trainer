@@ -878,9 +878,9 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
 
  /* どのページも上の1行＝左に「ぐるぐる A1 ｜ (1) パート名」、右上に大きく「5 / 7 正解」（11:14「点数をどこに書くのか、違うページでもそろえて」） */
  /* 結果の点数（14:47「右上は見づらい」→ 上の1行の下に、真ん中に大きく。はんこは点数の右に押す） */
- function __gHero(ok,n,all){return `<div class="ghero"><div class="ghsc"><b>${ok}</b><span> / ${n}</span><small>問 正解</small></div>${all?'<div class="gall">全問正解！</div>':''}</div>`;}
+ 
  const __gTI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/></svg>';
- function __gTeach(t,fix){return `<div class="gteach"><span class="gtic">${__gTI}</span><span><b>先生に見せよう</b><small>${t}</small>${GURU&&GURU.en?(fix?'<span class="gtck"><span class="gtckh">ノートも見せる</span><i>右側に解き直し</i></span>':''):`<span class="gtck"><span class="gtckh">ノートも見せる</span><i>＝が縦にそろっている</i><i>途中式が1行ずつ</i><i>分数が2行</i>${fix?'<i>右側に解き直し</i>':''}</span>`}</span></div>`;}
+ 
  /* 2026-11-01 見出しの形と名前の決まり：呼び名＝単元名＋丸数字＋回（例「1次方程式① A-1」＝上の黒い札。shell2 が TEST.name に入れる）。
     GURU.hd＝{grade, unit, k（単元の中で何番目）, n（単元のパートの数）, maru（①）, main（パート名＝単元表の name の最初の「（」より前）, sub（（ ）の中。無ければ ''）}。hd が無いときは今までの「(1) パート名」 */
  function __gPN(){if(!GURU)return TEST.range||TEST.name||'';const h=GURU.hd;return h?`${h.main}`:`(${GURU.no}) ${GURU.name}`;}
@@ -893,15 +893,12 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
    +`<div class="gcvr"><span class="gcvrd">${__gRD(TEST.ver||'A1')}</span><span class="gcvrt">${TFL.length}問・${TEST.min||10}分</span></div></div>`;}
  function __gHd(lab,sc,n,pre){return `<div class="ghd"><div class="ghl"><span class="tag X">${lab}</span><span class="ghn">${__gPN()}</span></div>${sc!=null?`<div class="ghs">${pre?`<small class="ghp">${pre}</small>`:''}<b>${sc}</b><span> / ${n}</span><small>正解</small></div>`:''}</div>`;}
  const __gCV=c=>/<svg/.test(String(c))?`<span class="gsv">${c}</span>`:c;
- function __gLab(j){const x=TFL[j],b=TEST.blocks[x.b];return b.ren?`${DN(b.num)}${SN(x.k)}`:b.grp?`${DN(b.num)}${SNB(b,x.k)}`:DN(b.num);}
- function __gQ(j){const x=TFL[j],b=TEST.blocks[x.b];const main=b.grp?b.head:x.it.q;const sub=b.ren?`<div class="stepq">${SN(x.k)}${STRIP(x.st.s)}</div>`:b.grp?`<div class="stepq">${x.it.q}</div>`:'';return main+sub;}
+ 
+ 
  /* 解説のページ＝先生を呼ぶ所（11:14「1回目解いたら先生に見せようと言ってほしい。先生が1つの画面で、何問中何問正解か・どこをまちがえたか・解説を一緒に追う」）。7問全部を問題文つきで */
- function __gTList(){return TFL.map((x,j)=>{const o=tans[j]===x.st.a,st=x.st,my=tans[j]===undefined?'未回答':`${__eAV(st,tans[j],__gCV)}`;
-  return `<div class="tr gtr ${o?'o':'x'}" data-j="${j}"><div class="gtq"><span class="gtm">${o?'○':'×'}</span><div class="gtb">${__gLab(j)} ${__gQ(j)}</div></div>`
-   +`<div class="gta">${o?`<span class="gok">正解 ${__eAV(st,st.a,__gCV)}</span>`:`<span class="gmy">あなた ${my}</span><span class="gok">正解 ${__eAV(st,st.a,__gCV)}</span>`}</div>${o?'':__gPcs(x)}`
-   +`<button type="button" class="trh">${o?'':`<span class="must ${TSEEN[j]?'seen':''}">${TSEEN[j]?'見た':'必ず見る'}</span>`}<span class="tro tgl">解説</span></button><div class="trb" hidden>${__gKiso(x.st.ty||x.it.ty||'')}<div class="trw">${__eRW(st,o?-1:__gPk(tans[j]))}</div></div></div>`;}).join('');}
+ 
  /* ×の問題のそばに、その型のポイントのカード（12:01 ポイントの減らし方 A。「このパートの前に」のカードもここで出る） */
- function __gPcs(x){return '';}
+ 
  /* 基本のこと（14:47「解説で省いている基本的な用語や補足を、キャラかアイコンを押すと吹き出しで」）。型ごと。見たい人だけ・先生の説明の資料 */
  const __gMS='<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="23" r="13" fill="#fff" stroke="#1f2937" stroke-width="2"/><circle cx="15.5" cy="22" r="1.8" fill="#1f2937"/><circle cx="24.5" cy="22" r="1.8" fill="#1f2937"/><path d="M15.5 27.5q4.5 3.5 9 0" fill="none" stroke="#1f2937" stroke-width="1.8" stroke-linecap="round"/><path d="M8 11l12-5 12 5-12 5z" fill="#1f2937"/><path d="M29 12v6" stroke="#1f2937" stroke-width="1.6"/><circle cx="29" cy="19" r="1.4" fill="#1f2937"/></svg>';
  function __gKiso(ty){return '';}
@@ -954,8 +951,7 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
   ws.forEach((n,i)=>{let f=null;const t=__bare(n.querySelector('.sb-n')||n).replace(/^\d+\s*/,'');
    {const k=MAP[t];const j=k?L.findIndex(x=>x.k===k):-1;if(j>=0)f=()=>{__gR=null;TSTEP=j;drawPhone();};}
    if(f){n.classList.add('gnav');n.onclick=f;}});}
- function __gPcsOld(x){const ty=x.st.ty||x.it.ty||'';const C=(GURU.cards||[]).filter(c=>(c.ty||[]).includes(ty));if(!C.length||!GURU.onPoint)return '';
-  return `<div class="gpc"><span>この問題で使うポイント</span>${C.map(c=>`<button type="button" data-pc="${c.id}">${c.h}</button>`).join('')}</div>`;}
+ 
  /* ===== 2026-11-01 採点画面を統一ルールにする（川上さん 19:48。正＝要件定義書_パートのあとの先生チェック §2・決まり §4 の 2026-10-31 01:24）=====
     本番の ws_app の wr- の形（__wrTHead・__wrTeach・__wrTList・__wrTBind・wresHtml）をそのまま使う。ぐるぐるで変えた所：
     ・上のカード＝点数は「n / 7 問 正解」（合格なし・何問中何問＝wresHtml と同じ形）。札＝呼び名（1次関数① A-1）＋パート名。はんこ＝完了したら緑「完了」、1回目で全問正解なら金「全問正解」
@@ -1386,10 +1382,7 @@ function tPassHtml(got){if(GURU)return __gPass(got);if(!TEST.ver&&opt.live)retur
  if(rp)return `<div class="passn tpass">${RANGE()}は ${rp} で合格している。直しをして、まちがえた所を残さないようにしよう。</div>`;
  return `<div class="passn tpass">まだ合格ではない。直しが終わったら、${VD(nx)} で80点以上を目指そう（${RANGE()}は ${TEST.vers?TEST.vers.map(VD).join('・'):'A・B・C'} のどれかで80点以上を取って直しを終えれば合格）。</div>`;}
 function tSideTxt(){if(!LIVE())return '';const rp=rangePass();if(!TSTATE)return rp?`<span class="tst done">${RANGE()}は ${rp} で合格</span>`:'';const d=tDone(TSTATE);return `<span class="tst ${d?'done':''}">${TSTATE.got}点・${d?'直し済み':'直し途中'}${rp?'・範囲は合格':''}</span>`;}
-function tlist(js){js=js||TFL.map((x,j)=>j);return js.map(j=>{const x=TFL[j],b=TEST.blocks[x.b],o=tans[j]===x.st.a,st=x.st;const lab=b.ren?`${DN(b.num)}${SN(x.k)}`:b.grp?`${DN(b.num)}${SNB(b,x.k)}`:DN(b.num);
-  const fq=String(x.it.q||''),fi=fq.indexOf('<div class="grq">'),fig=fi>=0?fq.slice(fi):'';
-  const CV=c=>/<svg/.test(String(c))?'（グラフ）':c;const my=tans[j]===undefined?'未回答':`${__eAV(st,tans[j],CV)}`;
-  return `<div class="tr ${o?'o':'x'}" data-j="${j}"><button type="button" class="trh"><span class="trm">${o?'○':'×'}</span>${lab}<span class="trq">${(b.ren?SHORT(STRIP(st.s)):SHORT(x.it.q))||SHORT(b.head||'')}</span>${o?'':`<span class="must ${TSEEN[j]?'seen':''}">${TSEEN[j]?'見た':'必ず見る'}</span>`}<span class="tro tgl">解説</span></button>${o?'':`<div class="tra"><b>正解　${__eAV(st,st.a,CV)}</b>${tans[j]===-1?'':`<span class="trmy">あなたは ${tans[j]===undefined?'未回答':__eK(st,tans[j])}</span>`}</div>`}<div class="trb" hidden>${fig?`<div class="trfig">${fig}</div>`:''}<div class="trw">${__eRW(st,o?-1:__gPk(tans[j]))}</div></div></div>`}).join('');}
+
 /* ===== 練習の採点画面（2026-10-31 川上さん 01:24「モックで作った採点画面・完了画面・演出、モック通りに」）=====
    見本＝KWT\20261030_モック_採点ページの統一.html の「ws」。② 練習・③ もっと練習・おさらい を解き終えたら出す（① 学ぶ は出さない）。
    はじめて答えたときの○×（選ぶ問題だけ・うめる問題は数えない）で、何問正解・まちがえた問題（あなたの答え・シールの下に正解と解説）・正解した問題（たたむ）。
@@ -1489,14 +1482,7 @@ function __wrTBind(ph){
  const bk=ph.querySelector('.wr-bk');if(bk)bk.onclick=()=>{const hs=[...ph.querySelectorAll('.wr-fl .wr-hid')],all=hs.every(e=>e.classList.contains('peel'));hs.forEach(e=>e.classList.toggle('peel',!all));bk.textContent=all?'全部はがす':'全部隠す';};}
 /* 先生に見せる解説の一覧（2026-10-21 川上さん「先生が1つの画面で、何点か・どこをまちがえたか・解説を一緒に追う」）。大問ごとに問題文を1回、その下に小問ごとの○×・あなたの答え・正解・［解説］ */
 const TEACH='<div class="teach"><b>先生に見せよう</b><small>先生を呼んで、この画面で一緒に、まちがえた問題の解説を確かめよう。</small></div>';
-function tlistFull(){const CV=c=>/<svg/.test(String(c))?`<span class="tfsv">${c}</span>`:c;let h='',pb=-1;
- TFL.forEach((x,j)=>{const b=TEST.blocks[x.b],st=x.st,o=tans[j]===st.a;
-  if(x.b!==pb){if(pb>=0)h+='</div>';pb=x.b;h+=`<div class="tfb"><div class="tfq">${DN(b.num)}${b.grp?b.head:x.it.q}</div>`;}
-  const sub=b.ren?`${SN(x.k)}${STRIP(st.s)}`:b.grp?`${SNB(b,x.k)}${x.it.q}`:'';
-  const my=tans[j]===undefined?'未回答':`${__eAV(st,tans[j],CV)}`;
-  h+=`<div class="tr tfr ${o?'o':'x'}" data-j="${j}"><div class="tfs"><span class="tfm">${o?'○':'×'}</span><div class="tfsb">${sub?`<div class="stepq">${sub}</div>`:''}<div class="tfa">${o?`<span class="tfok">正解 ${__eAV(st,st.a,CV)}</span>`:`<span class="tfmy">あなた ${my}</span><span class="tfok">正解 ${__eAV(st,st.a,CV)}</span>`}</div></div></div>`
-   +`<button type="button" class="trh">${o?'':`<span class="must ${TSEEN[j]?'seen':''}">${TSEEN[j]?'見た':'必ず見る'}</span>`}<span class="tro tgl">解説</span></button><div class="trb" hidden><div class="trw">${__eRW(st,o?-1:__gPk(tans[j]))}</div></div></div>`;});
- if(pb>=0)h+='</div>';return `<div class="tfl">${h}</div>`;}
+
 function tbind(ph){const wrong=TFL.map((x,j)=>tans[j]!==x.st.a?j:-1).filter(j=>j>=0);
  const upd=()=>{const sc=ph.querySelector('.tsc');if(sc)sc.textContent=`${wrong.filter(j=>TSEEN[j]).length} / ${wrong.length} 見た`;const bb=ph.querySelector('.sbar .sb-s.c .sb-n b:not(.sb-k)');if(bb)bb.textContent=`${wrong.filter(j=>TSEEN[j]).length}/${wrong.length}`;if(LIVE()&&TSTATE){TSTATE.seen=Object.assign({},TSEEN);tSave();}const f=ph.querySelector('.tfix');if(f)f.outerHTML=tFixHtml();const nb=ph.querySelector('.tsgo[data-need]');if(nb){const ok=wrong.every(j=>TSEEN[j]);nb.disabled=!ok;const hn=ph.querySelector('.tsneed');if(hn)hn.hidden=ok;}const p=ph.querySelector('.tpass');if(p){const got=__eGot(TFL.filter((x,j)=>tans[j]===x.st.a).length,TEST);p.outerHTML=tPassHtml(got);}};
  ph.querySelectorAll('.tr').forEach(tr=>{const j=+tr.dataset.j,bd=tr.querySelector('.trb');tr.querySelector('.trh').onclick=()=>{bd.hidden=!bd.hidden;{const _tg=tr.querySelector('.tro');_tg.textContent=bd.hidden?'解説':'閉じる';_tg.classList.toggle('up',!bd.hidden);}
@@ -2136,7 +2122,7 @@ function __tRdy(){if(!opt.live||!opt.testReady)return '';try{const r=opt.testRea
    opt.paper＝'sym'（自動採点：解答用紙に書いた記号を入れる）／'ox'（○×入力：丸付けした正誤を入れる）。
    紙の選択肢は決まった並び（入れかえない）なので、ア〜カは紙と同じ。入れ終わったら、アプリで受けたのと同じ結果画面・記録 */
 let __PAPER=null,__PA=null,__tPaperMode='';
-function __plab(x){const b=TEST.blocks[x.b];return b.ren?`${DN(b.num)}${SN(x.k)}`:b.grp?`${DN(b.num)}${SNB(b,x.k)}`:DN(b.num);}
+
 /* 入力＝解答用紙と同じ形の表＋下にいつも出ている記号のボタン（2026-10-18 03:42 川上さん「解答用紙に合わせた方がわかりやすい」・モック\20261018_モック_紙の答えの入力_2案.html の案B）。
    押すと青いマスに入って次のマスへ進む。直すときはマスを押す。ボタンは画面の下に固定し、表と重ならないように下に空きを取り、入れるマスはボタンより上に見える位置まで動かす */
 let __PCUR=0;
