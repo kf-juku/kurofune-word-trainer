@@ -444,7 +444,14 @@ const __NK_CSS=String.raw`/* クロトレの共通部品：並べかえの見た
 .ro-chip.dragging,.eo-chip.dragging{opacity:.22;}
 .ro-chip.ghost,.eo-chip.ghost{position:fixed;pointer-events:none;z-index:99;margin:0;box-shadow:0 10px 26px var(--nk-ghost);transform:scale(1.06);opacity:.96;cursor:grabbing;}
 .ro-chip.ghost.out,.eo-chip.ghost.out{opacity:.55;transform:scale(.94);box-shadow:none;}
-.ro-chip.leaving,.eo-chip.leaving{opacity:.25;}`;
+.ro-chip.leaving,.eo-chip.leaving{opacity:.25;}
+/* 2026-12-03 本体（index.html）の部品の外に書いていた、この部品の句読点の札（.pn）・答え合わせの色（.ng/.okc）・まちがえたときのゆれ（.shake）・押したときの縮み（:active）（共通部品化：作る流れ・12 部品の外の決め直し）。ここが正 */
+.ro-chip.pn{min-width:38px;padding:0 10px;}
+.ro-chip.ng{background:var(--ng-tint);color:var(--ng);cursor:default;}
+.ro-chip.okc{background:var(--ok-tint);color:var(--ok);cursor:default;}
+.ro-slots.shake{animation:shake .3s;}
+.ro-tok.pn{min-width:38px;padding:0 10px;}
+.ro-tok:active{transform:scale(.96);}`;
 /*KT-NK:ここまで*/
 /*KT-SEN:ここから（正＝kyotsu/sentaku.css。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
 const __SEN_CSS=String.raw`/* クロトレの共通部品：選択肢のボタンの見た目（2026-11-29 共通部品化 段2 の2つ目）。
@@ -469,7 +476,13 @@ const __SEN_CSS=String.raw`/* クロトレの共通部品：選択肢のボタ�
 /* 選んだ印（まとめて採点する進め方だけ）＝青。答え合わせの色より後ろに置く */
 .ch button.sel{border-color:var(--sn-ac);background:var(--sn-acbg);color:var(--sn-acink);outline:2px solid var(--sn-ac);outline-offset:-1px;font-weight:700;}
 /* 【A⑤ 2026-10-02】幅320px以下で長い語（Wednesday など）の右の列がカードの余白まで出ていた */
-@media (max-width:340px){.g2,.ch{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}.ch.long{grid-template-columns:minmax(0,1fr);}.g2 .choice,.ch button{font-size:14.5px;padding:12px 5px;}}`;
+@media (max-width:340px){.g2,.ch{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}.ch.long{grid-template-columns:minmax(0,1fr);}.g2 .choice,.ch button{font-size:14.5px;padding:12px 5px;}}
+/* 2026-12-03 本体（index.html）の部品の外に書いていた、この部品の読解の選択肢（.rd-ch）（共通部品化：作る流れ・12 部品の外の決め直し）。ここが正 */
+.choice.rd-ch{flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;font-size:15.5px;padding:12px 14px;margin-bottom:8px}
+/* 【A⑤ 2026-10-02】選択肢が折り返すと、ふりがな付きの漢字（ruby）だけが flex の別の段に割れていた（「疲」だけが1行目）。ふつうの文の流れにする */
+.choice.rd-ch{display:block}
+.choice.rd-ch small{display:block;color:var(--sub);font-size:12.5px;margin-top:2px}
+.choice.rd-ch.tried{opacity:.4;border-style:dashed;text-decoration:line-through}`;
 /*KT-SEN:ここまで*/
 /*KT-ANC:ここから（正＝kyotsu/ana.css。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
 const __AN_CSS=String.raw`/* クロトレの共通部品：文の中の「穴」（答えを入れる所）の見た目。2026-12-01 共通部品化 番号4 の③（質問BI ア）。
