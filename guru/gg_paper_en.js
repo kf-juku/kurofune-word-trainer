@@ -116,13 +116,14 @@ const limOf=sh=>{const b=sh.querySelector('.sbody'),ft=sh.querySelector('.sh-ft'
 const usedOf=sh=>{const b=sh.querySelector('.sbody');const L=b.lastElementChild;return L?L.offsetTop+L.offsetHeight-b.offsetTop:0;};
 /* 選択肢の列：どれかが1行に入らなければ、選択肢の数で割り切れる次の列の数へ（chT の決まり） */
 function fitCh(root){root.querySelectorAll('.gch').forEach(g=>{PP.chFitCols(g,+g.dataset.c||colsOf(g.children.length)[0],c=>{g.style.setProperty('--gc',c);g.classList.toggle('c1',c===1);});});}   /* 測って減らすのは gg_paper.js の chFitCols（数学の紙と同じ）2026-12-02 質問DO ア */
-/* 表と裏の分け方：番号の順に表へ入れ、入らない問題から後ろを裏へ。裏に入らなければ、字と行の間を1段ずつ詰める（z1〜z3）。それでも入らなければ data-over（はみ出す高さ px）を付ける */
+/* 表と裏の分け方：番号の順に表へ入れ、入らない問題から後ろを裏へ。裏に入らなければ、字と行の間を1段ずつ詰める（z1〜z3）。z3 でも入らなければ、字はそのままですき間を詰める（z4＝z3 と一緒に付く）。それでも入らなければ data-over（はみ出す高さ px）を付ける */
 function layRoundG(sf){const sb=sf.nextElementSibling;const B1=sf.querySelector('.sbody'),B2=sb.querySelector('.sbody');
  const flow=()=>{[...B2.children].forEach(u=>B1.appendChild(u));[...B1.children].forEach(u=>u.style.marginBottom='');fitCh(sf);
   const lim=limOf(sf);const U=[...B1.children];const k=U.findIndex(u=>u.offsetTop+u.offsetHeight-B1.offsetTop>lim);
   if(k>=0)U.slice(k).forEach(u=>B2.appendChild(u));return usedOf(sb)-limOf(sb);};
  let z=0,over=flow();
- while(over>0&&z<3){[sf,sb].forEach(s=>{s.classList.remove('z'+z);s.classList.add('z'+(z+1));});z++;over=flow();}
+ /* z4（2026-12-03 質問DS ア）：z3 でも入らないときは、字は z3 のまま（これ以上小さくしない）で問題のあいだと中の上下のすき間を詰める（中1英語キソ④ C-1・C-2 が Noto Sans JP で 2px 入らず3枚になっていた）。入ったあとの余りは下で問題のあいだに配り直す */
+ while(over>0&&z<4){[sf,sb].forEach(s=>{if(z<3)s.classList.remove('z'+z);s.classList.add('z'+(z+1));});z++;over=flow();}
  sf.dataset.z=z;sf.dataset.k=B1.children.length;
  if(over>0){sf.dataset.over=Math.round(over);
   /* 2026-11-28 字を詰めても裏に入らないときは、黙って切らずに続きの紙へ送る（前は .sheet の overflow:hidden で下が紙に出なかった＝中1① C-1 の裏の 14番）。先生画面は data-over で知らせる */
@@ -327,6 +328,7 @@ const CSS_GG=`
 .ggp .gge.z1 .sq{padding:2px 0 3px}.ggp .gge.z1 .een,.ggp .gge.z1 .edl{line-height:1.45}.ggp .gge.z1 .gch{font-size:13px}.ggp .gge.z1 .ggh{font-size:11px}
 .ggp .gge.z2{font-size:12px}.ggp .gge.z2 .sq{padding:1px 0 2px}.ggp .gge.z2 .een,.ggp .gge.z2 .eut,.ggp .gge.z2 .eqq,.ggp .gge.z2 .etk span{font-size:13px}.ggp .gge.z2 .een,.ggp .gge.z2 .edl{line-height:1.4}.ggp .gge.z2 .gch{font-size:12.5px}.ggp .gge.z2 .ggh{font-size:11px}.ggp .gge.z2 .pp-l4{height:6.3mm}.ggp .gge.z2 .ejp{font-size:12px}
 .ggp .gge.z3{font-size:11.5px}.ggp .gge.z3 .sq{padding:1px 0 1px}.ggp .gge.z3 .een,.ggp .gge.z3 .eut,.ggp .gge.z3 .eqq,.ggp .gge.z3 .etk span{font-size:12.5px}.ggp .gge.z3 .een,.ggp .gge.z3 .edl{line-height:1.35}.ggp .gge.z3 .gch{font-size:12px}.ggp .gge.z3 .ggh{font-size:10.5px}.ggp .gge.z3 .pp-l4{height:6.3mm}.ggp .gge.z3 .ejp{font-size:11.5px}.ggp .gge.z3 .sq .an{height:10mm}
+.ggp .gge.z4 .sq{padding:0}.ggp .gge.z4 .erd{margin:1px 0 0}.ggp .gge.z4 .edoc{margin:1px 0 1px}.ggp .gge.z4 .etk{margin:2px 0 0}.ggp .gge.z4 .eol{margin:2px 0 0}.ggp .gge.z4 .gch{margin:2px 0 0}
 /* 章まとめテストの解答用紙：2つ選ぶ問題は枠2つ分の幅で、真ん中に点線 */
 .ggp .gge .eac.m2{grid-column:span 2}
 .ggp .gge .eac.m2 i{position:absolute;left:50%;top:3.5mm;bottom:1mm;border-left:1px dashed #64748b}
