@@ -11,7 +11,7 @@
    psg(title,lines,o)：読解の本文（題・英文・訳）。同じ本文の最初の小問の上に1回だけ置く。lines＝[{en:HTML,ja:HTML}]。o.label＝見出しの字（書かなければ「本文」）
    loc(lines,o)：答えのある文と訳。シールの下（o.ans の中）に置く＝はがす前は見えない。o.label＝見出しの字（書かなければ「答えのある文」） */
 (function(){
-  if(window.ktGyo&&window.ktGyo.v==='20261201b')return;
+  if(window.ktGyo&&window.ktGyo.v==='20261204a')return;
   var S=':is(.wres,.kg-host) ';
   var CSS=[
    '.wr-q{background:var(--wr-sf);border:1px solid var(--wr-line);border-radius:16px;padding:12px 14px;margin-bottom:10px;overflow:hidden;line-height:1.6}',
@@ -65,7 +65,20 @@
    '.wr-rd{font-size:13px;color:var(--wr-sub);font-weight:400;margin-left:4px}',
    '.wr-kx{margin-top:8px;border-top:1px dashed var(--wr-line);padding-top:4px}',
    '.wr-knt{margin-top:8px;font-size:13.5px;font-weight:700;color:var(--wr-ng)}',
-   '.wr-hid.peel>.wr-stk{transform:rotate(-14deg) translate(30%,-60%);opacity:0;pointer-events:none}'
+   '.wr-hid.peel>.wr-stk{transform:rotate(-14deg) translate(30%,-60%);opacity:0;pointer-events:none}',
+   /* 先生に見せよう（2026-12-04 質問Z ア：3か所の作りを1つに。丸は黒＝青は「進む」の色なので使わない 質問Y ア） */
+   '.wr-teach{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--wr-ink);border-radius:14px;padding:12px;margin-top:14px;background:var(--wr-sf);text-align:left}',
+   '.wr-ic{width:38px;height:38px;border-radius:50%;background:var(--wr-ink);color:var(--wr-sf);display:flex;align-items:center;justify-content:center;flex:none}',
+   '.wr-ic svg{width:22px;height:22px}',
+   '.wr-tt{font-weight:800;font-size:18px;color:var(--wr-ink)}',
+   '.wr-ts{font-size:13px;color:var(--wr-sub)}',
+   '.wr-cnt{font-size:13.5px;margin-top:4px;color:var(--wr-ink)}',
+   ".wr-cnt b{font-family:Manrope,'Noto Sans JP',sans-serif;font-size:15px}",
+   /* ［書く］の印＝ノート・紙に書く指示の頭に付ける（2026-12-04 質問Y ア） */
+   '.kt-kaku{display:inline-flex;align-items:center;gap:3px;vertical-align:middle;margin-right:6px;padding:2px 8px 2px 6px;border-radius:6px;background:var(--wr-kk,#854f0b/*iro:演出*/);color:var(--wr-kkon,#fff/*iro:演出*/);font-size:12px;font-weight:800;line-height:1.5;white-space:nowrap}',
+   '.kt-kaku svg{width:14px;height:14px}',
+   '.kt-kakuw{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}',
+   ".kt-kakuw span{border:1px solid var(--wr-line);background:var(--wr-sf);border-radius:6px;padding:1px 9px;font-family:Manrope,'Noto Sans JP',sans-serif;font-weight:700;font-size:16px;color:var(--wr-ink)}"
   ].map(function(r){return S+r;}).join('\n')
    +'\n@keyframes wrKaiIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}'
    +'\n@media (max-width:640px){'+S+'.wr-qh{flex-wrap:wrap;row-gap:6px}'+S+'.wr-qb{flex-basis:calc(100% - 6px)}}';
@@ -103,5 +116,12 @@
   function readMs(n){return Math.min(5000,Math.max(1200,(+n||0)*85));}
   function waitMs(o){return o.ok===false?(o.read||2500):(o.last?0:1000);}
   function wait(btn,ms){if(!btn||!(ms>0))return;btn.disabled=true;btn.classList.add('waiting');setTimeout(function(){btn.disabled=false;btn.classList.remove('waiting');},ms);}
-  window.ktGyo={v:'20261201b',css:CSS,row:row,chs:chs,long:long,psg:psg,loc:loc,stk:STK,kai:kai,head:head,nx:nx,readMs:readMs,waitMs:waitMs,wait:wait};
+  var USER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/></svg>';
+  var PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"/><path d="M13.5 6.5l4 4"/></svg>';
+  /* teach(o)：先生に見せよう。o.tt 見出し（ふりがな入りを渡してよい）／o.ts 下の説明／o.cnt 「この下に…」の HTML（無ければ出さない）／o.extra 中の下に足す HTML */
+  function teach(o){o=o||{};return '<div class="wr-teach"><div class="wr-ic">'+USER+'</div><div><div class="wr-tt">'+(o.tt||'先生に見せよう')+'</div><div class="wr-ts">'+(o.ts||'先生を呼んで、この画面で一緒に確かめよう。')+'</div>'+(o.cnt?'<div class="wr-cnt">'+o.cnt+'</div>':'')+(o.extra||'')+'</div></div>';}
+  /* kaku(lab)：［書く］の印。kakuw(list)：書く語を並べる（list＝HTML の配列） */
+  function kaku(lab){return '<span class="kt-kaku">'+PEN+(lab||'書く')+'</span>';}
+  function kakuw(list){return (list&&list.length)?'<div class="kt-kakuw">'+list.map(function(x){return '<span>'+x+'</span>';}).join('')+'</div>':'';}
+  window.ktGyo={v:'20261204a',teach:teach,kaku:kaku,kakuw:kakuw,css:CSS,row:row,chs:chs,long:long,psg:psg,loc:loc,stk:STK,kai:kai,head:head,nx:nx,readMs:readMs,waitMs:waitMs,wait:wait};
 })();
