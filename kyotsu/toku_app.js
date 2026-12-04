@@ -1222,12 +1222,12 @@ const ktKzLab=(p,g,t,o)=>{o=o||{};const v=ktKzSub(p,g),l=ktKzLen(v)||1,d=o.d||11
 const ktKzArc=(V,A,B,o)=>{o=o||{};const r=o.r||13;let a1=Math.atan2(A[1]-V[1],A[0]-V[0]),a2=Math.atan2(B[1]-V[1],B[0]-V[0]);let d=a2-a1;while(d<=-Math.PI)d+=2*Math.PI;while(d>Math.PI)d-=2*Math.PI;
  const p1=[V[0]+r*Math.cos(a1),V[1]+r*Math.sin(a1)],p2=[V[0]+r*Math.cos(a1+d),V[1]+r*Math.sin(a1+d)];
  const dotOnly=!!o.m;let s=o.fill?`<path d="M${ktKzF(V[0])} ${ktKzF(V[1])} L${ktKzF(p1[0])} ${ktKzF(p1[1])} A${r} ${r} 0 0 ${d>0?1:0} ${ktKzF(p2[0])} ${ktKzF(p2[1])} Z" fill="${o.c||ktKzK}" fill-opacity="${o.fill===true?0.85:o.fill}" stroke="none"/>`:`<path d="M${ktKzF(p1[0])} ${ktKzF(p1[1])} A${r} ${r} 0 0 ${d>0?1:0} ${ktKzF(p2[0])} ${ktKzF(p2[1])}" fill="none" stroke="${o.c||ktKzK}" stroke-width="${o.w||1.5}"/>`;   /* o.fill＝扇を塗る（2026-12-04 角の印は塗った扇か弧だけで見分ける） */
- if(o.m&&!/^[●○△▲×]$/.test(o.m)){const am=a1+d/2,rm=o.rm||(r+9);s+=ktKzT(V[0]+rm*Math.cos(am),V[1]+rm*Math.sin(am),o.m,{s:o.ms||12,c:o.mc||o.c||ktKzK});}   /* 60° などの字は印ではない＝弧と字 */
+ if(o.m&&!/^[●○△▲×]+$/.test(o.m)){const am=a1+d/2,rm=o.rm||(r+9);s+=ktKzT(V[0]+rm*Math.cos(am),V[1]+rm*Math.sin(am),o.m,{s:o.ms||12,c:o.mc||o.c||ktKzK});}   /* 60° などの字は印ではない＝弧と字 */
  else if(o.m){s=`<g class="kza" data-m="${o.m}">${s}</g>`;const am=a1+d/2,hf=Math.abs(d)/2,dot=o.m==='●'||o.m==='○',cc=o.mc||o.c||ktKzK;const rm=Math.min(36,Math.max(14,(dot?9:11)/Math.max(0.2,Math.sin(hf))));const mx=V[0]+rm*Math.cos(am),my=V[1]+rm*Math.sin(am);if(dot)s+=`<g class="kzm" data-m="${o.m}"><circle cx="${ktKzF(mx)}" cy="${ktKzF(my)}" r="${o.m==='●'?3.4:3.8}" fill="${o.m==='●'?cc:'#fff'}" stroke="${cc}" stroke-width="${o.m==='●'?0:1.8}"/></g>`;else s+=`<g class="kzm" data-m="${o.m}">${ktKzT(mx,my,o.m,{s:o.ms||12,c:cc})}</g>`;}   /* 2026-12-04 16:55 川上さん：印（●・○・△・▲）は弧と同時に描かない。角の中で、両方の辺から 9px（字は 11px）以上はなれた所に置く */return s;};   /* 2026-12-04 指摘5：● は角の中（弧の内側・二等分線の上）に点で打つ（字の ● は外にずれて見えた） */
 /* 外側の角（d が 180° をこえる側でも描ける）：a1 から a1+d へ（ラジアン・向きつき） */
 const ktKzArcD=(V,a1,d,o)=>{o=o||{};const r=o.r||13,p1=[V[0]+r*Math.cos(a1),V[1]+r*Math.sin(a1)],p2=[V[0]+r*Math.cos(a1+d),V[1]+r*Math.sin(a1+d)];
  const dotOnly=!!o.m;let s=`<path d="M${ktKzF(p1[0])} ${ktKzF(p1[1])} A${r} ${r} 0 ${Math.abs(d)>Math.PI?1:0} ${d>0?1:0} ${ktKzF(p2[0])} ${ktKzF(p2[1])}" fill="none" stroke="${o.c||ktKzK}" stroke-width="${o.w||1.5}"/>`;
- if(o.m&&!/^[●○△▲×]$/.test(o.m)){const am=a1+d/2,rm=o.rm||(r+9);s+=ktKzT(V[0]+rm*Math.cos(am),V[1]+rm*Math.sin(am),o.m,{s:o.ms||12,c:o.mc||o.c||ktKzK});}   /* 60° などの字は印ではない＝弧と字 */
+ if(o.m&&!/^[●○△▲×]+$/.test(o.m)){const am=a1+d/2,rm=o.rm||(r+9);s+=ktKzT(V[0]+rm*Math.cos(am),V[1]+rm*Math.sin(am),o.m,{s:o.ms||12,c:o.mc||o.c||ktKzK});}   /* 60° などの字は印ではない＝弧と字 */
  else if(o.m){s=`<g class="kza" data-m="${o.m}">${s}</g>`;const am=a1+d/2,hf=Math.abs(d)/2,dot=o.m==='●'||o.m==='○',cc=o.mc||o.c||ktKzK;const rm=Math.min(36,Math.max(14,(dot?9:11)/Math.max(0.2,Math.sin(hf))));const mx=V[0]+rm*Math.cos(am),my=V[1]+rm*Math.sin(am);if(dot)s+=`<g class="kzm" data-m="${o.m}"><circle cx="${ktKzF(mx)}" cy="${ktKzF(my)}" r="${o.m==='●'?3.4:3.8}" fill="${o.m==='●'?cc:'#fff'}" stroke="${cc}" stroke-width="${o.m==='●'?0:1.8}"/></g>`;else s+=`<g class="kzm" data-m="${o.m}">${ktKzT(mx,my,o.m,{s:o.ms||12,c:cc})}</g>`;}   /* 2026-12-04 16:55 川上さん：印（●・○・△・▲）は弧と同時に描かない。角の中で、両方の辺から 9px（字は 11px）以上はなれた所に置く */return s;};   /* 2026-12-04 指摘5：● は角の中（弧の内側・二等分線の上）に点で打つ（字の ● は外にずれて見えた） */
 /* 等しい長さの印（n 本）・平行の印（n 個の矢じり） */
 const ktKzTick=(p,q,n,o)=>{o=o||{};const m=ktKzAt(p,q,o.t==null?0.5:o.t),v=ktKzSub(q,p),l=ktKzLen(v),u=[v[0]/l,v[1]/l],w=[-u[1],u[0]];let s='';
@@ -1430,7 +1430,7 @@ ktKzZ.bunsuKatamuki=R=>{const t=ktKzTx(R);let p=2,q=3;const m=/\((\d+)\/(\d+)\)/
  s+=ktKzCv(A,x=>p/q*x,0,q*2+0.6,{w:2.2,ymin:-1,ymax:p*2+0.6});
  s+=ktKzL([A.X(0),A.Y(0)],[A.X(q),A.Y(0)],{c:ktKzR,w:3})+ktKzL([A.X(q),A.Y(0)],[A.X(q),A.Y(p)],{c:ktKzB,w:3})+ktKzDot([A.X(q),A.Y(p)]);
  s+=ktKzT(A.X(q/2),A.Y(0)+12,`右へ ${q}`,{s:12,c:ktKzR})+ktKzT(A.X(q)+6,A.Y(p/2),`上へ ${p}`,{s:12,c:ktKzB,a:'start'});
- return {fig:ktKzSvg(Math.ceil(A.W)+36,Math.ceil(A.H)+6,'傾きが分数の直線の図',s),cap:ktKzCap(`x を分母の ${q} だけ増やす（${ktKzC('朱の線',ktKzR)}）と、y は分子の ${p} だけ増える（${ktKzC('青の線',ktKzB)}）。目もりの交点を通る`),L:[]};};
+ return {fig:ktKzSvg(Math.ceil(A.W)+36,Math.ceil(A.H)+6,'傾きが分数の直線の図',s),cap:ktKzCap(`x を分母の ${q} だけ増やす（${ktKzC('朱の線',ktKzR)}）と、y は分子の ${p} だけ増える（${ktKzC('青の線',ktKzB)}）`),L:[]};};
 /* 直線は2点で決まる・原点を通る直線・y 軸との交点・軸との交点・目もりの交点 */
 const ktKzLine=mode=>R=>{const A=ktKzAx({x0:-3,x1:4,y0:-2,y1:5,u:16,grid:mode==='me'?1:0,oq:mode==='gen'?'r':''});let s=A.s;const f=mode==='gen'?x=>1.5*x:x=>x+2;
  s+=ktKzCv(A,f,-3,4,{w:2.2,ymin:-2,ymax:5});let cap='';
@@ -1545,7 +1545,7 @@ ktKzZ.mensekiHi=mid=>R=>{const t=ktKzTx(R)+' '+ktKzTg(R);const A=[70,24],B=[14,1
  if(m1)L=['',m1[2],m1[3],m1[1]];else if(m2){const ap=[m2[1],m2[2],m2[3]].find(c=>c!==m2[4]&&c!==m2[5]);L=[ap||'',m2[4],m2[5],''];}s+=ktKzT(A[0],A[1]-10,L[0])+ktKzT(B[0]-2,B[1]+13,L[1])+ktKzT(C[0]+2,C[1]+13,L[2])+ktKzT(D[0],D[1]+13,L[3]);
  const cap=mid?`高さ（${ktKzC('朱の点線',ktKzR)}）が同じで、底辺 ${L[1]}${L[3]}＝${L[3]}${L[2]} なので、△${L[0]}${L[1]}${L[3]}（黄色）＝△${L[0]}${L[3]}${L[2]}（水色）`:`高さ（${ktKzC('朱の点線',ktKzR)}）が同じなので、△${L[0]}${L[1]}${L[3]}（黄色）：△${L[0]}${L[3]}${L[2]}（水色）＝${L[1]}${L[3]}：${L[3]}${L[2]}`;
  const cap0=mid?`高さ（${ktKzC('朱の点線',ktKzR)}）が同じで底辺の長さも同じなので、2つの三角形（黄色・水色）の面積は等しい`:`高さ（${ktKzC('朱の点線',ktKzR)}）が同じなので、2つの三角形（黄色・水色）の面積の比＝底辺の比`;
- return {fig:ktKzSvg(200,142,'高さが等しい三角形の図',s),cap:ktKzCap(cap),cap0:ktKzCap(cap0),L};};
+ return {fig:ktKzSvg(200,142,'高さが等しい三角形の図',s),cap:ktKzCap((L[0]&&L[3])?cap:cap0),cap0:ktKzCap(cap0),L};};   /* 2026-12-04 頂点の名前が取れないとき「△BE」のように欠けた名前を出さない */
 ktKzZ.mensekiHiR=ktKzZ.mensekiHi(false);ktKzZ.mensekiHiM=ktKzZ.mensekiHi(true);
 /* △AOC＝2△AOB なら OC＝2OB（高さが同じなので面積の比＝底辺の比） */
 ktKzZ.aocAob=R=>{const t=ktKzTg(R)+' '+ktKzTx(R);const m=/△([A-Z])([A-Z])([A-Z])\s*＝\s*2△([A-Z])([A-Z])([A-Z])/.exec(t);let a='A',o='O',c='C',b='B';
@@ -1749,7 +1749,7 @@ const ktKzMake=(n,R)=>{try{if(n!=='公式・決まり')return null;const r=ktKzF
 const ktKzHead=(n,R)=>{try{if(n!=='公式・決まり')return [n,R];const i=R.findIndex(r=>r[0]==='!');const tg=i>=0?R[i].slice(1).trim():'';
  const plain=t=>!/\\\(|<|\$|[、。，,]/.test(t);
  if(tg&&plain(tg)&&!/[：:]/.test(tg)&&[...tg].length<=16)return [tg,R.filter((r,j)=>j!==i)];
- const m=/^([^：:]{1,10})[：:]\s*(.+)$/.exec(tg);if(m&&plain(m[1])&&m[1]!=='大前提')return [m[1],R.map((r,j)=>j===i?'!'+m[2]:r)];
+ const m=/^([^：:]{1,10})[：:]\s*(.+)$/.exec(tg);if(m&&plain(m[1])&&!/^(大前提|別の求め方|注意|ポイント|コツ|ヒント)$/.test(m[1]))return [m[1],R.map((r,j)=>j===i?'!'+m[2]:r)];
  const r=ktKzFind(R);if(r&&!/そのほか|など）|など\)/.test(r[1])){const k=r[1].replace(/（[^）]*）/g,'').trim();if(k&&k!==tg)return [k,R];}
  return [n,R];}catch(e){return [n,R];}};
 /* 式の折り返し（2026-12-04 01:37 川上さんの指摘1）：箱の行の式 \( … \) が長いと箱の右へはみ出す（KaTeX の式は途中で折れない）。
