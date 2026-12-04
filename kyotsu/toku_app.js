@@ -780,7 +780,7 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
     lpT=setTimeout(()=>{lpT=0;if(!hit.isConnected||!hit.classList.contains('done'))return;if(!window.confirm('先生用のコマンドです。\n実行してよいですか？'))return;
      const k=hit.dataset.ak||hit.dataset.au,g=__eAG();delete g[k];__eAS(g);hit.classList.remove('done');hit.disabled=false;__eRst(hit);},2500);},true);
    sh.addEventListener('pointerup',lpC,true);sh.addEventListener('pointermove',e=>{if(lpT&&(Math.abs(e.clientX-lpX)>12||Math.abs(e.clientY-lpY)>12))lpC();},true);__realDoc.addEventListener('scroll',lpC,true);}
-  if(__eT){const mark=()=>{const g=__eAG();sh.querySelectorAll('.eau[data-ak]').forEach(b=>{if(b.closest('.wr-q'))return;if(b.dataset.au&&!b.classList.contains('t2')){b.classList.add('t2');if(!b.classList.contains('on'))__eLab(b,'放送を聞く','押すと2回流れます。押せるのは1回だけ',0);}if(g[b.dataset.ak]&&!b.classList.contains('on')&&!b.classList.contains('done'))__eDone(b);});};   /* done の付いたボタンは描き直さない（描き直すと見張りがまた動いて止まらなくなる） */
+  if(__eT){const mark=()=>{const g=__eAG();sh.querySelectorAll('.eau[data-ak]').forEach(b=>{if(b.closest('.wr-q,.gnote'))return;if(b.dataset.au&&!b.classList.contains('t2')){b.classList.add('t2');if(!b.classList.contains('on'))__eLab(b,'放送を聞く','押すと2回流れます。押せるのは1回だけ',0);}if(g[b.dataset.ak]&&!b.classList.contains('on')&&!b.classList.contains('done'))__eDone(b);});};   /* done の付いたボタンは描き直さない（描き直すと見張りがまた動いて止まらなくなる） */
    try{new MutationObserver(mark).observe(sh,{childList:true,subtree:true});}catch(x){}setTimeout(mark,0);
    sh.addEventListener('click',function(e){const n=e.target&&e.target.closest?e.target.closest('[data-a=new]'):null;if(n){try{localStorage.removeItem(__eAK());}catch(x){}}},true);}   /* 「はじめから」「準備ができたらスタート」＝新しく受ける：放送の回数を戻す（「続きから」は戻さない） */
   try{const __eNo=()=>{sh.querySelectorAll('.eau').forEach(b=>{let t=b.firstChild;if(!(t&&t.nodeType===3)){try{const w=__realDoc.createTreeWalker(b,4);let x;while((x=w.nextNode())){if(x.nodeValue.trim()){t=x;break;}}}catch(y){}}   /* 2026-11-30 ふりがなが付くと字が span の中に入り、▶ が外れずに残っていた */if(t&&t.nodeType===3&&/^\s*▶\s*/.test(t.nodeValue))t.nodeValue=t.nodeValue.replace(/^\s*▶\s*/,'');if(!b.querySelector('.eau-ic')&&!/^\s*■/.test(b.textContent))b.insertAdjacentHTML('afterbegin',__eIC);});};new MutationObserver(__eNo).observe(sh,{childList:true,subtree:true});setTimeout(__eNo,0);}catch(x){}   /* 2026-11-18 Kア ▶ を出さない */
@@ -802,7 +802,7 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
     const h=t.closest('.ejon .een[data-ja],.ejon .edoct[data-ja],.ejon tr[data-ja],.ejon .ejtr');if(!h)return;e.preventDefault();e.stopPropagation();
     const g=h.matches('tr[data-ja]')?h.nextElementSibling:h;if(g)g.classList.toggle('ejo');},true);}catch(x){}
   sh.addEventListener('click',function(e){const b=e.target&&e.target.closest?e.target.closest('.eau'):null;if(!b||!b.dataset.au||b.disabled)return;
-   if(__eT&&!b.closest('.wr-q')){if(b.classList.contains('on'))return;if(sh.querySelector('.eau.on'))return;const k=b.dataset.ak||b.dataset.au;const g=__eAG();if(g[k]){__eDone(b);return;}   /* 使用済みにするのは、音が実際に鳴り始めたとき（2026-11-14）。鳴らなかったときは回数を減らさない */
+   if(__eT&&!b.closest('.wr-q,.gnote')){if(b.classList.contains('on'))return;if(sh.querySelector('.eau.on'))return;const k=b.dataset.ak||b.dataset.au;const g=__eAG();if(g[k]){__eDone(b);return;}   /* 使用済みにするのは、音が実際に鳴り始めたとき（2026-11-14）。鳴らなかったときは回数を減らさない */
     __eStop();b.classList.add('on');try{sh.querySelectorAll('.eau').forEach(x=>{if(x!==b)x.classList.add('eau-lock');});}catch(x){}const src=b.dataset.au;const el=ktAudio_();let n=0;const mine=__eTok;const alive=()=>mine===__eTok&&root.isConnected;
     const fail=nm=>{if(mine!==__eTok)return;__eStop();b.classList.remove('on');__eLab(b,'放送を聞く','音が出ませんでした。もう一度押してください'+(nm?'（'+nm+'）':''));};   /* 2026-11-14 端末が断った理由（NotAllowedError など）を小さく出す */
     const one=()=>{if(!alive()){__eStop();return;}n++;__eLab(b,n+'回目を放送中','2回のうち'+n+'回目'+(n===2?'（最後）':''),n);__eA=__eAu(opt.audioBase||'',src,el);__eBar(b);
@@ -991,7 +991,7 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
    const subs=g.js.map(j=>{const x=TFL[j],st=x.st;const sq=b.ren?`${SN(x.k)}${STRIP(st.s)}`:b.grp?`${SNB(b,x.k)}${x.it.q}`:(x.it.ins||TEST.ins||'');
     return `<div class="tsq">${sq?`<div class="stepq">${sq}</div>`:''}${__eO(st)?__eUI(st,'n'+j,undefined,'note'):`<div class="gnchh">選択肢：自分の答えがあるか確かめる</div><div class="gnch">${st.c.map((c,k)=>`<span>${__gCK(c,k)}</span>`).join('')}</div>`}</div>`;}).join('');
    return `<div class="gnb">${q}${subs}</div>`;}).join('');
-  return `<div class="gnote-h"><b>解き直し</b><small>まちがえた ${wr.length}問を、ノートにもう一度解こう。解説は閉じて、自分の力で。</small>${GURU.noteSvg?`<div class="gnfx"><b>始める前にあけておいた、ノートの<span class="gnR">右側</span>に解き直す</b><span>左の自分の式は消さない。どこでまちがえたか、ポイントを赤で書く。</span><div class="gnfs" role="img" aria-label="見本：左の×の問題を、右側に解き直したノート">${GURU.noteSvg.fix}</div></div>`:""}</div><div class="gnote">${body}</div><button class="next tsgo" data-go="note">ノートに解き直した</button>`;}
+  return `<div class="gnote-h"><b>解き直し</b><small>まちがえた ${wr.length}問を、ノートにもう一度解こう。解説は閉じて、自分の力で。</small>${GURU&&GURU.noteSvg?`<div class="gnfx"><b>始める前にあけておいた、ノートの<span class="gnR">右側</span>に解き直す</b><span>左の自分の式は消さない。どこでまちがえたか、ポイントを赤で書く。</span><div class="gnfs" role="img" aria-label="見本：左の×の問題を、右側に解き直したノート">${GURU.noteSvg.fix}</div></div>`:""}</div><div class="gnote">${body}</div><button class="next tsgo" data-go="note">ノートに解き直した</button>`;}
  /* 見直しのしかた（11:14。ぐるぐる・章まとめ・類題の見直しの画面） */
  const __gMinao=__EN?`<div class="tvg"><b>見直しのしかた</b><ol><li>答えの入れまちがい・ずれがないか。問題の番号と答えを1つずつ見る</li><li>自信のない問題は、英文をもう一度読む（聞く）。並び替えは、できた英文を声に出して読んで、日本語と合うかを確かめる</li></ol></div>`:`<div class="tvg"><b>見直しのしかた</b><ol><li>答えの入れまちがい・ずれがないか。問題の番号と答えを1つずつ見る</li><li>自信のない問題は、ノートでもう一度計算して、答えが合うかを確かめる。見るだけにしない（テストの本番でも同じ）</li></ol></div>`;
  /* 表紙の前回の結果（右上の小さい点数＋1行） */
@@ -1709,10 +1709,6 @@ function tSteps(R){const S=TSR(),L=[];
  return L;}
 const TLAB=j=>{const x=TFL[j],b=TEST.blocks[x.b];return b.ren?`${DN(b.num)}${SN(x.k)}`:b.grp?`${DN(b.num)}${SNB(b,x.k)}`:DN(b.num);};
 /* ノートに解き直す問題（2026-10-20 川上さん「ノートに解き直せと出るが、問題が表示されない」）：大問ごとに、大問の問題文と図（解くときと同じ）→ まちがえた小問を全文で。解説は出さない */
-function tNoteHtml(wr){const G=[];wr.forEach(j=>{const b=TFL[j].b;let g=G.find(x=>x.b===b);if(!g){g={b,js:[]};G.push(g);}g.js.push(j);});
- return `<div class="tnl">${G.map(g=>{const b=TEST.blocks[g.b],x0=TFL[g.js[0]];
-  const subs=(b.ren||b.grp)?g.js.map(j=>{const x=TFL[j];return `<div class="stepq">${b.ren?`${SN(x.k)}${STRIP(x.st.s)}`:`${SNB(b,x.k)}${x.it.q}`}</div>`;}).join(''):'';
-  return `<div class="tnb"><div class="q">${DN(b.num)}${b.grp?b.head:x0.it.q}</div>${subs}</div>`;}).join('')}</div>`;}
 /* 類題の結果（2026-10-20 川上さん「どういう類題が出て、正解できたのかをその場で見たい」）。res＝[{id,h:問題の指紋,k:何問目の小問,o:1/0,p:選んだ記号}]。押すと問題・正解・解説が開く */
 function redoResHtml(res){return __gRedoResHtml(res);}   /* 2026-12-01 番号5：類題の結果の一覧は __gRedoResHtml の1つ（前のまとめテスト用の一覧は消した） */
 function drawTRes(ph,ok,ov){const T=TEST,R=TSUM(),S=TSR(),L=tSteps(R),pp=S.paper||'';
@@ -1732,8 +1728,7 @@ function drawTRes(ph,ok,ov){const T=TEST,R=TSUM(),S=TSR(),L=tSteps(R),pp=S.paper
  else if(st.k==='read'&&!st.opt){const all=R.wr.every(j=>TSEEN[j]);
   h=__wrTeach(R.wr.length)+card(`まちがえた問題の解説を読もう<span class="tsc">${R.wr.filter(j=>TSEEN[j]).length} / ${R.wr.length} 見た</span>`,'×の問題のシールをタップすると、正解と解説が出る。×の解説を全部読むと、次へ進める。',__wrTList(),`${TEST.lb?`<button type="button" class="next tsgo gwnx${all?'':' left'}" data-go="read">${all?'つぎへ':__gLeftT(R.wr.filter(j=>!TSEEN[j]).length)}</button>`:`<div class="tsneed" ${all?'hidden':''}>まだ読んでいない解説がある</div><button class="next tsgo" data-go="read" data-need="1" ${all?'':'disabled'}>次へ</button>`}`);}
  else if(st.k==='read'){h=__wrTeach(0)+card('解説を見よう','全問正解。先生に見せてから、次へ進もう。',__wrTList(),`<button class="next tsgo" data-go="read">次へ</button>`);}
- else if(st.k==='note'&&GURU){h=__gNoteCard(R);}
- else if(st.k==='note'){h=card('ノートにもう一度解こう',`解説を閉じて、まちがえた ${R.wr.length}問を自分の力でノートに解き直そう。解けたら下のボタンを押す。`,tNoteHtml(R.wr),`<button class="next tsgo" data-go="note">解き直した</button>`);}
+ else if(st.k==='note'){h=`<div class="tstep tcur">${__gNoteCard(R)}</div>`;}   /* 2026-12-04 修正メモ箱 n50mg：英検まとめ・章まとめも ぐるぐると同じ解き直しの部品に（前の tNoteHtml は選択肢を出していなかった） */
  else if(st.k==='redo'&&S.redo){h=`<div class="tstep tcur"><div class="tsh">類題の結果</div>${__gRedoResHtml(S.redo_res||[],false)}</div>`;}
  else if(st.k==='redo'){h=card('類題を解こう',`まちがえた所から ${R.nq}問。同じ型の問題で、できるようになったかを確かめる。`,R.ms.map(m=>`<div class="redor"><span>${m.B.name}</span><span class="redon">× ${m.n}問</span></div>`).join(''),`<button type="button" class="next redogo" data-n="${R.nq}">類題 ${R.nq}問</button>`);}
  const back=at>0?`<button type="button" class="tsback">← ひとつ前にもどる</button>`:'';
