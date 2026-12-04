@@ -1221,12 +1221,14 @@ const ktKzLab=(p,g,t,o)=>{o=o||{};const v=ktKzSub(p,g),l=ktKzLen(v)||1,d=o.d||11
 /* 角の印：頂点 V、辺の向き A・B。r＝半径。m＝中に置く字（●○ など）。小さいほうの角に描く */
 const ktKzArc=(V,A,B,o)=>{o=o||{};const r=o.r||13;let a1=Math.atan2(A[1]-V[1],A[0]-V[0]),a2=Math.atan2(B[1]-V[1],B[0]-V[0]);let d=a2-a1;while(d<=-Math.PI)d+=2*Math.PI;while(d>Math.PI)d-=2*Math.PI;
  const p1=[V[0]+r*Math.cos(a1),V[1]+r*Math.sin(a1)],p2=[V[0]+r*Math.cos(a1+d),V[1]+r*Math.sin(a1+d)];
- let s=`<path d="M${ktKzF(p1[0])} ${ktKzF(p1[1])} A${r} ${r} 0 0 ${d>0?1:0} ${ktKzF(p2[0])} ${ktKzF(p2[1])}" fill="none" stroke="${o.c||ktKzK}" stroke-width="${o.w||1.5}"/>`;
- if(o.m){const am=a1+d/2;if(o.m==='●'){const rm=r*0.58;s+=`<circle cx="${ktKzF(V[0]+rm*Math.cos(am))}" cy="${ktKzF(V[1]+rm*Math.sin(am))}" r="2.8" fill="${o.mc||o.c||ktKzK}"/>`;}else{const rm=o.rm||(r+9);s+=ktKzT(V[0]+rm*Math.cos(am),V[1]+rm*Math.sin(am),o.m,{s:o.ms||12,c:o.mc||o.c||ktKzK});}}return s;};   /* 2026-12-04 指摘5：● は角の中（弧の内側・二等分線の上）に点で打つ（字の ● は外にずれて見えた） */
+ const dotOnly=!!o.m;let s=o.fill?`<path d="M${ktKzF(V[0])} ${ktKzF(V[1])} L${ktKzF(p1[0])} ${ktKzF(p1[1])} A${r} ${r} 0 0 ${d>0?1:0} ${ktKzF(p2[0])} ${ktKzF(p2[1])} Z" fill="${o.c||ktKzK}" fill-opacity="${o.fill===true?0.85:o.fill}" stroke="none"/>`:`<path d="M${ktKzF(p1[0])} ${ktKzF(p1[1])} A${r} ${r} 0 0 ${d>0?1:0} ${ktKzF(p2[0])} ${ktKzF(p2[1])}" fill="none" stroke="${o.c||ktKzK}" stroke-width="${o.w||1.5}"/>`;   /* o.fill＝扇を塗る（2026-12-04 角の印は塗った扇か弧だけで見分ける） */
+ if(o.m&&!/^[●○△▲×]$/.test(o.m)){const am=a1+d/2,rm=o.rm||(r+9);s+=ktKzT(V[0]+rm*Math.cos(am),V[1]+rm*Math.sin(am),o.m,{s:o.ms||12,c:o.mc||o.c||ktKzK});}   /* 60° などの字は印ではない＝弧と字 */
+ else if(o.m){s=`<g class="kza" data-m="${o.m}">${s}</g>`;const am=a1+d/2,hf=Math.abs(d)/2,dot=o.m==='●'||o.m==='○',cc=o.mc||o.c||ktKzK;const rm=Math.min(36,Math.max(14,(dot?9:11)/Math.max(0.2,Math.sin(hf))));const mx=V[0]+rm*Math.cos(am),my=V[1]+rm*Math.sin(am);if(dot)s+=`<g class="kzm" data-m="${o.m}"><circle cx="${ktKzF(mx)}" cy="${ktKzF(my)}" r="${o.m==='●'?3.4:3.8}" fill="${o.m==='●'?cc:'#fff'}" stroke="${cc}" stroke-width="${o.m==='●'?0:1.8}"/></g>`;else s+=`<g class="kzm" data-m="${o.m}">${ktKzT(mx,my,o.m,{s:o.ms||12,c:cc})}</g>`;}   /* 2026-12-04 16:55 川上さん：印（●・○・△・▲）は弧と同時に描かない。角の中で、両方の辺から 9px（字は 11px）以上はなれた所に置く */return s;};   /* 2026-12-04 指摘5：● は角の中（弧の内側・二等分線の上）に点で打つ（字の ● は外にずれて見えた） */
 /* 外側の角（d が 180° をこえる側でも描ける）：a1 から a1+d へ（ラジアン・向きつき） */
 const ktKzArcD=(V,a1,d,o)=>{o=o||{};const r=o.r||13,p1=[V[0]+r*Math.cos(a1),V[1]+r*Math.sin(a1)],p2=[V[0]+r*Math.cos(a1+d),V[1]+r*Math.sin(a1+d)];
- let s=`<path d="M${ktKzF(p1[0])} ${ktKzF(p1[1])} A${r} ${r} 0 ${Math.abs(d)>Math.PI?1:0} ${d>0?1:0} ${ktKzF(p2[0])} ${ktKzF(p2[1])}" fill="none" stroke="${o.c||ktKzK}" stroke-width="${o.w||1.5}"/>`;
- if(o.m){const am=a1+d/2;if(o.m==='●'){const rm=r*0.58;s+=`<circle cx="${ktKzF(V[0]+rm*Math.cos(am))}" cy="${ktKzF(V[1]+rm*Math.sin(am))}" r="2.8" fill="${o.mc||o.c||ktKzK}"/>`;}else{const rm=o.rm||(r+9);s+=ktKzT(V[0]+rm*Math.cos(am),V[1]+rm*Math.sin(am),o.m,{s:o.ms||12,c:o.mc||o.c||ktKzK});}}return s;};   /* 2026-12-04 指摘5：● は角の中（弧の内側・二等分線の上）に点で打つ（字の ● は外にずれて見えた） */
+ const dotOnly=!!o.m;let s=`<path d="M${ktKzF(p1[0])} ${ktKzF(p1[1])} A${r} ${r} 0 ${Math.abs(d)>Math.PI?1:0} ${d>0?1:0} ${ktKzF(p2[0])} ${ktKzF(p2[1])}" fill="none" stroke="${o.c||ktKzK}" stroke-width="${o.w||1.5}"/>`;
+ if(o.m&&!/^[●○△▲×]$/.test(o.m)){const am=a1+d/2,rm=o.rm||(r+9);s+=ktKzT(V[0]+rm*Math.cos(am),V[1]+rm*Math.sin(am),o.m,{s:o.ms||12,c:o.mc||o.c||ktKzK});}   /* 60° などの字は印ではない＝弧と字 */
+ else if(o.m){s=`<g class="kza" data-m="${o.m}">${s}</g>`;const am=a1+d/2,hf=Math.abs(d)/2,dot=o.m==='●'||o.m==='○',cc=o.mc||o.c||ktKzK;const rm=Math.min(36,Math.max(14,(dot?9:11)/Math.max(0.2,Math.sin(hf))));const mx=V[0]+rm*Math.cos(am),my=V[1]+rm*Math.sin(am);if(dot)s+=`<g class="kzm" data-m="${o.m}"><circle cx="${ktKzF(mx)}" cy="${ktKzF(my)}" r="${o.m==='●'?3.4:3.8}" fill="${o.m==='●'?cc:'#fff'}" stroke="${cc}" stroke-width="${o.m==='●'?0:1.8}"/></g>`;else s+=`<g class="kzm" data-m="${o.m}">${ktKzT(mx,my,o.m,{s:o.ms||12,c:cc})}</g>`;}   /* 2026-12-04 16:55 川上さん：印（●・○・△・▲）は弧と同時に描かない。角の中で、両方の辺から 9px（字は 11px）以上はなれた所に置く */return s;};   /* 2026-12-04 指摘5：● は角の中（弧の内側・二等分線の上）に点で打つ（字の ● は外にずれて見えた） */
 /* 等しい長さの印（n 本）・平行の印（n 個の矢じり） */
 const ktKzTick=(p,q,n,o)=>{o=o||{};const m=ktKzAt(p,q,o.t==null?0.5:o.t),v=ktKzSub(q,p),l=ktKzLen(v),u=[v[0]/l,v[1]/l],w=[-u[1],u[0]];let s='';
  for(let i=0;i<n;i++){const off=(i-(n-1)/2)*4,c=[m[0]+u[0]*off,m[1]+u[1]*off];s+=ktKzL([c[0]-w[0]*5,c[1]-w[1]*5],[c[0]+w[0]*5,c[1]+w[1]*5],{w:1.6,c:o.c});}return s;};
@@ -1523,18 +1525,18 @@ ktKzZ.hoshi=R=>{const P=ktKzPoly(5,62,100,72,-90),S=[P[0],P[2],P[4],P[1],P[3]];l
  S.forEach((p,i)=>{const a=S[(i+4)%5],b=S[(i+1)%5];s+=ktKzArc(p,a,b,{r:13,c:ktKzR,w:2});});
  return {fig:ktKzSvg(200,140,'星形の図',s),cap:ktKzCap(`とがった5つの角（${ktKzC('朱の印',ktKzR)}）の和＝180°`),L:[]};};
 /* 折り返し */
-ktKzZ.orikaeshi=R=>{/* 2026-12-04 指摘4：長方形（紙テープ）を、1辺から向かいの辺まで斜めにしっかり1回折る形（重なった所が二等辺三角形）。教科書・定期テストでよく見る形 */
- const y0=74,y1=118,E=[124,y0],F=[94,y1],Xr=210;const v=ktKzSub(F,E),l2=v[0]*v[0]+v[1]*v[1];
+ktKzZ.orikaeshi=R=>{/* 2026-12-04 指摘4：長方形（紙テープ）を、1辺から向かいの辺まで斜めにしっかり1回折る形。
+   箱の決まり（折り返すと、重なる角の大きさは等しい）だけを見せる：折る前の角（点線の側）と、折った後の角（灰色の側）に同じ印 ●。
+   16:09 川上さん：二等辺三角形の説明は箱の決まりに無い話なので書かない */
+ const y0=96,y1=162,E=[150,y0],F=[106,y1],Xr=256;const v=ktKzSub(F,E),l2=v[0]*v[0]+v[1]*v[1];
  const rf=P=>{const w=ktKzSub(P,E),t=(w[0]*v[0]+w[1]*v[1])/l2,H=[E[0]+v[0]*t,E[1]+v[1]*t];return [2*H[0]-P[0],2*H[1]-P[1]];};
- const P2=rf([Xr,y0]),P3=rf([Xr,y1]);
- /* G＝折り返した下の辺（F から）が、上の辺 y＝y0 と交わる点 */
- const dF=ktKzSub(P3,F),tG=(y0-F[1])/dF[1],G=[F[0]+dF[0]*tG,y0];let s='';
- s+=ktKzPg([[8,y0],E,F,[8,y1]],{f:'#fff'})+ktKzPg([[Xr,y0],[Xr,y1],F,E],{c:ktKzG,d:1,w:1.1});
- s+=ktKzPg([E,P2,P3,F],{f:ktKzFG,w:1.8});
- s+=ktKzPg([E,F,G],{f:ktKzFY,w:0});s+=ktKzL(E,F,{w:2})+ktKzL(F,G,{w:1.8})+ktKzL(G,E,{w:1.8});
- s+=ktKzArc(E,G,F,{r:16,c:ktKzR,w:2,m:'●',mc:ktKzR})+ktKzArc(F,E,G,{r:16,c:ktKzR,w:2,m:'●',mc:ktKzR});
- s+=ktKzT(E[0]+2,y0-10,'折り目',{s:12,a:'start'});
- return {fig:ktKzSvg(220,132,'紙テープを斜めに折り返した図',s),cap:ktKzCap(`紙テープを折り返すと、重なった三角形（${ktKzC('黄色',ktKzFY==='#fde68a'?'#a16207':ktKzK)}）の2つの角（${ktKzC('●',ktKzR)}）が等しい＝二等辺三角形。折った形（灰色）は、もとの形（点線）と合同`),L:[]};};
+ const D=[Xr,y0],P2=rf(D),P3=rf([Xr,y1]);let s='';
+ s+=ktKzPg([[8,y0],E,F,[8,y1]],{f:'#fff'})+ktKzPg([D,[Xr,y1],F,E],{c:ktKzG,d:1,w:1.1});
+ s+=ktKzPg([E,P2,P3,F],{f:ktKzFG,fo:0.85,w:1.8})+ktKzL(E,F,{w:2});
+ s+=ktKzArc(E,F,D,{r:24,c:ktKzG,m:'●'})+ktKzArc(E,P2,F,{r:24,c:ktKzR,m:'●'});   /* 16:15 川上さん：点と弧を両方描かない。上の端＝塗った扇 */
+ const C2=[Xr,y1];s+=ktKzArc(F,C2,E,{r:28,c:ktKzG,m:'○'})+ktKzArc(F,E,P3,{r:28,c:ktKzR,m:'○'});   /* 下の端＝弧だけ */   /* 16:14 川上さん「下側も」＝折り目の下の端の角も同じ */
+ s+=ktKzT(F[0]+46,y1-8,'折り目',{s:12,a:'start'})+ktKzL([F[0]+44,y1-10],[(E[0]+F[0])/2+4,(E[1]+F[1])/2+6],{c:ktKzG,w:1});
+ return {fig:ktKzSvg(266,176,'紙テープを斜めに折り返した図',s),cap:ktKzCap(`● どうし・○ どうしの角が等しい。折った後の角（${ktKzC('朱',ktKzR)}・灰色の紙の側）は、折る前の角（灰・点線の側）と等しい。折り返した形は、もとの形と合同`),L:[]};};
 /* 高さが等しい三角形の面積の比＝底辺の比（中点なら面積は半分ずつ） */
 ktKzZ.mensekiHi=mid=>R=>{const t=ktKzTx(R)+' '+ktKzTg(R);const A=[70,24],B=[14,122],C=[186,122],D=mid?ktKzMid(B,C):ktKzAt(B,C,0.38);const H=[A[0],122];let s='';
  s+=ktKzPg([A,B,D],{f:ktKzFY,w:0})+ktKzPg([A,D,C],{f:ktKzFB,w:0})+ktKzPg([A,B,C])+ktKzL(A,D)+ktKzL(A,H,{c:ktKzR,d:1,w:1.8})+ktKzRt(H,A,C,{c:ktKzR});
@@ -1730,8 +1732,14 @@ const ktKzFind=R=>{const tg=R.filter(r=>r[0]==='!').map(r=>r.slice(1));const tx=
 /* 図に描く記号（1字の大文字）は、箱の文（札もふくむ）にある記号だけ。無い記号は描かない（問題の記号とぶつからないように）。図の下の文に、箱に無い記号があれば、記号を使わない文（cap0）にする */
 const ktKzOnly=(o,R)=>{const ok=new Set((ktKzTx(R)+' '+ktKzTg(R)).match(/[A-Z]/g)||[]);o.fig=o.fig.replace(/<text([^>]*)>([A-Z])<\/text>/g,(m,a,c)=>(ok.has(c)||/italic/.test(a))?m:'');
  const cl=(o.cap||'').replace(/<[^>]*>/g,'').match(/[A-Z]/g)||[];if(cl.some(c=>!ok.has(c)))o.cap=o.cap0||'';o.L=(o.L||[]).filter(c=>ok.has(c));return o;};
+
+/* 印か弧か（2026-12-04 16:56 川上さん「1種のときは弧でいい」）：図の中の印が1種類だけ（等しい角が1組だけ）なら、印は描かず弧だけにする。
+   説明の文の印（●）は「弧」に言いかえる。印が2種類以上ある図は、印だけ（弧は描かない）。弧と印は同時に描かない */
+const ktKzOne=(o,R)=>{if(!o||!o.fig)return o;const kinds=new Set();o.fig.replace(/<g class="kzm" data-m="([^"]+)">/g,(a,m)=>{kinds.add(m);return a;});
+ const arc=kinds.size===1;o.fig=o.fig.replace(/<g class="kz([am])" data-m="([^"]+)">([\s\S]*?)<\/g>/g,(a,k,m,inner)=>(k==='a')===arc?inner:'');
+ if(arc&&o.cap){const m=[...kinds][0];o.cap=o.cap.split(m).join('弧').replace(/（(<b[^>]*>)弧(<\/b>)・朱の印）/g,'（$1朱の弧$2）');}return o;};
 const ktKzMake=(n,R)=>{try{if(n!=='公式・決まり')return null;const r=ktKzFind(R);if(!r||!r[6])return null;
- if(r[2]==='zu'){if(ktKzHasFig(R))return null;const f=ktKzZ[r[6]];if(!f)return null;const o=f(R);if(!o)return null;o.id=r[0];o.kind='zu';return ktKzOnly(o,R);}
+ if(r[2]==='zu'){if(ktKzHasFig(R))return null;const f=ktKzZ[r[6]];if(!f)return null;const o=f(R);if(!o)return null;o.id=r[0];o.kind='zu';return ktKzOne(ktKzOnly(o,R),R);}
  if(r[2]==='kb'){const f=ktKzKb[r[6]];if(!f)return null;const o=f(R);if(!o)return null;o.id=r[0];o.kind='kb';return o;}
  return null;}catch(e){return null;}};
 /* 箱の見出し（2026-12-04 01:37 川上さんの指摘2）：上の見出しを「公式・決まり」から決まりの名前に。下の札と同じ字は2回出さない。全部の箱に当てる。
