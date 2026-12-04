@@ -4585,7 +4585,11 @@ function ktKamiNo_(h,n){var t=String(Math.floor(h/9)%Math.pow(10,n));while(t.len
 function _ekMtCodeOf_(s){s=String(s||'');var m=/^mt-(kakehashi|sd-eng|eiken([345]))-/.exec(s);if(!m)return '';return 'GQ'+(m[1]==='kakehashi'?'0':m[1]==='sd-eng'?'6':m[2])+'-'+ktKamiNo_(ktKamiH_(s),5);}
 /* 紙の版の印は、ぐるぐる（guru/gg_load.js の ggVer だったもの）と英検まとめテスト（_ekMtVer_ だったもの）で同じ式だった＝ここ1つにした（2026-12-02 番号9 9-3 ②）。ぐるぐるの紙（teacher の _ggprVer_・生徒アプリの shGgVerChk_）も英検の紙もこれを呼ぶ */
 function ktKamiVerN_(t){return String(t==null?'':t).replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<table class="tb[^"]*"[\s\S]*?<\/table>/g,'').replace(/⟦[^⟧]*⟧/g,'').replace(/<[^>]+>/g,'').replace(/\s+/g,'');}
-function ktKamiVer_(items){var s='';(items||[]).forEach(function(it){var L=(it&&it.ren&&Array.isArray(it.steps))?[it].concat(it.steps):[it];L.forEach(function(x){if(!x)return;s+='|'+ktKamiVerN_(x.q)+'~'+ktKamiVerN_(x.s)+'~'+(Array.isArray(x.c)?x.c.map(ktKamiVerN_).join('^'):'')+'~'+(x.a==null?'':JSON.stringify(x.a));});});
+/* 2026-12-04 21:17 川上さん（質問AP ア）：紙の版の印は採点に関わるものだけで作る＝問題の数・小問の数・選択肢の数・正解の位置。問題文・選択肢の字・解説を直しても、正解の位置が同じなら同じ印（刷り直しにならない）。
+   ktKamiVerTx_＝12-04 20:5x〜の式（字も数える・図の表を外す）／ktKamiVerOld_＝12-04 までの式。どちらも、もう刷った紙を読む側で照らすためだけに残す */
+function ktKamiVer_(items){var s='';(items||[]).forEach(function(it){var L=(it&&it.ren&&Array.isArray(it.steps))?[it].concat(it.steps):[it];s+='#'+L.length;L.forEach(function(x){if(!x)return;s+='|'+(Array.isArray(x.c)?x.c.length:0)+'~'+(x.a==null?'':JSON.stringify(x.a));});});
+  var h=2166136261>>>0;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return ('0000'+h.toString(36)).slice(-5);}
+function ktKamiVerTx_(items){var s='';(items||[]).forEach(function(it){var L=(it&&it.ren&&Array.isArray(it.steps))?[it].concat(it.steps):[it];L.forEach(function(x){if(!x)return;s+='|'+ktKamiVerN_(x.q)+'~'+ktKamiVerN_(x.s)+'~'+(Array.isArray(x.c)?x.c.map(ktKamiVerN_).join('^'):'')+'~'+(x.a==null?'':JSON.stringify(x.a));});});
   var h=2166136261>>>0;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return ('0000'+h.toString(36)).slice(-5);}
 /* 2026-12-04 紙の版の印の根っこ（川上さん 19:46・質問AN ア）：ktKamiVerN_ で図の表（TB・TBA の <table class="tb…">）も外す＝図を描く前のデータでも描いた後のデータでも同じ印になる（前は刷る側＝描いた後、読む側＝描く前で、表のある回だけちがった）。
    ktKamiVerOld_＝前の式（表を外さない）。12-04 までに刷った紙を読む側で照らすためだけに残す */
