@@ -220,8 +220,8 @@ CSS+='.lflt button{border:1.5px solid var(--line);color:var(--ink);background:tr
 CSS+='.dprog-dots.lb{max-width:none;flex-wrap:nowrap;gap:2px}.dprog-dots.lb i{height:auto;flex:none;font-style:normal;font-size:10px;font-weight:700;line-height:1.35;padding:1px 4px;letter-spacing:-.02em;border-radius:999px;border:1.5px solid var(--line);color:var(--sub);background:transparent}.dprog-dots.lb i.on{background:var(--okg);border-color:var(--okg);color:var(--tk-surface)}';
 /* 2026-11-04 ぐるぐる 矢印の見た目（gg_app.js と同じ：線と矢じり #FF4B00・太さ 1.7・札 12px）。今までこの画面の CSS に無く、svg は描かれても見えなかった。
    型の表のマス（td）の中では、矢印のある式（.katex）を inline-block にして、その上 44px・下 40px にすき間を取る（マスや表ではなく式のまわりに空ける）。式は途中で折り返さない（390px で d が次の行に回り、矢印が切れたため）。札の白いふちはマスの地の色に */
-var CSS_ARR=''   /* 矢印の見た目の本体は部品の __GAR_CSS（kyotsu/toku_app.js）。ここは表のますだけの決まり 2026-12-05 */
- +'td.garh,th.garh{padding-top:5px!important}td.garhd,th.garhd{padding-bottom:5px!important}.katex.garK{display:inline-block;padding-top:44px;white-space:nowrap}.katex.garKd{padding-bottom:40px}.st-tb tr.rv .gart{stroke:var(--cfbfaf6,var(--tk-bg2))}'
+var CSS_ARR='.garh{position:relative;padding-top:44px}.garhd{padding-bottom:40px}svg.garsv{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}.garp{fill:none;stroke:var(--tk-ff4b00);stroke-width:1.7}.garf{fill:var(--tk-ff4b00)}.gart{font-size:12px;fill:var(--tk-ff4b00);paint-order:stroke;stroke:var(--cfff,var(--tk-surface));stroke-width:4px}'
+ +'td.garh,th.garh{padding-top:5px}td.garhd,th.garhd{padding-bottom:5px}.katex.garK{display:inline-block;padding-top:44px;white-space:nowrap}.katex.garKd{padding-bottom:40px}.st-tb tr.rv .gart{stroke:var(--cfbfaf6,var(--tk-bg2))}'
  +'';
 /* 2026-11-03 ぐるぐる 重要マーク ◆：左の一覧の ◆ の場所（.imps）・見出しの ◆（.imp）。CSS（上）は shell2.html から作るので、足す分はここに書く */
 /* 2026-11-15 18:02 川上さん「章まとめが、ちゃんとテストだよって」「入試だけだとわかんない」「見てわかるように」：章まとめテスト＝英検タブのまとめテストと同じ金の帯・トロフィーの札（.gkp.c）、入試パターン＝緑の帯・的の札（.gkp.n）。札は名前の上の1行、◆ は名前の行（.gkn>.imps）。ふつうのパートは白のまま */
@@ -266,7 +266,7 @@ window.ggShellMount=function(root,GG,opt){
  opt=opt||{};
  const sh=root.shadowRoot||root.attachShadow({mode:'open'});
  const KCSS=opt.katexCss||'ws/katex/katex.min.css';
- sh.innerHTML='<link rel="stylesheet" href="'+KCSS+'"><style>'+CSS+CSS_IMP+CSS_GK+__GAR_CSS+CSS_ARR+CSS_V27+'\n'+__TI_CSS+'\n:host([data-tk-dk]){background:transparent}</style><div id="app"><nav id="left"></nav><main id="right"></main></div>';
+ sh.innerHTML='<link rel="stylesheet" href="'+KCSS+'"><style>'+CSS+CSS_IMP+CSS_GK+CSS_ARR+CSS_V27+'\n'+__TI_CSS+'\n:host([data-tk-dk]){background:transparent}</style><div id="app"><nav id="left"></nav><main id="right"></main></div>';
  try{if(typeof window.ktAdoptCss_==='function')window.ktAdoptCss_(sh);}catch(e){}   /* 2026-12-01 番号8 ア：共通の見た目を切り離した中へ渡す */
  if(!root.getAttribute('lang'))root.setAttribute('lang','ja');
  /* 2026-11-29 共通部品化 順6：一覧の画面のふりがな（小学生のアカウントだけ）。仕組みと読みの表は kyotsu/toku_app.js の window.ktFuri の1つ。ここは付ける所（ボタン・案内の文）と付けない所（単元・パート・型の名前）だけ */
@@ -288,8 +288,19 @@ window.ggShellMount=function(root,GG,opt){
  const appImp=(host,on,k)=>{if(!on||!host||!host.shadowRoot)return;host.setAttribute('data-imp',k);const st=document.createElement('style');st.textContent=CSS_APP_IMP;host.shadowRoot.appendChild(st);};
  const RS=['A1','A2','B1','B2','C1','C2'];
  const RD=r=>String(r||'').replace(/^([ABC])([12])$/,'$1-$2');/* 画面に出す回の名前＝A-1（中の記号は A1 のまま） */
- /* 数式と矢印：解く画面の部品（kyotsu/toku_app.js）の __gMAC・__gDeco・__gArrDraw・__GAR_CSS をそのまま使う（2026-12-05 2か所にあった描き方を1つにした）。いまは「問題はまだ」のパートの型の表で使う。表のますに矢印をかぶせる */
- const KX=el=>{try{renderMathInElement(el,{delimiters:[{left:'\\(',right:'\\)',display:false}],throwOnError:false,trust:true,strict:false,macros:__gMAC});__gDeco(el,'td,th,.we,.wn,div');}catch(e){}};
+ /* 数式（モックの shell2 の KX・GMAC・gDeco・gArrDraw をそのまま。いまは「問題はまだ」のパートの型の表で使う。2026-11-03 確かめる画面は外した） */
+ const GMAC={'\\UA':'\\htmlClass{gsa}{#1}','\\UB':'\\htmlClass{gsb}{#1}','\\UC':'\\htmlClass{gsc}{#1}','\\UD':'\\htmlClass{gsd}{#1}','\\UE':'\\htmlClass{gse}{#1}','\\UR':'\\htmlClass{gsr}{#1}','\\AF':'\\htmlData{af=#1}{#2}','\\AT':'\\htmlData{at=1}{#1}','\\ATD':'\\htmlData{atd=1}{#1}','\\AFB':'\\htmlData{afb=#1}{#2}','\\ATB':'\\htmlData{atb=1}{#1}','\\ATDB':'\\htmlData{atdb=1}{#1}'};   /* 2026-11-04 矢印の2つ目の組（gg_app.js の __gMAC と同じ） */
+ /* 2026-11-04 矢印：2つ目の組（\AFB・\ATB・\ATDB）は組ごとにだけ結ぶ。横の位置は字そのものの真ん中（後ろのすき間 .mspace を除く・斜体は上へ右・下へ左にずらす）。gg_app.js の __gCX・__gArrDraw と同じ */
+ const gCX=(e,dir)=>{const c=[...e.children].filter(x=>!x.classList.contains('mspace'));let l=1e9,r=-1e9;(c.length?c:[e]).forEach(x=>{const b=x.getBoundingClientRect();if(b.width){l=Math.min(l,b.left);r=Math.max(r,b.right);}});if(r<l){const b=e.getBoundingClientRect();l=b.left;r=b.right;}const it=e.querySelector('.mathnormal')&&!e.querySelector('.mord:not(.mathnormal)');const fs=parseFloat(getComputedStyle(e).fontSize)||16;const tx=e.textContent||'',tall=dir>0?/[bdfhklt0-9A-Z]/.test(tx):/[gjpqy]/.test(tx);return (l+r)/2+(it?dir*(tall?0.15:0.06)*fs:0);};
+ const gArrDraw=host=>{host.querySelectorAll(':scope>svg.garsv').forEach(s=>s.remove());const R=host.getBoundingClientRect();if(!R.width)return;const NS='http://www.w3.org/2000/svg';const sv=document.createElementNS(NS,'svg');sv.setAttribute('class','garsv');sv.setAttribute('width',R.width);sv.setAttribute('height',R.height);let s='<defs><marker id="garm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="garf"/></marker></defs>';
+  [['af','at','atd'],['afb','atb','atdb']].forEach(([F,T,TD])=>host.querySelectorAll('[data-'+F+']').forEach(f=>{const a=f.getBoundingClientRect(),lab=f.dataset[F]||'';const ts=[...host.querySelectorAll('[data-'+T+'],[data-'+TD+']')];
+   [[ts.filter(t=>t.dataset[T]),1],[ts.filter(t=>t.dataset[TD]),-1]].forEach(([arr,dir])=>{const P=arr.map(t=>{const b=t.getBoundingClientRect();return{x1:gCX(f,dir)-R.left,x2:gCX(t,dir)-R.left,ya:dir>0?a.top-R.top+2:a.bottom-R.top-2,yb:dir>0?b.top-R.top+2:b.bottom-R.top-2}}).sort((p,q)=>Math.abs(p.x2-p.x1)-Math.abs(q.x2-q.x1));
+    P.forEach((p,k)=>{const h=12+k*14,base=dir>0?Math.min(p.ya,p.yb):Math.max(p.ya,p.yb),top=base-dir*h;s+=`<path d="M${p.x1},${p.ya} C${p.x1},${top} ${p.x2},${top} ${p.x2},${p.yb-dir}" class="garp" marker-end="url(#garm)"/>`;
+     if(lab&&k===P.length-1&&(dir>0||!ts.some(t=>t.dataset[T])))s+=`<text x="${(p.x1+p.x2)/2}" y="${dir>0?base-h-6:base+h+12}" class="gart" text-anchor="middle">${lab}</text>`;});});}));
+  sv.innerHTML=s;host.appendChild(sv);};
+ const gDeco=root=>{try{root.querySelectorAll('.katex').forEach(k=>{const n=new Set([...k.querySelectorAll('.gsa,.gsb,.gsc,.gsd,.gse')].map(e=>e.className.match(/gs[a-e]/)[0]));if(n.size>=3)k.classList.add('gnum');
+   if(k.querySelector('[data-af],[data-afb]')){const host=k.closest('td,th,.we,.wn,div')||k.parentNode;host.classList.add('garh');if(k.querySelector('[data-atd],[data-atdb]'))host.classList.add('garhd');if(/^T[DH]$/.test(host.tagName)){k.classList.add('garK');if(k.querySelector('[data-atd],[data-atdb]'))k.classList.add('garKd');}if(!host._gro){host._gro=1;try{let lw=-1,q=0;new ResizeObserver(()=>{const w=host.clientWidth;if(w===lw||q)return;lw=w;q=1;requestAnimationFrame(()=>{q=0;if(host.isConnected)gArrDraw(host);});}).observe(host);}   /* 2026-12-05 幅が変わったときだけ描き直す（描き直しが見張りを呼び、止まらなかった） */catch(e){gArrDraw(host);}}}});}catch(e){}};
+ const KX=el=>{try{renderMathInElement(el,{delimiters:[{left:'\\(',right:'\\)',display:false}],throwOnError:false,trust:true,strict:false,macros:GMAC});gDeco(el);}catch(e){}};
  /* 端末の記録。プレビューは端末に書かない（このページのあいだだけ覚える） */
  const PFX=PV?'ggpv_':(opt.keyPrefix||'kwtgg_');const MEM={};
  const raw={get(k){if(PV)return k in MEM?MEM[k]:null;try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){if(PV){MEM[k]=v;return;}try{localStorage.setItem(k,v);}catch(e){}},del(k){if(PV){delete MEM[k];return;}try{localStorage.removeItem(k);}catch(e){}}};
