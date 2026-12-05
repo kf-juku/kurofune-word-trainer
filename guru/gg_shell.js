@@ -354,7 +354,7 @@ window.ggShellMount=function(root,GG,opt){
  const OPEN={get(k){return LS.get('open_'+k);},set(k,v){LS.set('open_'+k,v);}};
  /* 学年のタブ：その子の学年が最初。押せるのは opt.grades（省くとデータにある学年）。プレビューは全部 */
  const ASSIGNED=(opt.grades&&opt.grades.length?opt.grades:GRADES_IN).filter(g=>GRADES_IN.includes(g));
- let MY_GRADE=(()=>{const g=opt.grade||LS.get('grade');return ASSIGNED.includes(g)?g:(ASSIGNED[0]||'中1');})();let GR=null;
+ let MY_GRADE=(()=>{const g=opt.grade||LS.get('grade');return ASSIGNED.includes(g)?g:(ASSIGNED[0]||'中1');})();/* 2026-12-05 本（中3数学 ぐるぐる など）を押して開いたときは、その本の学年を開く（前に開いた学年の札が残って見出しと食いちがっていた） */let GR=(opt.grade&&ASSIGNED.includes(opt.grade))?opt.grade:null;if(GR)LS.set('grade',GR);
  let FLT=(()=>{const f=LS.get('flt');return ['all','ny','ct'].includes(f)?f:'all';})();
  /* 2026-11-18 川上さん「A-1 と A-2 を2列に」（要件定義書_先生画面の再編 B・C）：回の一覧を A・B・C の1行ずつにし、-1 と -2 を横に2マス並べる。章まとめテストも同じ */
  const PAIRS=(RS,row)=>{const g=[];RS.forEach((R,i)=>{const L=String(R).charAt(0);let x=g.find(y=>y.L===L);if(!x){x={L:L,h:''};g.push(x);}x.h+=row(R,i);});return g.map(x=>`<div class="nqpr">${x.h}</div>`).join('');};
