@@ -28,7 +28,7 @@ function __mhPE(o){try{if(typeof _kwtPushErr==='function')_kwtPushErr(o);}catch(
  /* 2026-12-03 止まった画面の手がかりを足す（川上さん「最近頻発してて直す必要がある」）：返事待ちの通信を全部（l＝種類:秒）・終わった通信の最後の8つ（fin＝種類:ミリ秒:ok）・押したあと押した所の処理が終わったか（taps の3つ目 1＝終わった）・止まったときに動いていた関数（kwt_hb_fn）・開いていた確認の窓（kwt_hb_dlg） */
  function hhmm(){var d=new Date(Date.now()+9*3600000);return d.toISOString().slice(11,19);}
  function snap(closed){var s=null;try{s=__MH.ses?__MH.ses():((typeof _actSes==='function'?_actSes():null)||session);}catch(e){}
-  return {t:Date.now(),v:__mhV(),off:window._kwtOff||'',sid:sidNow(),scr:scr(),part:s&&(s.quizPartId||s.part||s.partId||s.part_id||s.pid||s.listId)||(function(){try{return sessionStorage.getItem('kwt_view')||'';}catch(e){return '';}})(),idx:s&&typeof s.idx==='number'?s.idx:null,wid:(function(){try{var w=s&&s.words&&s.words[s.idx];return w?String(w.id||w.word_id||'')+':'+String(w.qtype||w.type||''):'';}catch(e){return '';}})(),taps:taps.slice(),stalls:stalls.slice(-3),pend:pend(),vw:window.innerWidth,vh:window.innerHeight,theme:document.documentElement.getAttribute('data-theme')||'',rd:!!document.getElementById('rd-box'),fl:!!(document.querySelector('.rdx-float')),dom:(function(){try{return document.getElementsByTagName('*').length;}catch(_){return null;}})(),closed:!!closed};}
+  return {t:Date.now(),v:__mhV(),off:window._kwtOff||'',sid:sidNow(),scr:scr(),part:s&&(s.quizPartId||s.part||s.partId||s.part_id||s.pid||s.listId)||(function(){try{return sessionStorage.getItem('kwt_view')||'';}catch(e){return '';}})(),idx:s&&typeof s.idx==='number'?s.idx:null,wid:(function(){try{var w=s&&s.words&&s.words[s.idx];return w?String(w.id||w.word_id||'')+':'+String(w.qtype||w.type||''):'';}catch(e){return '';}})(),taps:taps.slice(),stalls:stalls.slice(-3),pend:pend(),vw:window.innerWidth,vh:window.innerHeight,theme:document.documentElement.getAttribute('data-theme')||'',vis:document.visibilityState,foc:(function(){try{return document.hasFocus()?1:0;}catch(e){return -1;}})(),rd:!!document.getElementById('rd-box'),fl:!!(document.querySelector('.rdx-float')),dom:(function(){try{return document.getElementsByTagName('*').length;}catch(_){return null;}})(),closed:!!closed};}
  function save(c){try{localStorage.setItem(K,JSON.stringify(snap(c)));}catch(e){}}
  /* 送る：key ごとに1日1回。ログインしていないときは送らない（あとで送る仕組みは持たない＝重くしない） */
  function sent(key){try{var o=JSON.parse(localStorage.getItem(__MP+'auto_sent')||'{}');return o.d===hbDay()&&o.k&&o.k[key];}catch(e){return false;}}
@@ -62,9 +62,13 @@ function __mhPE(o){try{if(typeof _kwtPushErr==='function')_kwtPushErr(o);}catch(
  [__MP+'slow_v1',__MP+'miss_v1'].forEach(function(K2){try{flushDay(K2,JSON.parse(localStorage.getItem(K2)||'null'));}catch(e){}});
  /* ①前のページ */
  var prev=null;try{prev=JSON.parse(localStorage.getItem(K)||'null');}catch(e){}
- if(prev&&!prev.closed&&Date.now()-prev.t<30*60*1000){__mhPE({kind:'prev_unclosed',prev:prev});
+ if(prev&&!prev.closed&&Date.now()-prev.t<7*24*3600000){prev.ageMin=Math.round((Date.now()-prev.t)/60000);   /* 2026-12-06 30分 → 7日：止まったあと30分より後に開き直すと、知らせが出ていなかった。何分後に開いたか（ageMin）を入れる */__mhPE({kind:'prev_unclosed',prev:prev});
   try{prev.fn=JSON.parse(localStorage.getItem(__MP+'hb_fn')||'null');prev.dlg=JSON.parse(localStorage.getItem(__MP+'hb_dlg')||'null');prev.step=JSON.parse(localStorage.getItem(__MP+'hb_step')||'null');}catch(_){}
-  /* 2026-12-05 どの画面でも・何回でも送る（原因を追っている間に上限や画面の絞りで記録が落ちていた） */send('hang'+prev.t,'前の画面が止まったまま閉じられた',prev);}
+  /* 2026-12-05 どの画面でも・何回でも送る（原因を追っている間に上限や画面の絞りで記録が落ちていた） */
+  /* 2026-12-06 見張りの糸の記録（wk＝固まったのか・ページごと落ちたのか）と開き方（nav）を入れてから送る。前は先に送っていて、あとで足した wk が知らせに入っていなかった。
+     通り道と持ち物は今のうちに取る（このページの記録で上書きされる前） */
+  try{prev.crumb=JSON.parse(localStorage.getItem(__MP+'hb_crumb')||'null');prev.res=JSON.parse(localStorage.getItem(__MP+'hb_res')||'null');}catch(_c){}
+  var HS=false;window.__mhHang=function(){if(HS)return;HS=true;send('hang'+prev.t,'前の画面が止まったまま閉じられた',prev);};setTimeout(window.__mhHang,4000);}
  try{localStorage.removeItem(__MP+'hb_fn');localStorage.removeItem(__MP+'hb_dlg');localStorage.removeItem(__MP+'hb_step');}catch(_){}
  document.addEventListener('pointerdown',function(e){try{var t=e.target;var c=t&&t.closest?t.closest('button,[onclick],a,.choice,.rd-ch'):null;var el=c||t;taps.push([hhmm(),String(el.id||el.className||el.tagName||'').slice(0,40)]);if(taps.length>6)taps.shift();save(false);}catch(_){}},true);
  window.addEventListener('click',function(){try{var x=taps[taps.length-1];if(x&&!x[2]){x[2]=1;save(false);}}catch(_){}},false);
@@ -79,6 +83,8 @@ function __mhPE(o){try{if(typeof _kwtPushErr==='function')_kwtPushErr(o);}catch(
    w.__hb=1;try{window[nm]=w;}catch(_){}});});
  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')save(true);else{last=Date.now();save(false);}});
  window.addEventListener('pagehide',function(){save(true);});
+ /* 2026-12-06 裏に回ったページを端末が凍らせる（Chrome の freeze）ときも閉じた印。凍ったまま捨てられると「止まったまま閉じられた」と取りちがえていた */
+ try{document.addEventListener('freeze',function(){save(true);});}catch(_fz){}
  /* 2026-12-03 固まりの見分け（川上さん 14:45「ア 今できることを」・ネコさんの iPhone で［次へ］の1秒後に止まった2件＝通信待ちではない）。
     別の糸（Worker）が1秒ごとに「画面の糸が最後に動いた時刻（mainLast）」と「Worker が動いている時刻（wkLast）」を IndexedDB kwt_wk に書く。
     画面の処理が固まっても Worker は動き続ける＝次に開いたとき wk.gap（wkLast−mainLast）が大きければ「画面の処理が固まった（JS・描画）」、
@@ -90,10 +96,11 @@ function __mhPE(o){try{if(typeof _kwtPushErr==='function')_kwtPushErr(o);}catch(
     あわせて、画面の糸から1秒ごとにもらう記録（通り道・持ち物・今の状態）を IndexedDB にも書く＝端末の保存（localStorage）がいっぱいでも残る */
   var src="var db=null,ml=0,inf=null,st=Date.now(),cfg=null,sentFor=0;var q=indexedDB.open('"+__MP+"wk',1);q.onupgradeneeded=function(){q.result.createObjectStore('s');};q.onsuccess=function(){db=q.result;};onmessage=function(e){ml=e.data.t;inf=e.data.i;if(e.data.c)cfg=e.data.c;};setInterval(function(){var now=Date.now();if(db&&ml){try{db.transaction('s','readwrite').objectStore('s').put({mainLast:ml,wkLast:now,start:st,i:inf},'hb');}catch(_){}}if(cfg&&ml&&cfg.url&&cfg.tok&&inf&&!inf.hid&&now-ml>6000&&sentFor!==ml){sentFor=ml;try{var m=JSON.stringify({live:1,stuckMs:now-ml,v:cfg.v,sid:cfg.sid,nick:cfg.nick,last:inf}).slice(0,1990);fetch(cfg.url,{method:'POST',body:JSON.stringify({action:'bug_report',token:cfg.tok,student_name:cfg.nick||'',screen:(inf&&inf.scr)||'',category:'自動：画面がいま固まっている（見張りの糸から）',message:m,user_agent:cfg.ua,app_version:cfg.v,report_id:'WK_'+ml+'_'+Math.random().toString(36).slice(2,6),diag:'TRACE'+JSON.stringify({crumb:inf&&inf.crumb,res:inf&&inf.res})})}).catch(function(){});}catch(_){}}},1000);";
   function go(old){try{if(prev&&!prev.closed){try{var nt=performance.getEntriesByType('navigation')[0];prev.nav=nt?nt.type:'';}catch(_){}
-     if(old&&old.mainLast&&Math.abs(old.mainLast-prev.t)<5000)prev.wk={gap:old.wkLast-old.mainLast,wkLast:old.wkLast,i:old.i&&{scr:old.i.scr,dom:old.i.dom,tap:old.i.tap}};else prev.wk=old?{none:1,d:old.mainLast-prev.t}:{none:2};}
+     if(old&&old.mainLast&&Math.abs(old.mainLast-prev.t)<5000)prev.wk={gap:old.wkLast-old.mainLast,wkLast:old.wkLast,i:old.i&&{scr:old.i.scr,dom:old.i.dom,tap:old.i.tap,hid:old.i.hid}};else prev.wk=old?{none:1,d:old.mainLast-prev.t}:{none:2};}
      /* 端末の保存に前の記録が無い（いっぱいで書けなかった）ときは、IndexedDB の分で知らせる 2026-12-05 */
-     if(old&&old.i&&old.i.snap&&!old.i.snap.closed&&(!prev||(old.i.snap.t||0)>(prev.t||0)+3000)&&Date.now()-old.mainLast<30*60*1000&&!/^(ログイン|)$/.test(String(old.i.snap.scr||''))){try{var ps=old.i.snap;ps.fromIdb=1;ps.wk={gap:old.wkLast-old.mainLast};send('hangidb'+ps.t,'前の画面が止まったまま閉じられた（端末の保存に書けなかった分）',ps);}catch(_z){}}
+     if(old&&old.i&&old.i.snap&&!old.i.snap.closed&&(!prev||(old.i.snap.t||0)>(prev.t||0)+3000)&&Date.now()-old.mainLast<7*24*3600000&&!/^(ログイン|)$/.test(String(old.i.snap.scr||''))){try{var ps=old.i.snap;ps.fromIdb=1;ps.wk={gap:old.wkLast-old.mainLast};send('hangidb'+ps.t,'前の画面が止まったまま閉じられた（端末の保存に書けなかった分）',ps);}catch(_z){}}
    }catch(_){}
+   try{if(window.__mhHang)window.__mhHang();}catch(_h){}
    try{WK=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));}catch(_){WK=null;}}
   var rq=indexedDB.open(__MP+'wk',1);rq.onupgradeneeded=function(){rq.result.createObjectStore('s');};
   rq.onerror=function(){go(null);};
@@ -111,7 +118,7 @@ function __mhPE(o){try{if(typeof _kwtPushErr==='function')_kwtPushErr(o);}catch(
  window._kwtNetWatch_=function(a,p,rq){if(!p||!p.then)return;var id=++pn,t0=Date.now();a=String(a||'');PEND[id]={a:a,t:t0};
   var done=function(r,err){delete PEND[id];var ms=Date.now()-t0;if(SLEEP_AT>t0){FIN.push(a+':'+ms+':sleep');if(FIN.length>8)FIN.shift();return;}FIN.push(a+':'+ms+':'+(err||(r&&r.ok===false)?'ng':'ok')+(r&&r._sv!=null?':sv'+r._sv:''));if(FIN.length>8)FIN.shift();var to=!!(r&&r.ok===false&&/時間|timeout|time out/i.test(String(r.error||'')));
    var nf=!!(r&&r.ok===false&&/通信|network|failed to fetch|load failed/i.test(String(r.error||'')));
-   if(r&&r.ok===false&&!to&&!nf&&!/login|whoami|bug_report/.test(a)&&!/パスワード|already|すでに|期限|ログイン|権限|もう送りました/i.test(String(r.error||''))&&!(r.data&&r.data.already)){   /* 2026-12-06「今日はもう送りました」（スタンプ・いいねの2回目）はまちがいではない＝知らせない */var ek='se:'+a+':'+String(r.error||'').slice(0,40);if(nKeys('se:')<10){var so=snap(false);so.act=a;so.error=String(r.error||'').slice(0,300);so.ms=ms;try{if(rq){var qq={};['code','part_id','material_id','mode','kind'].forEach(function(k){if(rq[k]!=null&&rq[k]!=='')qq[k]=String(rq[k]).slice(0,40);});so.req=qq;}}catch(_q){}   /* 2026-12-06 何を頼んで失敗したか（紙の番号・パートなど。トークンは入れない） */send(ek,'サーバーのエラー',so,500);}}
+   if(r&&r.ok===false&&!to&&!nf&&!/login|whoami|bug_report/.test(a)&&!/パスワード|already|すでに|期限|ログイン|権限|もう送りました/i.test(String(r.error||''))&&!(r.data&&(r.data.already||r.data.denied))){   /* denied＝紙の QR の割り当てなし。サーバーが自分で詳しく書くので、ここでは送らない 2026-12-06 */   /* 2026-12-06「今日はもう送りました」（スタンプ・いいねの2回目）はまちがいではない＝知らせない */var ek='se:'+a+':'+String(r.error||'').slice(0,40);if(nKeys('se:')<10){var so=snap(false);so.act=a;so.error=String(r.error||'').slice(0,300);so.ms=ms;try{if(rq){var qq={};['code','part_id','material_id','mode','kind'].forEach(function(k){if(rq[k]!=null&&rq[k]!=='')qq[k]=String(rq[k]).slice(0,40);});so.req=qq;}}catch(_q){}   /* 2026-12-06 何を頼んで失敗したか（紙の番号・パートなど。トークンは入れない） */send(ek,'サーバーのエラー',so,500);}}
    if(ms>15000||(r&&r._sv>5000)||to||err||nf)addDay(__MP+'slow_v1',{a:a,ms:ms,sv:(r&&r._sv!=null)?r._sv:undefined,lap:(r&&r.data&&(r.data._lap||r.data._t))||undefined,to:to||undefined,nf:nf||undefined,err:err?String(err).slice(0,80):undefined,at:new Date().toISOString().slice(11,19),scr:scr()});};
   p.then(function(r){done(r,null);},function(e){done(null,(e&&e.message)||e||'err');});};
  /* ⑥端末の保存領域がいっぱい（2026-12-03）：書けなかった名前と、いまの大きさ（字数）を1台1日1回 */
