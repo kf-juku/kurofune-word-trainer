@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="kwt-ver" content="kwt-2026-12-05k"><script>/* 2026-12-05 iPad が［次へ］のあとページごと落ちる件の切り分け：アドレスに ?off=anim,filter,clip,sb,cmb を付けると、その描き方だけ外す（端末に覚える。?off=none で元に戻す） */(function(){try{var m=location.search.match(/[?&]off=([^&]*)/);if(m){var v=decodeURIComponent(m[1]);if(v==='none')localStorage.removeItem('kwt_off');else localStorage.setItem('kwt_off',v);}var o=(localStorage.getItem('kwt_off')||'').split(',').filter(Boolean);o.forEach(function(k){document.documentElement.classList.add('off-'+k);});window._kwtOff=o.join(',');if(o.indexOf('au')>=0){try{HTMLMediaElement.prototype.play=function(){return Promise.resolve();};HTMLMediaElement.prototype.load=function(){};if(window.speechSynthesis)speechSynthesis.speak=function(){};}catch(e){}}if(o.indexOf('has')>=0){window.addEventListener('load',function(){try{for(var i=0;i<document.styleSheets.length;i++){var ss=document.styleSheets[i],r;try{r=ss.cssRules;}catch(e){continue;}for(var j=r.length-1;j>=0;j--){if(String(r[j].cssText).indexOf(':has(')>=0)ss.deleteRule(j);}}}catch(e){}});}}catch(e){}})();</script><style>
+<meta name="kwt-ver" content="kwt-2026-12-05l"><script>/* 2026-12-05 iPad が［次へ］のあとページごと落ちる件の切り分け：アドレスに ?off=anim,filter,clip,sb,cmb を付けると、その描き方だけ外す（端末に覚える。?off=none で元に戻す） */(function(){try{var m=location.search.match(/[?&]off=([^&]*)/);if(m){var v=decodeURIComponent(m[1]);if(v==='none')localStorage.removeItem('kwt_off');else localStorage.setItem('kwt_off',v);}var o=(localStorage.getItem('kwt_off')||'').split(',').filter(Boolean);o.forEach(function(k){document.documentElement.classList.add('off-'+k);});window._kwtOff=o.join(',');if(o.indexOf('au')>=0){try{HTMLMediaElement.prototype.play=function(){return Promise.resolve();};HTMLMediaElement.prototype.load=function(){};if(window.speechSynthesis)speechSynthesis.speak=function(){};}catch(e){}}if(o.indexOf('has')>=0){window.addEventListener('load',function(){try{for(var i=0;i<document.styleSheets.length;i++){var ss=document.styleSheets[i],r;try{r=ss.cssRules;}catch(e){continue;}for(var j=r.length-1;j>=0;j--){if(String(r[j].cssText).indexOf(':has(')>=0)ss.deleteRule(j);}}}catch(e){}});}}catch(e){}})();</script><style>
 .off-anim *,.off-anim *::before,.off-anim *::after{animation:none!important;transition:none!important;}
 .off-filter *,.off-filter *::before,.off-filter *::after{filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
 .off-clip *{-webkit-background-clip:border-box!important;background-clip:border-box!important;}
@@ -3329,7 +3329,7 @@ try{var q=location.search||'',tk='';try{tk=localStorage.getItem('kwt_token')||''
 <div id="ws-ov"><div class="subhead"><button class="btn-back" type="button" onclick="wsBack_()"><i class="ti ti-arrow-left"></i> <span><ruby>戻<rt class="uf">もど</rt></ruby>る</span></button><div class="subttl" id="ws-ttl"></div><button class="rp-btn" type="button" id="ws-rp" onclick="kwtReportWs_()" style="margin-left:auto;flex:0 0 auto" aria-label="おかしい所を知らせる"><i class="ti ti-alert-triangle"></i><span><ruby>知<rt class="uf">し</rt></ruby>らせる</span></button><button class="btn-back ws-reload" type="button" id="ws-reload" onclick="wsReload_()" style="margin-left:6px;flex:0 0 auto"><i class="ti ti-refresh"></i> <span><ruby>更新<rt class="uf">こうしん</rt></ruby></span></button></div><div id="ws-host"></div></div>
 <script>
 var GAS_URL="https://script.google.com/macros/s/AKfycbwUP7g-Ki7RJbJ8g3w04E5CBorkxx-RUQF_cx_zeR0obuXYqlapTF2Fcc0IgiqgwkuLaA/exec";
-var APP_VERSION="kwt-2026-12-05k"; /* バグ報告に自動添付するアプリ版。★デプロイのたびに必ずこの日付を上げる（原因究明で「実際に動いていた版」を特定するため。2026-07-11から更新漏れで固まっていた反省）2026-07-29 */
+var APP_VERSION="kwt-2026-12-05l"; /* バグ報告に自動添付するアプリ版。★デプロイのたびに必ずこの日付を上げる（原因究明で「実際に動いていた版」を特定するため。2026-07-11から更新漏れで固まっていた反省）2026-07-29 */
 
 /* ===== バグ報告の原因究明用：JSエラーのリングバッファ＋直近レスポンス要約を常時ためる（機微情報は入れない）2026-07-29 ===== */
 window.__kwtErrs=[]; window.__kwtNet={};
@@ -9912,8 +9912,12 @@ function _auPreload_(urls){
    画面を押したとき（と押した直後に先読みしたとき）に、先読みした音を音なしで一度鳴らして止め、あとで鳴らせる状態にしておく。
    ほかの音が鳴っている間はしない（iPad は音を1つしか鳴らさないので、鳴っている音が止まる） */
 var _AU_ON_=0;
+/* 2026-12-05 iPad のタブ全体が固まる件（授業中に多発）：音を一切鳴らさない印（off=au）の iPad では固まらず、音の無い数学の紙の答え合わせでも
+   固まる直前に動いていた音は、押したときの「音なしで一度鳴らす」温め（_lxUnlock_ の silent.mp3・_auPrime_）だけだった。温めを止める。
+   困ること：iPad で、押してから時間がたって鳴らす音（指示の音のあとの英文など）が止められたときは「音声のボタンを押して聞いてください」が出る（押せば聞ける） */
+var _KWT_NO_PRIME_=true;
 function _auPrime_(a){
-  if(!a||a._kwtPr||a._kwtUse||_AU_ON_>0||_lxMp3s.length)return;a._kwtPr=1;
+  if(_KWT_NO_PRIME_)return;if(!a||a._kwtPr||a._kwtUse||_AU_ON_>0||_lxMp3s.length)return;a._kwtPr=1;
   try{a.muted=true;a.volume=0;var p=a.play();
     var back=function(){try{if(!a._kwtUse){a.pause();a.currentTime=0;}}catch(e){}a.muted=false;a.volume=1;};
     if(p&&p.then)p.then(back,function(){a.muted=false;a.volume=1;a._kwtPr=0;});else back();
@@ -11514,7 +11518,7 @@ function _lxPlayMp3_(src,st){return new Promise(function(res){
 var _lxEl=null,_lxElOk=false;
 function _lxElGet_(){if(!_lxEl){_lxEl=ktAudio_();_lxEl.preload='auto';}return _lxEl;}
 function _lxUnlock_(){
-  if(_lxElOk||_ekMtOn||_AU_ON_>0||_lxMp3s.length||(_tcAuEl&&!_tcAuEl.paused))return;var a=_lxElGet_();if(!a.paused)return;_lxElOk=true;
+  if(_KWT_NO_PRIME_)return;if(_lxElOk||_ekMtOn||_AU_ON_>0||_lxMp3s.length||(_tcAuEl&&!_tcAuEl.paused))return;var a=_lxElGet_();if(!a.paused)return;_lxElOk=true;
   try{a.src=_LX_DIR_+'silent.mp3';a.muted=true;a.volume=0;var p=a.play();
     var back=function(){try{if(!_lxMp3s.length)a.pause();}catch(e){}a.muted=false;a.volume=1;};
     if(p&&p.then)p.then(back,function(){a.muted=false;a.volume=1;_lxElOk=false;});else back();
