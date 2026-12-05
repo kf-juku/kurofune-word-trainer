@@ -108,10 +108,10 @@ function __mhPE(o){try{if(typeof _kwtPushErr==='function')_kwtPushErr(o);}catch(
   /* 2026-12-05s 裏に回っている間も1秒ごとに closed:false で書きかえていた＝Android（髙橋さん）で、QR を読みに裏へ回したページを端末が閉じると「止まったまま閉じられた」と送っていた。裏にいる間は closed の印のまま書く */
   save(document.visibilityState==='hidden');},1000);
  /* ②④ call が出した通信（kyotsu/tsushin.js の ktGas_ に渡すところで1回だけ呼ぶ） */
- window._kwtNetWatch_=function(a,p){if(!p||!p.then)return;var id=++pn,t0=Date.now();a=String(a||'');PEND[id]={a:a,t:t0};
+ window._kwtNetWatch_=function(a,p,rq){if(!p||!p.then)return;var id=++pn,t0=Date.now();a=String(a||'');PEND[id]={a:a,t:t0};
   var done=function(r,err){delete PEND[id];var ms=Date.now()-t0;if(SLEEP_AT>t0){FIN.push(a+':'+ms+':sleep');if(FIN.length>8)FIN.shift();return;}FIN.push(a+':'+ms+':'+(err||(r&&r.ok===false)?'ng':'ok')+(r&&r._sv!=null?':sv'+r._sv:''));if(FIN.length>8)FIN.shift();var to=!!(r&&r.ok===false&&/時間|timeout|time out/i.test(String(r.error||'')));
    var nf=!!(r&&r.ok===false&&/通信|network|failed to fetch|load failed/i.test(String(r.error||'')));
-   if(r&&r.ok===false&&!to&&!nf&&!/login|whoami|bug_report/.test(a)&&!/パスワード|already|すでに|期限|ログイン|権限/i.test(String(r.error||''))){var ek='se:'+a+':'+String(r.error||'').slice(0,40);if(nKeys('se:')<10){var so=snap(false);so.act=a;so.error=String(r.error||'').slice(0,300);so.ms=ms;send(ek,'サーバーのエラー',so,500);}}
+   if(r&&r.ok===false&&!to&&!nf&&!/login|whoami|bug_report/.test(a)&&!/パスワード|already|すでに|期限|ログイン|権限|もう送りました/i.test(String(r.error||''))&&!(r.data&&r.data.already)){   /* 2026-12-06「今日はもう送りました」（スタンプ・いいねの2回目）はまちがいではない＝知らせない */var ek='se:'+a+':'+String(r.error||'').slice(0,40);if(nKeys('se:')<10){var so=snap(false);so.act=a;so.error=String(r.error||'').slice(0,300);so.ms=ms;try{if(rq){var qq={};['code','part_id','material_id','mode','kind'].forEach(function(k){if(rq[k]!=null&&rq[k]!=='')qq[k]=String(rq[k]).slice(0,40);});so.req=qq;}}catch(_q){}   /* 2026-12-06 何を頼んで失敗したか（紙の番号・パートなど。トークンは入れない） */send(ek,'サーバーのエラー',so,500);}}
    if(ms>15000||(r&&r._sv>5000)||to||err||nf)addDay(__MP+'slow_v1',{a:a,ms:ms,sv:(r&&r._sv!=null)?r._sv:undefined,lap:(r&&r.data&&(r.data._lap||r.data._t))||undefined,to:to||undefined,nf:nf||undefined,err:err?String(err).slice(0,80):undefined,at:new Date().toISOString().slice(11,19),scr:scr()});};
   p.then(function(r){done(r,null);},function(e){done(null,(e&&e.message)||e||'err');});};
  /* ⑥端末の保存領域がいっぱい（2026-12-03）：書けなかった名前と、いまの大きさ（字数）を1台1日1回 */
