@@ -50,9 +50,9 @@ function __mhPE(o){try{if(typeof _kwtPushErr==='function')_kwtPushErr(o);}catch(
  function send(key,cat,o,wait){if(sent(key))return;mark(key);var _cr='';try{if(o&&typeof o==='object'&&!o.items){var _c1=o.crumb||JSON.parse(localStorage.getItem(__MP+'hb_crumb')||'null'),_r1=o.res||JSON.parse(localStorage.getItem(__MP+'hb_res')||'null');delete o.crumb;delete o.res;_cr=JSON.stringify({crumb:_c1,res:_r1});}}catch(_c){}
   /* 2026-12-05 すぐ端末の送る列に入れる（前は 8 秒後に入れていたので、その間に閉じると消えた）。診断は 8 秒後に足して送る */
   try{if(o&&typeof o==='object'&&!o.items&&!o.nick)o.nick=__mhNick()||'';}catch(_n){}
-  var d='';var b={action:'bug_report',student_name:(function(){try{return __mhNick()||'';}catch(e){return '';}})(),screen:(o&&o.scr)||scr(),category:'自動：'+cat,message:JSON.stringify(o).slice(0,2000),user_agent:navigator.userAgent,app_version:__mhV(),report_id:'AU_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),diag:(_cr?'TRACE'+_cr+'\nDIAG':'')+String(d).slice(0,5000)};   /* 2026-12-05 通り道と持ち物は diag の頭に（サーバーは message を 2000 字で切る・diag は 12000 字まで） */
+  var d='';var b={action:'bug_report',student_name:(function(){try{return __mhNick()||'';}catch(e){return '';}})(),screen:(o&&o.scr)||scr(),category:'自動：'+cat,message:JSON.stringify(o).slice(0,2000),user_agent:navigator.userAgent,app_version:__mhV(),report_id:'AU_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),diag:(_cr?'TRACE'+_cr+'\nDIAG':'')+String(d).slice(0,5000),_dp:Date.now()};   /* _dp＝診断を付けている途中（付け終わるか20秒たつまで送らない）2026-12-05 */   /* 2026-12-05 通り道と持ち物は diag の頭に（サーバーは message を 2000 字で切る・diag は 12000 字まで） */
   obAdd(b);
-  setTimeout(function(){try{var dd=(typeof _buildDiag_==='function')?_buildDiag_():'';var a=obGet();a.forEach(function(y){if(y.report_id===b.report_id)y.diag=(_cr?'TRACE'+_cr+'\nDIAG':'')+String(dd).slice(0,3500);});obPut(a);}catch(e){}obFlush();},wait||8000);}
+  setTimeout(function(){try{var dd=(typeof _buildDiag_==='function')?_buildDiag_():'';var a=obGet();a.forEach(function(y){if(y.report_id===b.report_id){y.diag=(_cr?'TRACE'+_cr+'\nDIAG':'')+String(dd).slice(0,3500);delete y._dp;}});obPut(a);}catch(e){}obFlush();},wait||8000);}
  /* 2026-12-03 送れなかった知らせを捨てない（川上さん「追えなくて解決までいかない可能性があるものは全て対策」）：
     ログインしていない・通信が失敗した知らせは kwt_auto_ob に20件までためて、ログインしているときに送る。届いたら消す（report_id で2回入らない） */
  /* 2026-12-05s 端末の保存がいっぱいだと送る列（kwt_auto_ob）に書けず、知らせが消えていた（18:55 の本番のテストで「書けなかった分」が届かなかった原因）。
@@ -63,7 +63,7 @@ function __mhPE(o){try{if(typeof _kwtPushErr==='function')_kwtPushErr(o);}catch(
  function obAdd(b){var a=obGet();a.push(b);obPut(a);}
  var obBusy=false;
  function obFlush(){if(obBusy)return;try{if(typeof call!=='function'||!__mhTok())return;}catch(e){return;}
-  var a=obGet();if(!a.length)return;var b=a[0];obBusy=true;
+  var a=obGet();var nw=Date.now();a=a.filter(function(y){return !(y._dp&&nw-y._dp<20000);});if(!a.length)return;var b=a[0];obBusy=true;   /* 診断を付けている途中のものは後回し（前は、ほかの知らせの送り出しで診断なしのまま送られていた）2026-12-05 */
   try{b.student_name=(typeof nickname!=='undefined'&&nickname)||b.student_name||'';}catch(e){}
   Promise.resolve(call(b)).then(function(r){obBusy=false;if(r&&r.ok){var x=obGet().filter(function(y){return y.report_id!==b.report_id;});obPut(x);if(x.length)setTimeout(obFlush,1500);}},function(){obBusy=false;});}
  setInterval(obFlush,30000);setTimeout(obFlush,12000);
