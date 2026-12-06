@@ -4,7 +4,7 @@
    2026-11-02 本番係。元＝モック /tmp/claude-0/g/v2/shell2.html の外側。モックだけのもの（モックの送り・Artifact の db（確かめる画面の OK・直して・メモ）・演出の写し DFX・紙）は入れていない。確かめる画面（rvW）は 2026-11-02 に先生のプレビューに入れたが、2026-11-03 に外した（決まり §0c 解説の決まり 24：先生のプレビューはワークシートと同じ形＝解く画面と下の黒いバーだけ）。
    使い方：var api=ggShellMount(root, GG, opt)
      root＝外側を描く要素（Shadow DOM に描く）。GG＝ggBuildData（gg_load.js）の返り（図は描いたあと）
-     opt.katexCss＝KaTeX の CSS（省くと 'ws/katex/katex.min.css'）。字の形（@font-face）は、ページのほうでも読んでおく（Shadow DOM の中では効かないため）
+     opt.katexCss＝KaTeX の CSS（省くと 'kyotsu/katex/katex.min.css'）。字の形（@font-face）は、ページのほうでも読んでおく（Shadow DOM の中では効かないため）
      opt.dark＝暗い画面。opt.grade＝その子の学年（最初に開く学年のタブ）。opt.grades＝タブを押せる学年（省くと GG にある学年）
      opt.keyPrefix＝端末（localStorage）の記録の名前の頭（省くと 'kwtgg_'。生徒ごとに分けるときは student.html が付ける）
      opt.preview＝先生のプレビュー：記録しない（端末にも書かない・回が終わったら消す）・全部の回を開ける・解く画面に ggMount の preview のバー（下の黒いバー ◀ ▶・答え・解説を出す）。
@@ -265,7 +265,7 @@ var CSS_APP_IMP=(function(){const B='content:"\u25c6";content:"\u25c6"/"重要�
 window.ggShellMount=function(root,GG,opt){
  opt=opt||{};
  const sh=root.shadowRoot||root.attachShadow({mode:'open'});
- const KCSS=opt.katexCss||'ws/katex/katex.min.css';
+ const KCSS=opt.katexCss||'kyotsu/katex/katex.min.css';
  sh.innerHTML='<link rel="stylesheet" href="'+KCSS+'"><style>'+CSS+CSS_IMP+CSS_GK+window.ktArr.css+CSS_ARR+CSS_V27+'\n'+__TI_CSS+'\n:host([data-tk-dk]){background:transparent}</style><div id="app"><nav id="left"></nav><main id="right"></main></div>';
  try{if(typeof window.ktAdoptCss_==='function')window.ktAdoptCss_(sh);}catch(e){}   /* 2026-12-01 番号8 ア：共通の見た目を切り離した中へ渡す */
  if(!root.getAttribute('lang'))root.setAttribute('lang','ja');
