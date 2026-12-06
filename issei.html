@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>クロトレ 一斉の試し</title>
+<style>body{font-family:system-ui,"Yu Gothic UI",sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#1c2430;line-height:1.7}h1{font-size:20px}button{font-size:16px;padding:10px 18px;border-radius:8px;border:1px solid #2563eb;background:#2563eb;color:#fff;cursor:pointer;margin-right:8px}button[disabled]{opacity:.4;cursor:default}#cp{background:#fff;color:#2563eb}pre{background:#f4f6f9;border:1px solid #d9dee6;border-radius:8px;padding:12px;white-space:pre-wrap;font-size:13px;min-height:120px}.w{color:#b42318;font-weight:700}</style></head>
+<body>
+<h1>クロトレ 一斉の試し（テスト生徒の記録だけを使います）</h1>
+<p>生徒が使っていない時間に押してください。5人ぶん → 10人ぶん → 15人ぶん → 20人ぶんの順に、ホームを開く・教材を開く・進みを保存する通信を同時に流します。失敗が2割をこえた段で止まります。終わるまで、このページを閉じないでください（5〜10分）。</p>
+<p id="who"></p>
+<p><button id="go" disabled>試しを始める</button><button id="cp" disabled>結果をコピー</button></p>
+<pre id="log"></pre>
+<script>
+/* 2026-12-06 一斉の試し（1回だけ使う道具。終わったら push 用フォルダと PC から片づける）。
+   テスト生徒（test-s1）でログインしているブラウザでだけ動く。書くのは test-s1 のぐるぐる1回分の途中の記録（今と同じ中身）だけ。 */
+(async function(){
+  var $=function(id){return document.getElementById(id);},OUT=[];
+  function log(s){OUT.push(s);$('log').textContent=OUT.join('\n');try{localStorage.setItem('kwt_issei_result',OUT.join('\n'));}catch(e){}}
+  function hm(){var d=new Date();function z(n){return (n<10?'0':'')+n;}return z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds());}
+  var sid='',token='',GAS='',ver='';
+  try{sid=localStorage.getItem('kwt_sid')||'';token=localStorage.getItem('kwt_token')||'';}catch(e){}
+  try{var t=await fetch('./index.html',{cache:'no-store'}).then(function(r){return r.text();});var m=t.match(/var GAS_URL="([^"]+)"/);GAS=m?m[1]:'';var v=t.match(/APP_VERSION\s*=\s*['"]([^'"]+)/);ver=v?v[1]:'';}catch(e){}
+  if(sid!=='test-s1'||!token||!GAS){$('who').innerHTML='<span class="w">このブラウザは、テスト生徒（test-s1）でログインしていません。試しは動かせません。</span>';return;}
+  $('who').textContent='テスト生徒でログイン中です。生徒アプリの版：'+ver;
+  var STAGES=[5,10,15,20],LIMIT=60000;
+  try{var q=new URLSearchParams(location.search).get('n');if(q)STAGES=q.split(',').map(function(x){return parseInt(x,10);}).filter(function(x){return x>0&&x<=30;});}catch(e){}
+  async function one(b,rec,stu){
+    var t0=performance.now(),ok=false,kind='',st=0,ac=new AbortController(),to=setTimeout(function(){ac.abort();},LIMIT),body={};
+    for(var k in b)body[k]=b[k];body.token=token;var data=null;
+    try{var r=await fetch(GAS,{method:'POST',body:JSON.stringify(body),signal:ac.signal});st=r.status;var tx=await r.text();
+      try{var j=JSON.parse(tx);ok=!!j.ok;data=j.data;if(!ok)kind='断られた：'+String(j.error||'').slice(0,50);}
+      catch(e){kind='決まった形でない返事（'+st+'）：'+tx.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,80);}}
+    catch(e){kind=(e&&e.name==='AbortError')?'60秒で打ち切り':'通信の失敗：'+String(e).slice(0,40);}
+    clearTimeout(to);var o={a:b.action,ms:Math.round(performance.now()-t0),end:performance.now(),ok:ok,kind:kind,stu:stu};if(rec)rec.push(o);o.data=data;return o;
+  }
+  function pct(a,p){if(!a.length)return 0;var s=a.slice().sort(function(x,y){return x-y;});return s[Math.min(s.length-1,Math.floor(s.length*p))];}
+  function sec(ms){return (Math.round(ms/100)/10).toFixed(1);}
+  var READS=['student_home','student_me','todo_list','review_due','notes_summary','gg_records','ekmt_records','quiz_list','notice_mine','nickname_status','icon_unlocks','badges','star_received','trio_stars','team_feed','overall_counter'];
+  var PARTS=[],GG=null;
+  $('go').disabled=false;
+  $('go').onclick=async function(){
+    $('go').disabled=true;$('cp').disabled=true;OUT=[];
+    log('一斉の試し '+new Date().toLocaleDateString('ja-JP')+' '+hm()+' 開始（生徒アプリ '+ver+'）');
+    log('下調べ（1人ぶんを1本ずつ）…');
+    var pre=[],use=[],drop=[];
+    for(var i=0;i<READS.length;i++){var o=await one({action:READS[i]},pre,0);if(o.ok)use.push(READS[i]);else drop.push(READS[i]+'（'+o.kind+'）');
+      if(READS[i]==='gg_records'&&o.ok&&o.data&&o.data.records){var R=o.data.records,ks=Object.keys(R);var pk=R['gg_m2u4p1_A2']?'gg_m2u4p1_A2':ks[0];if(pk)GG={part_id:pk,state:R[pk].state};}}
+    try{var bp=JSON.parse(localStorage.getItem('kwt_boot_parts_v1_stest-s1')||'[]');bp.forEach(function(x){if(x&&x.part_id)PARTS.push(String(x.part_id));});}catch(e){}
+    if(!PARTS.length)PARTS=['part-eng-30'];
+    var o2=await one({action:'student_today',part_id:PARTS[0]},pre,0);
+    log('　1本ずつのときの返事：真ん中 '+sec(pct(pre.map(function(x){return x.ms;}),0.5))+' 秒・いちばん遅い '+sec(pct(pre.map(function(x){return x.ms;}),1))+' 秒（'+pre.length+' 本）');
+    if(drop.length)log('　下調べで通らず、試しから外した通信：'+drop.join('、'));
+    if(!o2.ok)log('　教材を開く通信が下調べで通らない：'+o2.kind);
+    log('　1人ぶん＝読む通信 '+use.length+' 本＋教材を開く 9 本'+(GG?'＋進みの保存 1 本（'+GG.part_id+'）':'（進みの保存は記録が無いので外した）')+'。1人につき同時3本まで');
+    for(var si=0;si<STAGES.length;si++){
+      var N=STAGES[si],rec=[],t0=performance.now(),homeAt=[],doneAt=[];
+      log('');log('【'+N+'人ぶん】'+hm()+' 開始…');
+      await Promise.all(Array.from({length:N},function(_,s){
+        var Q=use.map(function(a){return {action:a};});
+        for(var k=0;k<9;k++)Q.push({action:'student_today',part_id:PARTS[(s+k)%PARTS.length]});
+        if(GG)Q.push({action:'gg_state',part_id:GG.part_id,state:GG.state});
+        var worker=async function(){while(Q.length){var b=Q.shift();var o=await one(b,rec,s);if(b.action==='student_home')homeAt[s]=o.end-t0;}};
+        return Promise.all([worker(),worker(),worker()]).then(function(){doneAt[s]=performance.now()-t0;});
+      }));
+      var all=rec.map(function(x){return x.ms;}),bad=rec.filter(function(x){return !x.ok;}),kinds={};
+      bad.forEach(function(x){var k=x.a+'｜'+x.kind;kinds[k]=(kinds[k]||0)+1;});
+      function grp(a){var g=rec.filter(function(x){return x.a===a;}).map(function(x){return x.ms;});return g.length?('真ん中 '+sec(pct(g,0.5))+'・遅いほう '+sec(pct(g,0.9))+'・いちばん遅い '+sec(pct(g,1))+' 秒'):'—';}
+      var hs=homeAt.filter(function(x){return x>0;});
+      log('　通信 '+rec.length+' 本・失敗 '+bad.length+' 本（'+Math.round(bad.length/rec.length*100)+'％）・この段にかかった時間 '+sec(performance.now()-t0)+' 秒');
+      log('　返事の時間（全部）：真ん中 '+sec(pct(all,0.5))+'・遅いほう（9割）'+sec(pct(all,0.9))+'・いちばん遅い '+sec(pct(all,1))+' 秒');
+      log('　ホーム student_home：'+grp('student_home'));
+      log('　教材を開く student_today：'+grp('student_today'));
+      if(GG)log('　進みの保存 gg_state：'+grp('gg_state'));
+      log('　ホームが出るまで（1人ごと）：真ん中 '+sec(pct(hs,0.5))+'・いちばん遅い '+sec(pct(hs,1))+' 秒／全部そろうまで：真ん中 '+sec(pct(doneAt,0.5))+'・いちばん遅い '+sec(pct(doneAt,1))+' 秒');
+      Object.keys(kinds).slice(0,8).forEach(function(k){log('　失敗の中身：'+k+' × '+kinds[k]);});
+      if(bad.length>rec.length*0.2){log('　失敗が2割をこえたので、ここで止めます。');break;}
+      if(si<STAGES.length-1){log('　15 秒あけます…');await new Promise(function(r){setTimeout(r,15000);});}
+    }
+    log('');log('終わり '+hm()+'。「結果をコピー」を押して、チャットに貼ってください。');
+    $('cp').disabled=false;$('go').disabled=false;
+  };
+  $('cp').onclick=function(){var s=OUT.join('\n');try{navigator.clipboard.writeText(s).then(function(){$('cp').textContent='コピーしました';},function(){});}catch(e){}};
+})();
+</script>
+</body></html>
