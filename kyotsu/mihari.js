@@ -97,7 +97,7 @@ function __mhPE(o){try{if(typeof _kwtPushErr==='function')_kwtPushErr(o);}catch(
     0〜2秒なら「ページごと落ちた（メモリ不足など）か端末が止めた」。開いたとき前の記録を先に読み、止まった知らせ（prev）に wk として入れてから新しく書き始める。
     あわせて nav＝今回の開き方（navigate・reload・back_forward）と、1秒ごとの記録に dom（画面の要素の数）を入れる＝要素が増え続けて重くなっていないかを見る */
  var WK=null;
- window.__mhWKp=function(t,n){if(WK)WK.postMessage({cr:[t,n]});};   /* 2026-12-06 mihari_kiroku.js の rec から（押してから3秒の間だけ） */
+ window.__mhWKp=function(t,n){if(WK)WK.postMessage({cr:[t,n]});};window.__mhWKp.__kw=1;window.__mhPend.__kw=1;   /* 2026-12-06 mihari_kiroku.js の rec から（押してから3秒の間だけ）。★__kw＝通り道の記録（wrapAll）で包ませない印。12-06c はこの印が無く、包まれた __mhWKp が rec を呼び、rec が __mhWKp を呼ぶくり返しになって、押すたびに画面が約3秒止まった（本番 11:03〜。12-06d で直した） */
  (function(){try{if(!window.indexedDB||!window.Worker||!window.Blob||!window.URL)return;
   /* 2026-12-05 見張りの糸が、画面の糸が6秒以上止まったら、開き直すのを待たずにサーバーへ直接「いま固まっている」を送る（1回の止まりにつき1回）。
     あわせて、画面の糸から1秒ごとにもらう記録（通り道・持ち物・今の状態）を IndexedDB にも書く＝端末の保存（localStorage）がいっぱいでも残る */

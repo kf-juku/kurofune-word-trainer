@@ -8,14 +8,15 @@
 (function(){
  var RNC=0,RB=[],KB=__MP+'hb_crumb',KR=__MP+'hb_res',RS=[];
  var HOT=0;
- var DIRTY=false;function rec(n){DIRTY=true;var t=Date.now(),l=RB[RB.length-1];if(l&&l[1]===n){l[2]++;l[3]=t;}else{RB.push([t,n,1,t]);if(RB.length>80)RB.splice(0,RB.length-80);}if(t<HOT){try{if(window.__mhWKp)__mhWKp(t,n);}catch(e){}}}   /* 2026-12-06 直し：押してから3秒は1つ記録するたびに端末の保存（localStorage）へ書いていた＝[次へ]1回で数百回の書き込み（iPhone・iPad では1回ごとに別の処理へ問い合わせる重い書き込み）。端末へは 0.25 秒ごとのまとめ書きだけにし、1つごとの分は見張りの糸（Worker）へ渡す（軽い・画面が固まっても糸に残る・糸が IndexedDB に書く） */
+ var DIRTY=false,INR=false;function rec(n){if(INR)return;INR=true;try{rec0(n);}finally{INR=false;}}   /* 2026-12-06 rec の中から呼んだ処理が rec を呼んでも、くり返さない（12-06c の事故の歯止め） */
+ function rec0(n){DIRTY=true;var t=Date.now(),l=RB[RB.length-1];if(l&&l[1]===n){l[2]++;l[3]=t;}else{RB.push([t,n,1,t]);if(RB.length>80)RB.splice(0,RB.length-80);}if(t<HOT){try{if(window.__mhWKp)__mhWKp(t,n);}catch(e){}}}   /* 2026-12-06 直し：押してから3秒は1つ記録するたびに端末の保存（localStorage）へ書いていた＝[次へ]1回で数百回の書き込み（iPhone・iPad では1回ごとに別の処理へ問い合わせる重い書き込み）。端末へは 0.25 秒ごとのまとめ書きだけにし、1つごとの分は見張りの糸（Worker）へ渡す（軽い・画面が固まっても糸に残る・糸が IndexedDB に書く） */
  window._kbcRec_=rec;
  /* 2026-12-05 記録の量：変わっていないときは書かない（前は 0.25 秒ごとに必ず書いていた） */
  var FL=false;function flush(){if(FL||!DIRTY)return;FL=true;DIRTY=false;try{localStorage.setItem(KB,JSON.stringify(RB.slice(-60)));}catch(e){}FL=false;}
  window._kbcFlush_=flush;
  window._kbcGet_=function(){return {c:RB.slice(-60),r:RS.slice()};};   /* 見張りの糸へ渡す分は、端末から読み直さずにここから渡す 2026-12-05 */
  try{var RE=EventTarget.prototype.removeEventListener;EventTarget.prototype.removeEventListener=function(t,f,o){RE.call(this,t,f,o);try{if(f&&f.__ko)RE.call(this,t,f.__ko,o);}catch(e){}};}catch(e){}
- var SKIP={$:1,esc:1,rb:1,_kbcRec_:1,_kbcFlush_:1,_kstep_:1,toastH:0};
+ var SKIP={$:1,esc:1,rb:1,_kbcRec_:1,_kbcFlush_:1,_kstep_:1,toastH:0,__mhWKp:1,__mhPend:1,_kbcGet_:1};   /* 見張り自身の関数は包まない 2026-12-06 */
  function wrapAll(){var n=0;Object.getOwnPropertyNames(window).forEach(function(k){if(SKIP[k])return;var d,f;try{d=Object.getOwnPropertyDescriptor(window,k);if(!d||!d.writable||!d.configurable&&!d.writable||typeof d.value!=='function')return;f=d.value;}catch(e){return;}
    if(f.__kw||f.__ko)return;if(/^[A-Z]/.test(k))return;
    try{var src=Function.prototype.toString.call(f);if(src.indexOf('[native code]')>=0||/^class\b/.test(src))return;}catch(e){return;}
