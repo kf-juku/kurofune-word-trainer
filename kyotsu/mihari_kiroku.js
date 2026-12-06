@@ -8,7 +8,7 @@
 (function(){
  var RNC=0,RB=[],KB=__MP+'hb_crumb',KR=__MP+'hb_res',RS=[];
  var HOT=0;
- var DIRTY=false;function rec(n){DIRTY=true;var t=Date.now(),l=RB[RB.length-1];if(l&&l[1]===n){l[2]++;l[3]=t;}else{RB.push([t,n,1,t]);if(RB.length>80)RB.splice(0,RB.length-80);}if(t<HOT)flush();}   /* 押してから3秒は、1つ記録するたびに端末に書く（その間に落ちても最後の1つまで残る） 2026-12-05 */
+ var DIRTY=false;function rec(n){DIRTY=true;var t=Date.now(),l=RB[RB.length-1];if(l&&l[1]===n){l[2]++;l[3]=t;}else{RB.push([t,n,1,t]);if(RB.length>80)RB.splice(0,RB.length-80);}if(t<HOT){try{if(window.__mhWKp)__mhWKp(t,n);}catch(e){}}}   /* 2026-12-06 直し：押してから3秒は1つ記録するたびに端末の保存（localStorage）へ書いていた＝[次へ]1回で数百回の書き込み（iPhone・iPad では1回ごとに別の処理へ問い合わせる重い書き込み）。端末へは 0.25 秒ごとのまとめ書きだけにし、1つごとの分は見張りの糸（Worker）へ渡す（軽い・画面が固まっても糸に残る・糸が IndexedDB に書く） */
  window._kbcRec_=rec;
  /* 2026-12-05 記録の量：変わっていないときは書かない（前は 0.25 秒ごとに必ず書いていた） */
  var FL=false;function flush(){if(FL||!DIRTY)return;FL=true;DIRTY=false;try{localStorage.setItem(KB,JSON.stringify(RB.slice(-60)));}catch(e){}FL=false;}
@@ -61,11 +61,17 @@
  try{var cur=JSON.parse(localStorage.getItem(__MP+'boot')||'null');if(cur){cur.step='script';localStorage.setItem(__MP+'boot',JSON.stringify(cur));}}catch(e){}
  function bootDone(){try{localStorage.removeItem(__MP+'boot');}catch(e){}}
  var bi=setInterval(function(){try{var a=document.querySelector('.screen.active');if(__MH.ready?__MH.ready():(a&&/^scr-(home|practice|login|done|qrv)$/.test(a.id))){bootDone();clearInterval(bi);}}catch(e){}},1000);
- setTimeout(function(){try{if(!B)return;var o={t:B.t,v:B.v,step:B.step,ms:B.ms,nav:B.nav,boot:1};if(window._kwtAutoSend_)_kwtAutoSend_('boot'+B.t,'前回は立ち上がらなかった（'+B.step+' まで）',o);}catch(e){}},9000);
+ /* 2026-12-06 誤検知の直し：開いて 0.4〜1.6 秒で読み直されたページ（新しい版への入れかえ・Chrome の先読み・QR からの開き直し）を「立ち上がらなかった」と送っていた（12-06 朝のひゆ・リスの2件）。
+    前のページが5秒より短かったときは回数だけ数え（__MP+'boot_q'）、3回続いたときに「開いてすぐ読み直しが3回続いた」で送る。画面が出たら数を消す */
+ setTimeout(function(){try{if(!B)return;var o={t:B.t,v:B.v,step:B.step,ms:B.ms,nav:B.nav,boot:1};
+   if((B.ms||0)<5000){var q=0;try{q=(parseInt(localStorage.getItem(__MP+'boot_q')||'0',10)||0)+1;localStorage.setItem(__MP+'boot_q',String(q));}catch(e2){}if(q<3)return;o.quick=q;try{localStorage.removeItem(__MP+'boot_q');}catch(e3){}if(window._kwtAutoSend_)_kwtAutoSend_('bootq'+B.t,'開いてすぐ読み直しが'+q+'回続いた（'+B.step+' まで）',o);return;}
+   if(window._kwtAutoSend_)_kwtAutoSend_('boot'+B.t,'前回は立ち上がらなかった（'+B.step+' まで・'+Math.round((B.ms||0)/1000)+'秒）',o);}catch(e){}},9000);
+ setTimeout(function(){try{if(!B||(B.ms||0)>=5000)localStorage.removeItem(__MP+'boot_q');}catch(e){}},30000);
  setInterval(function(){try{if(typeof verLook_==='function')verLook_(60000);}catch(e){}try{if(typeof verApply_==='function')verApply_();}catch(e){}},60000);
  var TP=[],MOS=(typeof WeakSet!=='undefined')?new WeakSet():null,MO=null;function moWatch(n){try{if(!MO){var C=MutationObserver.prototype.constructor;MO=new C(function(){window._kWork_=(window._kWork_||0)+1;});}if(MOS&&!MOS.has(n)){MOS.add(n);MO.observe(n,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','disabled','value','hidden']});}clearTimeout(moWatch.k);moWatch.k=setTimeout(function(){try{MO.disconnect();MOS=new WeakSet();}catch(_){}},6000);}catch(_){}} /* 見張るのは押してから6秒だけ（ふだんの画面の重さを増やさない） */
  document.addEventListener('pointerdown',function kwtNoResp(e){try{moWatch(document.body);try{(e.composedPath?e.composedPath():[]).forEach(function(n){if(typeof ShadowRoot!=='undefined'&&n instanceof ShadowRoot)moWatch(n);});}catch(_){}var t=(e.composedPath&&e.composedPath()[0])||e.target,k=(t&&(t.id||(typeof t.className==='string'?t.className:'')||t.tagName))+'';var now=Date.now();TP.push({t:now,k:String(k).slice(0,40),x:e.clientX,y:e.clientY,w:window._kWork_||0});TP=TP.filter(function(q){return now-q.t<5000;});
    var same=TP.filter(function(q){return Math.abs(q.x-e.clientX)<40&&Math.abs(q.y-e.clientY)<40;});
    var top=document.elementFromPoint(e.clientX,e.clientY),blk=top&&/(guard|mask|ov\b|veil|cover|overlay)/i.test(String(top.className||'')+' '+String(top.id||''));
-   if(same.length>=4&&window._kwtAutoSend_){var w0=same[0].w,cp=same.slice(),tp=t;TP=[];setTimeout(function(){try{var dw=(window._kWork_||0)-w0;if(dw>0&&!blk)return;var key='noresp'+Math.floor(now/30000);_kwtAutoSend_(key,'押しても反応しない（同じ所を5秒で'+cp.length+'回）',{t:now,top:tp?String(tp.tagName+'#'+tp.id+'.'+(typeof tp.className==='string'?tp.className:'')).slice(0,80):'',blk:!!blk,work:dw,taps:cp.map(function(q){return q.k;}),scr:__mhScr()});}catch(_){}},600);}}catch(_){}},true);
+   if(same.length>=4&&window._kwtAutoSend_){var w0=same[0].w,cp=same.slice(),tp=t;TP=[];setTimeout(function(){try{var dw=(window._kWork_||0)-w0;if(dw>0&&!blk)return;var key='noresp'+Math.floor(now/30000);var bt=null;try{bt=tp&&tp.closest?tp.closest('button,[role=button],a,input,select'):null;}catch(_b){}var dis=!!(bt&&(bt.disabled||bt.getAttribute('aria-disabled')==='true'));var pd=null;try{pd=window.__mhPend?__mhPend():null;}catch(_p){}var wt=!!(dis&&pd&&pd.n>0);   /* 2026-12-06 押せない印のボタン（確認中…など）を返事待ちの間に押したものは、題を分ける＝サーバーの返事が遅いのが元（12-06 朝のひゆ：ログインの返事 26 秒の間に［始める］を3回） */
+     _kwtAutoSend_(key,(wt?'返事待ちのボタンを押している（サーバーの返事が遅い・':'押しても反応しない（')+'同じ所を5秒で'+cp.length+'回）',{t:now,top:tp?String(tp.tagName+'#'+tp.id+'.'+(typeof tp.className==='string'?tp.className:'')).slice(0,80):'',txt:(function(){try{return String((bt||tp).textContent||'').replace(/\s+/g,' ').trim().slice(0,30);}catch(_t){return '';}})(),dis:dis,pend:pd,blk:!!blk,work:dw,taps:cp.map(function(q){return q.k;}),scr:__mhScr()});}catch(_){}},600);}}catch(_){}},true);
 })();
