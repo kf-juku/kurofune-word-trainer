@@ -8,15 +8,16 @@
 (function(){
  var RNC=0,RB=[],KB=__MP+'hb_crumb',KR=__MP+'hb_res',RS=[];
  var HOT=0;
- var DIRTY=false,INR=false;function rec(n){if(INR)return;INR=true;try{rec0(n);}finally{INR=false;}}   /* 2026-12-06 rec の中から呼んだ処理が rec を呼んでも、くり返さない（12-06c の事故の歯止め） */
- function rec0(n){DIRTY=true;var t=Date.now(),l=RB[RB.length-1];if(l&&l[1]===n){l[2]++;l[3]=t;}else{RB.push([t,n,1,t]);if(RB.length>80)RB.splice(0,RB.length-80);}if(t<HOT){try{if(window.__mhWKp)__mhWKp(t,n);}catch(e){}}}   /* 2026-12-06 直し：押してから3秒は1つ記録するたびに端末の保存（localStorage）へ書いていた＝[次へ]1回で数百回の書き込み（iPhone・iPad では1回ごとに別の処理へ問い合わせる重い書き込み）。端末へは 0.25 秒ごとのまとめ書きだけにし、1つごとの分は見張りの糸（Worker）へ渡す（軽い・画面が固まっても糸に残る・糸が IndexedDB に書く） */
+ var LP={};var DIRTY=false,INR=false;function rec(n){if(INR)return;INR=true;try{rec0(n);}finally{INR=false;}}   /* 2026-12-06 rec の中から呼んだ処理が rec を呼んでも、くり返さない（12-06c の事故の歯止め） */
+ function rec0(n){DIRTY=true;var t=Date.now(),l=RB[RB.length-1];if(l&&l[1]===n){l[2]++;l[3]=t;}else{RB.push([t,n,1,t]);if(RB.length>80)RB.splice(0,RB.length-80);}var lp=LP[n]||0;if(t-lp>=(t<HOT?50:250)){LP[n]=t;try{if(window.__mhWKp)__mhWKp(t,n);}catch(e){}}}   /* 2026-12-06 見張りの糸（Worker）へ渡す：同じ名前は、押してから3秒の間は 0.05 秒に1回・ふだんは 0.25 秒に1回まで。初めて出た名前はその場で渡す。
+   わけ：ホームを描き直すと包んだ関数が 27,210 回動く（本番で数えた）。1回ごとに渡すと約 0.1 秒（PC）余計にかかっていた。端末の保存（localStorage）へは、ここでは書かない（下の2秒ごとのまとめ書きと、閉じるときだけ） */
  window._kbcRec_=rec;
  /* 2026-12-05 記録の量：変わっていないときは書かない（前は 0.25 秒ごとに必ず書いていた） */
  var FL=false;function flush(){if(FL||!DIRTY)return;FL=true;DIRTY=false;try{localStorage.setItem(KB,JSON.stringify(RB.slice(-60)));}catch(e){}FL=false;}
  window._kbcFlush_=flush;
  window._kbcGet_=function(){return {c:RB.slice(-60),r:RS.slice()};};   /* 見張りの糸へ渡す分は、端末から読み直さずにここから渡す 2026-12-05 */
  try{var RE=EventTarget.prototype.removeEventListener;EventTarget.prototype.removeEventListener=function(t,f,o){RE.call(this,t,f,o);try{if(f&&f.__ko)RE.call(this,t,f.__ko,o);}catch(e){}};}catch(e){}
- var SKIP={$:1,esc:1,rb:1,_kbcRec_:1,_kbcFlush_:1,_kstep_:1,toastH:0,__mhWKp:1,__mhPend:1,_kbcGet_:1};   /* 見張り自身の関数は包まない 2026-12-06 */
+ var SKIP={$:1,esc:1,rb:1,_kbcRec_:1,_kbcFlush_:1,_kstep_:1,toastH:0,__mhWKp:1,__mhPend:1,__mhTxt:1,__mhMark:1,_kbcGet_:1};   /* 見張り自身の関数は包まない 2026-12-06 */
  function wrapAll(){var n=0;Object.getOwnPropertyNames(window).forEach(function(k){if(SKIP[k])return;var d,f;try{d=Object.getOwnPropertyDescriptor(window,k);if(!d||!d.writable||!d.configurable&&!d.writable||typeof d.value!=='function')return;f=d.value;}catch(e){return;}
    if(f.__kw||f.__ko)return;if(/^[A-Z]/.test(k))return;
    try{var src=Function.prototype.toString.call(f);if(src.indexOf('[native code]')>=0||/^class\b/.test(src))return;}catch(e){return;}
@@ -35,8 +36,8 @@
  var AUC={n:0,p:0,set:[],live:function(){var c=0;this.set=this.set.filter(function(r){var a=r.deref?r.deref():r;if(!a)return false;try{if(!a.paused)c++;}catch(e){}return true;});return c;}};
  try{var OA=window.Audio;if(OA){var NA=function(u){var a=new OA(u);AUC.n++;try{AUC.set.push(window.WeakRef?new WeakRef(a):a);if(AUC.set.length>400)AUC.set.splice(0,AUC.set.length-400);}catch(e){}rec('#audio');return a;};NA.prototype=OA.prototype;window.Audio=NA;}}catch(e){}
  try{var PL=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){AUC.p++;rec('#play');return PL.apply(this,arguments);};}catch(e){}
- var TK=0;setInterval(function(){if(Date.now()<HOT||!(++TK%4))flush();},250);   /* 2026-12-05 押していない間は1秒に1回まとめて書く（押してから3秒は今までどおり 0.25 秒ごと・1つごと） */setInterval(res,1000);
- try{document.addEventListener('pointerdown',function(){HOT=Date.now()+3000;rec('#tap');flush();},true);document.addEventListener('click',function(){HOT=Date.now()+3000;rec('#click');flush();},true);}catch(e){}
+ setInterval(flush,2000);   /* 2026-12-05 押していない間は1秒に1回まとめて書く（押してから3秒は今までどおり 0.25 秒ごと・1つごと） */setInterval(res,5000);   /* 2026-12-06 持ち物は5秒に1回（10回分＝50秒の流れ）。前は毎秒：数える・書くを毎秒やっていた */
+ try{document.addEventListener('pointerdown',function(){HOT=Date.now()+3000;rec('#tap');},true);document.addEventListener('click',function(){HOT=Date.now()+3000;rec('#click');},true);   /* 2026-12-06 押すたびの端末への書き込みをやめた（糸が持つ） */}catch(e){}
  /* 部品（ぐるぐる・解く画面・単語タブ）の中の関数は外から見えない＝押した所・見張り・保存を全部の入口で記録する 2026-12-05
     ①addEventListener と onclick などで付けた処理（どこで付けたものでも）②端末への保存（setItem）の字数と、50ms 以上かかったとき ③ResizeObserver・MutationObserver の呼び出し */
  var EVM=new WeakMap(),INLS=false;
@@ -74,5 +75,5 @@
    var same=TP.filter(function(q){return Math.abs(q.x-e.clientX)<40&&Math.abs(q.y-e.clientY)<40;});
    var top=document.elementFromPoint(e.clientX,e.clientY),blk=top&&/(guard|mask|ov\b|veil|cover|overlay)/i.test(String(top.className||'')+' '+String(top.id||''));
    if(same.length>=4&&window._kwtAutoSend_){var w0=same[0].w,cp=same.slice(),tp=t;TP=[];setTimeout(function(){try{var dw=(window._kWork_||0)-w0;if(dw>0&&!blk)return;var key='noresp'+Math.floor(now/30000);var bt=null;try{bt=tp&&tp.closest?tp.closest('button,[role=button],a,input,select'):null;}catch(_b){}var dis=!!(bt&&(bt.disabled||bt.getAttribute('aria-disabled')==='true'));var pd=null;try{pd=window.__mhPend?__mhPend():null;}catch(_p){}var wt=!!(dis&&pd&&pd.n>0);   /* 2026-12-06 押せない印のボタン（確認中…など）を返事待ちの間に押したものは、題を分ける＝サーバーの返事が遅いのが元（12-06 朝のひゆ：ログインの返事 26 秒の間に［始める］を3回） */
-     _kwtAutoSend_(key,(wt?'返事待ちのボタンを押している（サーバーの返事が遅い・':'押しても反応しない（')+'同じ所を5秒で'+cp.length+'回）',{t:now,top:tp?String(tp.tagName+'#'+tp.id+'.'+(typeof tp.className==='string'?tp.className:'')).slice(0,80):'',txt:(function(){try{return String((bt||tp).textContent||'').replace(/\s+/g,' ').trim().slice(0,30);}catch(_t){return '';}})(),dis:dis,pend:pd,blk:!!blk,work:dw,taps:cp.map(function(q){return q.k;}),scr:__mhScr()});}catch(_){}},600);}}catch(_){}},true);
+     _kwtAutoSend_(key,(wt?'返事待ちのボタンを押している（サーバーの返事が遅い・':'押しても反応しない（')+'同じ所を5秒で'+cp.length+'回）',{t:now,top:tp?String(tp.tagName+'#'+tp.id+'.'+(typeof tp.className==='string'?tp.className:'')).slice(0,80):'',txt:(function(){try{return window.__mhTxt?__mhTxt(bt||tp,30):'';}catch(_t){return '';}})(),dis:dis,pend:pd,blk:!!blk,work:dw,taps:cp.map(function(q){return q.k;}),scr:__mhScr()});}catch(_){}},600);}}catch(_){}},true);
 })();
