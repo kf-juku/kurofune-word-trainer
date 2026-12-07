@@ -107,8 +107,8 @@ function roundEn(GG,id,R){const p=(GG.parts||[]).find(x=>x.id===id);if(!p||!p.ro
  const H=HD(GG,id);const GN=nqOf(rd);const {POS}=blocks(rd);const ON=ghOnT(rd,POS,'r');
  const U=rd.map((it,i)=>itemT(it,POS[i],{mode:'r',gh:ON[i]}));
  const cont=`<div class="sh-cont">${callG(GG,p,id,R)}（裏）<small>　${H.main}</small></div>`;
- return `<div class="sheet sf en gge" data-r="${R}" data-id="${id}">${headRound(GG,p,R,H,GN)}<div class="sbody">${U.join('')}</div><div class="sh-ft">${RD(R)}　表　（裏に続く）</div></div>`
-  +`<div class="sheet sb en gge" data-r="${R}" data-id="${id}">${cont}<div class="sbody"></div><div class="sh-ft">${RD(R)}　裏</div></div>`;}
+ return `<div class="sheet sf en gge" data-r="${R}" data-id="${id}">${headRound(GG,p,R,H,GN)}<div class="sbody">${U.join('')}</div><div class="sh-ft kw-ft"><span class="kw-l">問題用紙　${RD(R)}　表</span><span class="kw-r"></span></div></div>`
+  +`<div class="sheet sb en gge" data-r="${R}" data-id="${id}">${cont}<div class="sbody"></div><div class="sh-ft kw-ft"><span class="kw-l">問題用紙　${RD(R)}　裏</span><span class="kw-r"></span></div></div>`;}
 
 /* 呼び名（裏の頭・解答解説の続き）。会話表現のパートは文法のパートの番号（①…）に数えない（gg_shell.js と同じ）ので「会話表現」と書く */
 const callG=(GG,p,id,R)=>p&&p.kaiwa?`${HD(GG,id).unit} 会話表現 ${RD(R)}`:PP.CALL(GG,id,R);

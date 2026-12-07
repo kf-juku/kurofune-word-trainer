@@ -11,7 +11,7 @@
    psg(title,lines,o)：読解の本文（題・英文・訳）。同じ本文の最初の小問の上に1回だけ置く。lines＝[{en:HTML,ja:HTML}]。o.label＝見出しの字（書かなければ「本文」）
    loc(lines,o)：答えのある文と訳。シールの下（o.ans の中）に置く＝はがす前は見えない。o.label＝見出しの字（書かなければ「答えのある文」） */
 (function(){
-  if(window.ktGyo&&window.ktGyo.v==='20261204a')return;
+  if(window.ktGyo&&window.ktGyo.v==='20261208a')return;
   var S=':is(.wres,.kg-host) ';
   var CSS=[
    '.wr-q{background:var(--wr-sf);border:1px solid var(--wr-line);border-radius:16px;padding:12px 14px;margin-bottom:10px;overflow:hidden;line-height:1.6}',
@@ -21,6 +21,7 @@
    '.wr-mk.ng{color:var(--wr-ng)}',
    '.wr-mk.ok{color:var(--wr-ok)}',
    ".wr-no{border:1.5px solid var(--wr-ink);border-radius:4px;font-family:Manrope,'Noto Sans JP',sans-serif;font-variant-numeric:tabular-nums;font-weight:800;font-size:13px;padding:0 6px;flex:none;line-height:1.5}",
+   '.wr-no.sub{border:0;padding:0 1px;font-weight:700;font-size:15px;line-height:1.6;font-family:inherit}',   /* 2026-12-08 修正メモ箱 3v89 川上さん：大問の□2 の下の小問 (2) まで□で囲むと、□2 なのか (2) なのか分からない＝小問の番号は枠なし */
    '.wr-qb{flex:1;min-width:0;overflow-x:auto;padding:3px;margin:-3px;box-sizing:content-box}',   /* 3px＝選んだ答えの赤いわく（外に2px）が切れないように */
    '.wr-gq{margin-top:4px}',
    '.wr-sq{font-size:14px;font-weight:700;margin-top:6px}',
@@ -85,7 +86,7 @@
   var HAND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13v-8.5a1.5 1.5 0 0 1 3 0v7.5"/><path d="M11 11.5v-2a1.5 1.5 0 0 1 3 0v2.5"/><path d="M14 10.5a1.5 1.5 0 0 1 3 0v1.5"/><path d="M17 11.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1 -6 6h-2h.208a6 6 0 0 1 -5.012 -2.7l-.196 -.3c-.312 -.479 -1.407 -2.388 -3.286 -5.728a1.5 1.5 0 0 1 .536 -2.022a1.867 1.867 0 0 1 2.28 .28l1.47 1.47"/></svg>';
   var STK='<span class="wr-stk">'+HAND+'タップしてはがす</span>';   /* 答えと解説をかくすシール */
   function row(o){
-    return '<div class="wr-q'+(o.ok?' wr-okq':'')+'"'+(o.attr?' '+o.attr:'')+'><div class="wr-qh">'+(o.ok?'<span class="wr-mk ok">○</span>':'<span class="wr-mk ng">×</span>')+'<span class="wr-no">'+o.no+'</span><div class="wr-qb">'+o.body+(o.you!=null?'<div class="wr-you"><b>× あなた</b>'+o.you+'</div>':'')+'</div></div><div class="wr-ansb"><div class="wr-hid'+(o.peel?' peel':'')+'"'+(o.hattr?' '+o.hattr:'')+'>'+o.ans+(o.stk||STK)+'</div></div></div>';
+    return '<div class="wr-q'+(o.ok?' wr-okq':'')+'"'+(o.attr?' '+o.attr:'')+'><div class="wr-qh">'+(o.ok?'<span class="wr-mk ok">○</span>':'<span class="wr-mk ng">×</span>')+'<span class="wr-no'+(/^[(（]/.test(String(o.no))?' sub':'')+'">'+o.no+'</span><div class="wr-qb">'+o.body+(o.you!=null?'<div class="wr-you"><b>× あなた</b>'+o.you+'</div>':'')+'</div></div><div class="wr-ansb"><div class="wr-hid'+(o.peel?' peel':'')+'"'+(o.hattr?' '+o.hattr:'')+'>'+o.ans+(o.stk||STK)+'</div></div></div>';
   }
   var LONG=20,KANA='アイウエオカキクケコ';
   function wd(s){s=String(s==null?'':s).replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/\\\([\s\S]*?\\\)/g,'xxxx').replace(/<rt[^>]*>[^<]*<\/rt>/g,'').replace(/<[^>]+>/g,'').replace(/&[a-z#0-9]+;/g,'x').replace(/^\s+|\s+$/g,'');var n=0;for(var i=0;i<s.length;i++)n+=s.charCodeAt(i)>0x2e7f?2:1;return n;}
@@ -123,5 +124,5 @@
   /* kaku(lab)：［書く］の印。kakuw(list)：書く語を並べる（list＝HTML の配列） */
   function kaku(lab){return '<span class="kt-kaku">'+PEN+(lab||'書く')+'</span>';}
   function kakuw(list){return (list&&list.length)?'<div class="kt-kakuw">'+list.map(function(x){return '<span>'+x+'</span>';}).join('')+'</div>':'';}
-  window.ktGyo={v:'20261204a',teach:teach,kaku:kaku,kakuw:kakuw,css:CSS,row:row,chs:chs,long:long,psg:psg,loc:loc,stk:STK,kai:kai,head:head,nx:nx,readMs:readMs,waitMs:waitMs,wait:wait};
+  window.ktGyo={v:'20261208a',teach:teach,kaku:kaku,kakuw:kakuw,css:CSS,row:row,chs:chs,long:long,psg:psg,loc:loc,stk:STK,kai:kai,head:head,nx:nx,readMs:readMs,waitMs:waitMs,wait:wait};
 })();

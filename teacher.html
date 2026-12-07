@@ -5291,6 +5291,26 @@ function day(){var d=jst();return (d.getUTCMonth()+1)+'/'+d.getUTCDate();}
 window.ktKami={v:'20261202a',qr:qr,day:day,today:today,jst:jst,mods:qrModules_};
 })();
 /*KT-KM:ここまで*/
+/*KT-KW:ここから（正＝kyotsu/kami_waku.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
+/* kyotsu/kami_waku.js：紙の枠（2026-12-08 川上さん 質問K ア・L ア・M ア・N ア）。正＝このファイル。手で直すのはここだけ。直したら 道具 gyo_kumikomu.py kumikomu で teacher.html の印 KT-KW の間に入れる。
+   紙の一覧と枠の決まりの正本＝ジョブス用\仕様書\KWT_紙の一覧.md。
+   いま入っているもの（段③＝ぐるぐる通常回の問題用紙から試す）：
+   ・下の行の右：「12月8日 刷　5／36」＝刷った日（日本の時刻）と、1回の印刷全体の通し番号。紙の側は下の行に <span class="kw-r"></span> を置くだけ（.kw-ft の中）
+   ・ktWaku.fill(host)：印刷する直前（両面の白紙を入れたあと）に、host の中のページを数えて番号を入れる。host のすぐ下の子1つ＝1ページの紙だけに使う（ぐるぐるの紙・白紙）
+   これから入れるもの：頭・月日名前点数の欄・名前を枠に合わせて縮める・QR の置き場（端から 40mm の内）・@page の余白 0 と中の余白 */
+(function(){
+  if(window.ktWaku&&window.ktWaku.v==='20261208a')return;
+  function day(){var d=new Date(Date.now()+9*3600*1000);return (d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日 刷';}
+  function fill(host){
+    if(!host)return 0;
+    var pages=[].slice.call(host.children).filter(function(p){return p.nodeType===1&&p.tagName!=='STYLE'&&p.tagName!=='SCRIPT';});
+    var N=pages.length,dd=day(),n=0;
+    pages.forEach(function(p,i){[].slice.call(p.querySelectorAll('.kw-ft .kw-r')).forEach(function(r){r.textContent=dd+'　'+(i+1)+'／'+N;n++;});});
+    return n;
+  }
+  window.ktWaku={v:'20261208a',day:day,fill:fill};
+})();
+/*KT-KW:ここまで*/
 /* 紙に刷るQR。まわりの4マスの余白（クワイエットゾーン）もSVGの中に入れる。
    28mm角のうち 33/41 ＝ 約22.5mm が実際のQR（§3-5 の22〜25mm）。 */
 function fsQrHtml_(code,listen){
@@ -5987,6 +6007,7 @@ function printWhenImagesReady_(c,nm){
     if(typeof loadCancelled_==='function'&&loadCancelled_()){ try{hideLoading();}catch(e){} return; }  /* やめる 2026-09-14 */
     insertDuplexFillers_(c, function(){
     if(typeof loadCancelled_==='function'&&loadCancelled_()){ try{hideLoading();}catch(e){} return; }
+    try{ if(window.ktWaku) ktWaku.fill(c||document.getElementById('printArea')); }catch(eKw){}   /* 2026-12-08 紙の枠：下の行の「12月8日 刷　n／総数」（白紙を入れたあとに数える） */
     try{ showLoading('印刷ダイアログを開きます…（ページ数が多いと表示まで少し待ちます）'); }catch(e){}
     setTimeout(function(){ if(loadCancelled_()){try{hideLoading();}catch(e){} return;}
       try{ window.print(); }finally{ try{ hideLoading(); }catch(e){} var nx=window.__prAfter; window.__prAfter=null; if(typeof nx==='function') setTimeout(nx,400); } },60); }); };
@@ -7472,8 +7493,8 @@ function toastH(m){_ktToast_(m,true);}
    2026-11-02 段3 速くした：開いたときは［中身］の最初の material_preview の返事（ぐるぐるは words を読まない＝parts の行と表紙の説明だけ）で一覧を出す（ggBuildData の lazy）。
    回・［確かめる］・章まとめを開いたときに、そのパートの行だけ gg_preview_part で読む（gg_shell.js の opt.loadParts → ggFillWords）。読んだパートはこの窓を閉じるまで覚えておく */
 var TANGO_V='20261203a';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
-var GG_LIB_V='20261207a',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
-var KYOTSU_V='20261207b';
+var GG_LIB_V='20261208a',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
+var KYOTSU_V='20261208a';
 /* 2026-11-04 13:31 ぐるぐるの教材の名前の横：できたパート n / m（ふつうのパート）。n が 0 なら［準備中］も出す */
 function _ggDoneTag_(m){
   if(typeof m.gg_np!=='number')return m.gg_ready===false?'<span class="mgprep" title="問題の入っている回がまだありません">準備中</span>':'';
@@ -7572,8 +7593,8 @@ function _ggprCssOnce_(){
     +'.ggp .sh-qr svg.fs-qr{width:100%;height:auto;display:block}.ggp .sh-qr.has{border:0;flex-direction:column;gap:0}.ggp .sh-qr .ggqr-ls{font-size:7.5pt;font-weight:800;color:var(--text);white-space:nowrap;margin-bottom:.5mm;letter-spacing:0}.ggp .sh-qr .ggqr-cd{font-size:7pt;color:#111/*iro:紙*/;letter-spacing:0;margin-top:.5mm;white-space:normal;text-align:center;line-height:1.15}.ggp .sh-qr.has{height:auto;min-height:17mm;width:22mm}.ggp .sh-qr.has.sm{width:17mm}.ggp .sh-qr.sm .ggqr-ls{font-size:6.5pt;margin-bottom:0}.ggp .sh-qr.sm .ggqr-cd{font-size:6.5pt;margin-top:0}.ggp .sh-qr.big.has{width:27mm}.ggp .sh-r{align-items:flex-end}'
     /* 印刷：紙の余白を @page で取り、.sheet は中身の大きさ（186×277mm）だけにする。紙の幅 210mm の箱のまま刷ると、ほかの紙（186mm）より広いので Chrome が全部のページを縮めて刷る（2026-11-03 試験で発覚） */
     /* ページからはみ出す物（KaTeX の \\underbrace の線は 40万 px の幅の図）があると、Chrome が全部のページを縮めて刷る＝ぐるぐる印刷のページははみ出しを切る */
-    +'@page ggp{size:A4 portrait;margin:11mm 10mm 9mm 14mm;@bottom-center{content:none}}'
-    +'@media print{#printArea .ggp-doc{width:auto}#printArea .ggp-doc .sheet{page:ggp;width:186mm;height:276.5mm;padding:0;margin:0!important;box-shadow:none!important;break-after:page;page-break-after:always;overflow:visible}#printArea .ggp-doc .sh-ft{bottom:0;transform:none}#printArea .ggpr-pg{overflow:hidden!important}#printArea .ggp-doc:last-child .sheet:last-child{break-after:auto;page-break-after:auto}}';
+    +'@page ggp{size:A4 portrait;margin:0;@bottom-center{content:none}}'   /* 2026-12-08 質問L ア：ページの外の余白を 0 にして Chrome のヘッダーとフッターを止める。余白（上11 右10 下9 左14mm）は .sheet の中で取る＝中身の箱（186×276.5mm）は前と同じ */
+    +'@media print{#printArea .ggp-doc{width:210mm}#printArea .ggp-doc .sheet{page:ggp;width:210mm;height:296.5mm;padding:11mm 10mm 9mm 14mm;box-sizing:border-box;margin:0!important;box-shadow:none!important;break-after:page;page-break-after:always;overflow:hidden}#printArea .ggp-doc .sh-ft{bottom:9mm;transform:none}#printArea .ggpr-pg{overflow:hidden!important}#printArea .ggp-doc:last-child .sheet:last-child{break-after:auto;page-break-after:auto}}';
   document.head.appendChild(st);
 }
 /* 2026-12-02 ぐるぐる（数学）の紙の CSS＝kyotsu/toku_app.js の window.GG_PAPER_CSS（色の下線・補足ボックス・矢印・よくあるまちがい・［もっと見る］を紙で隠す など）。
@@ -13855,7 +13876,7 @@ function ov2Render_(rows,base){
       +(kind==='all'?th('デイリー',null,'gcol')+th('弱点<br><small>いま間違えている語</small>','mis'):'')+th('やること','tdo')+th('教材<br><small>指定</small>',null,'ov2-gearc')+'</tr></thead><tbody>';
     grows.forEach(function(s){var M=map[String(s.student_id)];var sid=esc(String(s.student_id));
       h+='<tr class="'+(isInactive(s)?'row-inactive':'')+'" onclick="if(!event.target.closest(\'button\'))openStudentDetail(\''+sid+'\')">'
-        +'<td class="stu"><div class="t-name">'+esc(s.name||'(無名)')+'</div><div class="ov2-sb">'+esc(s.grade||'')+'・'+esc(s.class_name||'')+'</div></td>'
+        +'<td class="stu"><div class="t-name">'+esc(s.name||'(無名)')+'</div><div class="ov2-sb">'+esc(s.grade||'')+'・'+esc(s.class_name||'')+'</div>'+(s.login_id?'<div class="ov2-sb">ID '+esc(s.login_id)+'</div>':'')+'</td>'   /* ログインIDを出す（2026-12-07 修正メモ箱 kvh0・川上さん 23:27「なかったら表示してほしい」） */
         +'<td class="t-sub">'+lastStudiedCell(s)+'</td><td>'+(M.n7||'<span class="ov2-none">0</span>')+'</td><td>'+_ov2R7Cell_(M)+'</td>'
         +cols.map(function(c){return kind==='all'?_ov2CellKind_(M,c.key):_ov2CellBook_(M,getB(M,c));}).join('')
         +(kind==='all'?'<td class="gcol tdDly">'+dailyMarks_(s,'<br>')+'</td><td>'+(s.mistake_active>0?'<span class="badge badge-amber num">'+s.mistake_active+' 語</span>':'<span class="badge badge-gray">0</span>')+'</td>':'')
