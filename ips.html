@@ -16,14 +16,23 @@ button:disabled{opacity:.4}
 </style></head><body>
 <h1>止まった記録を送る</h1>
 <textarea id="t" placeholder="ここに貼る"></textarea>
-<div class="row"><button class="sub" id="pa" type="button">貼りつける</button><button id="go" type="button">送る</button></div>
+<div class="row"><button class="sub" id="pa" type="button">貼りつける</button><label class="sub" style="font-size:18px;padding:12px 22px;border-radius:10px;background:#e5e7eb">ファイルを選ぶ<input id="fi" type="file" style="display:none"></label><button id="go" type="button">送る</button></div>
 <div id="st"></div>
 <script>
 (function(){
 var GAS_URL="https://script.google.com/macros/s/AKfycbwUP7g-Ki7RJbJ8g3w04E5CBorkxx-RUQF_cx_zeR0obuXYqlapTF2Fcc0IgiqgwkuLaA/exec";
 var CH=9000,t=document.getElementById('t'),st=document.getElementById('st'),go=document.getElementById('go');
 function ls(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
-document.getElementById('pa').onclick=function(){try{navigator.clipboard.readText().then(function(x){t.value=x;st.textContent=x.length+' 字';},function(){st.textContent='入力欄を長押しして［ペースト］を押してください';});}catch(e){st.textContent='入力欄を長押しして［ペースト］を押してください';}};
+/* 2026-12-07 20:06 川上さん「貼り付けできない」：解析データの共有の［コピー］は、文ではなくファイルとして写す。文として読めないときは、写したファイルの中身を読む／ファイルを選ぶ */
+function setTxt(x,how){t.value=x||'';st.textContent=(x?x.length+' 字（'+how+'）':'読めませんでした');}
+function readBlob(b,how){return b.text().then(function(x){setTxt(x,how);});}
+document.getElementById('pa').onclick=function(){
+  var fail=function(){st.textContent='読めませんでした。［ファイルを選ぶ］を使ってください';};
+  try{if(navigator.clipboard&&navigator.clipboard.read){navigator.clipboard.read().then(function(items){var it=items[0];if(!it){fail();return;}var ty=it.types.filter(function(x){return /text\/plain/.test(x);})[0]||it.types[0];st.textContent='読んでいます（'+it.types.join(',')+'）';return it.getType(ty).then(function(b){return readBlob(b,ty);});}).catch(function(){navigator.clipboard.readText().then(function(x){if(x)setTxt(x,'文');else fail();},fail);});return;}
+  navigator.clipboard.readText().then(function(x){if(x)setTxt(x,'文');else fail();},fail);}catch(e){fail();}
+};
+document.addEventListener('paste',function(e){try{var d=e.clipboardData;if(!d)return;var f=d.files&&d.files[0];if(!f&&d.items){for(var i=0;i<d.items.length;i++){if(d.items[i].kind==='file'){f=d.items[i].getAsFile();break;}}}if(f){e.preventDefault();readBlob(f,'ペーストしたファイル');}}catch(_){}});
+document.getElementById('fi').onchange=function(){var f=this.files&&this.files[0];if(f)readBlob(f,f.name);};
 function post(b,n){return fetch(GAS_URL,{method:'POST',body:JSON.stringify(b)}).then(function(r){return r.text();}).then(function(x){var d=null;try{d=JSON.parse(x);}catch(e){}if(d&&d.ok)return d;throw new Error((d&&d.error)||'返事がおかしい');}).catch(function(e){if(n<3)return new Promise(function(r){setTimeout(r,1500*n);}).then(function(){return post(b,n+1);});throw e;});}
 go.onclick=function(){
   var s=t.value||'';if(!s.trim()){st.textContent='まだ何も貼っていません';return;}
