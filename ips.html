@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>止まった記録を送る</title>
+<!-- 2026-12-07 川上さん 19:53「共有タブレットから私のアカウントでログインしたくない」→ア。iPad の解析データ（WebContent.cpu_resource など）を［コピー］して、ここに貼って送る。
+     送り先はクロトレのバグ報告（bug_report）。この端末でログインしている子の接続（kwt_token）を使う。1件 12000 字までなので 9000 字ずつに分けて、順番に送る。
+     手順の正本＝ジョブス用\仕様書\iPadの中をWindowsから見る手順.md -->
+<style>
+body{font-family:-apple-system,"Hiragino Sans",sans-serif;margin:0;padding:16px;background:#fff;color:#111}
+h1{font-size:20px;margin:0 0 12px}
+textarea{width:100%;height:45vh;box-sizing:border-box;font-size:13px;border:2px solid #888;border-radius:8px;padding:8px}
+.row{display:flex;gap:10px;margin:12px 0;flex-wrap:wrap}
+button{font-size:18px;padding:12px 22px;border-radius:10px;border:0;background:#2b59c3;color:#fff}
+button.sub{background:#e5e7eb;color:#111}
+button:disabled{opacity:.4}
+#st{font-size:16px;font-weight:700;margin-top:8px}
+</style></head><body>
+<h1>止まった記録を送る</h1>
+<textarea id="t" placeholder="ここに貼る"></textarea>
+<div class="row"><button class="sub" id="pa" type="button">貼りつける</button><button id="go" type="button">送る</button></div>
+<div id="st"></div>
+<script>
+(function(){
+var GAS_URL="https://script.google.com/macros/s/AKfycbwUP7g-Ki7RJbJ8g3w04E5CBorkxx-RUQF_cx_zeR0obuXYqlapTF2Fcc0IgiqgwkuLaA/exec";
+var CH=9000,t=document.getElementById('t'),st=document.getElementById('st'),go=document.getElementById('go');
+function ls(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
+document.getElementById('pa').onclick=function(){try{navigator.clipboard.readText().then(function(x){t.value=x;st.textContent=x.length+' 字';},function(){st.textContent='入力欄を長押しして［ペースト］を押してください';});}catch(e){st.textContent='入力欄を長押しして［ペースト］を押してください';}};
+function post(b,n){return fetch(GAS_URL,{method:'POST',body:JSON.stringify(b)}).then(function(r){return r.text();}).then(function(x){var d=null;try{d=JSON.parse(x);}catch(e){}if(d&&d.ok)return d;throw new Error((d&&d.error)||'返事がおかしい');}).catch(function(e){if(n<3)return new Promise(function(r){setTimeout(r,1500*n);}).then(function(){return post(b,n+1);});throw e;});}
+go.onclick=function(){
+  var s=t.value||'';if(!s.trim()){st.textContent='まだ何も貼っていません';return;}
+  var n=Math.ceil(s.length/CH),id='IPS_'+Date.now(),i=0,head=s.slice(0,300).replace(/\s+/g,' ');
+  var m=s.match(/cpu_resource|Jetsam|crash|hang/i);
+  go.disabled=true;
+  (function next(){
+    if(i>=n){st.textContent='送りました（'+n+'件・'+s.length+'字）';go.disabled=false;return;}
+    st.textContent='送っています '+(i+1)+' / '+n;
+    post({action:'bug_report',token:ls('kwt_token'),student_name:ls('kwt_nick'),screen:'iPadの記録',category:'iPadの記録 '+(i+1)+'/'+n+(m?' '+m[0]:''),message:id+' '+(i+1)+'/'+n+' '+s.length+'字 '+head.slice(0,1500),user_agent:navigator.userAgent,app_version:'ips',report_id:id+'_'+i,diag:s.slice(i*CH,(i+1)*CH)},1)
+    .then(function(){i++;next();},function(e){st.textContent='送れませんでした（'+(i+1)+' / '+n+'）：'+e.message+'　もう一度［送る］を押してください';go.disabled=false;});
+  })();
+};
+})();
+</script></body></html>
