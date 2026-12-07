@@ -57,9 +57,9 @@ function ggBuildData(rows,opt){
       if(d.k==='CV'){
         if(d.kind==='ny'){var q={id:d.pid,subj:SJ,no:d.ny.no,grade:d.grade,name:d.name,field:d.ny.field,after:d.ny.after,after_ui:d.ny.after_ui,after_pi:d.ny.after_pi,ready:!!d.ready};out.ny.push(q);}
         else{if(!u){u={key:(SJ==='en'?'en_':'')+d.grade+'_'+d.unit,subj:SJ,mid:m.id,grade:d.grade,unit:d.unit,ui:d.ui,parts:[]};out.units.push(u);}
-          u.parts.push({id:d.pid,subj:SJ,no:d.pi,name:d.name,ready:!!d.ready,cu:d.cu||{},pre:d.pid,imp:ggImp_(d,pt),kaiwa:!!d.kaiwa});}
+          u.parts.push({id:d.pid,subj:SJ,no:d.pi,name:d.name,ready:!!d.ready,cu:d.cu||{},pre:d.pid,imp:ggImp_(d,pt),kaiwa:!!d.kaiwa});if(d.sjn)u.sjn=d.sjn;}   /* 2026-12-07 小学生用（川上さん 01:21「機能を合わせて」）：表紙の行の gg.sjn（教科の呼び名。算数）・gg.kubun（[[問題の数,呼び名],…]＝今回のパートより前の区分）・gg.note（ノートの絵の種類）をデータから読む。無ければ今までどおり */
         if(d.ready){var x=P[d.pid]={id:d.pid,subj:SJ,ready:true,grade:d.grade,unit:d.unit,ui:d.ui||0,no:d.kind==='ny'?d.ny.no:d.pi,name:d.name,catch:d.catch||'',cover:d.cover||[],types:d.types||{},kiso:d.kiso||{},meta_name:d.meta_name||'',rounds:{},rui:{},rowIds:{CV:String(pt.id)},point:{sections:[]}};
-          if(d.kind==='ny')x.ny=true;else x.imp=ggImp_(d,pt);if(d.kaiwa)x.kaiwa=true;if(d.rs)x.rs=d.rs.slice();if(d.min)x.min=+d.min;if(d.meta)x.meta=d.meta;out.parts.push(x);}
+          if(d.kind==='ny')x.ny=true;else x.imp=ggImp_(d,pt);if(d.kaiwa)x.kaiwa=true;if(d.rs)x.rs=d.rs.slice();if(d.min)x.min=+d.min;if(d.meta)x.meta=d.meta;if(d.sjn)x.sjn=d.sjn;if(Array.isArray(d.kubun))x.kubun=d.kubun;if(d.note)x.note=d.note;out.parts.push(x);}
         return;}
       if(d.k==='RD'){var p=P[d.pid];if(!p)return;p.rowIds[d.r]=String(pt.id);(p.nqR=p.nqR||{})[d.r]=+d.nq||0;if(+d.sh===2)(p.shR=p.shR||{})[d.r]=2;if(!LZ){CUR_PID=d.pid;p.rounds[d.r]=qs(pt.id,'ws_gg_q');CUR_PID='';}return;}
       if(d.k==='RU'){var p2=P[d.pid];if(!p2)return;p2.rowIds.RU=String(pt.id);if(!LZ){CUR_PID=d.pid;ruiPut_(p2,qs(pt.id,'ws_gg_rui'));CUR_PID='';}return;}

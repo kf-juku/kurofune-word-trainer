@@ -305,18 +305,18 @@ window.ggShellMount=function(root,GG,opt){
  const NY_=id=>(GG.ny||[]).find(q=>q.id===id)||null;
  const NYAFT=q=>{const h=q&&q.after?HD(q.after):null;return h?h.unit+' '+h.maru:'';};
  function HD(id){const q=NY_(id);if(q){const nm=NMS(q.name);return {subj:SJ_(q),grade:q.grade,unit:'入試パターン',k:0,n:0,maru:'',main:nm.main,sub:nm.sub,name:q.name,ny:true,aft:NYAFT(q)};}
-  for(const u of GG.units){const k=u.parts.findIndex(x=>x.id===id);if(k>=0){const x=u.parts[k],nm=NMS(x.name),kg=u.parts.slice(0,k).filter(y=>!y.kaiwa).length;return {subj:SJ_(u),grade:u.grade,unit:u.unit,k:k+1,n:u.parts.length,maru:x.kaiwa?' 会話表現':(MARU[kg]||'('+(kg+1)+')'),main:nm.main,sub:nm.sub,name:x.name,imp:!!x.imp,kaiwa:!!x.kaiwa};}}return null;}
+  for(const u of GG.units){const k=u.parts.findIndex(x=>x.id===id);if(k>=0){const x=u.parts[k],nm=NMS(x.name),kg=u.parts.slice(0,k).filter(y=>!y.kaiwa).length;return {subj:SJ_(u),sjn:u.sjn,grade:u.grade,unit:u.unit,k:k+1,n:u.parts.length,maru:x.kaiwa?' 会話表現':(MARU[kg]||'('+(kg+1)+')'),main:nm.main,sub:nm.sub,name:x.name,imp:!!x.imp,kaiwa:!!x.kaiwa};}}return null;}
  const CALL=(id,R)=>{const h=HD(id);return h?(h.ny?'入試パターン '+h.main:h.unit+h.maru)+(R?' '+RD(R):''):RD(R);};
  const MARU_='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮';
- function HDBLK(id,kick){const h=HD(id);if(!h)return '';if(h.ny)return `<div class="hdk">${h.grade}${SJN[h.subj]||'数学'}　ぐるぐる${kick||''}</div><div class="hdt"><span class="tg" style="font-size:14px;vertical-align:5px">入試</span>${h.main}</div>${h.sub?`<div class="hds"><small>${h.sub}</small></div>`:''}<div class="hdk">${h.aft} が終わったら挑戦</div>`;const dots=Array.from({length:h.n},(_,i)=>`<span class="${i+1===h.k?'on':''}">${i+1}</span>`).join('');
-  return `<div class="hdk">${h.grade}${SJN[h.subj]||'数学'}　ぐるぐる${kick||''}</div><div class="hdt">${h.unit}${h.n>1?`<span class="hdd hdi" aria-label="${h.unit}の${h.k}番目のパート（全${h.n}パート）">${dots}</span>`:''}</div><div class="hds">${IMP(h.imp)}${h.main}${h.sub?`<small>${h.sub}</small>`:''}</div>`;}
+ function HDBLK(id,kick){const h=HD(id);if(!h)return '';if(h.ny)return `<div class="hdk">${h.grade}${h.sjn||SJN[h.subj]||'数学'}　ぐるぐる${kick||''}</div><div class="hdt"><span class="tg" style="font-size:14px;vertical-align:5px">入試</span>${h.main}</div>${h.sub?`<div class="hds"><small>${h.sub}</small></div>`:''}<div class="hdk">${h.aft} が終わったら挑戦</div>`;const dots=Array.from({length:h.n},(_,i)=>`<span class="${i+1===h.k?'on':''}">${i+1}</span>`).join('');
+  return `<div class="hdk">${h.grade}${h.sjn||SJN[h.subj]||'数学'}　ぐるぐる${kick||''}</div><div class="hdt">${h.unit}${h.n>1?`<span class="hdd hdi" aria-label="${h.unit}の${h.k}番目のパート（全${h.n}パート）">${dots}</span>`:''}</div><div class="hds">${IMP(h.imp)}${h.main}${h.sub?`<small>${h.sub}</small>`:''}</div>`;}
  /* 回の記録：サーバーの記録（opt.tstateOf）があればそれ、無ければ端末 */
  const rowOf=(id,R)=>{const p=P_(id);return p&&p.rowIds&&p.rowIds[R]||('gg_'+id+'_'+R);};
  const tkey=(id,R)=>PFX+'t_'+id+R;
  const tGet=(id,R)=>{if(!PV&&opt.tstateOf){const s=opt.tstateOf(rowOf(id,R));if(s!==undefined)return s;}try{return JSON.parse(raw.get(tkey(id,R))||'null');}catch(e){return null;}};
  const L=$id('left'),M=$id('right');
  /* 最初に開いておく本・パート：学年ごとに、問題のある最初の単元とそのパート */
- const GRADES_IN=['中1','中2','中3'].filter(g=>GG.units.some(u=>u.grade===g));
+ const GRADES_ALL=['小1','小2','小3','小4','小5','小6','中1','中2','中3'];const GRADES_IN=GRADES_ALL.filter(g=>GG.units.some(u=>u.grade===g));const GRADES_TAB=GRADES_ALL.filter(g=>/^中/.test(g)||GRADES_IN.includes(g));   /* 2026-12-07 学年の札＝中1〜中3 と、データにあるほかの学年（小5・小6）。中学生の画面は今までどおり3つ */
  const FOCUS_BK={},FOCUS_CH={};SJS.forEach(sj=>GRADES_IN.forEach(g=>{const p=PARTS.find(x=>x.grade===g&&!x.ny&&SJ_(x)===sj);const u0=GG.units.find(x=>x.grade===g&&SJ_(x)===sj);if(p){FOCUS_BK[sj+g]=(u0&&GG.units.find(x=>x.grade===g&&SJ_(x)===sj&&x.unit===p.unit)||{}).key||(g+'_'+p.unit);FOCUS_CH[sj+g]=p.id;}else if(u0)FOCUS_BK[sj+g]=u0.key;}));
  const DEF_BK=()=>Object.values(FOCUS_BK);
  const DEF_CH=()=>Object.values(FOCUS_CH).filter(Boolean);
@@ -378,10 +378,10 @@ window.ggShellMount=function(root,GG,opt){
  function focusLast(g){const p=LASTP(g);if(!p)return false;let id=p.id;if(['A1','A2'].every(R=>!hasR(id,R)||rState(id,R).k==='done')){const u=GG.units.find(v=>v.parts.some(x=>x.id===id));if(u){const k=u.parts.findIndex(x=>x.id===id);let nx=u.parts[k+1];if(!nx){const us=GG.units.filter(v=>v.grade===u.grade&&SJ_(v)===SJ_(u));const nu=us[us.indexOf(u)+1];nx=nu&&nu.parts[0];}if(nx&&P_(nx.id)&&P_(nx.id).ready)id=nx.id;}}
   const bk=BOOKS().find(b=>b.parts.some(x=>x.id===id));const ob=OPEN.get('bk')||DEF_BK();if(bk&&!ob.includes(bk.key)){ob.push(bk.key);OPEN.set('bk',ob);}const oc=OPEN.get('ch')||DEF_CH();if(!oc.includes(id)){oc.push(id);OPEN.set('ch',oc);}FOCUS_TGT=id;return true;}
  function drawLeft(){if(!FOCUS_ONCE){FOCUS_ONCE=true;if(!SEL&&!PV){const g0=GR||LS.get('grade')||MY_GRADE;try{focusLast(ASSIGNED.includes(g0)?g0:MY_GRADE);}catch(e){}}}if(!GR){GR=LS.get('grade')||MY_GRADE;if(!ASSIGNED.includes(GR))GR=MY_GRADE;}const all=BOOKS(),bks=all.filter(b=>b.grade===GR&&b.subj===SUBJ);
-  const SJH=SJS.length>1?`<span class="gsj" role="group" aria-label="教科">${SJS.map(k=>`<button type="button" class="${k===SUBJ?'on':''}" data-sj="${k}" aria-pressed="${k===SUBJ}">${SJN[k]}</button>`).join('')}</span>`:(SJN[SJS[0]]||'数学');
+  const SJH=SJS.length>1?`<span class="gsj" role="group" aria-label="教科">${SJS.map(k=>`<button type="button" class="${k===SUBJ?'on':''}" data-sj="${k}" aria-pressed="${k===SUBJ}">${SJN[k]}</button>`).join('')}</span>`:(((GG.units||[]).find(u=>u.grade===GR&&u.sjn)||{}).sjn||SJN[SJS[0]]||'数学');
   /* 2026-11-04 01:17 川上さん「こんな2行にする必要あんの？」：左の見出しは1行（折り返さない）。「先生のプレビュー：記録しない」は先生画面の右の列と下の黒いバーに出ているので外した */
   /* 2026-11-27 川上さん「数学と英語の切り替えボタンは気づかない。なんで青なんだよ」：教科は一覧のいちばん上のタブ（今の教科＝黒の太字と下線・青を使わない） */
-  let h=(SJS.length>1?`<div class="lsj" role="group" aria-label="教科">${SJS.map(k=>`<button type="button" class="${k===SUBJ?'on':''}" data-sj="${k}" aria-pressed="${k===SUBJ}">${SJN[k]}</button>`).join('')}</div>`:`<div class="lh" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>ぐるぐる</b><span>${SJH}</span></div>`)+`<div class="gtab">${['中1','中2','中3'].map(g=>{const has=ASSIGNED.includes(g);return `<button type="button" class="${g===GR?'on':''}" data-gr="${g}" ${has?'':'disabled'}>${g}</button>`;}).join('')}</div>`
+  let h=(SJS.length>1?`<div class="lsj" role="group" aria-label="教科">${SJS.map(k=>`<button type="button" class="${k===SUBJ?'on':''}" data-sj="${k}" aria-pressed="${k===SUBJ}">${SJN[k]}</button>`).join('')}</div>`:`<div class="lh" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>ぐるぐる</b><span>${SJH}</span></div>`)+`<div class="gtab">${GRADES_TAB.map(g=>{const has=ASSIGNED.includes(g);return `<button type="button" class="${g===GR?'on':''}" data-gr="${g}" ${has?'':'disabled'}>${g}</button>`;}).join('')}</div>`
    +`<div class="lflt" role="group" aria-label="絞り込み">${[['all','全部'],['ny','入試パターン'],['ct','章まとめテスト']].map(([k,t])=>`<button type="button" class="${FLT===k?'on':''}" data-flt="${k}" aria-pressed="${FLT===k}">${t}</button>`).join('')}</div>`;
   const ob=OPEN.get('bk')||DEF_BK(),oc=OPEN.get('ch')||DEF_CH();const NY=(GG.ny||[]).filter(q=>SJ_(q)===SUBJ);
   if(FLT==='ny'){/* 学年のタブに関係なく、中1〜中3 の入試パターンを分野ごとに */
@@ -436,7 +436,7 @@ window.ggShellMount=function(root,GG,opt){
  function drawStruct(){const o=partOf(SEL);if(!o){M.innerHTML='';return;}const {p}=o,c=p.cu||{};
   if(o.b.subj==='en'){M.innerHTML=`${BACKB}<div class="card"><div class="hdb">${HDBLK(p.id,'<span class="st-badge">問題はまだ</span>')}</div><div class="cv-note">このパートの問題は、まだありません。</div></div>`;bindHome();return;}   /* 2026-11-03 ぐるぐる英語 */
   const q=(L_,k)=>((c[L_]||{})['q'+k]||'');
-  let tr='';for(let k=1;k<=7;k++)tr+=`<tr class="${k<=3?'rv':''}"><td class="no">(${k})</td><td>${q('A',k)}</td><td>${q('B',k)}</td><td>${q('C',k)}</td></tr>`;
+  const kq=Math.max(7,...['A','B','C'].map(L_=>Object.keys(c[L_]||{}).filter(x=>/^q\d+$/.test(x)).length));let tr='';for(let k=1;k<=kq;k++)tr+=`<tr class="${k<=3?'rv':''}"><td class="no">(${k})</td><td>${q('A',k)}</td><td>${q('B',k)}</td><td>${q('C',k)}</td></tr>`;
   const nt=[c.forest?`元にしたページ：フォレスタ ${c.forest}`:'',c.teiki?`定期テスト：${c.teiki}`:'',c.note?`メモ：${c.note}`:''].filter(Boolean);
   M.innerHTML=`${BACKB}<div class="card"><div class="hdb">${HDBLK(p.id,'<span class="st-badge">問題はまだ</span>')}</div>
    <div class="cv-l">ぐるぐるの型（単元表。A1＝A2・B1＝B2・C1＝C2）。(1)(2) は基礎計算、(3) は前の単元・前の学年、(4)〜(7) はこのパート</div>
@@ -447,7 +447,7 @@ window.ggShellMount=function(root,GG,opt){
  /* ===== ぐるぐるの回（入口・解く・採点・解説・解き直し・類題）＝ggMount ===== */
  /* ノートの書き方の絵：img/gg/*.svg を <img> で出す（ジョブスの決め 4：要るときだけ読む。画面に出たときにブラウザが読み、あとはキャッシュ）。opt.imgBase＝img の前に付ける場所（省くと ''）、opt.libV＝?v= の版 */
  const NOTE_K=['start','fix','r0','r1','r2'];
- function noteSvg(id){if(opt.noteImg===false)return null;const e=/^m1u1p/.test(id)?'e_':'';const src=k=>(opt.imgBase||'')+'img/gg/'+e+k+'.svg'+(opt.libV?'?v='+opt.libV:'');
+ function noteSvg(id){if(opt.noteImg===false)return null;const pn=P_(id);const e=(pn&&pn.note==='e')||/^m1u1p/.test(id)?'e_':'';   /* 2026-12-07 ノートの絵の種類はデータ（表紙の行の gg.note）で決める。中1 小学校の総復習は今までどおり */const src=k=>(opt.imgBase||'')+'img/gg/'+e+k+'.svg'+(opt.libV?'?v='+opt.libV:'');
   const o={};NOTE_K.forEach(k=>{o[k]=`<img src="${src(k)}" alt="" decoding="async" style="display:block;width:100%;height:auto${/^r/.test(k)?';max-width:300px':''}">`;});return o;}
  /* 類題の結果 {ty,k,o,p,r} に、その類題の words の id（w）を足して送る（2026-11-02 段3・gg_rui_log の word_id） */
  const ruiW=(id,L)=>{const p=P_(id);return (L||[]).map(r=>{const a=p&&p.rui&&p.rui[r.ty];const q=a&&a.length?a[(+r.k||0)%a.length]:null;return q&&q.wid?Object.assign({},r,{w:q.wid}):r;});};
@@ -484,9 +484,9 @@ window.ggShellMount=function(root,GG,opt){
   M.innerHTML=wsHead();$id('wsb').onclick=()=>{SEL=null;VIEW='cover';CUR_R=null;render();};
   const host=$id('host');host.classList.toggle('dkhost',isDark());
   const key=tkey(id,R);
-  const SN=SJN[SJ_(p)]||'数学';
+  const SN=p.sjn||SJN[SJ_(p)]||'数学';
   const o={katexCss:KCSS,dark:isDark(),book:H.ny?p.grade+SN+' 入試パターン '+H.main:p.grade+SN+' '+p.unit,shuffle:false,innerBack:false,tkey:key,startPid:T.part_id,
-   guru:{id,no:p.no,name:p.name,hd:H,unit:p.grade+SN+'　'+p.unit,catch:p.catch,cover:false,pointDone:true,examples:p.cover,onEntry:()=>openRound(id,R),kiso:p.kiso||{},noteSvg:EN?null:noteSvg(id),types:p.types,rui:p.rui,onNext:r=>{const t=String(r||''),k=t.indexOf('|');if(k>0)openRound(t.slice(0,k),t.slice(k+1));else openRound(id,t);},nextOf:x=>GNX_(id,x)}};   /* 2026-11-19 Nア nextOf＝採点画面の次の回 */
+   guru:{id,no:p.no,name:p.name,hd:H,unit:p.grade+SN+'　'+p.unit,catch:p.catch,cover:false,pointDone:true,examples:p.cover,onEntry:()=>openRound(id,R),kiso:p.kiso||{},kubun:p.kubun||null,noteSvg:EN?null:noteSvg(id),types:p.types,rui:p.rui,onNext:r=>{const t=String(r||''),k=t.indexOf('|');if(k>0)openRound(t.slice(0,k),t.slice(k+1));else openRound(id,t);},nextOf:x=>GNX_(id,x)}};   /* 2026-11-19 Nア nextOf＝採点画面の次の回 */
   if(EN){o.en=true;o.guru.en={meta:p.meta||''};if(opt.audioBase)o.audioBase=opt.audioBase;}   /* 2026-11-03 ぐるぐる英語 */
   if(PV)Object.assign(o,{preview:true});
   else{Object.assign(o,{live:true,resumeKey:PFX+'res_'+id+R});if(opt.resFx)o.resFx=(lv,x)=>{try{opt.resFx(lv,x);}catch(e){}};
@@ -548,7 +548,7 @@ window.ggShellMount=function(root,GG,opt){
  function paperMount(kind,id,R,host){
   if(kind==='ct'){const c=CT_(id);if(!c||!c.rounds[R]||!c.rounds[R].items)return null;const T=ctTest(c,R);delete T.__pool;delete T.__nm;
    return ggMount(host,{UNIT_TITLE:c.ut,PATS:[],TEST:T,POOL:{}},{katexCss:KCSS,dark:false,book:c.grade+(SJN[SJ_(c)]||'数学')+' '+c.unit,shuffle:false,innerBack:false,tkey:'ggpp_'+c.id+R,startPid:T.part_id,en:SJ_(c)==='en',audioBase:opt.audioBase,preview:true});}
-  const p=P_(id);if(!p||!p.rounds[R])return null;const H=HD(id);const SN=SJN[SJ_(p)]||'数学';
+  const p=P_(id);if(!p||!p.rounds[R])return null;const H=HD(id);const SN=p.sjn||SJN[SJ_(p)]||'数学';
   const T={k:'X',min:p.min||10,name:CALL(id,R),ver:R,test:true,pt:GPTof(id),ins:'正しいものを選ぼう',items:CL(p.rounds[R]),part_id:rowOf(id,R),gr:1};
   return ggMount(host,{UNIT_TITLE:H.ny?H.main:'単元'+H.k+' '+H.main,PATS:[],TEST:T,POOL:{}},{katexCss:KCSS,dark:false,book:H.ny?p.grade+SN+' 入試パターン '+H.main:p.grade+SN+' '+p.unit,shuffle:false,innerBack:false,tkey:'ggpp_'+id+R,startPid:T.part_id,en:SJ_(p)==='en',audioBase:opt.audioBase,preview:true});}
  render();

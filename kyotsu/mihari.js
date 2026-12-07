@@ -71,6 +71,8 @@ function __mhPE(o){try{if(typeof _kwtPushErr==='function')_kwtPushErr(o);}catch(
  function flushDay(K2,o,force){try{if(!o||!o.n)return;if(!force&&o.d===hbDay()&&Date.now()-(o.t0||0)<3600000)return;   /* 2026-12-05 同じ日は1時間に1回だけ送る（前は5件たまるたびに送り、遅い日は2〜3分おきに届いていた。知らせを書くたびにサーバーの鍵を使うので、遅さを増やしていた） */var cat=K2===__MP+'slow_v1'?'遅い通信（'+o.d+'）':'読めなかった画像・音（'+o.d+'）';send(K2+o.d+'_'+(o.t0||0),cat,{day:o.d,n:o.n,items:o.items},12000);localStorage.removeItem(K2);}catch(e){}}
  setInterval(function(){[__MP+'slow_v1',__MP+'miss_v1'].forEach(function(K2){try{flushDay(K2,JSON.parse(localStorage.getItem(K2)||'null'));}catch(e){}});},600000);
  [__MP+'slow_v1',__MP+'miss_v1'].forEach(function(K2){try{flushDay(K2,JSON.parse(localStorage.getItem(K2)||'null'));}catch(e){}});
+ /* 2026-12-06 夜 知らせ No.535：同じ端末で2つ目のタブを開くと、動いている1つ目のタブの記録（閉じた印なし）を「前の画面が止まったまま閉じられた」と数えていた（点検のタブを開いたときに test-s1 から届いた）。開いたときにほかのタブへ呼びかけ（BroadcastChannel）、返事が来たら送らない。固まったタブは返事ができないので、本物の固まりは今までどおり届く。呼びかけは開いたときの1回だけ（毎秒の処理・端末への書き込みは増えない） */
+ var __mhOther=false;try{if(typeof BroadcastChannel==='function'){var __mhBC=new BroadcastChannel(__MP+'mh_tab');__mhBC.onmessage=function(e){try{var d=e&&e.data;if(d==='ping')__mhBC.postMessage('pong');else if(d==='pong')__mhOther=true;}catch(_){}};__mhBC.postMessage('ping');}}catch(_bc){}
  /* ①前のページ */
  var prev=null;try{prev=JSON.parse(localStorage.getItem(K)||'null');}catch(e){}
  if(prev&&!prev.closed&&Date.now()-prev.t<7*24*3600000){prev.ageMin=Math.round((Date.now()-prev.t)/60000);   /* 2026-12-06 30分 → 7日：止まったあと30分より後に開き直すと、知らせが出ていなかった。何分後に開いたか（ageMin）を入れる */__mhPE({kind:'prev_unclosed',prev:prev});
@@ -79,7 +81,7 @@ function __mhPE(o){try{if(typeof _kwtPushErr==='function')_kwtPushErr(o);}catch(
   /* 2026-12-06 見張りの糸の記録（wk＝固まったのか・ページごと落ちたのか）と開き方（nav）を入れてから送る。前は先に送っていて、あとで足した wk が知らせに入っていなかった。
      通り道と持ち物は今のうちに取る（このページの記録で上書きされる前） */
   try{prev.crumb=JSON.parse(localStorage.getItem(__MP+'hb_crumb')||'null');prev.res=JSON.parse(localStorage.getItem(__MP+'hb_res')||'null');}catch(_c){}
-  var HS=false;window.__mhHang=function(){if(HS)return;HS=true;send('hang'+prev.t,'前の画面が止まったまま閉じられた',prev);};setTimeout(window.__mhHang,4000);}
+  var HS=false;window.__mhHang=function(){if(HS)return;HS=true;if(__mhOther)return;send('hang'+prev.t,'前の画面が止まったまま閉じられた',prev);};setTimeout(window.__mhHang,4000);}
  try{localStorage.removeItem(__MP+'hb_fn');localStorage.removeItem(__MP+'hb_dlg');localStorage.removeItem(__MP+'hb_step');}catch(_){}
  /* 2026-12-06 押した所は、部品（ぐるぐる・解く画面＝切り離した中）の本当の要素（composedPath）と、その字（20字）まで入れる。前は部品の外側（gg-root）しか分からず、12-06 10:34 のリスさんの固まり（紙の答え合わせ）で何を押したあとかが決められなかった。4つ目＝字 */
  document.addEventListener('pointerdown',function(e){try{try{var _sr=[];(e.composedPath?e.composedPath():[]).forEach(function(n){if(typeof ShadowRoot!=='undefined'&&n instanceof ShadowRoot)_sr.push(n);});if(_sr.length)SRS=_sr;}catch(_s){}var t=(e.composedPath&&e.composedPath()[0])||e.target;if(t&&t.nodeType===3)t=t.parentNode;var c=t&&t.closest?t.closest('button,[onclick],a,.choice,.rd-ch,[role=button],input,select,label,svg'):null;var el=c||t;var nm=String(el.id||(typeof el.className==='string'?el.className:'')||el.tagName||'').slice(0,40);var tx='';try{tx=c?__mhTxt(c,20):'';}catch(_t){}INH=null;taps.push([hhmm(),nm,0,tx]);if(taps.length>6)taps.shift();try{__mhMark('tap',taps[taps.length-1]);}catch(_m){}save(false);}catch(_){}},true);   /* 字は、ボタンなど押せる要素（c）のときだけ・上限つき */
@@ -113,7 +115,7 @@ function __mhPE(o){try{if(typeof _kwtPushErr==='function')_kwtPushErr(o);}catch(
      try{if(old&&old.mk){if(!prev.fn&&old.mk.fn)prev.fn=old.mk.fn;if(!prev.step&&old.mk.step)prev.step=old.mk.step;}}catch(_mk){}
      try{if(old&&old.cr&&old.cr.length){var _pc=prev.crumb||[],_lt=_pc.length?_pc[_pc.length-1][3]:0;prev.crumb=_pc.concat(old.cr.filter(function(x){return x[0]>_lt;})).slice(-60);}}catch(_cr){}}   /* 2026-12-06 押してから3秒の1つごとの通り道は糸（IndexedDB）にある */
      /* 端末の保存に前の記録が無い（いっぱいで書けなかった）ときは、IndexedDB の分で知らせる 2026-12-05 */
-     if(old&&old.i&&old.i.snap&&!old.i.snap.closed&&(!prev||(old.i.snap.t||0)>(prev.t||0)+3000)&&Date.now()-old.mainLast<7*24*3600000&&!/^(ログイン|)$/.test(String(old.i.snap.scr||''))){try{var ps=old.i.snap;ps.fromIdb=1;ps.wk={gap:old.wkLast-old.mainLast};send('hangidb'+ps.t,'前の画面が止まったまま閉じられた（端末の保存に書けなかった分）',ps);}catch(_z){}}
+     if(old&&old.i&&old.i.snap&&!old.i.snap.closed&&(!prev||(old.i.snap.t||0)>(prev.t||0)+3000)&&Date.now()-old.mainLast<7*24*3600000&&!/^(ログイン|)$/.test(String(old.i.snap.scr||''))){try{var ps=old.i.snap;ps.fromIdb=1;ps.wk={gap:old.wkLast-old.mainLast};setTimeout(function(){if(__mhOther)return;send('hangidb'+ps.t,'前の画面が止まったまま閉じられた（端末の保存に書けなかった分）',ps);},1500);   /* 2026-12-06 夜 No.535：ほかのタブが動いているときは送らない（返事を 1.5 秒待つ） */}catch(_z){}}
    }catch(_){}
    try{if(window.__mhHang)window.__mhHang();}catch(_h){}
    try{WK=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));WK.onmessage=function(e){try{var d=e.data;if(d&&d.wt){WT.push(d.wt);if(WT.length>20)WT.shift();}}catch(_m){}};}catch(_){WK=null;}}
@@ -152,9 +154,13 @@ function __mhPE(o){try{if(typeof _kwtPushErr==='function')_kwtPushErr(o);}catch(
  /* ③エラー */
  function onErr(kind,msg,src,stack){var m=String(msg||'').slice(0,200);if(!m)return;var key='err:'+m.slice(0,60);if(sent(key)||nKeys('err:')>=10)return;var o=snap(false);o.kind=kind;o.msg=m;o.src=String(src||'').slice(0,120);o.stack=String(stack||'').slice(0,600);try{o.fn=MK.fn||null;o.step=MK.step||null;}catch(_){}send(key,'エラー',o,3000);}
  window.addEventListener('error',function(e){try{var t=e&&e.target;
-   if(t&&t!==window&&(t.tagName==='IMG'||t.tagName==='AUDIO'||t.tagName==='SOURCE')){addDay(__MP+'miss_v1',{f:String(t.currentSrc||t.src||'').replace(/^https?:\/\/[^/]+\//,'').slice(0,120),scr:scr()});return;}
+   if(t&&t!==window&&(t.tagName==='IMG'||t.tagName==='AUDIO'||t.tagName==='SOURCE')){
+     /* 2026-12-06 夜 知らせ No.529：ファイル名が空（ページの番地だけ）で、何が読めなかったかを記録だけで決められなかった。部品の種類（tg）・置き場所（el＝自分と親の id・class）・教材の段（part・idx・wid）を入れる。src が空のもの（src=''）は「読めなかったファイル」ではないので e:1 を付ける。読み込みの失敗のときだけ動く（ふだんの処理は増えない） */
+     var _it={f:String(t.currentSrc||t.src||'').replace(/^https?:\/\/[^/]+\//,'').slice(0,120),scr:scr()};
+     try{var _ga=t.getAttribute('src');_it.tg=String(t.tagName).toLowerCase();if(!_ga)_it.e=1;var _pp=t.parentNode,_nm=function(x){return x&&x.nodeType===1?((x.id?'#'+x.id:'')+(typeof x.className==='string'&&x.className?'.'+x.className.slice(0,30):'')):'';};_it.el=(_nm(t)+'<'+_nm(_pp)).slice(0,80);var _st=MK.step;if(_st){_it.part=String(_st.list||'').slice(0,40);_it.idx=_st.idx;_it.wid=String(_st.wid||'').slice(0,40);}}catch(_e){}
+     addDay(__MP+'miss_v1',_it);return;}
    onErr('error',e&&e.message,(e&&e.filename||'')+':'+(e&&e.lineno||0)+':'+(e&&e.colno||0),e&&e.error&&e.error.stack);}catch(_){}},true);
  window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;onErr('reject',(r&&r.message)?r.message:String(r),'',r&&r.stack);}catch(_){}});
  /* ⑤音（kyotsu/oto.js の ktAudio_ が呼ぶ） */
- window.ktAudioErr_=function(src){if(!src)return;addDay(__MP+'miss_v1',{f:String(src).replace(/^https?:\/\/[^/]+\//,'').slice(0,120),au:1,scr:scr()});};
+ window.ktAudioErr_=function(src){if(!src)return;var _it={f:String(src).replace(/^https?:\/\/[^/]+\//,'').slice(0,120),au:1,scr:scr()};try{var _st=MK.step;if(_st){_it.part=String(_st.list||'').slice(0,40);_it.idx=_st.idx;_it.wid=String(_st.wid||'').slice(0,40);}}catch(_e){}addDay(__MP+'miss_v1',_it);};
 })();

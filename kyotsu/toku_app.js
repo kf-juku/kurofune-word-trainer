@@ -944,9 +944,11 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
     GURU.hd＝{grade, unit, k（単元の中で何番目）, n（単元のパートの数）, maru（①）, main（パート名＝単元表の name の最初の「（」より前）, sub（（ ）の中。無ければ ''）}。hd が無いときは今までの「(1) パート名」 */
  function __gPN(){if(!GURU)return TEST.range||TEST.name||'';const h=GURU.hd;return h?`${h.main}`:`(${GURU.no}) ${GURU.name}`;}
  function __gPM(){const h=GURU.hd;return h?h.main:GURU.name;}
+ /* 2026-12-07 始める前の画面の内訳：GURU.kubun（[[問題の数,呼び名],…]＝今回のパートより前の区分）があればその数で出す。無ければ今までどおり「復習 3問」 */
+ function __gKb(){const kb=GURU.kubun;if(Array.isArray(kb)&&kb.length){let n=0;const a=kb.map(x=>{n+=+x[0];return x[1]+' '+(+x[0])+'問';});return a.join('・')+'・'+__gPM()+' '+(TFL.length-n)+'問';}return (GURU.hd&&GURU.hd.unit==='小学校の総復習'?'基礎計算':'復習')+' 3問・'+__gPM()+' '+(TFL.length-3)+'問';}
  function __gCvHd(){const h=GURU.hd;if(!h)return __gHd(TEST.name,null,TFL.length);
   const dots=Array.from({length:h.n},(_,i)=>`<span class="${i+1===h.k?'on':''}">${i+1}</span>`).join('');
-  return `<div class="gcvh"><div class="gcvk">${h.grade}${GURU.en?'英語':'数学'}　ぐるぐる</div><div class="gcvt">${h.n?`${h.unit}${h.n>1?`<span class="gdots gdi" aria-label="${h.unit}の${h.k}番目のパート（全${h.n}パート）">${dots}</span>`:''}`:`${h.unit} ${h.maru}`}</div><div class="gcvs">${h.main}${h.sub?`<small>${h.sub}</small>`:''}</div>`
+  return `<div class="gcvh"><div class="gcvk">${h.grade}${GURU.en?'英語':(h.sjn||'数学')}　ぐるぐる</div><div class="gcvt">${h.n?`${h.unit}${h.n>1?`<span class="gdots gdi" aria-label="${h.unit}の${h.k}番目のパート（全${h.n}パート）">${dots}</span>`:''}`:`${h.unit} ${h.maru}`}</div><div class="gcvs">${h.main}${h.sub?`<small>${h.sub}</small>`:''}</div>`
    +(__gCvNY(GURU.examples)?'<div class="gnyb">神奈川県 公立高校入試に出た形</div>':'')
    +(h.n?'':(h.aft?`<div class="gcvk" style="margin-top:6px">${h.aft} が終わったら挑戦</div>`:''))  /* 2026-11-01 入試パターン（hd.n＝0）：丸の列の代わりに「○○ のあと」 */
    +`<div class="gcvr"><span class="gcvrd">${__gRD(TEST.ver||'A1')}</span><span class="gcvrt">${TFL.length}問・${TEST.min||10}分</span></div></div>`;}
@@ -2470,7 +2472,7 @@ function drawTestTaking(ph){const T=TEST,B=T.blocks,show=!LIVE();
  /* 開始画面 */
  if(cur.s===0){const d=LIVE()?tDraftLoad():null;
   ph.innerHTML=`<div class="phone">${GURU?GBAR('guru',{k:0,n:TFL.length}):''}${GURU&&!opt.live?__gPvCov():''}<div class="tstart"><div class="tsn">${T.name}</div><div class="tsr">${HEAD1()}</div>
-  <table class="tsinfo"><tr><th>問題</th><td>${GURU&&__EN?TFL.length+'問':GURU?TFL.length+(GURU.hd&&GURU.hd.aft?'問（基礎 5問・入試の形 '+(TFL.length-5)+'問）':'問（'+(GURU.hd&&GURU.hd.unit==='小学校の総復習'?'基礎計算':'復習')+' 3問・'+__gPM()+' '+(TFL.length-3)+'問）'):(T.diag?TFL.length+'問':B.length+'題（小問 '+TFL.length+'問）')}</td></tr>${(GURU||T.diag)?'':`<tr><th>配点</th><td>${T.wpt?T.wpt:'各'+T.pt+'点'}（100点満点）</td></tr>`}<tr><th>制限時間</th><td>${T.min||20}分</td></tr></table>
+  <table class="tsinfo"><tr><th>問題</th><td>${GURU&&__EN?TFL.length+'問':GURU?TFL.length+(GURU.hd&&GURU.hd.aft?'問（基礎 5問・入試の形 '+(TFL.length-5)+'問）':'問（'+__gKb()+'）'):(T.diag?TFL.length+'問':B.length+'題（小問 '+TFL.length+'問）')}</td></tr>${(GURU||T.diag)?'':`<tr><th>配点</th><td>${T.wpt?T.wpt:'各'+T.pt+'点'}（100点満点）</td></tr>`}<tr><th>制限時間</th><td>${T.min||20}分</td></tr></table>
   ${__EN?'<ul class="tsl"><li>リスニングがあります。</li><li>ノートと鉛筆を用意しよう。</li></ul>':'<ul class="tsl"><li>ノートと鉛筆を用意しよう。</li><li>計算はノートに書いてから答えを選ぼう。</li></ul>'}${GURU&&GURU.noteSvg?`<div class="gnr"><div class="gnrh">ノートの書き方</div><div class="gnri"><div class="gnrs" role="img" aria-label="ノートの例：左で解き、右側はあけておく">${GURU.noteSvg.start}</div><ol class="gnrl"><li>＝は縦にそろえる</li><li>途中式は1行ずつ書く</li><li>分数は2行で書く</li><li><b>右側は少しあけておく</b><span>たて線を1本引く。まちがえた問題を、あとでここに解き直す</span></li></ol></div></div>`:""}
   ${d?`<div class="tsd">前の続きがあります（答えた問題 ${d.ans.filter(a=>a!==undefined&&a!==null).length} / ${TFL.length}・${mmss(d.el)} 経過）</div><button class="next" data-a="cont">続きから</button> <button class="next sub" data-a="new">はじめから</button>`:`<button class="next tsgo" data-a="new">準備ができたらスタート</button>`}</div></div>`;
   ph.querySelectorAll('[data-a]').forEach(bt=>bt.onclick=()=>{if(bt.dataset.a==='cont'){tans=d.ans.map(a=>a===null?undefined:a);TEL=d.el;__tPerm(d.perm||null);}else{tans=[];TEL=0;tDraftClear();__tPerm('new');}cur.s=1;if(opt.live&&opt.onTestStart){try{opt.onTestStart(TEST.part_id);}catch(e){}}drawPhone();});K(ph);return;}
