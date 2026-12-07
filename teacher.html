@@ -14110,7 +14110,7 @@ var _ov5W0=_ov2Watch_;_ov2Watch_=function(list,map){var c=_ov5W0(list,map),dn=[]
  var RNC=0,RB=[],KB=__MP+'hb_crumb',KR=__MP+'hb_res',RS=[];
  var HOT=0;
  var LP={};var DIRTY=false,INR=false;function rec(n){if(INR)return;INR=true;try{rec0(n);}finally{INR=false;}}   /* 2026-12-06 rec の中から呼んだ処理が rec を呼んでも、くり返さない（12-06c の事故の歯止め） */
- function rec0(n){DIRTY=true;var t=Date.now(),l=RB[RB.length-1];if(l&&l[1]===n){l[2]++;l[3]=t;}else{RB.push([t,n,1,t]);if(RB.length>80)RB.splice(0,RB.length-80);}var lp=LP[n]||0;if(t-lp>=(t<HOT?50:250)){LP[n]=t;try{if(window.__mhWKp)__mhWKp(t,n);}catch(e){}}}   /* 2026-12-06 見張りの糸（Worker）へ渡す：同じ名前は、押してから3秒の間は 0.05 秒に1回・ふだんは 0.25 秒に1回まで。初めて出た名前はその場で渡す。
+ function rec0(n){DIRTY=true;var t=Date.now(),l=RB[RB.length-1];if(l&&l[1]===n){l[2]++;l[3]=t;}else{RB.push([t,n,1,t]);if(RB.length>80)RB.splice(0,RB.length-80);}var lp=LP[n]||0;if(t-lp>=250){LP[n]=t;try{if(window.__mhWKp)__mhWKp(t,n);}catch(e){}}}   /* 2026-12-06 見張りの糸（Worker）へ渡す：同じ名前は、押してから3秒の間は 0.05 秒に1回・ふだんは 0.25 秒に1回まで。初めて出た名前はその場で渡す。
    わけ：ホームを描き直すと包んだ関数が 27,210 回動く（本番で数えた）。1回ごとに渡すと約 0.1 秒（PC）余計にかかっていた。端末の保存（localStorage）へは、ここでは書かない（下の2秒ごとのまとめ書きと、閉じるときだけ） */
  window._kbcRec_=rec;
  /* 2026-12-05 記録の量：変わっていないときは書かない（前は 0.25 秒ごとに必ず書いていた） */
@@ -14141,6 +14141,8 @@ var _ov5W0=_ov2Watch_;_ov2Watch_=function(list,map){var c=_ov5W0(list,map),dn=[]
  try{document.addEventListener('pointerdown',function(){HOT=Date.now()+3000;rec('#tap');},true);document.addEventListener('click',function(){HOT=Date.now()+3000;rec('#click');},true);   /* 2026-12-06 押すたびの端末への書き込みをやめた（糸が持つ） */}catch(e){}
  /* 部品（ぐるぐる・解く画面・単語タブ）の中の関数は外から見えない＝押した所・見張り・保存を全部の入口で記録する 2026-12-05
     ①addEventListener と onclick などで付けた処理（どこで付けたものでも）②端末への保存（setItem）の字数と、50ms 以上かかったとき ③ResizeObserver・MutationObserver の呼び出し */
+ /* 2026-12-07 18:2x 川上さん 18:21「最善でやって」：ここから下（押した処理・onclick・保存・画面の見張り・タイマーを全部包む）は止める。今日の固まりは全部、重い画面を出すボタン（ぐるぐるのスタート・類題・かけはしの［はじめる］）を押した直後に、古い iPad（第6世代）だけで起きた（iPhone 17 は動く）。その瞬間にいちばん重くのる所なので外す。ページの関数の記録（wrapAll）・押した印・持ち物・音の数は残す。戻すときは window.__KBC_ALL=true */
+ if(window.__KBC_ALL){
  var EVM=new WeakMap(),INLS=false;
  try{var AE=EventTarget.prototype.addEventListener,RE2=EventTarget.prototype.removeEventListener;
   EventTarget.prototype.addEventListener=function(t,f,o){if(typeof f==='function'&&!f.__kev){var g=EVM.get(f);if(!g){var L='#ev:'+t+':'+lbl(f);g=function(){rec(L);if(this&&this!==window&&this!==document&&f.name!=='kwtNoResp')window._kWork_=(window._kWork_||0)+1;return f.apply(this,arguments);};g.__kev=1;EVM.set(f,g);}return AE.call(this,t,g,o);}return AE.call(this,t,f,o);};
@@ -14151,6 +14153,7 @@ var _ov5W0=_ov2Watch_;_ov2Watch_=function(list,map){var c=_ov5W0(list,map),dn=[]
  /* タイマー・描画の予約で動く処理も名前（無ければ中身の頭）で記録する 2026-12-05 */
  function lbl(f){try{return f.name||String(f).replace(/\s+/g,' ').slice(0,48);}catch(e){return '?';}}
  try{['setTimeout','setInterval','requestAnimationFrame'].forEach(function(k){var o=window[k];if(!o)return;window[k]=function(f){if(typeof f==='function'){var g=f,L=(k==='requestAnimationFrame'?'#raf:':(k==='setInterval'?'#iv:':'#to:'))+lbl(f);arguments[0]=function(){if(Date.now()<HOT)rec(L);return g.apply(this,arguments);};}return o.apply(window,arguments);};});}catch(e){}
+ }
  try{window.addEventListener('pagehide',flush);}catch(e){}
  if(document.readyState==='complete')setTimeout(wrapAll,0);else window.addEventListener('load',function(){setTimeout(wrapAll,0);});
 })();
