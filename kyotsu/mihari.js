@@ -19,7 +19,7 @@ function __mhPE(o){try{if(typeof _kwtPushErr==='function')_kwtPushErr(o);}catch(
    ③エラー（イ）：画面のエラー（error・unhandledrejection）→「自動：エラー」。同じ文は1日1回・1台1日3種類まで
    ④遅い通信（ウ）：15秒より長くかかった通信・時間切れを日ごとにためる（kwt_slow_v1）。次の日に開いたときに前の日の分を「自動：遅い通信」で1行
    ⑤読めなかった画像・音（エ）：img の読み込みの失敗と ktAudio_ の失敗（kyotsu/oto.js の受け口 ktAudioErr_）を日ごとにためる（kwt_miss_v1）。次の日に「自動：読めなかった画像・音」で1行 */
-(function(){var K=__MP+'hb_v1';var last=Date.now(),taps=[],stalls=[];var PEND={},pn=0,FIN=[];var SLEEP_AT=0;var LTAP=0;
+(function(){if(/(^|,)mh(,|$)/.test(window._kwtOff||''))return;   /* 2026-12-07 20:3x 川上さん 20:26「ア」：?off=mh の端末は、この見張り（1秒ごとの記録・見張りの糸）を動かさない＝iPad の止まり（ページの JavaScript が回り続ける・12-07 19:33 の解析データ）が見張りのせいかを切り分けるため。?off=none で戻す */var K=__MP+'hb_v1';var last=Date.now(),taps=[],stalls=[];var PEND={},pn=0,FIN=[];var SLEEP_AT=0;var LTAP=0;
  function scr(){return __mhScr();}
  /* 共有の iPad では、止まった子と次に開いた子がちがうことがある＝記録に生徒の id（kwt_sid）を入れる。送る行は今ログインしている子の名前で入るので、message の sid がだれに起きたかの正（2026-12-02 番号 3-d の仕分けで足した） */
  function sidNow(){try{return (__MH.sid?__MH.sid():localStorage.getItem('kwt_sid'))||'';}catch(e){return '';}}

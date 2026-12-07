@@ -249,6 +249,7 @@ var __RV_LAB='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
     return false;
   }
   function set2(box,mode,two){if(mode==='g2')box.classList.toggle('g2',two);else box.classList.toggle('long',!two);}
+  /* 2026-12-07 21:1x iPad の止まり：字（フォント）を読み終えたら並べ直す所が、字の読み込みが「終わった」と出ないまま ready だけ先に済んでいると、fit → ready.then → fit … が画面に戻らずに回り続けた（12-07 19:33・20:53 の iPad の解析データ＝イベントのあとページの JavaScript が回り続け、メモリが増える。Chromium で status を 'loading' のまま・ready を済みにすると前の書き方は止まり、この書き方は止まらないことを確かめた）。並べ直しは1つの入れ物につき1回だけ・画面に戻ってから（setTimeout）にする。__ktFw は戻さない */
   function fit(box,mode){
     if(!box||!box.children)return;
     var bs=[].filter.call(box.children,function(e){return e.tagName==='BUTTON';});if(!bs.length)return;
@@ -257,7 +258,7 @@ var __RV_LAB='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
     if(!box.offsetWidth){set2(box,mode,bs.every(function(b){return vlen(b.innerHTML)<=10;}));}
     else set2(box,mode,!bs.some(wraps));
     if(!had&&!box.className)box.removeAttribute('class');   /* 試しに付けた印の跡（空の class）を残さない */
-    try{if(document.fonts&&document.fonts.status!=='loaded'&&!box.__ktFw){box.__ktFw=1;document.fonts.ready.then(function(){box.__ktFw=0;if(box.isConnected)fit(box,mode);});}}catch(e){}
+    try{if(document.fonts&&document.fonts.status!=='loaded'&&!box.__ktFw){box.__ktFw=1;document.fonts.ready.then(function(){setTimeout(function(){if(box.isConnected)fit(box,mode);},0);});}}catch(e){}
   }
   function fitAll(root){try{(root&&root.querySelectorAll?root:document).querySelectorAll('.ch').forEach(function(b){fit(b,'long');});}catch(e){}}
   function ea(v){return String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;');}

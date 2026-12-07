@@ -5,7 +5,7 @@
      最後の40個を 0.25 秒ごとと、押したときに端末（kwt_hb_crumb）に書く。ページごと落ちても、次に開いたときの知らせに crumb として入る。
    ②持ち物：1秒ごとに 部品の数・画像・音・キャンバス・動き（アニメーション）・端末の保存の字数 を覚え、最後の10回分を kwt_hb_res に書く（ふくらんで落ちる形が分かる）。
    包んだ関数を removeEventListener に渡しても、元の関数でも外す（包む前に付けた見張りが外れなくなるのを防ぐ）。 */
-(function(){
+(function(){if(/(^|,)mh(,|$)/.test(window._kwtOff||''))return;   /* 2026-12-07 20:3x 川上さん 20:26「ア」：?off=mh の端末は、通り道の記録（ページの関数を包む wrapAll・crumb）を動かさない＝iPad の止まり（ページの JavaScript が回り続ける・12-07 19:33 の解析データ）が見張りのせいかを切り分けるため。?off=none で戻す */
  var RNC=0,RB=[],KB=__MP+'hb_crumb',KR=__MP+'hb_res',RS=[];
  var HOT=0;
  var LP={};var DIRTY=false,INR=false;function rec(n){if(INR)return;INR=true;try{rec0(n);}finally{INR=false;}}   /* 2026-12-06 rec の中から呼んだ処理が rec を呼んでも、くり返さない（12-06c の事故の歯止め） */
