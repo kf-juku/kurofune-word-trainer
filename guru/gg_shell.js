@@ -283,7 +283,9 @@ window.ggShellMount=function(root,GG,opt){
  /* 2026-11-03 ぐるぐる 重要マーク ◆：行の左はしの場所（◆ の無い行も同じ幅を空ける）・見出しの ◆・ggMount の影に CSS を足す */
  const IMPS=on=>'<span class="imps"'+(on?' aria-label="重要マーク">\u25c6':'>')+'</span>';
  const GKSV=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
- const GKP_C='<span class="gkp c"><i>'+GKSV('M8 21h8M12 17v4M7 4h10M17 4v8a5 5 0 0 1-10 0V4M5 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M19 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0')+'</i>章まとめテスト</span>',GKP_N='<span class="gkp n"><i>'+GKSV('M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0-2 0M12 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0')+'</i>入試パターン</span>',GKP_K='<span class="gkp k"><i>'+GKSV('M21 14l-3 -3h-7a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1h9a1 1 0 0 1 1 1v10M14 15v2a1 1 0 0 1 -1 1h-7l-3 3v-10a1 1 0 0 1 1 -1h2')+'</i>会話表現</span>';   /* 2026-11-17 ぐるぐる英語の会話表現のパート＝ローズの帯・吹き出しの札（決まり A11） */   /* 2026-11-15 章まとめテスト＝トロフィー（英検のまとめテストと同じ）・入試パターン＝的 */
+ const ctSN=c=>((GG.units||[]).find(u=>u.key===c.ukey)||{}).sjn||SJN[SJ_(c)]||'数学';   /* 2026-12-08 川上さん「すすめて」（⑩小学生の単元テスト）：テストの表紙・紙の教科名を単元の表紙の行の gg.sjn（算数）から取る。無ければ今までどおり */
+const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト',ctSho=c=>/^小/.test(String((c&&c.grade)||''));   /* 2026-12-08 テストの名前の切りかえ（小学生＝単元テスト）はここだけ */
+ const GKP_C='<span class="gkp c"><i>'+GKSV('M8 21h8M12 17v4M7 4h10M17 4v8a5 5 0 0 1-10 0V4M5 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M19 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0')+'</i>章まとめテスト</span>',GKPC=g=>GKP_C.replace('章まとめテスト',CTW(g)),GKP_N='<span class="gkp n"><i>'+GKSV('M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0-2 0M12 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0')+'</i>入試パターン</span>',GKP_K='<span class="gkp k"><i>'+GKSV('M21 14l-3 -3h-7a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1h9a1 1 0 0 1 1 1v10M14 15v2a1 1 0 0 1 -1 1h-7l-3 3v-10a1 1 0 0 1 1 -1h2')+'</i>会話表現</span>';   /* 2026-11-17 ぐるぐる英語の会話表現のパート＝ローズの帯・吹き出しの札（決まり A11） */   /* 2026-11-15 章まとめテスト＝トロフィー（英検のまとめテストと同じ）・入試パターン＝的 */
  const IMP=on=>on?'<span class="imp" aria-label="重要マーク">\u25c6</span>':'';
  const appImp=(host,on,k)=>{if(!on||!host||!host.shadowRoot)return;host.setAttribute('data-imp',k);const st=document.createElement('style');st.textContent=CSS_APP_IMP;host.shadowRoot.appendChild(st);};
  const RS=['A1','A2','B1','B2','C1','C2'];
@@ -382,7 +384,7 @@ window.ggShellMount=function(root,GG,opt){
   /* 2026-11-04 01:17 川上さん「こんな2行にする必要あんの？」：左の見出しは1行（折り返さない）。「先生のプレビュー：記録しない」は先生画面の右の列と下の黒いバーに出ているので外した */
   /* 2026-11-27 川上さん「数学と英語の切り替えボタンは気づかない。なんで青なんだよ」：教科は一覧のいちばん上のタブ（今の教科＝黒の太字と下線・青を使わない） */
   let h=(SJS.length>1?`<div class="lsj" role="group" aria-label="教科">${SJS.map(k=>`<button type="button" class="${k===SUBJ?'on':''}" data-sj="${k}" aria-pressed="${k===SUBJ}">${SJN[k]}</button>`).join('')}</div>`:`<div class="lh" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>ぐるぐる</b><span>${SJH}</span></div>`)+`<div class="gtab">${GRADES_TAB.map(g=>{const has=ASSIGNED.includes(g);return `<button type="button" class="${g===GR?'on':''}" data-gr="${g}" ${has?'':'disabled'}>${g}</button>`;}).join('')}</div>`
-   +`<div class="lflt" role="group" aria-label="絞り込み">${[['all','全部'],['ny','入試パターン'],['ct','章まとめテスト']].map(([k,t])=>`<button type="button" class="${FLT===k?'on':''}" data-flt="${k}" aria-pressed="${FLT===k}">${t}</button>`).join('')}</div>`;
+   +`<div class="lflt" role="group" aria-label="絞り込み">${[['all','全部'],['ny','入試パターン'],['ct',CTW(GR)]].map(([k,t])=>`<button type="button" class="${FLT===k?'on':''}" data-flt="${k}" aria-pressed="${FLT===k}">${t}</button>`).join('')}</div>`;
   const ob=OPEN.get('bk')||DEF_BK(),oc=OPEN.get('ch')||DEF_CH();const NY=(GG.ny||[]).filter(q=>SJ_(q)===SUBJ);
   if(FLT==='ny'){/* 学年のタブに関係なく、中1〜中3 の入試パターンを分野ごとに */
    const dn=NY.filter(nyDone).length;
@@ -390,7 +392,7 @@ window.ggShellMount=function(root,GG,opt){
    const FL=[];NY.forEach(q=>{if(!FL.includes(q.field))FL.push(q.field);});
    ['数と式','方程式','関数','図形','確率・データ'].filter(f=>FL.includes(f)).concat(FL.filter(f=>!['数と式','方程式','関数','図形','確率・データ'].includes(f))).forEach(f=>{
     h+=`<div class="lfg">${f}</div>`+NY.filter(q=>q.field===f).map(q=>nyRow(q,oc,'ny')).join('');});}
-  else if(FLT==='ct'){const cb=bks.filter(b=>b.cts.length);if(!cb.length)h+=`<div class="cv-note" style="margin:10px 4px">${GR} の章まとめテストは、まだありません。</div>`;
+  else if(FLT==='ct'){const cb=bks.filter(b=>b.cts.length);if(!cb.length)h+=`<div class="cv-note" style="margin:10px 4px">${GR} の${CTW(GR)}は、まだありません。</div>`;
    cb.forEach(b=>{h+=`<div class="lfg">${b.unit}</div>`+b.cts.map(c=>ctLeftRow(c,oc,true)).join('');});}
   else{
    if(!bks.length)h+=`<div class="cv-note" style="margin:10px 4px">${GR} のぐるぐるは、まだありません。</div>`;
@@ -499,7 +501,8 @@ window.ggShellMount=function(root,GG,opt){
  const ctRow=(c,R)=>c.rowIds&&c.rowIds[R]||('gg_'+c.id+'_'+R);
  const ctKey=(id,R)=>PFX+'ct_'+id+R;
  const ctGet=(id,R)=>{const c=CT_(id);if(!PV&&opt.tstateOf&&c){const s=opt.tstateOf(ctRow(c,R));if(s!==undefined)return s;}try{return JSON.parse(raw.get(ctKey(id,R))||'null');}catch(e){return null;}};
- const ctTag=(c,R)=>`${c.unit} 章まとめ ${c.kind}${R?' '+RD(R):''}`;
+ /* 2026-12-08 川上さん 12:10「ア」：小学生の本は「単元テスト」、中学生は「章まとめテスト」（仕組みは1つ・名前は本の学年で切りかえる＝この CTW の1か所。決まり＝ぐるぐる_作り方の決まり.md 58 の下） */
+ const ctTag=(c,R)=>`${c.unit} ${ctSho(c)?'単元テスト':'章まとめ '+c.kind}${R?' '+RD(R):''}`;
  const ctNq=(c,R)=>{const T=c.rounds[R];return T?(T.items?T.items.reduce((n,it)=>n+(it.ren?it.steps.length:1),0):(T.nq||0)):0;};   /* 問題をまだ読んでいないときは行の nq */
  function ctState(c,R){const S=ctGet(c.id,R);if(!S||S.got==null)return {k:'mada'};if(S.pass)return {k:'pass',S};
   const a=[];((c.rounds[R]&&c.rounds[R].items)||[]).forEach(it=>(it.ren?it.steps:[it]).forEach(st=>a.push(st.a)));
@@ -509,8 +512,8 @@ window.ggShellMount=function(root,GG,opt){
   const tag=st=>st.k==='mada'?'':st.k==='pass'?`<span class="utag done">${IC.ck}できた ${st.S.got}点</span>`:st.k==='fx'?`<span class="utag warn">${IC.pen}<span>${st.S.got}点<small>解き直しの途中</small></span></span>`:`<span class="utag">${IC.pen}<span>${st.S.got}点<small>直し済み</small></span></span>`;
   const nx=rs[sts.findIndex(x=>x.k==='fx'||x.k==='mada')]||rs[sts.findIndex(x=>x.k!=='pass')]||rs[0];
   const row=(R,i)=>`<div class="nqp ${sts[i].k==='pass'?'cd':sts[i].k==='fx'?'cf':''} ${!ps&&R===nx?'cn':''} ${VIEW==='ct'&&SEL===c.id&&CUR_R===R?'on':''}" data-ct="${c.id}" data-cr="${R}"><div class="nqp-nm"><span class="rn ${/2$/.test(R)?'r2':'r1'}">${RD(R)}</span>${!ps&&R===nx?`<small class="nwl">${sts[i].k==='fx'?'続きから':'つぎ'} →</small>`:''}</div>${tag(sts[i])}</div>`;   /* 2026-11-27 マスの矢印をなくし、青く塗るのは次の1マスだけ */
-  const nm=String(c.name).replace(/^章まとめテスト\s*/,'');
-  return `<div class="qchw ctw gkct ${oc.includes(c.id)?'open':''}" data-ch="${c.id}"><div class="nchap" data-tg="${c.id}"><div class="ncf-nm">${nop?'':GKP_C}<span class="gkn">${IMPS(c.imp)}${nm}</span><small>1回 ${ctNq(c,rs[0])}問・${T0.min||30}分・80点で合格</small>${DOTS(sts.map(x=>x.k==='pass'),'d4',rs)}</div>${ps?`<span class="ncf-done">${IC.ok}</span>`:''}<span class="ncf-arw">${IC.dn}</span></div>`
+  const nm=String(c.name).replace(/^(章まとめテスト|単元テスト)\s*/,'')||c.unit;
+  return `<div class="qchw ctw gkct ${oc.includes(c.id)?'open':''}" data-ch="${c.id}"><div class="nchap" data-tg="${c.id}"><div class="ncf-nm">${nop?'':GKPC(c.grade)}<span class="gkn">${IMPS(c.imp)}${nm}</span><small>1回 ${ctNq(c,rs[0])}問・${T0.min||30}分・80点で合格</small>${DOTS(sts.map(x=>x.k==='pass'),'d4',rs)}</div>${ps?`<span class="ncf-done">${IC.ok}</span>`:''}<span class="ncf-arw">${IC.dn}</span></div>`
    +`<div class="nqparts">${PAIRS(rs,row)}</div></div>`;}
  /* 戻る所（back）：前の単元ワークシートの番号（m2c3u5p1 など）は外す。'gg:{パートid}:{型,型}' は類題をつなぐ所として残す */
  function ctNoBack(T){let n=0;const bad=b=>b&&!/^gg:/.test(b);T.items.forEach(it=>{if(bad(it.back)){n++;delete it.back;}(it.steps||[]).forEach(st=>{if(bad(st.back)){n++;delete st.back;}});});return n;}
@@ -524,12 +527,12 @@ window.ggShellMount=function(root,GG,opt){
   T.items.forEach(it=>{add(it.back);(it.steps||[]).forEach(st=>add(st.back));});
   T.items.forEach(it=>{if(it.back&&!pool[it.back])delete it.back;(it.steps||[]).forEach(st=>{if(st.back&&!pool[st.back])delete st.back;});});
   return {pool,nm};}
- function ctTest(c,R){const T=CL(c.rounds[R]);T.part_id=ctRow(c,R);T.tag=ctTag(c,R);T.range=`章まとめテスト ${c.kind} ${c.rng}`;T.vers=CT_RS.filter(x=>c.rounds[x]);T.lb='ぐるぐる';ctNoBack(T);const pb=ctPool(T);T.__pool=pb.pool;T.__nm=pb.nm;return T;}
+ function ctTest(c,R){const T=CL(c.rounds[R]);T.part_id=ctRow(c,R);T.tag=ctTag(c,R);T.range=ctSho(c)?`単元テスト ${c.unit}`:`章まとめテスト ${c.kind} ${c.rng}`;T.vers=CT_RS.filter(x=>c.rounds[x]);T.lb='ぐるぐる';ctNoBack(T);const pb=ctPool(T);T.__pool=pb.pool;T.__nm=pb.nm;return T;}
  function ctOnState(c,R,S,first,res){const was=!!((ctGet(c.id,R)||{}).pass);onRec('ct',c.id,R,ctRow(c,R),ctKey(c.id,R),S,first,res);
   if(S&&S.pass&&!was&&opt.ctFx){try{opt.ctFx(S.got>=100?'perfect':'mid',{t:S.got>=100?'全問正解':'合格',score:S.got});}catch(e){}}}
  function ctMount(host,c,R){const T=ctTest(c,R),pool=T.__pool,nm=T.__nm;delete T.__pool;delete T.__nm;
   host.classList.toggle('dkhost',isDark());
-  const o={katexCss:KCSS,dark:isDark(),book:c.grade+(SJN[SJ_(c)]||'数学')+' '+c.unit,shuffle:false,innerBack:false,tkey:ctKey(c.id,R),startPid:T.part_id,en:SJ_(c)==='en',audioBase:opt.audioBase,
+  const o={katexCss:KCSS,dark:isDark(),book:c.grade+ctSN(c)+' '+c.unit,shuffle:false,innerBack:false,tkey:ctKey(c.id,R),startPid:T.part_id,en:SJ_(c)==='en',audioBase:opt.audioBase,
    rangePass:()=>{const r=CT_RS.find(x=>{const S=ctGet(c.id,x);return S&&S.pass;});return r?RD(r):null;}};
   if(PV)o.preview=true;else Object.assign(o,{live:true,tstate:ctGet(c.id,R),onTestSubmit:(pid,S,res)=>ctOnState(c,R,S,true,res),onTestState:(pid,S)=>ctOnState(c,R,S,false)});
   return ggMount(host,{UNIT_TITLE:c.ut,PATS:[],TEST:T,POOL:pool,BACKN:nm},o);}
@@ -547,7 +550,7 @@ window.ggShellMount=function(root,GG,opt){
  function paperLoad(kind,id,R){const n=needOf(kind,id,R);if(!n.L.length)return Promise.resolve();return loadL(n.L,!!n.backs).then(()=>{});}
  function paperMount(kind,id,R,host){
   if(kind==='ct'){const c=CT_(id);if(!c||!c.rounds[R]||!c.rounds[R].items)return null;const T=ctTest(c,R);delete T.__pool;delete T.__nm;
-   return ggMount(host,{UNIT_TITLE:c.ut,PATS:[],TEST:T,POOL:{}},{katexCss:KCSS,dark:false,book:c.grade+(SJN[SJ_(c)]||'数学')+' '+c.unit,shuffle:false,innerBack:false,tkey:'ggpp_'+c.id+R,startPid:T.part_id,en:SJ_(c)==='en',audioBase:opt.audioBase,preview:true});}
+   return ggMount(host,{UNIT_TITLE:c.ut,PATS:[],TEST:T,POOL:{}},{katexCss:KCSS,dark:false,book:c.grade+ctSN(c)+' '+c.unit,shuffle:false,innerBack:false,tkey:'ggpp_'+c.id+R,startPid:T.part_id,en:SJ_(c)==='en',audioBase:opt.audioBase,preview:true});}
   const p=P_(id);if(!p||!p.rounds[R])return null;const H=HD(id);const SN=p.sjn||SJN[SJ_(p)]||'数学';
   const T={k:'X',min:p.min||10,name:CALL(id,R),ver:R,test:true,pt:GPTof(id),ins:'正しいものを選ぼう',items:CL(p.rounds[R]),part_id:rowOf(id,R),gr:1};
   return ggMount(host,{UNIT_TITLE:H.ny?H.main:'単元'+H.k+' '+H.main,PATS:[],TEST:T,POOL:{}},{katexCss:KCSS,dark:false,book:H.ny?p.grade+SN+' 入試パターン '+H.main:p.grade+SN+' '+p.unit,shuffle:false,innerBack:false,tkey:'ggpp_'+id+R,startPid:T.part_id,en:SJ_(p)==='en',audioBase:opt.audioBase,preview:true});}

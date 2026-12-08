@@ -7502,8 +7502,8 @@ function toastH(m){_ktToast_(m,true);}
    2026-11-02 段3 速くした：開いたときは［中身］の最初の material_preview の返事（ぐるぐるは words を読まない＝parts の行と表紙の説明だけ）で一覧を出す（ggBuildData の lazy）。
    回・［確かめる］・章まとめを開いたときに、そのパートの行だけ gg_preview_part で読む（gg_shell.js の opt.loadParts → ggFillWords）。読んだパートはこの窓を閉じるまで覚えておく */
 var TANGO_V='20261203a';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
-var GG_LIB_V='20261208a',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
-var KYOTSU_V='20261208a';
+var GG_LIB_V='20261208b',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
+var KYOTSU_V='20261208b';
 /* 2026-11-04 13:31 ぐるぐるの教材の名前の横：できたパート n / m（ふつうのパート）。n が 0 なら［準備中］も出す */
 function _ggDoneTag_(m){
   if(typeof m.gg_np!=='number')return m.gg_ready===false?'<span class="mgprep" title="問題の入っている回がまだありません">準備中</span>':'';
@@ -7652,12 +7652,14 @@ function g2Pp_(k){_g2.pp[k]=!_g2.pp[k];_g2Draw_();}
 function g2Row_(id){_g2.off[id]=!_g2.off[id];_g2Draw_();}
 /* 刷る回＝印の付いた行 × 印の付いた回（その行にある回だけ） */
 function _g2Jobs_(){var kind=_g2.what==='rd'?'part':'ct',J=[];_g2Rows_().forEach(function(x){if(_g2.off[x.id])return;_ggprRs_(x).forEach(function(R){if(_g2.rd[R])J.push({key:kind+':'+x.id+':'+R,kind:kind,id:x.id,R:R});});});return J;}
-function _g2RowNm_(x){var D=_ggData;if(_g2.what==='ct')return '章まとめテスト '+String(x.name||'').replace(/^章まとめテスト\s*/,'');var H=ggPaper.HD(D,x.id)||{};return H.ny?('入試パターン '+(H.main||'')):((H.unit||x.unit||'')+(H.maru||'')+' '+(H.main||''));}
+/* 2026-12-08 川上さん 12:10「ア」：選んだ教材が小学生の本なら「単元テスト」、中学生は「章まとめテスト」（名前だけ。仕組みは同じ・切りかえはこの _g2W_ の1か所。生徒画面は guru/gg_shell.js の CTW） */
+function _g2W_(t){var m=(_g2.mats||[]).filter(function(x){return String(x.id)===String(_g2.mid);})[0]||{};return /^小/.test(String(m.grade||''))?String(t).replace(/章まとめテスト/g,'単元テスト'):String(t);}
+function _g2RowNm_(x){var D=_ggData;if(_g2.what==='ct'){var nm=String(x.name||'').replace(/^(章まとめテスト|単元テスト)\s*/,'');return _g2W_('章まとめテスト')+' '+(nm||x.unit||'');}var H=ggPaper.HD(D,x.id)||{};return H.ny?('入試パターン '+(H.main||'')):((H.unit||x.unit||'')+(H.maru||'')+' '+(H.main||''));}
 function _g2Draw_(){var b=$('g2Body');if(!b||!_g2.ld||!_ggData)return;
   /* 2026-12-07 川上さん「B任せる」：選び直したら前に刷ったときの知らせ（g2Stat）と注意（g2Err）を消す。教材を変えても関数 y＝ax² の数（12回・36ページ）が残っていた */
   ($('g2Stat')||{}).textContent='';($('g2Err')||{}).textContent='';var D=_ggData;
   var hasR=(D.parts||[]).some(function(p){return _ggprRs_(p).length;}),hasC=(D.cts||[]).some(function(c){return _ggprRs_(c).length;});
-  var ks=[['rd','通常回',hasR,'この教材には通常回がありません'],['ct','章まとめテスト',hasC,'この教材には章まとめテストがありません']];
+  var ks=[['rd','通常回',hasR,'この教材には通常回がありません'],['ct',_g2W_('章まとめテスト'),hasC,_g2W_('この教材には章まとめテストがありません')]];
   var rows=_g2Rows_(),rs=_g2Rs_().filter(function(R){return rows.some(function(x){return _ggprRs_(x).indexOf(R)>=0;});});
   var J=_g2Jobs_(),ps=_g2Papers_(),on=ps.filter(function(x){return x[2]&&_g2.pp[x[0]]&&x[3]!=='opt';});
   var stus=(_g2.what==='ct'&&_g2.pp.n)?(_holdersMap()[String(_g2.mid)]||[]).slice().sort(function(a,b){return String(a.grade||'').localeCompare(String(b.grade||''))||String(a.name||'').localeCompare(String(b.name||''),'ja');}):[];
@@ -7667,7 +7669,7 @@ function _g2Draw_(){var b=$('g2Body');if(!b||!_g2.ld||!_ggData)return;
     +'<div class="pp-pts g2-rows">'+rows.map(function(x){var have=_ggprRs_(x).filter(function(R){return _g2.rd[R];}).map(_ggprRd_);return '<label><input type="checkbox"'+(_g2.off[x.id]?'':' checked')+' onclick="g2Row_(\''+esc(x.id)+'\');return false;"><span>'+esc(_g2RowNm_(x))+(have.length?'':'<small style="color:var(--text-muted)">（選んだ回はありません）</small>')+'</span></label>';}).join('')+'</div></div>'
     +'<div class="pr-st"><div class="pr-h"><b>4</b>紙</div><div class="pr-cs">'+ps.map(function(x){return _prChip_(!!_g2.pp[x[0]],x[1],"g2Pp_('"+x[0]+"')",x[3]||'',!x[2],x[4]||'');}).join('')+'</div>'
     +(stus.length?'<div class="pr-sub">名前入りにする生徒：</div><div class="ggpr-stus" id="g2Stus">'+stus.map(function(s0){return '<label><input type="checkbox" class="g2-s" value="'+esc(String(s0.student_id))+'"><span>'+esc(s0.name||s0.nickname||'(無名)')+'</span></label>';}).join('')+'</div>':((_g2.what==='ct'&&_g2.pp.n)?'<div class="pr-sub">この教材を割り当てている生徒はいません</div>':''))+'</div>'
-    +'<div class="pr-go"><span class="sum">'+esc(String(mtLabel(_g2.mats.filter(function(m){return String(m.id)===_g2.mid;})[0]||{})||''))+'・'+(_g2.what==='rd'?'通常回':'章まとめテスト')+'・'+J.length+'回分 → '+(on.length?esc(on.map(function(x){return x[1];}).join('と')):'<b style="color:var(--crimson)">紙を選んでください</b>')+'</span>'
+    +'<div class="pr-go"><span class="sum">'+esc(String(mtLabel(_g2.mats.filter(function(m){return String(m.id)===_g2.mid;})[0]||{})||''))+'・'+(_g2.what==='rd'?'通常回':_g2W_('章まとめテスト'))+'・'+J.length+'回分 → '+(on.length?esc(on.map(function(x){return x[1];}).join('と')):'<b style="color:var(--crimson)">紙を選んでください</b>')+'</span>'
     +'<button type="button" class="btn-primary" id="g2P" onclick="_g2Go_(\'print\')">🖨 印刷</button><button type="button" class="btn-primary btn-outlineK" id="g2D" onclick="_g2Go_(\'pdf\')">⬇ PDF</button></div>';}
 function _g2Go_(how){var ps=_g2Papers_(),cv=ps.some(function(x){return x[0]==='cv'&&x[2]&&_g2.pp.cv;}),J=_g2Jobs_(),on=ps.filter(function(x){return x[2]&&_g2.pp[x[0]]&&x[3]!=='opt';}).map(function(x){return x[0];});var er=$('g2Err');er.textContent='';
   if(!J.length){er.textContent='3 で刷る回を選んでください';return;}if(!on.length){er.textContent='4 で刷る紙を選んでください';return;}
@@ -7744,7 +7746,7 @@ function ggPrMake_(how,o){   /* o＝{J,K,S,st,err,btns}（2026-12-02 ぐるぐ�
   if(!J.length){o.err.textContent='刷る回を1つ以上選んでください';return;}
   if(!K.length){o.err.textContent='刷る物を1つ以上選んでください';return;}
   var docs=[];K.forEach(function(k){J.forEach(function(j){if((k.charAt(0)==='r')===(j.kind==='part'))docs.push({j:j,k:k});});});
-  if(!docs.length){o.err.textContent=K.every(function(k){return k.charAt(0)==='c';})?'章まとめテストの回を選んでください（刷る物が章まとめテストだけです）':'通常回の回を選んでください（刷る物が通常回だけです）';return;}
+  if(!docs.length){o.err.textContent=K.every(function(k){return k.charAt(0)==='c';})?_g2W_('章まとめテストの回を選んでください（刷る物が章まとめテストだけです）'):'通常回の回を選んでください（刷る物が通常回だけです）';return;}
   o.err.textContent='';_ggpr.busy=true;var bs=o.btns||[];bs.forEach(function(b){b.disabled=true;});
   var fin=function(msg){_ggpr.busy=false;bs.forEach(function(b){b.disabled=false;});if(msg!=null)st.textContent=msg;};
   var st=o.st;st.textContent='問題を読み込んでいます…';
@@ -7770,12 +7772,12 @@ function ggPrMake_(how,o){   /* o＝{J,K,S,st,err,btns}（2026-12-02 ぐるぐ�
     if(!out.length){fin('');o.err.textContent='刷る紙がありませんでした';return;}
     var host=$('printArea');host.innerHTML='';out.forEach(function(p){host.appendChild(p);});
     var real=out.filter(function(p){return !p.classList.contains('pp-blank');}).length,blank=out.length-real;
-    var lab=GGPR_KINDS_.filter(function(k){return nm[k[0]];}).map(function(k){return k[1]+' '+nm[k[0]]+'回';}).join('・');
+    var lab=GGPR_KINDS_.filter(function(k){return nm[k[0]];}).map(function(k){return _g2W_(k[1])+' '+nm[k[0]]+'回';}).join('・');
     if(nm.named)lab+='（名前入り '+nm.named+'枚）';
     var ncv=out.filter(function(p){return p.querySelector&&p.querySelector('.cov');}).length;if(ncv)lab+='（入試パターンの表紙 '+ncv+'枚）';
     var msg=lab+'／'+out.length+'ページ'+(blank?'（白紙 '+blank+'枚を含む）':'');
     window.__ggprDone={tot:out.length,real:real,blank:blank,nm:nm};
-    var fn=_rpToday().replace(/-/g,'')+'_ぐるぐる_'+String(o.title||'').replace(/[\\\/:*?"<>|\s]+/g,'')+(K.length===1?'_'+(GGPR_KINDS_.filter(function(k){return k[0]===K[0];})[0]||['',''])[1]+((K[0]==='cs'&&S.length)?'（名前入り）':''):'');
+    var fn=_rpToday().replace(/-/g,'')+'_ぐるぐる_'+String(o.title||'').replace(/[\\\/:*?"<>|\s]+/g,'')+(K.length===1?'_'+_g2W_((GGPR_KINDS_.filter(function(k){return k[0]===K[0];})[0]||['',''])[1])+((K[0]==='cs'&&S.length)?'（名前入り）':''):'');
     fin(msg);
     if(how==='none')return;
     if(how==='pdf'){st.textContent=msg+'　印刷の画面が開いたら、送り先を「PDFに保存」にして［保存］を押してください';}
