@@ -3057,7 +3057,7 @@ table.pt-tb{border-collapse:collapse;width:100%;table-layout:fixed;font-size:12p
       <div class="pp-outs">
         <div class="pp-out"><span class="nm">問題用紙</span><button class="btn-primary" style="width:auto;" onclick="ppMake_('print_q')">🖨 印刷</button><button class="btn-primary btn-outlineK" style="width:auto;" onclick="ppMake_('pdf_q')">⬇ PDF</button></div>
         <div class="pp-out"><span class="nm">解答解説</span><button class="btn-primary" style="width:auto;" onclick="ppMake_('print_a')">🖨 印刷</button><button class="btn-primary btn-outlineK" style="width:auto;" onclick="ppMake_('pdf_a')">⬇ PDF</button></div>
-        <div class="pp-out" id="ppOutW"><span class="nm" style="width:auto;min-width:5.5em;">書き込みプリント</span><button class="btn-primary" style="width:auto;" onclick="ppMake_('print_w')">🖨 印刷</button><button class="btn-primary btn-outlineK" style="width:auto;" onclick="ppMake_('pdf_w')">⬇ PDF</button><span style="font-size:11.5px;color:var(--text-muted);">英検の A-1・A-2 を1回1枚（答えはアプリで）</span></div>
+        <div class="pp-out" id="ppOutW"><span class="nm" style="width:auto;min-width:5.5em;">書き込みプリント</span><button class="btn-primary" style="width:auto;" onclick="ppMake_('print_w')">🖨 印刷</button><button class="btn-primary btn-outlineK" style="width:auto;" onclick="ppMake_('pdf_w')">⬇ PDF</button><span style="font-size:11.5px;color:var(--text-muted);">英検の A教室・A宿題 を1回1枚（答えはアプリで）</span></div>
         <div class="pp-out" id="ppOutS" style="display:none;"><span class="nm">解答用紙</span><button class="btn-primary" style="width:auto;" onclick="ppMake_('print_s')">🖨 印刷</button><button class="btn-primary btn-outlineK" style="width:auto;" onclick="ppMake_('pdf_s')">⬇ PDF</button></div>
       </div>
       </div></div>
@@ -3502,7 +3502,7 @@ function courseHit_(s,on){var ks=Object.keys(on||{}).filter(function(k){return o
    絞り込みは「誰を出すか」を絞るだけ。期限は関係ない（期限つきの範囲はレポート・印刷タブ）。
    教材の単位は _bookKey/_bookLabel ＝ シリーズ（本）。章が何冊あっても1つのチップにまとまる。 */
 var _kindSel='all'; var _matSel={};/* 既定＝次の一手の重い順（要アクションを上に）2026-07-10 */
-function gradeRank(g){var m=String(g||'').match(/^(小|中|高)\s*(\d)/);if(!m)return 99;var base={'小':0,'中':10,'高':20}[m[1]];return base+parseInt(m[2],10);}
+/* gradeRank は kyotsu/kyozai_shiki.js へ移した（2026-12-08） */
 function buildFilterChips(){
   var grades=[],classes=[],schools=[];
   _students.forEach(function(s){
@@ -4726,7 +4726,7 @@ function _mSeries(t){t=String(t||'');
   var _nh=t.match(/教科書英単語 New Horizon 中([123])/);if(_nh){var _g=_nh[1],_j=/（日→英）|\(日→英\)/.test(t);return {k:'nh'+_g+'eng_'+(_j?'j2e':'e2j'),label:'教科書英単語 New Horizon 中'+_g+'（'+(_j?'日→英':'英→日')+'）'};} /* 英→日/日→英でシリーズを分ける 2026-07-29 */
   var _fd=t.match(/^FD 中学地理 中([123])/);if(_fd){return {k:'fd_chiri_j'+_fd[1],label:'FD 中学地理 中'+_fd[1]};} /* FD 中学地理：数字は学年。中1の教材が何冊でも同じシリーズ 2026-08-14 */
   var _ek=t.match(/^英検([0-9])級 (?:単元別 )?(?=[\u2460-\u2473])/);if(_ek)return {k:'eiken'+_ek[1]+'_unit',label:'英検'+_ek[1]+'級'}; /* 2026-11-23 18時 川上さん「もう単元別じゃないから名前変えて」＝教材名は「英検5級 ①文法編」（単元別を外した）。前の名前「英検5級 単元別 ①文法編」も同じ本にまとめる（シートを直す前と後のどちらでも動く） */ /* 4級も同じ形 2026-10-02。5級のキーは eiken5_unit のまま */ /* ①文法編・②会話編を1つの本にまとめる 2026-09-19 */
-  var _ws=t.match(/^(中[123]数学)[ 　]+(\S+)[ 　]+(.+)$/);if(_ws)return {k:'ws_'+_ws[1]+'_'+_ws[2],label:_ws[1]+' '+_ws[2]}; var _ge=t.match(/^(中[123]英語)[ 　]+(ぐるぐる)[ 　]+(.+)$/);if(_ge)return {k:'ws_'+_ge[1]+'_'+_ge[2],label:_ge[1]+' '+_ge[2]}; /* 2026-11-03 ぐるぐる英語も数学と同じく「中1英語 ぐるぐる」で1冊（教材ごとの本の見出し）。サーバーの _seriesOf_ と student.html の _mSeries はまだ数学だけ */ /* 単元ワークシート（数学）：本「中2数学 1次関数」・章「②直線の式を求める」。サーバー _seriesOf_ と同じ 2026-10-17 */
+  var _ws=t.match(/^((?:中[123]|小[1-6])(?:数学|算数))[ 　]+(\S+)[ 　]+(.+)$/);   /* 2026-12-08 17:30 川上さん「閉じてないね」＝小学生の本（小6算数 ぐるぐる）も1冊にまとめる。サーバーの _seriesOf_ と同じ形 */if(_ws)return {k:'ws_'+_ws[1]+'_'+_ws[2],label:_ws[1]+' '+_ws[2]}; var _ge=t.match(/^(中[123]英語)[ 　]+(ぐるぐる)[ 　]+(.+)$/);if(_ge)return {k:'ws_'+_ge[1]+'_'+_ge[2],label:_ge[1]+' '+_ge[2]}; /* 2026-11-03 ぐるぐる英語も数学と同じく「中1英語 ぐるぐる」で1冊（教材ごとの本の見出し）。サーバーの _seriesOf_ と student.html の _mSeries はまだ数学だけ */ /* 単元ワークシート（数学）：本「中2数学 1次関数」・章「②直線の式を求める」。サーバー _seriesOf_ と同じ 2026-10-17 */
   return null;
 }
 function _chapShort(t){t=String(t||'');var m=t.match(/[0-9０-９]+\s*章/);if(m){var i=t.indexOf(m[0]);if(i>=0)return t.slice(i).replace(/^\s+/,'');}var s=_mSeries(t);if(s&&/^fd_chiri_j/.test(s.k)){var _fp=t.match(/^FD 中学地理 中[123]\s*/);return (_fp?t.slice(_fp[0].length):t)||t;}if(s&&s.k==='goi')return t.replace(/^\s*語彙力アップ\s*/,'')||t;if(s&&/^eiken[0-9]_unit$/.test(s.k))return t.replace(/^\s*英検[0-9]級 (?:単元別 )?/,'')||t;if(s&&/^ws_/.test(s.k))return t.slice(s.label.length).replace(/^[ 　]+/,'')||t;if(s&&/^nh/.test(s.k)){var _mp=t.match(/^教科書英単語 New Horizon 中[123]\s*/);return (_mp?t.slice(_mp[0].length):t)||t;}return t;}
@@ -4816,6 +4816,9 @@ function ktKamiMe_(q,s){s=String(s==null?'':s);return ktMeLines_(q).length?s.rep
        名前を作るのはここだけ（gg_shell・gg_paper・gg_paper_en・toku_app・index・teacher・realtime がこれを呼ぶ）。kwtGAS.gs の kaiNaG_ が同じ表を持つ（サーバーは別に動くため）
        kaiNa＝印→名前（知らない印はそのまま）／kaiTx＝字の中の古い形「A-1」を新しい名前に（シートの古い字・前に作った「やること」用）
        kaiStrip＝題の終わりの回の名前（古い形も新しい形も）を外す／kaiKeyOf＝題の終わりの回の名前から印（A1 など）を読む（無ければ空の字） --- */
+/* --- 学年の順（2026-12-08 17:30 川上さん「順番が学年順になってない」）：小1〜小6＝1〜6・中1〜中3＝11〜13・高1〜高3＝21〜23・読めない字＝99。
+       teacher.html だけにあった gradeRank をここへ移した（生徒アプリのぐるぐるの一覧も使う）。字の大小で並べると「中」＜「小」で中学が先になるので、学年で並べるときはこれを使う --- */
+function gradeRank(g){var m=String(g||'').match(/^(小|中|高)\s*(\d)/);if(!m)return 99;var base={'小':0,'中':10,'高':20}[m[1]];return base+parseInt(m[2],10);}
 var KAI_NA_={A1:'A教室',A2:'A宿題',B1:'B教室',B2:'B宿題',C1:'C教室',C2:'C宿題'};
 function kaiNa(r){r=String(r==null?'':r);return KAI_NA_[r]||r;}
 function kaiTx(s){return String(s==null?'':s).replace(/(^|[^A-Za-z0-9])([ABC])-([12])(?![0-9A-Za-z])/g,function(m,p,l,n){return p+l+(n==='1'?'教室':'宿題');});}
@@ -7637,10 +7640,15 @@ function ggPrintOpen2_(){var m=$('ggPr2Modal');
     +'<button type="button" class="ggpr-x" onclick="closeModal(\'ggPr2Modal\')" aria-label="閉じる">×</button><h3 style="margin-bottom:8px;">🔁 ぐるぐるの紙</h3><div class="err" id="g2Err"></div>'
     +'<div class="pp-cols"><div class="pp-cl"><div class="pr-h"><b>1</b>教材</div><input class="pk-search2" id="g2Search" placeholder="教材名で探す" oninput="_g2Mats_()" autocomplete="off"><div class="pk-list pp-mlist" id="g2MatList"></div></div>'
     +'<div class="pp-cr"><div id="g2Body"><div style="color:var(--text-muted)">左の一覧から教材を選ぶと、刷る物と回が出ます</div></div><div id="g2Stat" class="ggpr-stat"></div></div></div>'
+    +'<div class="modal-actions" style="align-items:center;"><button class="btn-ghost" type="button" onclick="g2Reset_()">選んだものをリセット</button><span style="flex:1;"></span></div>'   /* 2026-12-06 20:23 川上さん「Oア」：練習プリントの窓（ppModal の ppReset_）と同じ下の段・同じ場所・同じ名前。12-08 17:32「選択状態のリセットないのなんなん？」で作った */
     +'<div id="g2Hide" style="position:absolute;left:-99999px;top:0;width:900px;height:10px;overflow:hidden" aria-hidden="true"></div></div></div>');m=$('ggPr2Modal');}
   $('g2Err').textContent='';$('g2Stat').textContent='';m.classList.add('show');
   var fill=function(ms){_g2.mats=(ms||[]).filter(function(x){return _isGgMat_(x)&&!(x.is_active===false||x.is_active==='FALSE');}).sort(function(a,b){return (Number(a.display_order)||0)-(Number(b.display_order)||0);});_g2Mats_();if(_g2.mid)_g2Draw_();};
   if(bulkMaterials&&bulkMaterials.length)fill(bulkMaterials);else call({action:'materials_list'}).then(function(d){if(d&&d.ok){bulkMaterials=(d.data&&d.data.materials)||[];fill(bulkMaterials);}});}
+/* ぐるぐるの紙の窓の［選んだものをリセット］：教材・刷る物・回・パート・紙・探す字・開いた本を、窓を初めて開いたときの形にもどす（ppReset_ と同じ役目） */
+function g2Reset_(){_ggDestroy_();_ggData=null;_ggMid='';_g2.mid='';_g2.ld=false;_g2.what='rd';_g2.rd={A1:1};_g2.pp={q:1,a:0,s:1,n:0,cv:1};_g2.off={};_g2.open={};
+  var q=$('g2Search');if(q)q.value='';$('g2Err').textContent='';$('g2Stat').textContent='';var h=$('g2Hide');if(h)h.innerHTML='';
+  $('g2Body').innerHTML='<div style="color:var(--text-muted)">左の一覧から教材を選ぶと、刷る物と回が出ます</div>';_g2Mats_();}
 function _g2Mats_(){var el=$('g2MatList');if(!el)return;var pk={};if(_g2.mid)pk[_g2.mid]=1;
   renderMatCand_(el,{materials:_g2.mats,assignedSet:null,pickedSet:pk,openMap:_g2.open,search:(($('g2Search')||{}).value||'').trim(),keyPrefix:'g2',
     onOne:function(id){_g2Pick_(id);},onSeries:function(){},onOpen:function(k){_g2.open[k]=!_g2.open[k];_g2Mats_();}});}
@@ -7673,7 +7681,7 @@ function _g2Draw_(){var b=$('g2Body');if(!b||!_g2.ld||!_ggData)return;
   var ks=[['rd','通常回',hasR,'この教材には通常回がありません'],['ct',_g2W_('章まとめテスト'),hasC,_g2W_('この教材には章まとめテストがありません')]];
   var rows=_g2Rows_(),rs=_g2Rs_().filter(function(R){return rows.some(function(x){return _ggprRs_(x).indexOf(R)>=0;});});
   var J=_g2Jobs_(),ps=_g2Papers_(),on=ps.filter(function(x){return x[2]&&_g2.pp[x[0]]&&x[3]!=='opt';});
-  var stus=(_g2.what==='ct'&&_g2.pp.n)?(_holdersMap()[String(_g2.mid)]||[]).slice().sort(function(a,b){return String(a.grade||'').localeCompare(String(b.grade||''))||String(a.name||'').localeCompare(String(b.name||''),'ja');}):[];
+  var stus=(_g2.what==='ct'&&_g2.pp.n)?(_holdersMap()[String(_g2.mid)]||[]).slice().sort(function(a,b){return (gradeRank(a.grade)-gradeRank(b.grade))||String(a.name||'').localeCompare(String(b.name||''),'ja');}   /* 2026-12-08 学年は gradeRank（小→中） */):[];
   b.innerHTML='<div class="pr-st"><div class="pr-h"><b>2</b>刷る物<small>（1つ）</small></div><div class="pr-cs">'+ks.map(function(k){return _prChip_(_g2.what===k[0],k[1],"g2What_('"+k[0]+"')",'rad',!k[2],k[3]);}).join('')+'</div></div>'
     +'<div class="pr-st"><div class="pr-h"><b>3</b>回とパート</div><div class="pr-cs" style="margin-bottom:8px">'+rs.map(function(R){return _prChip_(!!_g2.rd[R],_ggprRd_(R),"g2Rd_('"+R+"')");}).join('')+'</div>'
     +'<div class="pp-pth">'+(_g2.what==='rd'?'パート':'テスト')+'<span style="font-weight:400;color:var(--text-muted);margin-left:6px">'+rows.filter(function(x){return !_g2.off[x.id];}).length+' / '+rows.length+'</span></div>'
@@ -9681,6 +9689,7 @@ function sortMaterials_(arr){
     if(ta!==tb)return ta-tb;
     var sa=_subjOrder(a.subject),sb=_subjOrder(b.subject);
     if(sa!==sb)return sa-sb;
+    if(ta===3){var ga=gradeRank(a.grade),gb=gradeRank(b.grade);if(ga!==gb)return ga-gb;}   // 2026-12-08 17:30 川上さん「順番が学年順になってない」：ぐるぐるは教科の中を学年の順（小5→小6→中1…）。display_order だと小学生の本が中学のあとになっていた
     var ka=_bookKey(a),kb=_bookKey(b);
     if(ka!==kb){
       var oa=_ordNum(bo[ka]),ob=_ordNum(bo[kb]);
