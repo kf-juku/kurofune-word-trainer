@@ -1939,6 +1939,7 @@ table.pt-tb{border-collapse:collapse;width:100%;table-layout:fixed;font-size:12p
     <div style="margin-bottom:12px;display:flex;gap:10px;">
       <button class="btn-primary" style="width:auto;" onclick="openTargetModal('assign')">📚 まとめて割り当てる</button>
       <button class="btn-primary btn-outlineK" style="width:auto;" onclick="openTargetModal('remove')" title="生徒を複数×教材を複数をまとめて外す。単元別対策は確認テストも一緒に外れます（記録は残る）">🗑 まとめて外す</button>
+      <button class="btn-primary btn-outlineK" style="width:auto;" onclick="ggAgOpen_()" title="ぐるぐるの本を、生徒の学年どおりに割り当てる（中3 は中1〜中3 の全部）。まだ割り当てていない本だけ足す">🔄 ぐるぐるを学年どおりに割り当てる</button>
     </div>
     <!-- 印刷の帯（2026-12-02 番号9 の 9-2・正＝仕様書 KWT_紙と印刷.md の末尾「印刷の入口を用途別に1か所へ」）。紙はここから刷る。教材タブのぐるぐる印刷・まとめテストを印刷はここへ移した -->
     <div class="prband"><span class="prband-l">🖨 印刷</span>
@@ -8936,6 +8937,38 @@ function idcResolve_(btn,id,choice){
     idcLoad_(false); try{ loadDash(); }catch(e){}
   }).catch(function(){ toast('通信に失敗しました'); btn.innerHTML=old; if(card) card.querySelectorAll('button').forEach(function(b){ b.disabled=false; }); });
 }
+/* ===== 2026-12-08 ぐるぐるを学年どおりに割り当てる（川上さん 12-08 10:01〜10:05・案＝KWT 直下 20261208_案_ぐるぐるを学年どおりに割り当てる.png）=====
+   押すと GAS gg_assign_grade（dry=1）で「何を何件足すか」だけ出す → ［n 件を割り当てる］で足す。足すのはまだ割り当てていない本だけ・外した割り当ては戻さない。
+   本の一覧は GAS が毎回教材の表から作る＝新しいぐるぐるの本を作っても、ここは直さなくてよい */
+var _ggAg={plan:null,busy:false};
+function ggAgOpen_(){var m=$('ggAgModal');
+  if(!m){document.body.insertAdjacentHTML('beforeend','<div class="modal-back" id="ggAgModal"><div class="modal" style="max-width:none;width:min(96vw,640px);position:relative;">'
+    +'<button type="button" class="ggpr-x" onclick="closeModal(\'ggAgModal\')" aria-label="閉じる">×</button><h3 style="margin-bottom:6px;">🔄 ぐるぐるを学年どおりに割り当てる</h3>'
+    +'<div style="color:var(--text-muted);line-height:1.7;margin-bottom:10px">まだ割り当てていない本だけ足します。外してある割り当ては戻しません。<br>中3 は中1〜中3 の全部、ほかの学年はその学年の本です。</div>'
+    +'<div class="err" id="ggAgErr"></div><div id="ggAgBody"></div><div id="ggAgDone"></div>'
+    +'<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px"><button class="btn-primary btn-outlineK" style="width:auto" onclick="closeModal(\'ggAgModal\')">やめる</button><button class="btn-primary" style="width:auto" id="ggAgGo" onclick="ggAgGo_()" disabled>割り当てる</button></div></div></div>');m=$('ggAgModal');}
+  $('ggAgErr').textContent='';$('ggAgDone').innerHTML='';_ggAg.plan=null;$('ggAgGo').disabled=true;$('ggAgGo').textContent='割り当てる';
+  $('ggAgBody').innerHTML='<div style="color:var(--text-muted)">数えています…</div>';m.classList.add('show');
+  call({action:'gg_assign_grade',dry:1}).then(function(d){
+    if(!d||!d.ok){$('ggAgBody').innerHTML='';$('ggAgErr').textContent='数えられませんでした：'+((d&&d.error)||'');return;}
+    _ggAg.plan=d.data;_ggAgDraw_();});}
+function _ggAgDraw_(){var P=_ggAg.plan||{rows:[],total:0},B=P.books||{};
+  var gs=Object.keys(B).filter(function(g){return /^[小中][1-6]$/.test(g)&&(B[g]||[]).length;}).sort(function(a,b){var f=function(x){return (x.charAt(0)==='小'?0:10)+Number(x.charAt(1));};return f(a)-f(b);});
+  var byG={};(P.rows||[]).forEach(function(R){byG[R.grade]=R;});
+  var h='<table style="border-collapse:collapse;width:100%;font-size:13px"><tr style="background:var(--bg-soft,#f9fafb)"><th style="text-align:left;padding:6px 8px">学年</th><th style="text-align:left;padding:6px 8px">足す本</th><th style="text-align:right;padding:6px 8px">足す人数</th><th style="text-align:right;padding:6px 8px">足す数</th></tr>';
+  gs.forEach(function(g){var R=byG[g]||{students:[]},n=0;R.students.forEach(function(s){n+=s.add.length;});
+    h+='<tr style="border-top:1px solid var(--border);'+(R.students.length?'cursor:pointer':'')+'" onclick="var x=this.nextSibling;if(x&&x.dataset.d)x.style.display=x.style.display===\'none\'?\'\':\'none\'"><td style="padding:6px 8px;vertical-align:top">'+esc(g)+'</td><td style="padding:6px 8px">'+esc(_ggAgBooks_(B[g]))+'</td><td style="padding:6px 8px;text-align:right">'+R.students.length+'人</td><td style="padding:6px 8px;text-align:right">'+n+'</td></tr>';
+    if(R.students.length)h+='<tr data-d="1" style="display:none"><td></td><td colspan="3" style="padding:2px 8px 8px;color:var(--text-muted);line-height:1.7">'+R.students.map(function(s){return esc(s.name||s.id)+'：'+esc(s.add.map(function(a){return String(a.title).replace(/\s*ぐるぐる\s*/,' ');}).slice(0,3).join('・'))+(s.add.length>3?' ほか'+(s.add.length-3)+'冊':'');}).join('<br>')+'</td></tr>';});
+  h+='</table>'+((P.rows||[]).length?'<div style="color:var(--text-muted);font-size:12px;margin-top:6px">行を押すと、生徒の名前が開きます。</div>':'<div style="margin-top:10px">足す本はありません（全員にもう割り当ててあります）。</div>');
+  $('ggAgBody').innerHTML=h;$('ggAgGo').disabled=!P.total;$('ggAgGo').textContent=P.total?(P.total+' 件を割り当てる'):'割り当てる';}
+function _ggAgBooks_(ts){var c={};(ts||[]).forEach(function(t){var m=String(t).match(/^(\S+?)\s/);var k=m?m[1]:String(t);c[k]=(c[k]||0)+1;});return Object.keys(c).map(function(k){return k+' '+c[k]+'冊';}).join('・');}
+function ggAgGo_(){if(_ggAg.busy||!_ggAg.plan||!_ggAg.plan.total)return;_ggAg.busy=true;var b=$('ggAgGo');b.disabled=true;b.textContent='割り当てています…';
+  call({action:'gg_assign_grade'}).then(function(d){_ggAg.busy=false;
+    if(!d||!d.ok){$('ggAgErr').textContent='割り当てられませんでした：'+((d&&d.error)||'');b.disabled=false;b.textContent=_ggAg.plan.total+' 件を割り当てる';return;}
+    var x=d.data||{},g=(x.by_grade||[]).map(function(r){return r.grade+' '+r.students+'人';}).join('・');
+    $('ggAgDone').innerHTML='<div style="background:var(--ok-soft);color:var(--ok);border-radius:10px;padding:10px 12px;margin-top:12px;line-height:1.7">✅ '+x.students+'人に '+x.added+'件 割り当てました'+(g?'（'+esc(g)+'）':'')+'。'+(x.skipped?'<br>回がまだ無い本 '+x.skipped+'件は足していません。':'')+'<br>生徒のアプリには、次に開いたときから出ます。</div>';
+    b.textContent='割り当てました';try{var c=b.previousElementSibling;if(c)c.textContent='閉じる';}catch(eC){}try{loadDash();}catch(e){}
+  }).catch(function(){_ggAg.busy=false;$('ggAgErr').textContent='通信に失敗しました';b.disabled=false;b.textContent=_ggAg.plan.total+' 件を割り当てる';});}
 function closeModal(id){
   var el=$(id); if(!el)return;
   el.classList.remove('show');
