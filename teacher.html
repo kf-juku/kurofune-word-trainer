@@ -175,8 +175,9 @@ function __mhPE(o){try{if(typeof _kwtPushErr==='function')_kwtPushErr(o);}catch(
  /* ⑥端末の保存領域がいっぱい（2026-12-03）：書けなかった名前と、いまの大きさ（字数）を1台1日1回 */
  try{var _si=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){try{return _si.call(this,k,v);}catch(e){if(window.__qBusy)throw e;window.__qBusy=1;try{if(!sent('quota')){var sz=0,n=0;for(var i=0;i<localStorage.length;i++){var kk=localStorage.key(i);n++;sz+=kk.length+String(localStorage.getItem(kk)||'').length;}var oq=snap(false);oq.key=String(k).slice(0,60);oq.len=String(v).length;oq.ls_chars=sz;oq.ls_keys=n;oq.e=String(e&&e.name||e).slice(0,60);send('quota','端末の保存がいっぱいで書けなかった',oq,500);}}catch(_){}window.__qBusy=0;throw e;}};}catch(_){}
  /* ⑦まだ届いていない記録（未送信キュー kwt_sendq_v1）が1時間より古く残っている＝送り直しが失敗し続けている。開いたときに見て1台1日1回 */
- setTimeout(function(){try{var q=JSON.parse((__MP==='kwt_'?localStorage.getItem('kwt_sendq_v1'):null)||'[]')||[];var old=q.filter(function(x){var t=(x&&x.at)||Date.parse((x&&x.body&&x.body.client_completed_at)||'');return t&&Date.now()-t>3600000;});   /* 2026-12-07 中身は x.body にある（前は x.action・x.client_completed_at を見ていて、この知らせは一度も出ていなかった） */
-  if(old.length&&!sent('sq_old'))send('sq_old','まだ届いていない記録が残っている',{n:q.length,old:old.length,items:old.slice(0,10).map(function(x){var bd=(x&&x.body)||{};return [bd.action||'',bd.part_id||'',bd.client_completed_at||'',x.sid||'','回'+(x.nt||0),String(x.le||x.tries||'')].join('|');}),scr:scr()},500);}catch(_){}},20000);
+ /* 2026-12-09 川上さん「Aア」：開いたあとの送り直し（index.html の _sqFlush_ が終わると window._sqTried_ を立てる）が1回終わってから見る。前は開いて20秒で見ていて、まだ送り直していない記録まで知らせていた（No.611・731・737・745・761＝どれも回0。611・737・745 はサーバーに届いていた）。5分たっても送り直しが終わらないときは、そのまま見る（tried:0） */
+ var _sqN=0,_sqChk=function(){try{if(!window._sqTried_&&_sqN++<15){setTimeout(_sqChk,20000);return;}var q=JSON.parse((__MP==='kwt_'?localStorage.getItem('kwt_sendq_v1'):null)||'[]')||[];var old=q.filter(function(x){var t=(x&&x.at)||Date.parse((x&&x.body&&x.body.client_completed_at)||'');return t&&Date.now()-t>3600000;});   /* 2026-12-07 中身は x.body にある（前は x.action・x.client_completed_at を見ていて、この知らせは一度も出ていなかった） */
+  if(old.length&&!sent('sq_old'))send('sq_old','まだ届いていない記録が残っている',{n:q.length,old:old.length,items:old.slice(0,10).map(function(x){var bd=(x&&x.body)||{};return [bd.action||'',bd.part_id||'',bd.client_completed_at||'',x.sid||'','回'+(x.nt||0),String(x.le||x.tries||'')].join('|');}),tried:window._sqTried_?1:0,scr:scr()},500);}catch(_){}};setTimeout(_sqChk,20000);
  /* ⑧開くのが遅い（「ブラウザの更新も重い」2026-12-02）：読み込みの終わりまで 8 秒より長いとき、かかった時間と端末の保存の大きさを1台1日1回 */
  window.addEventListener('load',function(){setTimeout(function(){try{var nt=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||null;var ms=nt?Math.round(nt.loadEventEnd||performance.now()):Math.round(performance.now());
   if(ms>8000&&!sent('slowload')){var sz=0,n=0;for(var i=0;i<localStorage.length;i++){var kk=localStorage.key(i);n++;sz+=kk.length+String(localStorage.getItem(kk)||'').length;}
@@ -5315,23 +5316,47 @@ window.ktKami={v:'20261202a',qr:qr,day:day,today:today,jst:jst,mods:qrModules_};
 })();
 /*KT-KM:ここまで*/
 /*KT-KW:ここから（正＝kyotsu/kami_waku.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
-/* kyotsu/kami_waku.js：紙の枠（2026-12-08 川上さん 質問K ア・L ア・M ア・N ア）。正＝このファイル。手で直すのはここだけ。直したら 道具 gyo_kumikomu.py kumikomu で teacher.html の印 KT-KW の間に入れる。
-   紙の一覧と枠の決まりの正本＝ジョブス用\仕様書\KWT_紙の一覧.md。
-   いま入っているもの（段③＝ぐるぐる通常回の問題用紙から試す）：
-   ・下の行の右：「12月8日 刷　5／36」＝刷った日（日本の時刻）と、1回の印刷全体の通し番号。紙の側は下の行に <span class="kw-r"></span> を置くだけ（.kw-ft の中）
-   ・ktWaku.fill(host)：印刷する直前（両面の白紙を入れたあと）に、host の中のページを数えて番号を入れる。host のすぐ下の子1つ＝1ページの紙だけに使う（ぐるぐるの紙・白紙）
-   これから入れるもの：頭・月日名前点数の欄・名前を枠に合わせて縮める・QR の置き場（端から 40mm の内）・@page の余白 0 と中の余白 */
+/* kyotsu/kami_waku.js：紙の枠（2026-12-08 川上さん 質問K ア・L ア・M ア・N ア／2026-12-09 02:36 下の行の形を決定）。正＝このファイル。手で直すのはここだけ。直したら 道具 gyo_kumikomu.py kumikomu で teacher.html の印 KT-KW の間に入れる。
+   紙の一覧と枠の決まりの正本＝ジョブス用\仕様書\KWT_紙の一覧.md の「枠の決まり」。
+   下の行（紙の側が置くもの）：<div class="sh-ft kw-ft" data-kw-g="まとまりの印"><span class="kw-l">教材と紙の名前と回</span><span class="kw-c"></span><span class="kw-r"></span></div>
+   ・kw-l＝左（紙の側が書く。例「中3数学 入試パターン　問題用紙　A教室」）
+   ・kw-c＝真ん中に大きく「パートの中のページ」（1 / 2）。数えるまとまり＝data-kw-g が同じページ（回ごと）。1ページだけのまとまり（表紙など）は出さない（12-09 質問B ア）
+   ・kw-r＝右に小さく灰色「12月9日 刷」。通し番号にチェックがあるとき「　通し 3 / 12」を足す（1回の印刷全体・白紙は数えない）
+   ・真ん中の番号は下の行の高さを変えない（絶対位置で下の行の上へはみ出す）＝紙の組み方（下の行の位置で測る gLay・limOf）を変えない
+   ktWaku.fill(host[,opt])：印刷する直前（両面の白紙を入れたあと）に、host のすぐ下の子＝1ページずつを数えて番号を入れる
+   ktWaku.ui()：印刷の窓に置くチェック2つの HTML（全部の印刷の窓でこれを使う）。ktWaku.opt()＝今の選び（端末に覚える・はじめは ページだけ） */
 (function(){
-  if(window.ktWaku&&window.ktWaku.v==='20261208a')return;
+  if(window.ktWaku&&window.ktWaku.v==='20261209a')return;
+  var KEY='kwt_t_kw_opt';
   function day(){var d=new Date(Date.now()+9*3600*1000);return (d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日 刷';}
-  function fill(host){
-    if(!host)return 0;
-    var pages=[].slice.call(host.children).filter(function(p){return p.nodeType===1&&p.tagName!=='STYLE'&&p.tagName!=='SCRIPT';});
-    var N=pages.length,dd=day(),n=0;
-    pages.forEach(function(p,i){[].slice.call(p.querySelectorAll('.kw-ft .kw-r')).forEach(function(r){r.textContent=dd+'　'+(i+1)+'／'+N;n++;});});
+  function opt(){var o={page:true,tsu:false};try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object'){if(s.page!==undefined)o.page=!!s.page;if(s.tsu!==undefined)o.tsu=!!s.tsu;}}catch(e){}return o;}
+  function save(o){try{localStorage.setItem(KEY,JSON.stringify({page:!!o.page,tsu:!!o.tsu}));}catch(e){}}
+  function ui(){var o=opt();
+    return '<div class="kw-opts"><span class="kw-oh">紙の下の番号</span>'
+      +'<label><input type="checkbox" data-kw-opt="page"'+(o.page?' checked':'')+'> パートの中のページ（1 / 2）</label>'
+      +'<label><input type="checkbox" data-kw-opt="tsu"'+(o.tsu?' checked':'')+'> 通し番号（いっしょに刷る紙の全部の中の何枚目か）</label></div>';}
+  try{document.addEventListener('change',function(e){var t=e.target;if(!t||!t.getAttribute||!t.hasAttribute('data-kw-opt'))return;var o=opt();o[t.getAttribute('data-kw-opt')]=!!t.checked;save(o);
+    [].forEach.call(document.querySelectorAll('input[data-kw-opt="'+t.getAttribute('data-kw-opt')+'"]'),function(x){x.checked=!!t.checked;});},true);}catch(e){}
+  function fill(host,o){
+    if(!host)return 0;o=o||opt();
+    var pages=[].slice.call(host.children).filter(function(p){return p.nodeType===1&&p.tagName!=='STYLE'&&p.tagName!=='SCRIPT'&&p.querySelector('.kw-ft');});
+    var N=pages.length,dd=day(),G={},n=0;
+    var gOf=function(p){var f=p.querySelector('.kw-ft');var g=f&&f.getAttribute('data-kw-g');if(g)return g;var l=f&&f.querySelector('.kw-l');return 'l:'+(l?l.textContent:'');};
+    pages.forEach(function(p){var g=gOf(p);(G[g]=G[g]||[]).push(p);});
+    pages.forEach(function(p,i){var g=G[gOf(p)],j=g.indexOf(p)+1;
+      [].slice.call(p.querySelectorAll('.kw-ft')).forEach(function(f){
+        var c=f.querySelector('.kw-c');if(!c){c=document.createElement('span');c.className='kw-c';var r0=f.querySelector('.kw-r');f.insertBefore(c,r0||null);}
+        c.textContent=(o.page&&g.length>1)?(j+' / '+g.length):'';
+        var r=f.querySelector('.kw-r');if(r)r.textContent=dd+(o.tsu?'　通し '+(i+1)+' / '+N:'');n++;});});
     return n;
   }
-  window.ktWaku={v:'20261208a',day:day,fill:fill};
+  var CSS='.kw-ft{display:flex!important;justify-content:space-between;align-items:flex-end;text-align:left}'
+    +'.kw-ft .kw-l{color:#475569}'
+    +'.kw-ft .kw-c{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-size:15px;font-weight:700;color:#111;line-height:1;white-space:nowrap}'
+    +'.kw-ft .kw-r{color:#94a3b8;font-size:.9em;white-space:nowrap}'
+    +'.kw-opts{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:13px;margin:6px 0}.kw-opts .kw-oh{font-weight:700;color:#334155}.kw-opts label{display:inline-flex;gap:5px;align-items:center;cursor:pointer}';
+  try{if(!document.getElementById('kt-waku-css')){var st=document.createElement('style');st.id='kt-waku-css';st.textContent=CSS;(document.head||document.documentElement).appendChild(st);}}catch(e){}
+  window.ktWaku={v:'20261209a',day:day,fill:fill,ui:ui,opt:opt};
 })();
 /*KT-KW:ここまで*/
 /* 紙に刷るQR。まわりの4マスの余白（クワイエットゾーン）もSVGの中に入れる。
@@ -7516,7 +7541,7 @@ function toastH(m){_ktToast_(m,true);}
    2026-11-02 段3 速くした：開いたときは［中身］の最初の material_preview の返事（ぐるぐるは words を読まない＝parts の行と表紙の説明だけ）で一覧を出す（ggBuildData の lazy）。
    回・［確かめる］・章まとめを開いたときに、そのパートの行だけ gg_preview_part で読む（gg_shell.js の opt.loadParts → ggFillWords）。読んだパートはこの窓を閉じるまで覚えておく */
 var TANGO_V='20261203a';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
-var GG_LIB_V='20261208c',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
+var GG_LIB_V='20261209a',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
 var KYOTSU_V='20261208c';
 /* 2026-11-04 13:31 ぐるぐるの教材の名前の横：できたパート n / m（ふつうのパート）。n が 0 なら［準備中］も出す */
 function _ggDoneTag_(m){
@@ -7640,9 +7665,10 @@ function ggPrintOpen2_(){var m=$('ggPr2Modal');
     +'<button type="button" class="ggpr-x" onclick="closeModal(\'ggPr2Modal\')" aria-label="閉じる">×</button><h3 style="margin-bottom:8px;">🔁 ぐるぐるの紙</h3><div class="err" id="g2Err"></div>'
     +'<div class="pp-cols"><div class="pp-cl"><div class="pr-h"><b>1</b>教材</div><input class="pk-search2" id="g2Search" placeholder="教材名で探す" oninput="_g2Mats_()" autocomplete="off"><div class="pk-list pp-mlist" id="g2MatList"></div></div>'
     +'<div class="pp-cr"><div id="g2Body"><div style="color:var(--text-muted)">左の一覧から教材を選ぶと、刷る物と回が出ます</div></div><div id="g2Stat" class="ggpr-stat"></div></div></div>'
-    +'<div class="modal-actions" style="align-items:center;"><button class="btn-ghost" type="button" onclick="g2Reset_()">選んだものをリセット</button><span style="flex:1;"></span></div>'   /* 2026-12-06 20:23 川上さん「Oア」：練習プリントの窓（ppModal の ppReset_）と同じ下の段・同じ場所・同じ名前。12-08 17:32「選択状態のリセットないのなんなん？」で作った */
+    +'<div class="modal-actions" style="align-items:center;"><button class="btn-ghost" type="button" onclick="g2Reset_()">選んだものをリセット</button><span style="flex:1;"></span><div id="g2Kw"></div></div>'   /* 2026-12-06 20:23 川上さん「Oア」：練習プリントの窓（ppModal の ppReset_）と同じ下の段・同じ場所・同じ名前。12-08 17:32「選択状態のリセットないのなんなん？」で作った */
     +'<div id="g2Hide" style="position:absolute;left:-99999px;top:0;width:900px;height:10px;overflow:hidden" aria-hidden="true"></div></div></div>');m=$('ggPr2Modal');}
   $('g2Err').textContent='';$('g2Stat').textContent='';m.classList.add('show');
+  try{if(window.ktWaku&&ktWaku.ui)$('g2Kw').innerHTML=ktWaku.ui();}catch(eKw){}   /* 2026-12-09 紙の下の番号のチェック2つ（kyotsu/kami_waku.js・全部の印刷の窓で同じ部品） */
   var fill=function(ms){_g2.mats=(ms||[]).filter(function(x){return _isGgMat_(x)&&!(x.is_active===false||x.is_active==='FALSE');}).sort(function(a,b){return (Number(a.display_order)||0)-(Number(b.display_order)||0);});_g2Mats_();if(_g2.mid)_g2Draw_();};
   if(bulkMaterials&&bulkMaterials.length)fill(bulkMaterials);else call({action:'materials_list'}).then(function(d){if(d&&d.ok){bulkMaterials=(d.data&&d.data.materials)||[];fill(bulkMaterials);}});}
 /* ぐるぐるの紙の窓の［選んだものをリセット］：教材・刷る物・回・パート・紙・探す字・開いた本を、窓を初めて開いたときの形にもどす（ppReset_ と同じ役目） */

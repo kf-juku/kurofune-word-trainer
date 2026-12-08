@@ -16,6 +16,9 @@
 const PP=G.ggPaper;const RD=PP.RD,HD=PP.HD;
 const KANA='アイウエオカキクケコ';   /* 並べかえの札は10個まで（決まり K5・11-17） */
 const SJN={ma:'数学',en:'英語'};
+/* 2026-12-09 紙の下の行（kyotsu/kami_waku.js・紙の一覧の正本「枠の決まり」）。左＝教材の名前と紙の名前と回・真ん中と右は印刷の直前に ktWaku.fill が入れる。数学の紙（gg_paper.js の FT）と同じ形 */
+const KYO=H=>`${H.grade}${H.sjn||SJN[H.subj]||'英語'} ${H.unit}${H.maru||''}`;
+const FT=(H,g,t)=>`<div class="sh-ft kw-ft" data-kw-g="${g}"><span class="kw-l">${KYO(H)}　${t}</span><span class="kw-c"></span><span class="kw-r"></span></div>`;
 const kindOf=it=>it.pk||(it.ren?'read':String(it.g||'').split('|')[0]);   /* 2026-11-13 英検のまとめテスト：it.pk＝紙の形（goku2・listen・order・read） */
 const vis=s=>String(s==null?'':s).replace(/<[^>]+>/g,'');
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -107,8 +110,8 @@ function roundEn(GG,id,R){const p=(GG.parts||[]).find(x=>x.id===id);if(!p||!p.ro
  const H=HD(GG,id);const GN=nqOf(rd);const {POS}=blocks(rd);const ON=ghOnT(rd,POS,'r');
  const U=rd.map((it,i)=>itemT(it,POS[i],{mode:'r',gh:ON[i]}));
  const cont=`<div class="sh-cont">${callG(GG,p,id,R)}（裏）<small>　${H.main}</small></div>`;
- return `<div class="sheet sf en gge" data-r="${R}" data-id="${id}">${headRound(GG,p,R,H,GN)}<div class="sbody">${U.join('')}</div><div class="sh-ft kw-ft"><span class="kw-l">問題用紙　${RD(R)}　表</span><span class="kw-r"></span></div></div>`
-  +`<div class="sheet sb en gge" data-r="${R}" data-id="${id}">${cont}<div class="sbody"></div><div class="sh-ft kw-ft"><span class="kw-l">問題用紙　${RD(R)}　裏</span><span class="kw-r"></span></div></div>`;}
+ return `<div class="sheet sf en gge" data-r="${R}" data-id="${id}">${headRound(GG,p,R,H,GN)}<div class="sbody">${U.join('')}</div>${FT(H,id+'|'+R,'問題用紙　'+RD(R))}</div>`
+  +`<div class="sheet sb en gge" data-r="${R}" data-id="${id}">${cont}<div class="sbody"></div>${FT(H,id+'|'+R,'問題用紙　'+RD(R))}</div>`;}
 
 /* 呼び名（裏の頭・解答解説の続き）。会話表現のパートは文法のパートの番号（①…）に数えない（gg_shell.js と同じ）ので「会話表現」と書く */
 const callG=(GG,p,id,R)=>p&&p.kaiwa?`${HD(GG,id).unit} 会話表現 ${RD(R)}`:PP.CALL(GG,id,R);
@@ -128,7 +131,7 @@ function layRoundG(sf){const sb=sf.nextElementSibling;const B1=sf.querySelector(
  if(over>0){sf.dataset.over=Math.round(over);
   /* 2026-11-28 字を詰めても裏に入らないときは、黙って切らずに続きの紙へ送る（前は .sheet の overflow:hidden で下が紙に出なかった＝中1① C-1 の裏の 14番）。先生画面は data-over で知らせる */
   let sh=sb;for(let g=0;g<4;g++){const b=sh.querySelector('.sbody'),lim=limOf(sh),U=[...b.children],k=U.findIndex(u=>u.offsetTop+u.offsetHeight-b.offsetTop>lim);if(k<0)break;
-   const nx=document.createElement('div');nx.className=sb.className+' cont';nx.innerHTML='<div class="sh-cont">（裏の続き）</div><div class="sbody"></div>'+(sb.querySelector('.sh-ft')?'<div class="sh-ft">'+sb.querySelector('.sh-ft').innerHTML+'（続き）</div>':'');
+   const nx=document.createElement('div');nx.className=sb.className+' cont';nx.innerHTML='<div class="sh-cont">（裏の続き）</div><div class="sbody"></div>'+(sb.querySelector('.sh-ft')?sb.querySelector('.sh-ft').outerHTML:'');
    sh.after(nx);const nb=nx.querySelector('.sbody');U.slice(Math.max(1,k)).forEach(x=>nb.appendChild(x));if(k===0)break;sh=nx;}
   return;}
  delete sf.dataset.over;

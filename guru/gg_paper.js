@@ -18,6 +18,9 @@ function HD(GG,id){const ny=(GG.ny||[]).find(q=>q.id===id);
  if(ny){const nm=NMS(ny.name);const a=ny.after?HD(GG,ny.after):null;return {subj:ny.subj||'ma',grade:ny.grade,unit:'入試パターン',k:0,n:0,maru:'',main:nm.main,sub:nm.sub,name:ny.name,ny:true,aft:a?a.unit+' '+a.maru:''};}
  for(const u of GG.units){const k=u.parts.findIndex(x=>x.id===id);if(k>=0){const x=u.parts[k],nm=NMS(x.name);return {subj:u.subj||'ma',sjn:u.sjn,grade:u.grade,unit:u.unit,k:k+1,n:u.parts.length,maru:MARU[k]||'('+(k+1)+')',main:nm.main,sub:nm.sub,name:x.name};}}
  return {subj:'ma',grade:'',unit:'',k:0,n:0,maru:'',main:'',sub:''};}
+/* 2026-12-09 紙の下の行の左（kyotsu/kami_waku.js・紙の一覧の正本「枠の決まり」）：教材の名前＝学年教科＋単元とパートの番号（入試パターンは「入試パターン」） */
+const KYO=H=>`${H.grade}${H.sjn||SJN[H.subj]||'数学'} ${H.unit}${H.maru||''}`;
+const FT=(H,g,t)=>`<div class="sh-ft kw-ft" data-kw-g="${g}"><span class="kw-l">${KYO(H)}　${t}</span><span class="kw-c"></span><span class="kw-r"></span></div>`;
 const CALL=(GG,id,R)=>{const h=HD(GG,id);return (h.ny?'入試パターン '+h.main:h.unit+h.maru)+(R?' '+RD(R):'');};
 const GMAC={'\\UA':'\\htmlClass{gsa}{#1}','\\UB':'\\htmlClass{gsb}{#1}','\\UC':'\\htmlClass{gsc}{#1}','\\UD':'\\htmlClass{gsd}{#1}','\\UE':'\\htmlClass{gse}{#1}','\\UR':'\\htmlClass{gsr}{#1}','\\AF':'\\htmlData{af=#1}{#2}','\\AT':'\\htmlData{at=1}{#1}','\\ATD':'\\htmlData{atd=1}{#1}','\\AFB':'\\htmlData{afb=#1}{#2}','\\ATB':'\\htmlData{atb=1}{#1}','\\ATDB':'\\htmlData{atdb=1}{#1}'};   /* 2026-11-04 矢印の2つ目の組（gg_app.js と同じ）。紙は矢印を描かないが、式が赤いエラーにならないように */
 const KX=el=>{try{renderMathInElement(el,{delimiters:[{left:'\\(',right:'\\)',display:false}],throwOnError:false,trust:true,strict:false,macros:GMAC});}catch(e){}};
@@ -46,12 +49,12 @@ function sheetHtml(GG,p,R){const rd=p.rounds[R];const H=HD(GG,p.id);const GN=NQ(
     1枚目 表（見出し）→ 1枚目 裏 → 2枚目 表 → 2枚目 裏。2枚目の表は裏と同じ続きの見出し。下の文字は「1枚目 表（裏に続く）」…「2枚目 裏」。印の無い回は今までと1字も同じ */
  const two=!!(p.shR&&p.shR[R]===2);
  if(two){const ct=t=>`<div class="sh-cont">${CALL(GG,p.id,R)}（${t}）<small>　${H.main}</small></div>`;
-  return `<div class="sheet sf" data-r="${R}" data-sh="2">${hd}<div class="sbody">${units.join('')}</div><div class="sh-ft kw-ft"><span class="kw-l">問題用紙　${RD(R)}　1枚目 表</span><span class="kw-r"></span></div></div>`
-  +`<div class="sheet sb" data-r="${R}">${ct('1枚目 裏')}<div class="sbody"></div><div class="sh-ft kw-ft"><span class="kw-l">問題用紙　${RD(R)}　1枚目 裏</span><span class="kw-r"></span></div></div>`
-  +`<div class="sheet sf s2" data-r="${R}">${ct('2枚目 表')}<div class="sbody"></div><div class="sh-ft kw-ft"><span class="kw-l">問題用紙　${RD(R)}　2枚目 表</span><span class="kw-r"></span></div></div>`
-  +`<div class="sheet sb" data-r="${R}">${ct('2枚目 裏')}<div class="sbody"></div><div class="sh-ft kw-ft"><span class="kw-l">問題用紙　${RD(R)}　2枚目 裏</span><span class="kw-r"></span></div></div>`;}
- return `<div class="sheet sf" data-r="${R}">${hd}<div class="sbody">${units.join('')}</div><div class="sh-ft kw-ft"><span class="kw-l">問題用紙　${RD(R)}　表</span><span class="kw-r"></span></div></div>`
-  +`<div class="sheet sb" data-r="${R}"><div class="sh-cont">${CALL(GG,p.id,R)}（裏）<small>　${H.main}</small></div><div class="sbody"></div><div class="sh-ft kw-ft"><span class="kw-l">問題用紙　${RD(R)}　裏</span><span class="kw-r"></span></div></div>`;}
+  return `<div class="sheet sf" data-r="${R}" data-sh="2">${hd}<div class="sbody">${units.join('')}</div>${FT(H,p.id+'|'+R,'問題用紙　'+RD(R))}</div>`
+  +`<div class="sheet sb" data-r="${R}">${ct('1枚目 裏')}<div class="sbody"></div>${FT(H,p.id+'|'+R,'問題用紙　'+RD(R))}</div>`
+  +`<div class="sheet sf s2" data-r="${R}">${ct('2枚目 表')}<div class="sbody"></div>${FT(H,p.id+'|'+R,'問題用紙　'+RD(R))}</div>`
+  +`<div class="sheet sb" data-r="${R}">${ct('2枚目 裏')}<div class="sbody"></div>${FT(H,p.id+'|'+R,'問題用紙　'+RD(R))}</div>`;}
+ return `<div class="sheet sf" data-r="${R}">${hd}<div class="sbody">${units.join('')}</div>${FT(H,p.id+'|'+R,'問題用紙　'+RD(R))}</div>`
+  +`<div class="sheet sb" data-r="${R}"><div class="sh-cont">${CALL(GG,p.id,R)}（裏）<small>　${H.main}</small></div><div class="sbody"></div>${FT(H,p.id+'|'+R,'問題用紙　'+RD(R))}</div>`;}
 
 /* 2026-12-02 入試パターンの表紙（川上さん CJ・CK）：A・B・C ごとに1枚。中身はアプリの表紙（toku_app.js の __gCvEx・__gCvSrc）と同じ決まり＝
    その文字の例題（gg.cover[文字]）のうち、出どころ（年度と問題）がちがうときだけ2つ、同じなら1つ。出どころ・正答率・落とせない／差がつく の札 */
@@ -75,7 +78,7 @@ function ktHsEx(c,L){if(!ktHsNY(c)){const e=(c||[])[0];return e?`<div class="gcx
 /*KT-HS:ここまで*/
 function coverHtml(GG,p,L){const H=HD(GG,p.id);const ex=ktHsEx(p.cover,L);const Rs=Object.keys(p.rounds||{}).filter(r=>r.charAt(0)===L).sort().map(RD);
  return `<div class="sheet sc cov" data-l="${L}"><div class="sh-h"><div class="sh-l"><div class="sh-k">${H.grade}${H.sjn||SJN[H.subj]||'数学'}<b>ぐるぐる</b></div><div class="sh-tt">${H.unit}</div><div class="sh-ps">${H.main}${H.sub?` <small>（${H.sub}）</small>`:''}</div>${H.aft?`<div class="sh-dots"><i>${H.aft} が終わったら挑戦</i></div>`:''}</div><div class="sh-r"><div class="sh-rd">${L}</div><div class="sh-rt">${Rs.join('・')}</div></div></div>`
-  +(p.catch?`<div class="cv-c">${p.catch}</div>`:'')+(ex?`<div class="cv-l">この回で解けるようになる入試問題</div>${ex}`:'')+`<div class="sh-ft kw-ft"><span class="kw-l">表紙　${L}</span><span class="kw-r"></span></div></div>`;}
+  +(p.catch?`<div class="cv-c">${p.catch}</div>`:'')+(ex?`<div class="cv-l">この回で解けるようになる入試問題</div>${ex}`:'')+`${FT(H,p.id+'|cv|'+L,'表紙　'+L)}</div>`;}
 
 function gLay(sf){const sb=sf.nextElementSibling;const B1=sf.querySelector('.sbody'),B2=sb.querySelector('.sbody');
  /* 2026-11-01 作図の問題（.su.nocalc）は計算の枠が無い。枠の無い面は、入るかどうかだけを見る。
