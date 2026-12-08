@@ -935,7 +935,7 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
    +(g.pointDone?`<button class="next gcgo" data-g="guru">ぐるぐる ${__gRD(R)} へ</button>`:`<button class="next gcgo" data-g="point">ポイントへ</button>`)+`</div>`;
   K(ph);ph.querySelector('.gcgo').onclick=()=>{__gStage='';if(g.onCover){try{g.onCover();}catch(e){}}
    if(ph.querySelector('.gcgo').dataset.g==='point'){cur={n:0,i:0,s:0,pt:0};tans=[];drawPhone();}else __gToTest();};}
- const __gRD=r=>String(r||'').replace(/^([ABC])([12])$/,'$1-$2');/* 画面に出す回の名前＝A-1（13:32 川上さん「A1 が AI に見える」）。中の記号は A1 のまま */
+ const __gRD=r=>kaiNa(r);/* 画面に出す回の名前＝A教室・A宿題…（2026-12-08 川上さん「すべて統一」。作るのは kyotsu/kyozai_shiki.js の kaiNa だけ）。中の記号は A1 のまま */
 
  /* どのページも上の1行＝左に「ぐるぐる A1 ｜ (1) パート名」、右上に大きく「5 / 7 正解」（11:14「点数をどこに書くのか、違うページでもそろえて」） */
  /* 結果の点数（14:47「右上は見づらい」→ 上の1行の下に、真ん中に大きく。はんこは点数の右に押す） */
@@ -1079,8 +1079,8 @@ function ktHsEx(c,L){if(!ktHsNY(c)){const e=(c||[])[0];return e?`<div class="gcx
  function __gPass(got){const d=LIVE()&&TSTATE?tDone(TSTATE):false;const nx=NEXTV(TEST.ver||'A1'),n=Math.round(got/TEST.pt),N=TFL.length,same=/1$/.test(TEST.ver||'');
   /* 合格・クリアは置かない（2026-10-21 02:27 川上さん「合格とかは別にいらん。何問中何問」）。最後まで行ったら完了 */
   /* 完了のスタンプは、合格のはんこと同じ右上（drawTRes の .hanko。2026-10-21 10:39 川上さん「合格スタンプってどこに押されてた？」） */
-  const _q=(GURU&&GURU.nextOf)?GURU.nextOf(TEST.ver||'A1'):undefined;const _qt=same?`${__gRD(String(TEST.ver||'A1').replace(/1$/,'2'))} は、同じ型の問題。宿題で。`:(_q?`次の ${_q.lab} は、ちがう型の問題（もっと練習）。`:'');
-  const h=d?(_q===undefined?`<div class="tsd">${same?`次の ${__gRD(nx)} は、同じ型の問題。宿題や次の授業で。`:`次の ${__gRD(nx)} は、ちがう型の問題（もっと練習）。`}</div><button class="next ${same?'':'sub '}gnx" type="button" data-r="${nx}">ぐるぐる ${__gRD(nx)} へ</button>`:((_qt?`<div class="tsd">${_qt}</div>`:'')+(_q?`<button class="next gnx" type="button" data-r="${_q.id}|${_q.r}">${_q.lab} へ</button>`:'')))
+  const _q=(GURU&&GURU.nextOf)?GURU.nextOf(TEST.ver||'A1'):undefined;const _qt=same?`${__gRD(String(TEST.ver||'A1').replace(/1$/,'2'))}は、${__gRD(TEST.ver||'A1')}と同じ型の問題。`   /* 2026-12-08 15:26 川上さん「Hア」 */:(_q?`次の ${_q.lab} は、ちがう型の問題（もっと練習）。`:'');
+  const h=d?(_q===undefined?`<div class="tsd">${same?`${__gRD(nx)}は、${__gRD(TEST.ver||'A1')}と同じ型の問題。`:`次の ${__gRD(nx)} は、ちがう型の問題（もっと練習）。`}</div><button class="next ${same?'':'sub '}gnx" type="button" data-r="${nx}">ぐるぐる ${__gRD(nx)} へ</button>`:((_qt?`<div class="tsd">${_qt}</div>`:'')+(_q?`<button class="next gnx" type="button" data-r="${_q.id}|${_q.r}">${_q.lab} へ</button>`:'')))
    :`<div class="passn">解説・ノートに解き直し・類題が終わると完了。</div>`;
   return `<div class="tpass gpz">${h}</div>`;}
 
@@ -1979,7 +1979,7 @@ let TSTATE=null,TFRESH=false;try{TSTATE=opt.tstate!==undefined?(opt.tstate||null
 const LIVE=()=>!(typeof pvShowAns!=='undefined'&&pvShowAns);
 const tSave=()=>{if(!LIVE()||!TSTATE)return;TSTATE.pass=!GURU&&!!((TEST.ver||opt.live)&&TSTATE.got>=80&&tDone(TSTATE));__tSideUpd();if(opt.onTestSubmit){__tSend();return;}try{localStorage.setItem(TKEY,JSON.stringify(TSTATE));}catch(e){}};
 const RANGE=()=>TEST.range||(TEST.ver?TEST.name.replace(/\s*[ABC]$/,''):'');
-const VD=v=>TEST.vers?String(v||'').replace(/^([ABC])([12])$/,'$1-$2'):v;
+const VD=v=>TEST.vers?kaiNa(v):v;   /* 2026-12-08 回の名前は kaiNa */
 /* 同じ範囲の A・B・C のうち、合格したもの（この端末の記録から） */
 function rangePass(){if(!TEST.ver)return null;if(opt.rangePass)return opt.rangePass();const r=RANGE();try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!/^kwtws_/.test(k)||/_draft$/.test(k)||k.indexOf(r)<0)continue;const v=JSON.parse(localStorage.getItem(k)||'null');if(v&&v.pass)return k.slice(-1);}}catch(e){}return null;}
 const tWrongOf=ans=>TFL.map((x,j)=>ans[j]!==x.st.a?j:-1).filter(j=>j>=0);

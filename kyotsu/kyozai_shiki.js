@@ -97,3 +97,14 @@ function ktAltList_(q){var a=q&&q.alt;if(!a)return [];var l=(typeof a==='string'
    ktMeLines_＝qdata.me の行の番号（無ければ空）／ktKamiMe_＝me のある問題の文だけ読みかえる */
 function ktMeLines_(q){var m=q&&q.me;if(m==null)return [];var l=(m.slice?m.slice():[m]).map(function(x){return parseInt(x,10);}).filter(function(x){return x===x;});return l;}
 function ktKamiMe_(q,s){s=String(s==null?'':s);return ktMeLines_(q).length?s.replace(/オレンジ/g,'太い字'):s;}
+
+/* --- 回の名前（2026-12-08 川上さん 14:00「A教室 A宿題／B教室 B宿題／C教室 C宿題 で統一」14:19「すべて統一」）。
+       データの中の印（A1・A2・B1・B2・C1・C2）・行の id・紙の QR は変えない＝見せる名前だけ。-1＝教室・-2＝宿題。
+       名前を作るのはここだけ（gg_shell・gg_paper・gg_paper_en・toku_app・index・teacher・realtime がこれを呼ぶ）。kwtGAS.gs の kaiNaG_ が同じ表を持つ（サーバーは別に動くため）
+       kaiNa＝印→名前（知らない印はそのまま）／kaiTx＝字の中の古い形「A-1」を新しい名前に（シートの古い字・前に作った「やること」用）
+       kaiStrip＝題の終わりの回の名前（古い形も新しい形も）を外す／kaiKeyOf＝題の終わりの回の名前から印（A1 など）を読む（無ければ空の字） --- */
+var KAI_NA_={A1:'A教室',A2:'A宿題',B1:'B教室',B2:'B宿題',C1:'C教室',C2:'C宿題'};
+function kaiNa(r){r=String(r==null?'':r);return KAI_NA_[r]||r;}
+function kaiTx(s){return String(s==null?'':s).replace(/(^|[^A-Za-z0-9])([ABC])-([12])(?![0-9A-Za-z])/g,function(m,p,l,n){return p+l+(n==='1'?'教室':'宿題');});}
+function kaiStrip(s){return String(s==null?'':s).replace(/\s*(?:[ABC]-?[12]|[ABC](?:教室|宿題))\s*$/,'');}
+function kaiKeyOf(s){var m=String(s==null?'':s).match(/([ABC])(?:-?([12])|(教室|宿題))\s*$/);return m?m[1]+(m[2]||(m[3]==='教室'?'1':'2')):'';}

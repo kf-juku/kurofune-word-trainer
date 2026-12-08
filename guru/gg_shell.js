@@ -216,7 +216,7 @@ var CSS=":host{--ink:var(--tk-ink);--sub:var(--tk-ink2);--line:var(--tk-line);--
 CSS+='@media (min-width:900px){:host([data-inpart]:not([data-pv])) #left{display:none}:host([data-inpart]:not([data-pv])) #app{grid-template-columns:1fr;max-width:1000px}}';
 CSS+='.nqpr{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:3px 0}.nqpr .nqp{border:1px solid var(--line2);padding:6px 6px;gap:4px;min-width:0;border-radius:9px}.nqpr .nqp:first-child{border-top:1px solid var(--line2)}.nqpr .nqp{flex-wrap:wrap;row-gap:5px}.nqpr .nqp-nm{flex:1 0 100%}.nqpr .nqp-nm .rn{margin-right:0}.nqpr .ncf-go{width:26px;height:26px;border-radius:8px;margin-left:auto}.nqpr .utag{flex:1 1 auto;white-space:normal;line-height:1.25;min-width:0}.nqpr .utag svg{flex:0 0 auto}.utag small{display:block;font-size:9.5px;font-weight:600}';
 /* 2026-11-15 川上さん 05:08「Bア」：一覧の点に回の名前（A-1〜C-2）を付ける（英検タブの .ekp-d と同じ形の小さい札・できた回は緑） */
-CSS+='.lflt button{border:1.5px solid var(--line);color:var(--ink);background:transparent}.lflt button.on{background:var(--ink);border-color:var(--ink);color:var(--cfff)}.nqp-nm .rn{display:inline-flex;align-items:center;justify-content:center;min-width:2.9em;height:1.55em;padding:0 5px;border-radius:6px;font-size:10.5px;font-weight:800;line-height:1;letter-spacing:.02em;white-space:nowrap;vertical-align:1px;color:var(--cfff);background:var(--ink)}.nqp-nm .rn.r2{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--sub)}';   /* 2026-11-15 川上さん 11:03「青は始めるだけ」「A-1 とかは英検に合わせて」＝絞り込みは墨と灰・回の札は英検の .ebtag（1回目＝墨の地・2回目＝枠だけ） */
+CSS+='.lflt button{border:1.5px solid var(--line);color:var(--ink);background:transparent}.lflt button.on{background:var(--ink);border-color:var(--ink);color:var(--cfff)}/* 2026-12-08 15:33 川上さん「イ」：回の名前が A教室・A宿題 になり、札を大きく（13px・高さ 1.9em・左右 9px） */.nqp-nm .rn{display:inline-flex;align-items:center;justify-content:center;min-width:2.9em;height:1.9em;padding:0 9px;border-radius:7px;font-size:13px;font-weight:700;line-height:1;letter-spacing:.06em;white-space:nowrap;vertical-align:1px;color:var(--cfff);background:var(--ink)}.nqp-nm .rn.r2{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--sub)}';   /* 2026-11-15 川上さん 11:03「青は始めるだけ」「A-1 とかは英検に合わせて」＝絞り込みは墨と灰・回の札は英検の .ebtag（1回目＝墨の地・2回目＝枠だけ） */
 CSS+='.dprog-dots.lb{max-width:none;flex-wrap:nowrap;gap:2px}.dprog-dots.lb i{height:auto;flex:none;font-style:normal;font-size:10px;font-weight:700;line-height:1.35;padding:1px 4px;letter-spacing:-.02em;border-radius:999px;border:1.5px solid var(--line);color:var(--sub);background:transparent}.dprog-dots.lb i.on{background:var(--okg);border-color:var(--okg);color:var(--tk-surface)}';
 /* 2026-11-04 ぐるぐる 矢印の見た目（gg_app.js と同じ：線と矢じり #FF4B00・太さ 1.7・札 12px）。今までこの画面の CSS に無く、svg は描かれても見えなかった。
    型の表のマス（td）の中では、矢印のある式（.katex）を inline-block にして、その上 44px・下 40px にすき間を取る（マスや表ではなく式のまわりに空ける）。式は途中で折り返さない（390px で d が次の行に回り、矢印が切れたため）。札の白いふちはマスの地の色に */
@@ -289,7 +289,7 @@ const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト
  const IMP=on=>on?'<span class="imp" aria-label="重要マーク">\u25c6</span>':'';
  const appImp=(host,on,k)=>{if(!on||!host||!host.shadowRoot)return;host.setAttribute('data-imp',k);const st=document.createElement('style');st.textContent=CSS_APP_IMP;host.shadowRoot.appendChild(st);};
  const RS=['A1','A2','B1','B2','C1','C2'];
- const RD=r=>String(r||'').replace(/^([ABC])([12])$/,'$1-$2');/* 画面に出す回の名前＝A-1（中の記号は A1 のまま） */
+ const RD=r=>kaiNa(r);/* 画面に出す回の名前＝A教室・A宿題…（2026-12-08 川上さん「すべて統一」。作るのは kyotsu/kyozai_shiki.js の kaiNa だけ。中の記号は A1 のまま） */
  /* 数式と矢印：解く画面の部品（kyotsu/toku_app.js）の window.ktArr（mac・deco・draw・css）をそのまま使う（2026-12-05 2か所にあった描き方を1つにした）。いまは「問題はまだ」のパートの型の表で使う。表のますに矢印をかぶせる */
  const KX=el=>{try{renderMathInElement(el,{delimiters:[{left:'\\(',right:'\\)',display:false}],throwOnError:false,trust:true,strict:false,macros:window.ktArr.mac});window.ktArr.deco(el,'td,th,.we,.wn,div');}catch(e){}};
  /* 端末の記録。プレビューは端末に書かない（このページのあいだだけ覚える） */
@@ -399,7 +399,7 @@ const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト
    bks.forEach(b=>{
     const rdy=b.parts.filter(p=>p.ready);
     const fin=rdy.filter(p=>['A1','A2'].every(R=>rState(p.id,R).k==='done')).length;
-    const meta=b.lin?`A-1・A-2 まで終わったパート ${fin} / ${rdy.length}`:'問題はまだ';   /* 2026-11-27 章の見出しに「章まとめテスト」を書かない（章まとめテストのカードと見分けがつかなかった） */
+    const meta=b.lin?`${RD('A1')}・${RD('A2')} まで終わったパート ${fin} / ${rdy.length}`:'問題はまだ';   /* 2026-11-27 章の見出しに「章まとめテスト」を書かない（章まとめテストのカードと見分けがつかなかった） */
     let rows='';
     b.parts.forEach((p,pi)=>{const x=NMS(p.name),kg=b.parts.slice(0,pi).filter(y=>!y.kaiwa).length,mr=p.kaiwa?GKP_K+IMPS(p.imp):IMPS(p.imp)+`<span class="mr">${MARU[kg]||'('+p.no+')'}</span>`;   /* 2026-11-27 章の名前は見出しにあるので、パートは「① 〜」だけ */
      if(p.ready)rows+=guruRow(p.id,mr+(p.kaiwa?`<span class="gkn">${x.main}</span>`:x.main)+(x.sub?`<small>${x.sub}</small>`:''),oc,p.kaiwa?'gkkw':'');

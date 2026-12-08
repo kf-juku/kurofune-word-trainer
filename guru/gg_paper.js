@@ -8,7 +8,7 @@
    GG＝ggBuildData（gg_load.js）の返り（図を描いたもの） */
 (function(G){
 const KANA='アイウエオカ';
-const RD=r=>String(r||'').replace(/^([ABC])([12])$/,'$1-$2');
+const RD=r=>kaiNa(r);   /* 2026-12-08 回の名前は kyotsu/kyozai_shiki.js の kaiNa（A教室・A宿題…） */
 const MARU='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮';
 const SJN={ma:'数学',en:'英語'};
 const NQ=items=>(items||[]).reduce((s,it)=>s+(it&&it.ren?it.steps.length:1),0);
