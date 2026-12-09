@@ -10,7 +10,7 @@
    2026-12-09 係D の案（v20261209b）：ktWaku.flow(src,o)＝流して組む紙（学習状況レポート・生徒一覧・リアルタイムの生徒ごとの紙）を1ページずつの箱 .kw-pg に分ける。ktWaku.blank(o)＝白紙の箱。
    下の行の無いページ（白紙）は数えない。v20261209d＝係C（下の行で数える）と係D（flow・blank）をジョブスが1つにした */
 (function(){
-  if(window.ktWaku&&window.ktWaku.v==='20261209e')return;
+  if(window.ktWaku&&window.ktWaku.v==='20261209g')return;
   var KEY='kwt_t_kw_opt';
   function day(){var d=new Date(Date.now()+9*3600*1000);return (d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日 刷';}
   function opt(){var o={page:true,tsu:false};try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object'){if(s.page!==undefined)o.page=!!s.page;if(s.tsu!==undefined)o.tsu=!!s.tsu;}}catch(e){}return o;}
@@ -114,5 +114,21 @@
     if(!L.length)return Promise.resolve();
     return new Promise(function(res){var d=0,t=setTimeout(res,ms||6000),on=function(){d++;if(d>=L.length){clearTimeout(t);res();}};
       L.forEach(function(im){im.addEventListener('load',on,{once:true});im.addEventListener('error',on,{once:true});});});}
-  window.ktWaku={v:'20261209e',day:day,fill:fill,ui:ui,opt:opt,flow:flow,blank:blank,units:units,imgs:imgs};
+  /* 2026-12-09 13:3x ジョブス（12-08 質問N「全部の印刷の窓で同じ部分はそろえる」）：印刷の窓に <div data-kw-ui></div> を置けば、ここがチェック2つを入れる（窓ごとに書かない）。開くたびに今の選びで入れ直す＝ mount() */
+  function mount(root){[].forEach.call((root||document).querySelectorAll('[data-kw-ui]'),function(el){el.innerHTML=ui();});}
+  try{if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){mount();});else setTimeout(function(){mount();},0);}catch(e){}
+  /* 2026-12-09 15:xx 修正メモ箱 tv1t（名前の長い子が名前の欄からはみ出る）・紙の一覧の正本「名前が枠に入りきらないときだけ字を小さくする」。
+     名前入りの紙の名前（.as-nm＝数学の解答用紙・.ggpr-nm／.ekpr-nm＝ぐるぐる・英検の解答用紙の頭）を、入りきらないときだけ 8% ずつ小さくする（はじめの大きさの半分まで）。
+     印刷の直前に printWhenImagesReady_ が呼ぶ。隠れた #printArea は測るあいだだけ画面の外へ出す */
+  function fitNames(host){if(!host)return 0;var n=0;
+    var hid=false,keep0=host.style.cssText;try{hid=getComputedStyle(host).display==='none';}catch(e){}
+    if(hid)host.style.cssText='display:block;position:absolute;left:-99999px;top:0;';
+    [].forEach.call(host.querySelectorAll('.as-nm,.ggpr-nm,.ekpr-nm'),function(el){var box=el.classList.contains('as-nm')?el:el.parentElement;if(!box)return;
+      if(box!==el){el.style.whiteSpace='nowrap';box.style.minWidth='0';box.style.overflow='hidden';}   /* 頭の名前の欄（.nm）は折り返さず、横に入りきるかで測る */
+      var fs=parseFloat(getComputedStyle(el).fontSize)||0,f0=fs,k=0;
+      while(fs>f0*0.5&&k<30&&box.scrollWidth>box.clientWidth+1){fs*=0.92;el.style.fontSize=fs.toFixed(2)+'px';k++;}
+      if(k)n++;});
+    if(hid)host.style.cssText=keep0;
+    return n;}
+  window.ktWaku={v:'20261209g',fitNames:fitNames,mount:mount,day:day,fill:fill,ui:ui,opt:opt,flow:flow,blank:blank,units:units,imgs:imgs};
 })();

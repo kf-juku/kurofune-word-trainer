@@ -22,7 +22,7 @@ const FT=(H,g,t)=>`<div class="sh-ft kw-ft" data-kw-g="${g}"><span class="kw-l">
 /* 2026-12-09 解答解説・章まとめテスト・英検のまとめテストの下の行も同じ形に（紙の一覧の 4〜9）。FTX＝左の字をそのまま渡す。CTL＝テストの教材の名前（英検＝教材の名前とテストの名前・ぐるぐる＝学年教科 単元 範囲　章まとめテスト）。
    真ん中（回ごとのページ）と右（刷った日）は印刷の直前に ktWaku.fill が入れる。続きの紙（layCt・layCa）は1枚目の下の行を写す＝まとまりの印 data-kw-g が同じ */
 const FTX=(g,l)=>`<div class="sh-ft kw-ft" data-kw-g="${esc(g)}"><span class="kw-l">${l}</span><span class="kw-c"></span><span class="kw-r"></span></div>`;
-const CTL=c=>c.ek?`${esc(c.ek.book||'')} ${esc(c.unit)}`:`${c.grade}${SJN[c.subj]||'英語'} ${c.unit}${c.rng?' '+c.rng:''}　章まとめテスト`;
+const CTL=c=>c.ek?`${c.ek.book?esc(c.ek.book)+' ':''}${esc(c.unit)}`:`${c.grade}${SJN[c.subj]||'英語'} ${c.unit}${c.rng?' '+c.rng:''}　章まとめテスト`;
 /* 続きの紙の下の行：1枚目の下の行を写す（emp＝左の字を空にする。layCa は組むあいだ下の行の高さを 0 のまま測っていたので、同じにする）。下の行が古い形なら old のまま */
 const FTC=(sh,emp,old)=>{const f=sh.querySelector('.sh-ft.kw-ft');if(!f)return old;const x=f.cloneNode(true);if(emp){const l=x.querySelector('.kw-l');if(l)l.textContent='';}return x.outerHTML;};
 const kindOf=it=>it.pk||(it.ren?'read':String(it.g||'').split('|')[0]);   /* 2026-11-13 英検のまとめテスト：it.pk＝紙の形（goku2・listen・order・read） */
