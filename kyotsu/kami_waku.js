@@ -10,7 +10,7 @@
    2026-12-09 係D の案（v20261209b）：ktWaku.flow(src,o)＝流して組む紙（学習状況レポート・生徒一覧・リアルタイムの生徒ごとの紙）を1ページずつの箱 .kw-pg に分ける。ktWaku.blank(o)＝白紙の箱。
    下の行の無いページ（白紙）は数えない。v20261209d＝係C（下の行で数える）と係D（flow・blank）をジョブスが1つにした */
 (function(){
-  if(window.ktWaku&&window.ktWaku.v==='20261209d')return;
+  if(window.ktWaku&&window.ktWaku.v==='20261209e')return;
   var KEY='kwt_t_kw_opt';
   function day(){var d=new Date(Date.now()+9*3600*1000);return (d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日 刷';}
   function opt(){var o={page:true,tsu:false};try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object'){if(s.page!==undefined)o.page=!!s.page;if(s.tsu!==undefined)o.tsu=!!s.tsu;}}catch(e){}return o;}
@@ -108,5 +108,11 @@
       flow(sh,{host:u,g:(o.g||'u')+'|'+i,l:(o.l||'')+(nm?'　'+nm:''),keep:o.keep,css:o.css});n++;});
     if(hid)host.style.cssText=keep0;
     return n;}
-  window.ktWaku={v:'20261209d',day:day,fill:fill,ui:ui,opt:opt,flow:flow,blank:blank,units:units};
+  /* 2026-12-09 12:5x ジョブス：flow・units は高さを測って分けるので、図（img）が読み込み終わってから呼ぶ。読み込み前に分けると、あとで図が入って箱からあふれ、下が切れて紙に出ない（本番のチェックプリントで 40問中 9問が切れた）。
+     imgs(host,ms)＝host の中の図が全部読み込み終わる（またはエラー）か ms（はじめ 6000）たったら進む Promise */
+  function imgs(host,ms){var L=host?[].slice.call(host.querySelectorAll('img')).filter(function(im){return !(im.complete&&im.naturalWidth>0);}):[];
+    if(!L.length)return Promise.resolve();
+    return new Promise(function(res){var d=0,t=setTimeout(res,ms||6000),on=function(){d++;if(d>=L.length){clearTimeout(t);res();}};
+      L.forEach(function(im){im.addEventListener('load',on,{once:true});im.addEventListener('error',on,{once:true});});});}
+  window.ktWaku={v:'20261209e',day:day,fill:fill,ui:ui,opt:opt,flow:flow,blank:blank,units:units,imgs:imgs};
 })();

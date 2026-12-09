@@ -5337,7 +5337,7 @@ window.ktKami={v:'20261202a',qr:qr,day:day,today:today,jst:jst,mods:qrModules_};
    2026-12-09 係D の案（v20261209b）：ktWaku.flow(src,o)＝流して組む紙（学習状況レポート・生徒一覧・リアルタイムの生徒ごとの紙）を1ページずつの箱 .kw-pg に分ける。ktWaku.blank(o)＝白紙の箱。
    下の行の無いページ（白紙）は数えない。v20261209d＝係C（下の行で数える）と係D（flow・blank）をジョブスが1つにした */
 (function(){
-  if(window.ktWaku&&window.ktWaku.v==='20261209d')return;
+  if(window.ktWaku&&window.ktWaku.v==='20261209e')return;
   var KEY='kwt_t_kw_opt';
   function day(){var d=new Date(Date.now()+9*3600*1000);return (d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日 刷';}
   function opt(){var o={page:true,tsu:false};try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object'){if(s.page!==undefined)o.page=!!s.page;if(s.tsu!==undefined)o.tsu=!!s.tsu;}}catch(e){}return o;}
@@ -5435,7 +5435,13 @@ window.ktKami={v:'20261202a',qr:qr,day:day,today:today,jst:jst,mods:qrModules_};
       flow(sh,{host:u,g:(o.g||'u')+'|'+i,l:(o.l||'')+(nm?'　'+nm:''),keep:o.keep,css:o.css});n++;});
     if(hid)host.style.cssText=keep0;
     return n;}
-  window.ktWaku={v:'20261209d',day:day,fill:fill,ui:ui,opt:opt,flow:flow,blank:blank,units:units};
+  /* 2026-12-09 12:5x ジョブス：flow・units は高さを測って分けるので、図（img）が読み込み終わってから呼ぶ。読み込み前に分けると、あとで図が入って箱からあふれ、下が切れて紙に出ない（本番のチェックプリントで 40問中 9問が切れた）。
+     imgs(host,ms)＝host の中の図が全部読み込み終わる（またはエラー）か ms（はじめ 6000）たったら進む Promise */
+  function imgs(host,ms){var L=host?[].slice.call(host.querySelectorAll('img')).filter(function(im){return !(im.complete&&im.naturalWidth>0);}):[];
+    if(!L.length)return Promise.resolve();
+    return new Promise(function(res){var d=0,t=setTimeout(res,ms||6000),on=function(){d++;if(d>=L.length){clearTimeout(t);res();}};
+      L.forEach(function(im){im.addEventListener('load',on,{once:true});im.addEventListener('error',on,{once:true});});});}
+  window.ktWaku={v:'20261209e',day:day,fill:fill,ui:ui,opt:opt,flow:flow,blank:blank,units:units,imgs:imgs};
 })();
 /*KT-KW:ここまで*/
 /* 紙に刷るQR。まわりの4マスの余白（クワイエットゾーン）もSVGの中に入れる。
@@ -6117,9 +6123,11 @@ function runPrint_(ids,scope,days,limit,types,mats,ranges){   /* ranges＝省略
     }).join('');
     $('printArea').innerHTML=html;
     var _pnLbl=(scope==='graduated')?'復習チェック':'チェックプリント';   /* 【2026-09-13i・段D】用語統一（要件定義書 §7）。旧「覚える一覧」 */
-    try{if(window.ktWaku&&ktWaku.units)ktWaku.units($('printArea'),{sel:'.print-student',name:'.up-name',g:'cp',l:_pnLbl,keep:'.up-item',css:'padding:0'});}catch(eKu){}   /* 2026-12-09 川上さん 03:15 質問A ア：1人ぶんを1ページずつの箱に分けて下の行を出す（kyotsu/kami_waku.js units・リアルタイムと同じ部品） */
-    printWhenImagesReady_($('printArea'),
-      _rpToday().replace(/-/g,'')+'_'+_pnLbl+'_'+_cntOrName_(sts.map(function(s){return s.name;})));   /* 2026-09-02⑭ */ // 図の画像を読み込んでから印刷（旧80ms固定だと図の読み込み前に印刷が走り図が空白になった）2026-07-24
+    var _cpNm=_rpToday().replace(/-/g,'')+'_'+_pnLbl+'_'+_cntOrName_(sts.map(function(s){return s.name;}));
+    /* 2026-12-09 川上さん 03:15 質問A ア：1人ぶんを1ページずつの箱に分けて下の行を出す（kyotsu/kami_waku.js units・リアルタイムと同じ部品）。
+       12:5x：図が読み込み終わってから分ける（前に分けると、あとで図が入って箱からあふれ下が切れた） */
+    var _cpGo2=function(){try{if(window.ktWaku&&ktWaku.units)ktWaku.units($('printArea'),{sel:'.print-student',name:'.up-name',g:'cp',l:_pnLbl,keep:'.up-item',css:'padding:0'});}catch(eKu){}printWhenImagesReady_($('printArea'),_cpNm);};
+    if(window.ktWaku&&ktWaku.imgs)ktWaku.imgs($('printArea')).then(_cpGo2);else _cpGo2();   /* 2026-09-02⑭ */ // 図の画像を読み込んでから印刷（旧80ms固定だと図の読み込み前に印刷が走り図が空白になった）2026-07-24
     }   /* _cpGo_ ここまで（2026-09-16） */
   }).finally(function(){hideLoading();});
 }
@@ -14111,23 +14119,13 @@ function _ov2FltText_(){var a=[];try{
   var q=($('searchInput')&&$('searchInput').value||'').trim();if(q)a.push('名前「'+q+'」');
 }catch(e){}return a.length?'　絞り込み：'+a.join('／'):'';}
 function ov2Print_(){
-  /* 2026-12-09 係D の案（KWT_紙の一覧.md 18 行）：A4 横の箱（ktWaku.flow の kw-yoko・ページの外の余白 0）に分けて #printArea に入れ、入口を printWhenImagesReady_ にする（質問O ア）。
-     前は @page{size:A4 landscape;margin:7mm} を足して window.print を直に呼んでいた。
-     表＝見た方がいい子・裏＝一覧（ボタンの説明）：見た方がいい子が偶数ページになったときだけ白紙を1枚はさみ、一覧をいつも裏から始める（両面のずれ・報告.md ⑦） */
-  var host=$('printArea');if(!host)return;
-  if(!(window.ktWaku&&ktWaku.flow)){toast('紙の枠の部品が読み込めていません');return;}
-  host.innerHTML='';host.style.cssText='display:block;position:absolute;left:-99999px;top:0;';
-  var mk=function(id){var el=$(id);if(!el)return null;var r=document.createElement('div');r.id='ov2PrintRoot';r.style.display='block';var c=el.cloneNode(true);c.removeAttribute('id');c.className=el.className+' '+id+'P';r.appendChild(c);return r;};
-  var rw=mk('ov2WatchCard'),rl=mk('ov2ListCard'),nn=rl?rl.querySelectorAll('.ov2-grid tbody tr').length:0;
-  var o={host:host,cls:'kw-yoko',g:'ov2',l:'生徒一覧',css:'display:block'};
-  var pw=rw?ktWaku.flow(rw,o):[];
-  if(pw.length&&pw.length%2===0)ktWaku.blank({host:host,cls:'kw-yoko'});
-  if(rl)ktWaku.flow(rl,o);
-  host.style.cssText='';
-  var off=function(){window.removeEventListener('afterprint',off);setTimeout(function(){if(host.querySelector('#ov2PrintRoot'))host.innerHTML='';},500);};   /* 写しの中の id（ov2Watch など）を残さない */
-  window.addEventListener('afterprint',off);
-  loadCancelReset_();
-  printWhenImagesReady_(host,_rpToday().replace(/-/g,'')+'_生徒一覧_'+nn+'名');
+  var root=document.createElement('div');root.id='ov2PrintRoot';
+  ['ov2WatchCard','ov2ListCard'].forEach(function(id){var el=$(id);if(el){var c=el.cloneNode(true);c.removeAttribute('id');c.className=el.className+' '+id+'P';root.appendChild(c);}});
+  document.body.appendChild(root);
+  var pg=document.createElement('style');pg.id='ov2PageCss';pg.textContent='@page{size:A4 landscape;margin:7mm}';document.head.appendChild(pg);
+  document.body.classList.add('ov2print');
+  var off=function(){document.body.classList.remove('ov2print');var r=$('ov2PrintRoot');if(r)r.remove();var p=$('ov2PageCss');if(p)p.remove();window.removeEventListener('afterprint',off);};
+  window.addEventListener('afterprint',off);setTimeout(function(){window.print();},50);
 }
 /* 置き場をつくる（見た方がいい子のカード・一覧の入れ物・印刷のボタン） */
 (function(){
@@ -14156,15 +14154,15 @@ function ov2Print_(){
     '#ov2PrintTtl{display:none}',
     '#ov2PrintRoot{display:none}',
     '.ov2-pbtn{color:var(--text)!important;border:1.5px solid var(--text-light)!important;font-size:13.5px!important;font-weight:700;padding:7px 14px!important;white-space:nowrap}.ov2-pbtn:hover{background:var(--gray-light)}',   /* 2026-11-18 川上さん「印刷ボタンがみづらい」 */
-    '#ov2PrintRoot{display:block!important}',
-    '#ov2PrintRoot .ov2WatchCardP{border:none;padding:0;margin:0}#ov2PrintRoot .ov2ListCardP{border:none;padding:0;margin:0}',
-    '#ov2PrintRoot [id=ov2PrintTtl],#ov2PrintRoot .ov2WatchCardP>div:first-child{display:block!important;font-size:11px;font-weight:800;margin:0 0 4px}',
-    '#ov2PrintRoot .ov2-s{display:none!important}#ov2PrintRoot .ov2-p{display:inline!important}',
-    '#ov2PrintRoot #ov2Watch{grid-template-columns:repeat(3,1fr);gap:6px}#ov2PrintRoot .ov2-wcol ul{max-height:none;overflow:visible}#ov2PrintRoot .ov2-wcol li{border:none;padding:0 0 2px;font-size:9px}#ov2PrintRoot .ov2-wcol .why{font-size:8.5px}',
-    '#ov2PrintRoot #ov2Wrap{overflow:visible;max-height:none}#ov2PrintRoot .ov2-grid{font-size:7.5px;width:100%}#ov2PrintRoot .ov2-grid th,#ov2PrintRoot .ov2-grid td{padding:0 2px;white-space:normal;position:static!important;line-height:1.1}',
-    '#ov2PrintRoot .ov2-grid thead{display:table-header-group}#ov2PrintRoot .ov2-grid tr{break-inside:avoid}#ov2PrintRoot .ov2-grid th.stu,#ov2PrintRoot .ov2-grid td.stu{min-width:0;white-space:nowrap}#ov2PrintRoot .ov2-sb,#ov2PrintRoot .ov2-gearc{display:none}',
-    '#ov2PrintRoot .ov2-ln2{display:inline;margin-left:4px;font-size:7.5px}#ov2PrintRoot .ov2-pg{display:inline-flex}#ov2PrintRoot .ov2-band i{width:4px;height:6px}#ov2PrintRoot .ov2-band.pb i{width:5px;height:8px;border:1px solid var(--gray);box-shadow:none}#ov2PrintRoot .ov2-band.pb i.ng{border-color:var(--crimson);border-width:1px 1px 2px 1px}',
-    '#ov2PrintRoot .ov2-gsec{font-size:10px;margin:4px 0 1px}#ov2PrintRoot .ov2-leg{font-size:7.5px}#ov2PrintRoot *{-webkit-print-color-adjust:exact;print-color-adjust:exact}',
+    '@media print{body.ov2print>*:not(#ov2PrintRoot){display:none!important}body.ov2print #ov2PrintRoot{display:block!important}body.ov2print{background:var(--surface-soft)}',
+    'body.ov2print .ov2WatchCardP{break-after:page;page-break-after:always;border:none;padding:0;margin:0}body.ov2print .ov2ListCardP{border:none;padding:0;margin:0}',
+    'body.ov2print #ov2PrintRoot [id=ov2PrintTtl],body.ov2print .ov2WatchCardP>div:first-child{display:block!important;font-size:11px;font-weight:800;margin:0 0 4px}',
+    'body.ov2print .ov2-s{display:none!important}body.ov2print .ov2-p{display:inline!important}',
+    'body.ov2print #ov2Watch{grid-template-columns:repeat(3,1fr);gap:6px}body.ov2print .ov2-wcol ul{max-height:none;overflow:visible}body.ov2print .ov2-wcol li{border:none;padding:0 0 2px;font-size:9px}body.ov2print .ov2-wcol .why{font-size:8.5px}',
+    'body.ov2print #ov2Wrap{overflow:visible;max-height:none}body.ov2print .ov2-grid{font-size:7.5px;width:100%}body.ov2print .ov2-grid th,body.ov2print .ov2-grid td{padding:0 2px;white-space:normal;position:static!important;line-height:1.1}',
+    'body.ov2print .ov2-grid thead{display:table-header-group}body.ov2print .ov2-grid tr{break-inside:avoid}body.ov2print .ov2-grid th.stu,body.ov2print .ov2-grid td.stu{min-width:0;white-space:nowrap}body.ov2print .ov2-sb,body.ov2print .ov2-gearc{display:none}',
+    'body.ov2print .ov2-ln2{display:inline;margin-left:4px;font-size:7.5px}body.ov2print .ov2-pg{display:inline-flex}body.ov2print .ov2-band i{width:4px;height:6px}body.ov2print .ov2-band.pb i{width:5px;height:8px;border:1px solid var(--gray);box-shadow:none}body.ov2print .ov2-band.pb i.ng{border-color:var(--crimson);border-width:1px 1px 2px 1px}',
+    'body.ov2print .ov2-gsec{font-size:10px;margin:4px 0 1px}body.ov2print .ov2-leg{font-size:7.5px}body.ov2print *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}',
     ''
   ].join('');document.head.appendChild(css);
   var ops=document.querySelector('button[onclick="openTargetModal(\'assign\')"]');ops=ops&&ops.parentNode;
@@ -14281,7 +14279,7 @@ function _ov4Redraw_(){
     '.ov4-late{color:var(--red,var(--ng-ink));font-weight:700}.ov4-ok{color:var(--ok);font-weight:700}',
     '.ov4-add{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 4px}.ov4-add select{padding:5px 8px;border:1px solid var(--border);border-radius:8px;max-width:340px}',
     '.ov4-rm{padding:3px 10px;font-size:12px}',
-    '#ov2Watch{grid-template-columns:repeat(4,minmax(220px,1fr))!important}#ov2PrintRoot #ov2Watch{grid-template-columns:repeat(4,1fr)!important}'
+    '#ov2Watch{grid-template-columns:repeat(4,minmax(220px,1fr))!important}body.ov2print #ov2Watch,body.ov2print .ov2WatchCardP #ov2Watch{grid-template-columns:repeat(4,1fr)!important}'
   ].join('');document.head.appendChild(css);
   document.addEventListener('change',function(e){
     if(e.target&&e.target.id==='ov4Mat'){var o=(window._ov4OptsCur||[])[e.target.value],p=$('ov4Part'),b=$('ov4AddBtn');
@@ -14323,7 +14321,7 @@ var _ov4W0=_ov2Watch_;_ov2Watch_=function(list,map){var c=_ov4W0(list,map),tdo=[
 (function(){
   var css=document.createElement('style');css.textContent=[
     '.alertsK.big{display:none!important}#alCardDone,#alCardStuck{display:none!important}',
-    '#ov2Watch{grid-template-columns:repeat(5,minmax(180px,1fr))!important}#ov2PrintRoot #ov2Watch{grid-template-columns:repeat(5,1fr)!important}'
+    '#ov2Watch{grid-template-columns:repeat(5,minmax(180px,1fr))!important}body.ov2print .ov2WatchCardP #ov2Watch,body.ov2print #ov2Watch{grid-template-columns:repeat(5,1fr)!important}'
   ].join('');document.head.appendChild(css);
 })();
 var _ov5W0=_ov2Watch_;_ov2Watch_=function(list,map){var c=_ov5W0(list,map),dn=[];
