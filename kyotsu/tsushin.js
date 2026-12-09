@@ -10,10 +10,53 @@
    2回目からのやり直しには、send_id を持つ呼び出しだけ resend:true を付ける（サーバーで二重に入れない印・2026-09-02）。
    ktBeacon_(GAS の場所, 送る中身)：ページを閉じるときに送る（navigator.sendBeacon・text/plain）。送れたら true。
    ktJson_(道, 版)：同じ場所の json は {cache:'no-cache'} で読み、読めなければ Error を投げる。覚えておく（memo）のは呼び出し元。
-   ★直すのはこのファイルだけ。直したら KWT 直下で python3 ジョブス用/道具/共通部品化/gyo_kumikomu.py kumikomu（印 KT-TS）。 */
+   混んでいるとき（2026-12-09 18:49 川上さん「Aア」・詰まりをそれ以上悪くしないための最後の手。詰まりの解消ではない）：
+   o.busyRead(b)  読むだけの通信か。混んでいる間は送らずに待たせ、混んでいる時間が終わったら1回だけ送る（同じ中身は1本にまとめる）
+   o.sameKey(b)   同じ中身とみなす印（無ければ null）。同じ印の通信が送っている途中なら、もう1本出さずに同じ返事を返す（連打・二重の提出）
+   o.onBusy(b)    混んでいて待たせたときに呼ぶ（画面に「混んでいます」を出す）
+   混んでいる＝どれかの通信が o.busyMs（無ければ 34 秒＝生徒アプリの打ち切り 35 秒の手前）をこえた。わけ：_lock_log（12-05〜12-09・8 秒以上の通信 2,557 本）で、ふつうの時間の 90% が 14〜28 秒・混んだ時間（12-09 18 時）は真ん中 102 秒・90% 287 秒。
+   混んだら、待つ時間（30 秒→60 秒→120 秒まで・端末ごとに ±30% ずらす）のあとに軽い通信（o.probeBody・無ければ ping）を1本だけ送り、o.probeOkMs（無ければ 6 秒）より速く返れば戻ったとみなす（12-09 18:43 の ping は 1.8〜3.9 秒）。
+   戻ったら、待たせていた読みを 0〜3 秒ずらして送る。学習の記録を送る通信は待たせない
+直したら KWT 直下で python3 ジョブス用/道具/共通部品化/gyo_kumikomu.py kumikomu（印 KT-TS）。 */
 function ktSleep_(ms){return new Promise(function(r){setTimeout(r,ms);});}
 function ktGasBad_(d){if(!d||typeof d!=='object')return true;return !!(d.ok===true&&d.data&&typeof d.data==='object'&&d.data.method==='GET'&&d.data.service);}
+var KT_BUSY_={on:false,wait:0,wt:[],fly:{},probing:false};
+function ktBusyNow_(){return KT_BUSY_.on;}
+function ktBusyWait_(){return KT_BUSY_.on?new Promise(function(r){KT_BUSY_.wt.push(r);}):Promise.resolve();}
+function ktBusyOff_(){KT_BUSY_.on=false;KT_BUSY_.wait=0;var w=KT_BUSY_.wt;KT_BUSY_.wt=[];w.forEach(function(r){setTimeout(r,Math.floor(Math.random()*3000));});}   /* 待たせていた分は 0〜3 秒ずらして送る（一斉に出さない） */
+function ktBusyProbe_(url,o){
+  if(KT_BUSY_.probing)return;KT_BUSY_.probing=true;
+  KT_BUSY_.wait=Math.min(KT_BUSY_.wait?KT_BUSY_.wait*2:30000,120000);
+  var w=Math.round(KT_BUSY_.wait*(0.7+Math.random()*0.6));
+  setTimeout(function(){
+    var t0=Date.now();
+    ktGasRaw_(url,o.probeBody||{action:'ping'},{timeoutMs:o.probeOkMs||6000},1).then(function(d){
+      KT_BUSY_.probing=false;
+      if(d&&d.ok&&Date.now()-t0<(o.probeOkMs||6000))ktBusyOff_();else ktBusyProbe_(url,o);
+    },function(){KT_BUSY_.probing=false;ktBusyProbe_(url,o);});
+  },w);
+}
+function ktBusyOn_(url,o){if(KT_BUSY_.on)return;KT_BUSY_.on=true;KT_BUSY_.wait=0;ktBusyProbe_(url,o);}
 function ktGas_(url,b,o,_try){
+  o=o||{};_try=_try||1;
+  if(_try===1&&(o.sameKey||o.busyRead)){
+    var key=null;try{key=o.sameKey?o.sameKey(b):null;}catch(e){key=null;}
+    if(key&&KT_BUSY_.fly[key])return KT_BUSY_.fly[key];
+    var rd=false;try{rd=!!(o.busyRead&&o.busyRead(b));}catch(e){rd=false;}
+    var lim=o.busyMs||34000;
+    var send=function(){
+      var t0=Date.now();
+      return ktGasRaw_(url,b,o,1).then(function(d){if(Date.now()-t0>=lim)ktBusyOn_(url,o);return d;},
+        function(e){if(Date.now()-t0>=lim)ktBusyOn_(url,o);throw e;});
+    };
+    var p;
+    if(rd&&KT_BUSY_.on){try{if(o.onBusy)o.onBusy(b);}catch(e){}p=ktBusyWait_().then(send);}else p=send();
+    if(key){KT_BUSY_.fly[key]=p;var cl=function(){if(KT_BUSY_.fly[key]===p)delete KT_BUSY_.fly[key];};p.then(cl,cl);}
+    return p;
+  }
+  return ktGasRaw_(url,b,o,_try);
+}
+function ktGasRaw_(url,b,o,_try){
   o=o||{};_try=_try||1;
   if(_try>1&&b.send_id)b.resend=true;
   var ac=null,tid=null,timedOut=false;
@@ -21,7 +64,7 @@ function ktGas_(url,b,o,_try){
   var opt={method:'POST',body:JSON.stringify(b)};if(ac)opt.signal=ac.signal;
   var clr=function(){if(tid){clearTimeout(tid);tid=null;}};
   var rec=function(d){try{if(o.onRec)o.onRec(b.action,d);}catch(e){}};
-  var again=function(){return ktSleep_(600*_try).then(function(){return ktGas_(url,b,o,_try+1);});};
+  var again=function(){return ktSleep_(600*_try).then(function(){return ktGasRaw_(url,b,o,_try+1);});};
   return fetch(url,opt).then(function(r){
     return r.text().then(function(t){var d=null;try{d=JSON.parse(t);}catch(e){d=null;}return d;},function(e){if(timedOut)throw e;return null;});
   }).then(function(d){
@@ -43,4 +86,4 @@ function ktGas_(url,b,o,_try){
 }
 function ktBeacon_(url,body){try{return !!navigator.sendBeacon(url,new Blob([typeof body==='string'?body:JSON.stringify(body)],{type:'text/plain;charset=UTF-8'}));}catch(e){return false;}}
 function ktJson_(path,v){return fetch(path+(v?((path.indexOf('?')<0?'?':'&')+'v='+encodeURIComponent(v)):''),{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(path+' '+r.status);return r.json();});}
-try{if(typeof window!=='undefined'){window.ktGas_=ktGas_;window.ktJson_=ktJson_;window.ktBeacon_=ktBeacon_;}}catch(e){}
+try{if(typeof window!=='undefined'){window.ktBusyNow_=ktBusyNow_;window.ktGas_=ktGas_;window.ktJson_=ktJson_;window.ktBeacon_=ktBeacon_;}}catch(e){}

@@ -172,8 +172,12 @@ function __mhPE(o){try{if(typeof _kwtPushErr==='function')_kwtPushErr(o);}catch(
    if(r&&r.ok===false&&!to&&!nf&&!/login|whoami|bug_report/.test(a)&&!/パスワード|already|すでに|期限|ログイン|権限|もう送りました/i.test(String(r.error||''))&&!(r.data&&(r.data.already||r.data.denied))){   /* denied＝紙の QR の割り当てなし。サーバーが自分で詳しく書くので、ここでは送らない 2026-12-06 */   /* 2026-12-06「今日はもう送りました」（スタンプ・いいねの2回目）はまちがいではない＝知らせない */var ek='se:'+a+':'+String(r.error||'').slice(0,40);if(nKeys('se:')<10){var so=snap(false);so.act=a;so.error=String(r.error||'').slice(0,300);so.ms=ms;try{if(rq){var qq={};['code','part_id','material_id','mode','kind'].forEach(function(k){if(rq[k]!=null&&rq[k]!=='')qq[k]=String(rq[k]).slice(0,40);});so.req=qq;}}catch(_q){}   /* 2026-12-06 何を頼んで失敗したか（紙の番号・パートなど。トークンは入れない） */send(ek,'サーバーのエラー',so,500);}}
    if(ms>15000||(r&&r._sv>5000)||to||err||nf)addDay(__MP+'slow_v1',{a:a,ms:ms,sv:(r&&r._sv!=null)?r._sv:undefined,lap:(r&&r.data&&(r.data._lap||r.data._t))||undefined,to:to||undefined,nf:nf||undefined,err:err?String(err).slice(0,80):undefined,at:new Date().toISOString().slice(11,19),scr:scr(),tap:(lt0>=0&&lt0<3000)?Math.round(lt0):undefined,pn:pn0,ui:UI5||undefined,ui2:uiNow(),net:NT0||netInfo(),pf:pfTop(r)});};
   p.then(function(r){done(r,null);},function(e){done(null,(e&&e.message)||e||'err');});};
- /* ⑥端末の保存領域がいっぱい（2026-12-03）：書けなかった名前と、いまの大きさ（字数）を1台1日1回 */
- try{var _si=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){try{return _si.call(this,k,v);}catch(e){if(window.__qBusy)throw e;window.__qBusy=1;try{if(!sent('quota')){var sz=0,n=0;for(var i=0;i<localStorage.length;i++){var kk=localStorage.key(i);n++;sz+=kk.length+String(localStorage.getItem(kk)||'').length;}var oq=snap(false);oq.key=String(k).slice(0,60);oq.len=String(v).length;oq.ls_chars=sz;oq.ls_keys=n;oq.e=String(e&&e.name||e).slice(0,60);send('quota','端末の保存がいっぱいで書けなかった',oq,500);}}catch(_){}window.__qBusy=0;throw e;}};}catch(_){}
+ /* ⑥端末の保存領域がいっぱい（2026-12-03）：書けなかった名前と、いまの大きさ（字数）を1台1日1回。
+    2026-12-09 20:34 川上さん「記録残らずに捨ててるのは絶対避けたい」：書けなかったら先に、読み直せる控え（ぐるぐるの教材一覧 kwt_ggm_・kwt_ggl_・前の kwt_ggu_・ホームの控え kwt_hc2_）を消して1回だけ書き直す。書けたら知らせない（下書き・送る列・紙の答えなど、どの書きこみにも効く） */
+ try{var _si=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){try{return _si.call(this,k,v);}catch(e){if(window.__qBusy)throw e;var fr=0;try{if(this===localStorage&&!/^kwt_(ggm_|ggl_|ggu_|hc2_)/.test(String(k))){var ks=[];for(var j=0;j<localStorage.length;j++){var kj=localStorage.key(j);if(kj&&/^kwt_(ggm_|ggl_|ggu_|hc2_)/.test(kj))ks.push(kj);}ks.forEach(function(x){localStorage.removeItem(x);});fr=ks.length;if(fr)return _si.call(this,k,v);}}catch(eR){e=eR;}window.__qBusy=1;try{if(!sent('quota')){var sz=0,n=0;for(var i=0;i<localStorage.length;i++){var kk=localStorage.key(i);n++;sz+=kk.length+String(localStorage.getItem(kk)||'').length;}var oq=snap(false);oq.key=String(k).slice(0,60);oq.len=String(v).length;oq.ls_chars=sz;oq.ls_keys=n;oq.freed=fr;oq.e=String(e&&e.name||e).slice(0,60);send('quota','端末の保存がいっぱいで書けなかった',oq,500);}}catch(_){}window.__qBusy=0;throw e;}};}catch(_){}
+ /* ⑧送る列（kwt_sendq_v1）に書けなかった＝まだ届いていない学習記録が端末に残らない（2026-12-09 20:34 川上さん「記録残らずに捨ててるのは絶対避けたい」）。
+    index.html の _sqPut_ が、読み直せる控えを消して書き直しても書けなかったときに呼ぶ。1台1日1回 */
+ window.__mhSqFail=function(o){try{var oq=snap(false);if(o)for(var kk in o)oq[kk]=o[kk];send('sqfail','送る列に書けなかった（まだ届いていない学習記録が端末に残らない）',oq,500);}catch(_){}};
  /* ⑦まだ届いていない記録（未送信キュー kwt_sendq_v1）が1時間より古く残っている＝送り直しが失敗し続けている。開いたときに見て1台1日1回 */
  /* 2026-12-09 川上さん「Aア」：開いたあとの送り直し（index.html の _sqFlush_ が終わると window._sqTried_ を立てる）が1回終わってから見る。前は開いて20秒で見ていて、まだ送り直していない記録まで知らせていた（No.611・731・737・745・761＝どれも回0。611・737・745 はサーバーに届いていた）。5分たっても送り直しが終わらないときは、そのまま見る（tried:0） */
  var _sqN=0,_sqChk=function(){try{if(!window._sqTried_&&_sqN++<15){setTimeout(_sqChk,20000);return;}var q=JSON.parse((__MP==='kwt_'?localStorage.getItem('kwt_sendq_v1'):null)||'[]')||[];var old=q.filter(function(x){var t=(x&&x.at)||Date.parse((x&&x.body&&x.body.client_completed_at)||'');return t&&Date.now()-t>3600000;});   /* 2026-12-07 中身は x.body にある（前は x.action・x.client_completed_at を見ていて、この知らせは一度も出ていなかった） */
@@ -4876,10 +4880,53 @@ try{if(typeof window!=='undefined'){window.ktLoadHtml_=ktLoadHtml_;window.ktAdop
    2回目からのやり直しには、send_id を持つ呼び出しだけ resend:true を付ける（サーバーで二重に入れない印・2026-09-02）。
    ktBeacon_(GAS の場所, 送る中身)：ページを閉じるときに送る（navigator.sendBeacon・text/plain）。送れたら true。
    ktJson_(道, 版)：同じ場所の json は {cache:'no-cache'} で読み、読めなければ Error を投げる。覚えておく（memo）のは呼び出し元。
-   ★直すのはこのファイルだけ。直したら KWT 直下で python3 ジョブス用/道具/共通部品化/gyo_kumikomu.py kumikomu（印 KT-TS）。 */
+   混んでいるとき（2026-12-09 18:49 川上さん「Aア」・詰まりをそれ以上悪くしないための最後の手。詰まりの解消ではない）：
+   o.busyRead(b)  読むだけの通信か。混んでいる間は送らずに待たせ、混んでいる時間が終わったら1回だけ送る（同じ中身は1本にまとめる）
+   o.sameKey(b)   同じ中身とみなす印（無ければ null）。同じ印の通信が送っている途中なら、もう1本出さずに同じ返事を返す（連打・二重の提出）
+   o.onBusy(b)    混んでいて待たせたときに呼ぶ（画面に「混んでいます」を出す）
+   混んでいる＝どれかの通信が o.busyMs（無ければ 34 秒＝生徒アプリの打ち切り 35 秒の手前）をこえた。わけ：_lock_log（12-05〜12-09・8 秒以上の通信 2,557 本）で、ふつうの時間の 90% が 14〜28 秒・混んだ時間（12-09 18 時）は真ん中 102 秒・90% 287 秒。
+   混んだら、待つ時間（30 秒→60 秒→120 秒まで・端末ごとに ±30% ずらす）のあとに軽い通信（o.probeBody・無ければ ping）を1本だけ送り、o.probeOkMs（無ければ 6 秒）より速く返れば戻ったとみなす（12-09 18:43 の ping は 1.8〜3.9 秒）。
+   戻ったら、待たせていた読みを 0〜3 秒ずらして送る。学習の記録を送る通信は待たせない
+直したら KWT 直下で python3 ジョブス用/道具/共通部品化/gyo_kumikomu.py kumikomu（印 KT-TS）。 */
 function ktSleep_(ms){return new Promise(function(r){setTimeout(r,ms);});}
 function ktGasBad_(d){if(!d||typeof d!=='object')return true;return !!(d.ok===true&&d.data&&typeof d.data==='object'&&d.data.method==='GET'&&d.data.service);}
+var KT_BUSY_={on:false,wait:0,wt:[],fly:{},probing:false};
+function ktBusyNow_(){return KT_BUSY_.on;}
+function ktBusyWait_(){return KT_BUSY_.on?new Promise(function(r){KT_BUSY_.wt.push(r);}):Promise.resolve();}
+function ktBusyOff_(){KT_BUSY_.on=false;KT_BUSY_.wait=0;var w=KT_BUSY_.wt;KT_BUSY_.wt=[];w.forEach(function(r){setTimeout(r,Math.floor(Math.random()*3000));});}   /* 待たせていた分は 0〜3 秒ずらして送る（一斉に出さない） */
+function ktBusyProbe_(url,o){
+  if(KT_BUSY_.probing)return;KT_BUSY_.probing=true;
+  KT_BUSY_.wait=Math.min(KT_BUSY_.wait?KT_BUSY_.wait*2:30000,120000);
+  var w=Math.round(KT_BUSY_.wait*(0.7+Math.random()*0.6));
+  setTimeout(function(){
+    var t0=Date.now();
+    ktGasRaw_(url,o.probeBody||{action:'ping'},{timeoutMs:o.probeOkMs||6000},1).then(function(d){
+      KT_BUSY_.probing=false;
+      if(d&&d.ok&&Date.now()-t0<(o.probeOkMs||6000))ktBusyOff_();else ktBusyProbe_(url,o);
+    },function(){KT_BUSY_.probing=false;ktBusyProbe_(url,o);});
+  },w);
+}
+function ktBusyOn_(url,o){if(KT_BUSY_.on)return;KT_BUSY_.on=true;KT_BUSY_.wait=0;ktBusyProbe_(url,o);}
 function ktGas_(url,b,o,_try){
+  o=o||{};_try=_try||1;
+  if(_try===1&&(o.sameKey||o.busyRead)){
+    var key=null;try{key=o.sameKey?o.sameKey(b):null;}catch(e){key=null;}
+    if(key&&KT_BUSY_.fly[key])return KT_BUSY_.fly[key];
+    var rd=false;try{rd=!!(o.busyRead&&o.busyRead(b));}catch(e){rd=false;}
+    var lim=o.busyMs||34000;
+    var send=function(){
+      var t0=Date.now();
+      return ktGasRaw_(url,b,o,1).then(function(d){if(Date.now()-t0>=lim)ktBusyOn_(url,o);return d;},
+        function(e){if(Date.now()-t0>=lim)ktBusyOn_(url,o);throw e;});
+    };
+    var p;
+    if(rd&&KT_BUSY_.on){try{if(o.onBusy)o.onBusy(b);}catch(e){}p=ktBusyWait_().then(send);}else p=send();
+    if(key){KT_BUSY_.fly[key]=p;var cl=function(){if(KT_BUSY_.fly[key]===p)delete KT_BUSY_.fly[key];};p.then(cl,cl);}
+    return p;
+  }
+  return ktGasRaw_(url,b,o,_try);
+}
+function ktGasRaw_(url,b,o,_try){
   o=o||{};_try=_try||1;
   if(_try>1&&b.send_id)b.resend=true;
   var ac=null,tid=null,timedOut=false;
@@ -4887,7 +4934,7 @@ function ktGas_(url,b,o,_try){
   var opt={method:'POST',body:JSON.stringify(b)};if(ac)opt.signal=ac.signal;
   var clr=function(){if(tid){clearTimeout(tid);tid=null;}};
   var rec=function(d){try{if(o.onRec)o.onRec(b.action,d);}catch(e){}};
-  var again=function(){return ktSleep_(600*_try).then(function(){return ktGas_(url,b,o,_try+1);});};
+  var again=function(){return ktSleep_(600*_try).then(function(){return ktGasRaw_(url,b,o,_try+1);});};
   return fetch(url,opt).then(function(r){
     return r.text().then(function(t){var d=null;try{d=JSON.parse(t);}catch(e){d=null;}return d;},function(e){if(timedOut)throw e;return null;});
   }).then(function(d){
@@ -4909,7 +4956,7 @@ function ktGas_(url,b,o,_try){
 }
 function ktBeacon_(url,body){try{return !!navigator.sendBeacon(url,new Blob([typeof body==='string'?body:JSON.stringify(body)],{type:'text/plain;charset=UTF-8'}));}catch(e){return false;}}
 function ktJson_(path,v){return fetch(path+(v?((path.indexOf('?')<0?'?':'&')+'v='+encodeURIComponent(v)):''),{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(path+' '+r.status);return r.json();});}
-try{if(typeof window!=='undefined'){window.ktGas_=ktGas_;window.ktJson_=ktJson_;window.ktBeacon_=ktBeacon_;}}catch(e){}
+try{if(typeof window!=='undefined'){window.ktBusyNow_=ktBusyNow_;window.ktGas_=ktGas_;window.ktJson_=ktJson_;window.ktBeacon_=ktBeacon_;}}catch(e){}
 /*KT-TS:ここまで*/
 /*KT-OT:ここから（正＝kyotsu/oto.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
 /* 音を鳴らす部品（全部の画面で1つ）。2026-12-01 共通部品化 3-b。
@@ -7647,7 +7694,7 @@ function toastH(m){_ktToast_(m,true);}
    2026-11-02 段3 速くした：開いたときは［中身］の最初の material_preview の返事（ぐるぐるは words を読まない＝parts の行と表紙の説明だけ）で一覧を出す（ggBuildData の lazy）。
    回・［確かめる］・章まとめを開いたときに、そのパートの行だけ gg_preview_part で読む（gg_shell.js の opt.loadParts → ggFillWords）。読んだパートはこの窓を閉じるまで覚えておく */
 var TANGO_V='20261203a';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
-var GG_LIB_V='20261209d',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
+var GG_LIB_V='20261209e',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
 var KYOTSU_V='20261209b';
 /* 2026-11-04 13:31 ぐるぐるの教材の名前の横：できたパート n / m（ふつうのパート）。n が 0 なら［準備中］も出す */
 function _ggDoneTag_(m){

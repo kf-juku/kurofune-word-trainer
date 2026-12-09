@@ -564,15 +564,20 @@ const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト
    提出（ev.submit）＝gg_submit、それ以外（解説を見た・ノート・類題・完了）＝gg_state。同じ回の行は順番に送る（提出が届く前に直しを送らない）。
    送れなかったときの送り直し（student.html の未送信キュー）は、生徒に出すときにつなぐ。B.last＝最後の返事（確かめ用） */
 window.ggRecBridge=function(call,records){
- const R=records||{},Q={};let n=0;
+ const R=records||{},Q={},P={},W={};let n=0;
  const B={records:R,last:null,
   tstateOf:id=>R[id]?R[id].state:undefined,
   onRecord:ev=>{if(!ev||!ev.rowId)return;R[ev.rowId]=Object.assign(R[ev.rowId]||{},{state:ev.state});
    const body=ev.submit?{action:'gg_submit',part_id:ev.rowId,state:JSON.stringify(ev.state),score:ev.res&&ev.res.score,correct:ev.res&&ev.res.correct,total:ev.res&&ev.res.total,miss_word_ids:(ev.res&&ev.res.miss_word_ids)||[],el_ms:ev.res&&ev.res.el_ms,miss_no:(ev.res&&ev.res.miss_no)||[],send_id:'gg'+Date.now().toString(36)+(n++)}
     :{action:'gg_state',part_id:ev.rowId,state:JSON.stringify(ev.state)};
-   const go=()=>Promise.resolve(call(body)).then(d=>{B.last=d;if(d&&d.ok&&d.data&&d.data.state)R[ev.rowId].state=d.data.state;return d;});
-   Q[ev.rowId]=(Q[ev.rowId]||Promise.resolve()).then(go,go);return Q[ev.rowId];},
-  flush:()=>Promise.all(Object.values(Q))};
+   const row=ev.rowId,send=bd=>{const go=()=>Promise.resolve(call(bd)).then(d=>{B.last=d;if(d&&d.ok&&d.data&&d.data.state)R[row].state=d.data.state;return d;});Q[row]=(Q[row]||Promise.resolve()).then(go,go);return Q[row];};
+   /* 2026-12-09 18:49 川上さん「②③はOK」：途中の記録（gg_state）は、3 秒以内に続いた分を最後の1つにまとめて送る（12-09 授業で1台が 10 分に8回・1回 6〜28 秒。書きこみは1本ずつしか進まないので、ほかの子も待たされた）。
+      提出（gg_submit）は待たない。提出の前にまとめ中の分があれば先に送る。端末の記録（kwtgg_）はいままでどおり残る＝送る前に閉じても、次に開いたときの照らし合わせで送り直す */
+   if(!ev.submit){P[row]=body;if(W[row])return W[row].p;let rs;const pr=new Promise(r=>{rs=r;});W[row]={p:pr,go:()=>{clearTimeout(W[row].t);const bd=P[row];delete P[row];delete W[row];rs(send(bd));}};W[row].t=setTimeout(W[row].go,3000);return pr;}
+   if(W[row])W[row].go();
+   return send(body);},
+  flush:()=>{Object.keys(W).forEach(k=>{try{W[k].go();}catch(e){}});return Promise.all(Object.values(Q));}};
+ try{window.addEventListener('pagehide',()=>{Object.keys(W).forEach(k=>{try{W[k].go();}catch(e){}});});}catch(e){}
  return B;
 };
 })();
