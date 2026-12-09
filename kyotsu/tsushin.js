@@ -17,6 +17,9 @@
    混んでいる＝どれかの通信が o.busyMs（無ければ 34 秒＝生徒アプリの打ち切り 35 秒の手前）をこえた。わけ：_lock_log（12-05〜12-09・8 秒以上の通信 2,557 本）で、ふつうの時間の 90% が 14〜28 秒・混んだ時間（12-09 18 時）は真ん中 102 秒・90% 287 秒。
    混んだら、待つ時間（30 秒→60 秒→120 秒まで・端末ごとに ±30% ずらす）のあとに軽い通信（o.probeBody・無ければ ping）を1本だけ送り、o.probeOkMs（無ければ 6 秒）より速く返れば戻ったとみなす（12-09 18:43 の ping は 1.8〜3.9 秒）。
    戻ったら、待たせていた読みを 0〜3 秒ずらして送る。学習の記録を送る通信は待たせない
+   o.waitMaxMs    （2026-12-09 23:40 川上さん「推奨で」＝案1）読むだけの通信（o.busyRead）が、時間切れ・通信が切れた・返事の形がおかしい・サーバーが混んで断った
+                  （ktTransient_）で終わったとき、失敗を返さずに「混んでいる」に入り、戻ったら読み直す。最初に送ってからこの時間をこえたら失敗を返す（無ければ今までどおりすぐ返す）。
+                  目的＝教材が開けない・ホームで選べない を起こさない（川上さん 12-09 22:13・23:28）。すぐ送り直すと同じ秒に送り直しが集まって詰まりを大きくする（12-09 18:29 の実行数）ので、ping で戻ったのを確かめてから送る
 直したら KWT 直下で python3 ジョブス用/道具/共通部品化/gyo_kumikomu.py kumikomu（印 KT-TS）。 */
 function ktSleep_(ms){return new Promise(function(r){setTimeout(r,ms);});}
 function ktGasBad_(d){if(!d||typeof d!=='object')return true;return !!(d.ok===true&&d.data&&typeof d.data==='object'&&d.data.method==='GET'&&d.data.service);}
@@ -36,6 +39,8 @@ function ktBusyProbe_(url,o){
     },function(){KT_BUSY_.probing=false;ktBusyProbe_(url,o);});
   },w);
 }
+var KT_TR_RE_=/^(timeout|network|bad_reply)$|通信に失敗|locked|timed out|Service|too many|同時に/i;
+function ktTransient_(d){return !!(d&&d.ok===false&&(d._kt_tr||KT_TR_RE_.test(String(d.error||''))));}
 function ktBusyOn_(url,o){if(KT_BUSY_.on)return;KT_BUSY_.on=true;KT_BUSY_.wait=0;ktBusyProbe_(url,o);}
 function ktGas_(url,b,o,_try){
   o=o||{};_try=_try||1;
@@ -49,8 +54,12 @@ function ktGas_(url,b,o,_try){
       return ktGasRaw_(url,b,o,1).then(function(d){if(Date.now()-t0>=lim)ktBusyOn_(url,o);return d;},
         function(e){if(Date.now()-t0>=lim)ktBusyOn_(url,o);throw e;});
     };
+    var maxW=(rd&&o.waitMaxMs)||0,t00=Date.now();
+    var att=function(){return send().then(function(d){
+      if(maxW&&ktTransient_(d)&&Date.now()-t00<maxW){ktBusyOn_(url,o);try{if(o.onBusy)o.onBusy(b);}catch(e){}return Promise.race([ktBusyWait_(),ktSleep_(Math.max(0,maxW-(Date.now()-t00)))]).then(att);}   /* 戻らないまま waitMaxMs をこえたら、もう1回だけ送って、その答えを返す（通信が切れたままでも、くるくるを終わらせる） */
+      return d;});};
     var p;
-    if(rd&&KT_BUSY_.on){try{if(o.onBusy)o.onBusy(b);}catch(e){}p=ktBusyWait_().then(send);}else p=send();
+    if(rd&&KT_BUSY_.on){try{if(o.onBusy)o.onBusy(b);}catch(e){}p=ktBusyWait_().then(att);}else p=att();
     if(key){KT_BUSY_.fly[key]=p;var cl=function(){if(KT_BUSY_.fly[key]===p)delete KT_BUSY_.fly[key];};p.then(cl,cl);}
     return p;
   }
@@ -72,7 +81,7 @@ function ktGasRaw_(url,b,o,_try){
     if(ktGasBad_(d)){
       rec({ok:false,error:'bad_reply'});
       if(o.retryBad&&o.retryBad(b)&&_try<3)return again();
-      return o.badMsg?o.badMsg(b,_try):{ok:false,error:'通信に失敗しました'};
+      return o.badMsg?o.badMsg(b,_try):{ok:false,error:'通信に失敗しました',_kt_tr:1};
     }
     try{if(o.onOk)o.onOk(b,d);}catch(e){}
     rec(d);return d;
@@ -81,7 +90,7 @@ function ktGasRaw_(url,b,o,_try){
     if(!timedOut&&o.retryNet&&o.retryNet(b)&&_try<3)return again();
     rec({ok:false,error:(timedOut?'timeout':'network')});
     if(o.netThrow)throw e;
-    return o.netMsg?o.netMsg(b,timedOut):{ok:false,error:'通信に失敗しました'};
+    return o.netMsg?o.netMsg(b,timedOut):{ok:false,error:'通信に失敗しました',_kt_tr:1};
   });
 }
 function ktBeacon_(url,body){try{return !!navigator.sendBeacon(url,new Blob([typeof body==='string'?body:JSON.stringify(body)],{type:'text/plain;charset=UTF-8'}));}catch(e){return false;}}
