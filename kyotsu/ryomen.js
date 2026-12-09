@@ -67,6 +67,7 @@ function insertDuplexFillers_(host, done){
     units.forEach(function(u,i){
       if(i===units.length-1){ reps.push(null); return; } // 最後の生徒の裏には仕切り不要（後ろに別生徒が来ない）
       if(String(u.className||'').split(/\s+/).indexOf('lp-unit')>=0){ reps.push(null); return; } // ログイン用ペラ＝1人ちょうど2ページ（表・裏）で作ってある＝仕切り不要 2026-09-26
+      var kp=u.querySelectorAll('.kw-pg'); if(kp.length){ reps.push({unit:u, np:kp.length}); return; }   /* 2026-12-09 係D の案：1ページずつの箱（紙の枠 ktWaku.flow）で組んだ紙は、箱の数がページの数（測らない） */
       var isFs=String(u.className||'').split(/\s+/).indexOf('fs-unit')>=0;
       var box=document.createElement('div');
       if(isFs){
@@ -85,7 +86,7 @@ function insertDuplexFillers_(host, done){
       try{
         reps.forEach(function(r){
           if(!r) return;
-          var np=r.fs?fsCountPages_(r.wrap, usablePx):countPages_(r.wrap, usablePx);
+          var np=(r.np!=null)?r.np:(r.fs?fsCountPages_(r.wrap, usablePx):countPages_(r.wrap, usablePx));
           if(np%2===1){ // ページ数が奇数＝裏が空く→仕切りを1枚足して偶数化
             var f=document.createElement('div'); f.className='p-filler'; r.unit.appendChild(f);
           }

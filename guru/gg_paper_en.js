@@ -19,6 +19,12 @@ const SJN={ma:'数学',en:'英語'};
 /* 2026-12-09 紙の下の行（kyotsu/kami_waku.js・紙の一覧の正本「枠の決まり」）。左＝教材の名前と紙の名前と回・真ん中と右は印刷の直前に ktWaku.fill が入れる。数学の紙（gg_paper.js の FT）と同じ形 */
 const KYO=H=>`${H.grade}${H.sjn||SJN[H.subj]||'英語'} ${H.unit}${H.maru||''}`;
 const FT=(H,g,t)=>`<div class="sh-ft kw-ft" data-kw-g="${g}"><span class="kw-l">${KYO(H)}　${t}</span><span class="kw-c"></span><span class="kw-r"></span></div>`;
+/* 2026-12-09 解答解説・章まとめテスト・英検のまとめテストの下の行も同じ形に（紙の一覧の 4〜9）。FTX＝左の字をそのまま渡す。CTL＝テストの教材の名前（英検＝教材の名前とテストの名前・ぐるぐる＝学年教科 単元 範囲　章まとめテスト）。
+   真ん中（回ごとのページ）と右（刷った日）は印刷の直前に ktWaku.fill が入れる。続きの紙（layCt・layCa）は1枚目の下の行を写す＝まとまりの印 data-kw-g が同じ */
+const FTX=(g,l)=>`<div class="sh-ft kw-ft" data-kw-g="${esc(g)}"><span class="kw-l">${l}</span><span class="kw-c"></span><span class="kw-r"></span></div>`;
+const CTL=c=>c.ek?`${esc(c.ek.book||'')} ${esc(c.unit)}`:`${c.grade}${SJN[c.subj]||'英語'} ${c.unit}${c.rng?' '+c.rng:''}　章まとめテスト`;
+/* 続きの紙の下の行：1枚目の下の行を写す（emp＝左の字を空にする。layCa は組むあいだ下の行の高さを 0 のまま測っていたので、同じにする）。下の行が古い形なら old のまま */
+const FTC=(sh,emp,old)=>{const f=sh.querySelector('.sh-ft.kw-ft');if(!f)return old;const x=f.cloneNode(true);if(emp){const l=x.querySelector('.kw-l');if(l)l.textContent='';}return x.outerHTML;};
 const kindOf=it=>it.pk||(it.ren?'read':String(it.g||'').split('|')[0]);   /* 2026-11-13 英検のまとめテスト：it.pk＝紙の形（goku2・listen・order・read） */
 const vis=s=>String(s==null?'':s).replace(/<[^>]+>/g,'');
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -152,13 +158,13 @@ function ansOf(st){if(st.ord)return `<span class="ae">${esc(st.a)}</span>${(st.o
 function ansItem(it,num){const k=gKind(it);const eaf=(()=>{const t=document.createElement('template');t.innerHTML=String(it.q||'');const e=t.content.querySelector('.eaf');return e?`<div class="xaf">${e.innerHTML}</div>`:'';})();
  if(k==='read')return `<div class="su xa"><div class="sq"><div class="no">${num}</div><div class="bd">${eaf}${it.steps.map((s,si)=>`<div class="xr"><div class="xh">(${si+1}) ${ansOf(s)}</div>${wHtml(s.w,s.c)}</div>`).join('')}</div></div></div>`;
  return `<div class="su xa"><div class="sq"><div class="no">${num}</div><div class="bd"><div class="xh">${ansOf(it)}</div>${k==='listen'?eaf:''}${wHtml(it.w,it.c)}</div></div></div>`;}
-function ansEn(GG,id,R){let rd,head,call;const p=(GG.parts||[]).find(x=>x.id===id);
- if(p){if(!p.rounds[R])return '';rd=p.rounds[R];const H=HD(GG,id);call=callG(GG,p,id,R);
+function ansEn(GG,id,R){let rd,head,call,ftl;const p=(GG.parts||[]).find(x=>x.id===id);
+ if(p){if(!p.rounds[R])return '';rd=p.rounds[R];const H=HD(GG,id);call=callG(GG,p,id,R);ftl=KYO(H)+'　解答解説　'+RD(R);
   head=`<div class="sh-h"><div class="sh-l"><div class="sh-k">${H.grade}${SJN[H.subj]||'英語'}<b>ぐるぐる</b></div><div class="sh-tt">${H.ny?'入試パターン':p.kaiwa?`${H.unit} <span class="kw">会話表現</span>`:H.unit}</div><div class="sh-ps">${H.main}${H.sub?` <small>（${H.sub}）</small>`:''}　解答解説</div></div><div class="sh-r"><div class="sh-rd">${RD(R)}</div><div class="sh-rt">${nqOf(rd)}問</div></div></div>`;}
- else{const o=ctOf(GG,id,R);if(!o)return '';rd=o.rd;call=`章まとめテスト ${o.c.unit} ${o.c.rng||''} ${RD(R)}`;
+ else{const o=ctOf(GG,id,R);if(!o)return '';rd=o.rd;call=`章まとめテスト ${o.c.unit} ${o.c.rng||''} ${RD(R)}`;ftl=CTL(o.c)+'　解答解説　'+RD(R);
   head=`<div class="sh-h"><div class="sh-l"><div class="sh-k">${o.c.grade}${SJN[o.c.subj]||'英語'}<b>ぐるぐる</b></div><div class="sh-tt">${o.c.unit} <span class="mr">${o.c.rng||''}</span></div><div class="sh-ps">章まとめテスト　解答解説</div></div><div class="sh-r"><div class="sh-rd">${RD(R)}</div><div class="sh-rt">${nqOf(rd)}問・100点</div></div></div>`;}
  const {POS}=blocks(rd);
- return `<div class="sheet ctq gga en gge" data-r="${R}" data-id="${id}" data-call="${esc(call)}" data-lab="解答解説">${head}<div class="sbody">${rd.map((it,i)=>ansItem(it,POS[i].num)).join('')}</div><div class="sh-ft">解答解説</div></div>`;}
+ return `<div class="sheet ctq gga en gge" data-r="${R}" data-id="${id}" data-call="${esc(call)}" data-lab="解答解説">${head}<div class="sbody">${rd.map((it,i)=>ansItem(it,POS[i].num)).join('')}</div>${FTX(id+'|'+R+'|ans',ftl)}</div>`;}
 /* ===== 章まとめテスト ===== */
 function ctOf(GG,id,R){const c=(GG.cts||[]).find(x=>x.id===id);if(!c||!c.rounds[R]||!c.rounds[R].items)return null;return {c,T:c.rounds[R],rd:c.rounds[R].items};}
 /* ctNQ は nqOf と1字同じだった＝nqOf の1つに（2026-12-02 番号9 9-3 ③） */
@@ -185,23 +191,24 @@ function secsT(c,T,rd,BK){const S=[],SI=[];
  return {S,SI};}
 function ctEn(GG,id,R,kind){const o=ctOf(GG,id,R);if(!o)return '';const {c,T,rd}=o;const EK=!!c.ek,GE=EK?'':' gge';const GN=nqOf(rd);const {BK,POS}=blocks(rd);const {S,SI}=secsT(c,T,rd,BK);
  const CALLC=EK?`${c.ek.book||''} ${c.unit} ${RD(R)}`:`章まとめテスト ${c.unit} ${c.rng||''} ${RD(R)}`;
+ const FL=t=>CTL(c)+'　'+t+(T.diag?'':'　'+RD(R));   /* 2026-12-09 下の行の左 */
  const secH=(si,q)=>{const s=S[si];if(!s)return '';const ls=q&&rd.some((it,i)=>SI[i]===si&&/class="eau"/.test(String(it.q||'')));
   return `<div class="sh-sec">${s.name}<small>（${s.n}問${T.diag?'':`・各${s.pt}点`}）</small>${ls?`<span class="ls-n">🎧 音は右上の QR（リスニング用）から聞く${EK?'（1問2回）':''}</span>`:''}</div>`;};
  if(kind!=='a'){const ON=ghOnT(rd,POS,'c',i=>SI[i]);const U=rd.map((it,i)=>itemT(it,POS[i],{mode:'c',gh:ON[i],sec:i===0||SI[i]!==SI[i-1]?secH(SI[i],true):''}));
-  return `<div class="sheet ctq en${GE}" data-r="${R}" data-id="${id}" data-call="${esc(CALLC)}">${headT(c,T,R,GN,'q',rd)}<div class="sbody">${U.join('')}</div><div class="sh-ft">問題用紙</div></div>`;}
+  return `<div class="sheet ctq en${GE}" data-r="${R}" data-id="${id}" data-call="${esc(CALLC)}">${headT(c,T,R,GN,'q',rd)}<div class="sbody">${U.join('')}</div>${FTX(id+'|'+R+'|q',FL('問題用紙'))}</div>`;}
  /* 解答用紙：区切りごとに、選ぶ問題は記号の枠（2つ選ぶ・番目を答える問題は2つ分の幅で真ん中に点線）を並べ、英文を書く並べかえは4本線。スタート診断は枠を1行10個 */
  const C=S.map(()=>[]);rd.forEach((it,i)=>{const ps=POS[i];const L=C[SI[i]]||C[0];if(it.ren){it.steps.forEach((s,si)=>L.push({lab:`${ps.num}(${si+1})`,st:s}));return;}L.push({lab:ps.n>1?`${ps.num}(${ps.k+1})`:`${ps.num}`,st:it,it,ord:kindT(it)==='order'});});
  const body=C.map((L,si)=>{const ch=L.filter(q=>!q.ord),od=L.filter(q=>q.ord);
   const grid=ch.length?`<div class="eag"${T.diag?' style="grid-template-columns:repeat(10,1fr)"':''}>${ch.map(q=>{const w=q.st.m2||q.st.op;return `<div class="eac${w?' m2':''}"><span>${q.lab}${q.st.op?`（${q.st.op[0]}番目・${q.st.op[1]}番目）`:q.st.m2?'（2つ）':''}</span>${w?'<i></i>':''}</div>`;}).join('')}</div>`:'';
   return `<div class="su${od.length>5?' ekmany':''}" data-k="${od.length&&!ch.length?'order':'ch'}">${secH(si,false)}${grid}${od.map(q=>ansLine(q.it,`<b>${q.lab}</b>`)).join('')}</div>`;}).join('');
- return `<div class="sheet cta en${GE}" data-r="${R}" data-id="${id}">${headT(c,T,R,GN,'a',rd)}<div class="sbody">${body}</div><div class="sh-ft">解答用紙　1／1</div></div>`;}
+ return `<div class="sheet cta en${GE}" data-r="${R}" data-id="${id}">${headT(c,T,R,GN,'a',rd)}<div class="sbody">${body}</div>${FTX(id+'|'+R+'|a',FL('解答用紙'))}</div>`;}
 /* 問題用紙のページ分け：入らない .su から後ろを次の紙へ。続きの紙の頭は数学の裏と同じ .sh-cont */
 function layCt(first){const pages=[first];let sh=first;
  for(let guard=0;guard<20;guard++){const b=sh.querySelector('.sbody');const lim=limOf(sh);const U=[...b.children];
   const k=U.findIndex(u=>u.offsetTop+u.offsetHeight-b.offsetTop>lim);if(k<0)break;
   /* .su がまるごと1ページより高いときは、その中の .sq ごとに分ける（区切りの頭は前の紙に残さない） */
   const nx=document.createElement('div');nx.className=first.className+' cont';const LAB=first.dataset.lab||'問題用紙';nx.dataset.r=first.dataset.r;nx.dataset.id=first.dataset.id;
-  nx.innerHTML=`<div class="sh-cont">${first.dataset.call}　${LAB}（続き）</div><div class="sbody"></div><div class="sh-ft">　</div>`;   /* 2026-11-28 下の行は組んだあとに字が入る。空のままだと高さが0で、入る所を1行分（約4mm）多く見積もっていた */
+  nx.innerHTML=`<div class="sh-cont">${first.dataset.call}　${LAB}（続き）</div><div class="sbody"></div>${FTC(first,false,'<div class="sh-ft">　</div>')}`;   /* 2026-12-09 下の行は1枚目の写し（左の字が入っている＝前の「　」と同じ1行の高さ）。2026-11-28 下の行は組んだあとに字が入る。空のままだと高さが0で、入る所を1行分（約4mm）多く見積もっていた */
   sh.after(nx);const nb=nx.querySelector('.sbody');
   if(k===0){/* 1つ目から入らない＝.sq で分ける */const u=U[0];const Q=[...u.querySelectorAll(':scope>.sq')];const j=Q.findIndex(q=>q.offsetTop+q.offsetHeight-b.offsetTop>lim);
    /* 2026-11-28 1つの小問（.sq）が1ページより高いとき（読解の解説など）は、その中の段で分けて続きのページへ送る。前は下が切れて紙に出なかった（中1① B-1・B-2・C-1 の 14番） */
@@ -215,7 +222,7 @@ function layCt(first){const pages=[first];let sh=first;
    if(cut){}else if(j<=0){U.slice(1).forEach(x=>nb.appendChild(x));}else{const u2=u.cloneNode(false);Q.slice(j).forEach(q=>u2.appendChild(q));nb.appendChild(u2);U.slice(1).forEach(x=>nb.appendChild(x));}}
   else U.slice(k).forEach(x=>nb.appendChild(x));
   pages.push(nx);sh=nx;}
- const LAB0=first.dataset.lab||'問題用紙';pages.forEach((p,i)=>{p.querySelector('.sh-ft').textContent=`${LAB0}　${i+1}／${pages.length}`;});
+ const LAB0=first.dataset.lab||'問題用紙';pages.forEach((p,i)=>{const f=p.querySelector('.sh-ft');if(!f.classList.contains('kw-ft'))f.textContent=`${LAB0}　${i+1}／${pages.length}`;});   /* 2026-12-09 新しい形の下の行は ktWaku.fill が番号を入れる */
  /* テストは問題用紙・解答用紙とも新しい紙の表から（KWT_紙と印刷.md 2026-10-19 17:15）。奇数ページで終わったら白紙を1枚 */
  if(pages.length%2){const w=document.createElement('div');w.className='sheet blank en';w.innerHTML='<div class="sh-ft">（白紙）</div>';sh.after(w);}
  return pages.length;}
@@ -235,9 +242,9 @@ function layCa(first){const b0=first.querySelector('.sbody');if(!b0)return 1;con
   const k=U.findIndex(u=>u.offsetTop+u.offsetHeight-b.offsetTop>lim);if(k<=0)break;
   const nx=document.createElement('div');nx.className='sheet cta en cont';nx.dataset.r=first.dataset.r;nx.dataset.id=first.dataset.id;
   const tt=(first.querySelector('.sh-tt')||{}).textContent||'';
-  nx.innerHTML=`<div class="sh-cont">${tt}　解答用紙（続き）</div><div class="sbody"></div><div class="sh-ft"></div>`;
+  nx.innerHTML=`<div class="sh-cont">${tt}　解答用紙（続き）</div><div class="sbody"></div>${FTC(first,true,'<div class="sh-ft"></div>')}`;
   sh.after(nx);const nb=nx.querySelector('.sbody');U.slice(k).forEach(x=>nb.appendChild(x));pages.push(nx);sh=nx;}
- if(pages.length>1)pages.forEach((p,i)=>{p.querySelector('.sh-ft').textContent=`解答用紙　${i+1}／${pages.length}`;});
+ if(pages.length>1){const L0=first.querySelector('.sh-ft.kw-ft .kw-l');pages.forEach((p,i)=>{const f=p.querySelector('.sh-ft');if(f.classList.contains('kw-ft')){const l=f.querySelector('.kw-l');if(l&&L0)l.textContent=L0.textContent;}else f.textContent=`解答用紙　${i+1}／${pages.length}`;});}   /* 2026-12-09 */
  return pages.length;}
 function layoutEn(root){root.querySelectorAll('.sheet.sf.en.gge').forEach(layRoundG);fitCh(root);root.querySelectorAll('.sheet.ctq.en:not(.cont)').forEach(layCt);root.querySelectorAll('.sheet.cta.en:not(.cont)').forEach(fitCa);root.querySelectorAll('.sheet.cta.en:not(.cont)').forEach(layCa);
  root.querySelectorAll('.sheet.cta.en').forEach(sh=>{const b=sh.querySelector('.sbody');const U=[...b.children];const free=limOf(sh)-usedOf(sh);if(free>0&&U.length){const g=Math.min(free/U.length,6*3.78);U.forEach(u=>u.style.marginBottom=g+'px');}});}
