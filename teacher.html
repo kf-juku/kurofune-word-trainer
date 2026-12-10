@@ -4756,21 +4756,15 @@ function mtBookMt(o){return !o?'':(o.material_book||_bookPrefix(o.material_title
 function mtSeriesKeyMt(o){if(!o)return '';if(o.series_key!=null&&o.series_key!=='')return o.series_key;var s=_mSeries(o.material_title||'');return s?s.k:'';}
 function mtSeriesLabelMt(o){if(!o)return '';if(o.series_label)return o.series_label;var s=_mSeries(o.material_title||'');return s?s.label:mtBookMt(o);}
 function mtLabelMt(o){if(!o)return '';return mtSeriesKeyMt(o)?(mtSeriesLabelMt(o)+' '+mtShortMt(o)):mtBookMt(o);}
-/* --- No.（カリキュラム表と同じパートの番号・2026-10-10）。出すのは _NO_MATS_ の教材だけ（チェックプリントなどを作って No. を付ける教材は、ここに1行足す）。
-       A-1 と A-2 は同じ番号（2026-11-12）＝_pnoReg_ が教材ごとに part_order→No. の表を作り、_pnoOf_ が引く。表が無いときは part_order。級ごとの通し番号（2026-11-13）＝_PNO_BASE_ は編の始まりの手前の数 --- */
-var _NO_MATS_={'mat-eiken5-unit-01':1,'mat-eiken5-scene':1,'mat-eiken5-kakehashi':1,'mat-eiken4-bunpo':1,'mat-eiken4-kaiwa':1,'mat-eiken4-dokkai':1,'mat-eiken3-bunpo':1,'mat-eiken3-writing':1,'mat-eiken3-kaiwa':1,'mat-eiken3-dokkai':1,'mat-sd-eng':1};
+/* --- No.（パートの番号）。2026-12-10 川上さん 16:25「推奨で」：番号はサーバー（kwtGAS.gs pnoMap_）の1か所で数え、パートの行に pno（番号）・pno_s（'' か '入試'）を付けて返す。
+       _pnoReg_ が教材ごとに part_order→「No.〇」の表を作り、_pnoOf_ が引く。A-1 と A-2 が同じ番号・級ごとの通し番号もサーバーが数える。決まりの正本＝KWT_共通の決まり.md「2026-12-10 全部の教材に広げる」
+       2026-12-11 00:5x：本番の material_parts で 92 教材 1,753 パートすべてに pno があり、前の数え方（_NO_MATS_・_PNO_BASE_）の 11 教材 722 パートと全部同じ番号なのを確かめて、前の数え方を消した。
+       pno の無い返事（古い形の返事）が来たときは、表を書きかえない（前に読んだ番号を残す） --- */
 var _PNO_MAP_={};
-var _PNO_BASE_={'mat-eiken5-scene':54,'mat-eiken4-kaiwa':51,'mat-eiken4-dokkai':74,'mat-eiken3-writing':36,'mat-eiken3-kaiwa':56,'mat-eiken3-dokkai':81};
-var _PNO_SRV_={};   /* 2026-12-10 サーバー（kwtGAS.gs pnoMap_）が付けた番号を使う教材。決まりの正本＝KWT_共通の決まり.md「2026-12-10 全部の教材に広げる」 */
 function _pnoReg_(mid,parts){mid=String(mid||'');if(!parts||!parts.length)return;
-  /* 2026-12-10 川上さん 16:25「推奨で」：番号はサーバーの1か所で数える。パートの行に pno（番号）・pno_s（'' か '入試'）があればそれを使う。
-     ★下の _NO_MATS_・_PNO_BASE_ の数え方は、本番の GAS が pno を返すのを確かめた日に消す（それまでの間だけ残す） */
-  if(parts.some(function(p){return p&&p.pno!=null&&p.pno!=='';})){var mm={};parts.forEach(function(p){var o=Number(p&&p.part_order)||0;if(o>0&&p.pno!=null&&p.pno!=='')mm[o]=(p.pno_s?p.pno_s+' ':'')+'No.'+p.pno;});_PNO_MAP_[mid]=mm;_PNO_SRV_[mid]=1;return;}
-  if(!_NO_MATS_[mid])return;
-  var ps=parts.map(function(p){return {id:String(p.part_id||p.id||''),o:Number(p.part_order)||0};}).filter(function(x){return x.o>0&&x.id;}).sort(function(a,b){return a.o-b.o;});
-  if(!ps.some(function(x){return /-a2$/.test(x.id);})){delete _PNO_MAP_[mid];return;}
-  var m={},byId={},n=_PNO_BASE_[mid]||0;ps.forEach(function(x){var b=/-a2$/.test(x.id)?x.id.slice(0,-3):'';m[x.o]=(b&&byId[b]!=null)?byId[b]:(++n);byId[x.id]=m[x.o];});_PNO_MAP_[mid]=m;}
-function _pnoOf_(mid,ord){ if(_PNO_SRV_[String(mid||'')]){var sm=_PNO_MAP_[String(mid||'')]||{};return sm[Number(ord)]||'';} if(!_NO_MATS_[String(mid||'')])return ''; var n=parseInt(ord,10),mp=_PNO_MAP_[String(mid||'')]; if(mp&&mp[Number(ord)]!=null)n=mp[Number(ord)]; return (n>0)?('No.'+n):''; }
+  if(!parts.some(function(p){return p&&p.pno!=null&&p.pno!=='';}))return;
+  var mm={};parts.forEach(function(p){var o=Number(p&&p.part_order)||0;if(o>0&&p.pno!=null&&p.pno!=='')mm[o]=(p.pno_s?p.pno_s+' ':'')+'No.'+p.pno;});_PNO_MAP_[mid]=mm;}
+function _pnoOf_(mid,ord){var sm=_PNO_MAP_[String(mid||'')]||{};return sm[Number(ord)]||'';}
 /* パート名の頭に No. を付ける（先生画面・リアルタイムで1つ。2026-12-02 番号10）。no＝サーバーが付けた No.（rt_print の part_no）。無ければ No. の表（_pnoOf_） */
 function _pnoT_(mid,ord,title,no){ no=no||_pnoOf_(mid,ord); return (no?no+' ':'')+String(title||''); }
 /* --- 1周目の並べ方（アプリと紙で同じ）・並べかえの札（2026-11-12）。種＝問題の id。札＝qdata.tokens、無ければ素材の tokens、無ければ素材の en を語に分けたもの。使わない札＝qdata.extra。
@@ -7913,6 +7907,14 @@ function _ggprEqFit_(src){
    解答解説・章まとめテストの問題用紙・解答用紙（ページ数の決まりがない紙）の図で、いちばん小さい字が刷って 7pt に届かないものを、7pt になるまで大きくする（字と線が一緒に大きくなる）。
    上限は問題用紙（guru/gg_paper.js figPrep）と同じ＝幅 90mm・高さ 80mm、それと 1問の箱（.qi）の幅。大きくした図が入るように、図と 1問の箱のあいだの箱の max-width を外す（公式の箱 .gbox の 46% など）。
    ページ分けの前に大きくするので、ページが増えることがある（増えてよい＝15:10）。図の字の測り方は gg_paper.js の figPt（問題用紙と同じ1か所） */
+/* 2026-12-11 01:2x 直し：_ggprFig7_ はページ分けの前に図を大きくする。ページ分けのあとに、横に流せる表の箱（.wtb）などが数 px せまくなり、大きくした図の右が切れていた（本番の測り 230 枚のうち 25 枚。例：中1 比例と反比例② A教室の解答解説の座標の図＝箱 150px・図 154px）。
+   ページ分けのあと（紙がまだ画面の外に置かれている間）に、大きくした図（data-f7）から紙までの箱で、はみ出しを隠す箱（overflow が visible でない）が中身に負けていたら、負けた分だけ図を小さくする（箱に入る幅まで。大きくする前の図も max-width:100% で箱の幅に収まっていたので、元の大きさより小さくなることもある。半分より小さくはしない）。3回まで */
+function _ggprFig7Fix_(pg){
+  (pg||[]).forEach(function(p){[].slice.call(p.querySelectorAll('svg[data-f7]')).forEach(function(sv){
+    for(var k=0;k<3;k++){var over=0,a=sv.parentElement;while(a&&a!==p){var cs=getComputedStyle(a);if(cs.overflowX!=='visible')over=Math.max(over,a.scrollWidth-a.clientWidth);a=a.parentElement;}
+      if(over<=1)break;var cw=parseFloat(getComputedStyle(sv).width)||0,ch=parseFloat(getComputedStyle(sv).height)||0;if(!cw)break;
+      var nw=Math.max(cw*0.5,cw-over-1);sv.style.setProperty('width',nw.toFixed(1)+'px','important');sv.style.setProperty('height',(ch*nw/cw).toFixed(1)+'px','important');}});});
+}
 function _ggprFig7_(src){
   if(!window.ggPaper||!ggPaper.figPt)return 0;var MM=96/25.4,T=[];
   [].slice.call(src.querySelectorAll('svg:not(.katex svg):not([data-k="t"])')).forEach(function(sv){var r=sv.getBoundingClientRect();if(!r.height||!r.width||!sv.querySelector('text'))return;var pt=ggPaper.figPt(sv);if(!(pt<7))return;
@@ -7982,7 +7984,7 @@ function _ggprDoc_(j,k,cvL){   /* cvL＝入試パターンの表紙の文字（'
   var root=document.createElement('div');hide.appendChild(root);
   var api=_ggApi.paperMount(isCt?'ct':'part',j.id,j.R,root);if(!api){hide.removeChild(root);return Promise.resolve([]);}
   return fr.then(function(){return new Promise(function(r){setTimeout(r,60);});}).then(function(){
-    var r=_ppWsLayout_(api,k==='cs'?'s':(k==='cq'?'q':'a'),null,null,null,_ggprEqFit_);var pg=[].slice.call(r.meas.querySelectorAll('.pp-pg'));pg.forEach(function(p){r.meas.removeChild(p);p.classList.add('ggpr-pg');});document.body.removeChild(r.meas);
+    var r=_ppWsLayout_(api,k==='cs'?'s':(k==='cq'?'q':'a'),null,null,null,_ggprEqFit_);var pg=[].slice.call(r.meas.querySelectorAll('.pp-pg'));_ggprFig7Fix_(pg);pg.forEach(function(p){r.meas.removeChild(p);p.classList.add('ggpr-pg');});document.body.removeChild(r.meas);
     try{hide.removeChild(root);}catch(e){}
     if(k==='cs')_ggprQr_(pg,_ggCode_((x.rowIds||{})[j.R]||'',x.grade),'',undefined,_ggprVer_(x,isCt,j.R));
     _ggprKw_(pg,D,x,isCt,j,k);
