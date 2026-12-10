@@ -37,6 +37,7 @@ function __mhPE(o){try{if(typeof _kwtPushErr==='function')_kwtPushErr(o);}catch(
     前は、大きな処理の入口と出口・段ごとに端末へ書いていた＝［次へ］1回で 10 回前後の書き込み */
  var MK={};window.__mhMark=function(k,v){MK[k]=v;try{if(WK)WK.postMessage({mk:[k,v]});}catch(e){}};window.__mhMark.__kw=1;
  window.__mhPend=pend;   /* 2026-12-06 押しても反応しない の知らせに返事待ちの通信を入れるため */
+ window.__mhNow=function(){try{return {taps:taps.slice(-10),stalls:stalls.slice(),pend:pend()};}catch(e){return null;}};   /* 2026-12-10 毎日の点検5回目 No.909：手で送る知らせ（_buildDiag_）にも、押した所・止まり・返事待ちの通信を入れるため */
  function hhmm(){var d=new Date(Date.now()+9*3600000);return d.toISOString().slice(11,19);}
  /* 2026-12-07 夜 毎日の点検：タブの印（sessionStorage＝タブごと・読み直しても残る・新しいタブは空）。「止まったまま閉じられた」が、同じタブの読み直しなのか（st:1）、このタブは前からあって別のタブの記録なのか（st:0）、新しいタブで開いたのか（st:2＝QR を読んだ・ホームのアイコンから。前のタブは裏で生きていることがある）を知らせに入れる。12-07 の No.722・724（iPad で QR を読み直した）と本物の固まりが、知らせだけでは分けられなかった */
  var __mhTabHad='',__mhTab='';try{__mhTabHad=sessionStorage.getItem(__MP+'tab')||'';__mhTab=__mhTabHad||(Date.now().toString(36)+Math.random().toString(36).slice(2,6));if(!__mhTabHad)sessionStorage.setItem(__MP+'tab',__mhTab);}catch(_tb){}

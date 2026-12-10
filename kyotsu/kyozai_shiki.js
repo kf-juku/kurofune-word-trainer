@@ -35,11 +35,16 @@ function mtLabelMt(o){if(!o)return '';return mtSeriesKeyMt(o)?(mtSeriesLabelMt(o
 var _NO_MATS_={'mat-eiken5-unit-01':1,'mat-eiken5-scene':1,'mat-eiken5-kakehashi':1,'mat-eiken4-bunpo':1,'mat-eiken4-kaiwa':1,'mat-eiken4-dokkai':1,'mat-eiken3-bunpo':1,'mat-eiken3-writing':1,'mat-eiken3-kaiwa':1,'mat-eiken3-dokkai':1,'mat-sd-eng':1};
 var _PNO_MAP_={};
 var _PNO_BASE_={'mat-eiken5-scene':54,'mat-eiken4-kaiwa':51,'mat-eiken4-dokkai':74,'mat-eiken3-writing':36,'mat-eiken3-kaiwa':56,'mat-eiken3-dokkai':81};
-function _pnoReg_(mid,parts){mid=String(mid||'');if(!_NO_MATS_[mid]||!parts||!parts.length)return;
+var _PNO_SRV_={};   /* 2026-12-10 サーバー（kwtGAS.gs pnoMap_）が付けた番号を使う教材。決まりの正本＝KWT_共通の決まり.md「2026-12-10 全部の教材に広げる」 */
+function _pnoReg_(mid,parts){mid=String(mid||'');if(!parts||!parts.length)return;
+  /* 2026-12-10 川上さん 16:25「推奨で」：番号はサーバーの1か所で数える。パートの行に pno（番号）・pno_s（'' か '入試'）があればそれを使う。
+     ★下の _NO_MATS_・_PNO_BASE_ の数え方は、本番の GAS が pno を返すのを確かめた日に消す（それまでの間だけ残す） */
+  if(parts.some(function(p){return p&&p.pno!=null&&p.pno!=='';})){var mm={};parts.forEach(function(p){var o=Number(p&&p.part_order)||0;if(o>0&&p.pno!=null&&p.pno!=='')mm[o]=(p.pno_s?p.pno_s+' ':'')+'No.'+p.pno;});_PNO_MAP_[mid]=mm;_PNO_SRV_[mid]=1;return;}
+  if(!_NO_MATS_[mid])return;
   var ps=parts.map(function(p){return {id:String(p.part_id||p.id||''),o:Number(p.part_order)||0};}).filter(function(x){return x.o>0&&x.id;}).sort(function(a,b){return a.o-b.o;});
   if(!ps.some(function(x){return /-a2$/.test(x.id);})){delete _PNO_MAP_[mid];return;}
   var m={},byId={},n=_PNO_BASE_[mid]||0;ps.forEach(function(x){var b=/-a2$/.test(x.id)?x.id.slice(0,-3):'';m[x.o]=(b&&byId[b]!=null)?byId[b]:(++n);byId[x.id]=m[x.o];});_PNO_MAP_[mid]=m;}
-function _pnoOf_(mid,ord){ if(!_NO_MATS_[String(mid||'')])return ''; var n=parseInt(ord,10),mp=_PNO_MAP_[String(mid||'')]; if(mp&&mp[Number(ord)]!=null)n=mp[Number(ord)]; return (n>0)?('No.'+n):''; }
+function _pnoOf_(mid,ord){ if(_PNO_SRV_[String(mid||'')]){var sm=_PNO_MAP_[String(mid||'')]||{};return sm[Number(ord)]||'';} if(!_NO_MATS_[String(mid||'')])return ''; var n=parseInt(ord,10),mp=_PNO_MAP_[String(mid||'')]; if(mp&&mp[Number(ord)]!=null)n=mp[Number(ord)]; return (n>0)?('No.'+n):''; }
 /* パート名の頭に No. を付ける（先生画面・リアルタイムで1つ。2026-12-02 番号10）。no＝サーバーが付けた No.（rt_print の part_no）。無ければ No. の表（_pnoOf_） */
 function _pnoT_(mid,ord,title,no){ no=no||_pnoOf_(mid,ord); return (no?no+' ':'')+String(title||''); }
 /* --- 1周目の並べ方（アプリと紙で同じ）・並べかえの札（2026-11-12）。種＝問題の id。札＝qdata.tokens、無ければ素材の tokens、無ければ素材の en を語に分けたもの。使わない札＝qdata.extra。
