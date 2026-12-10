@@ -478,8 +478,9 @@ function HG(o){const R=o.R||6,U=20,L=R+.5,W=(2*R+1)*U,c=W/2,X=x=>c+x*U,Y=y=>c-y*
  (o.labs||[]).forEach(q=>{s+=`<text x="${X(q[0])}" y="${Y(q[1])}" text-anchor="${q[3]||'middle'}" font-size="${f1(14*S)}" font-weight="700" ${H}>${q[2]}</text>`;});
  return s+'</svg>';}
 const HGP_=(f,R)=>{const p=[];for(let x=-(R-1);x<=R-1;x++){if(!x)continue;const y=f(x);if(Math.abs(y-Math.round(y))<1e-9&&Math.abs(y)<=R-1&&y!==0)p.push([x,Math.round(y)]);}return p;};
-const HG6=(a,R)=>HG({sm:true,R:R,hyp:[a],pts:HGP_(x=>a/x,R)});
-const HL6=(k,R)=>HG({sm:true,R:R,lines:[k],pts:HGP_(x=>k*x,R)});
+/* 2026-12-10 川上さん 01:28「Aア」（修正メモ箱 3ecf）：3つ目の引数 np（1）＝格子点の●を打たない。グラフを選ぶ問題の選択肢だけに使う（解説の図は●あり） */
+const HG6=(a,R,np)=>HG({sm:true,R:R,hyp:[a],pts:np?[]:HGP_(x=>a/x,R)});
+const HL6=(k,R,np)=>HG({sm:true,R:R,lines:[k],pts:np?[]:HGP_(x=>k*x,R)});
 return {"HG":HG,"HG6":HG6,"HL6":HL6};
 })();
 NS["gg_m1u5p4"]=(function(){
@@ -1207,23 +1208,24 @@ const M2N13_ZU=(()=>{
  /* HISTS({hs:[{ttl:'A中学校', f:[度数…]}…], lo:左はし, w:階級の幅, u:'分', ymax, yt:目もり線の間（2）, bw:棒の幅, ph:1人あたりの高さ})
     入試（令和6 問3(イ) 図2）のかき方：3つのヒストグラムを1つのわくで囲む。それぞれの上に学校名だけ（人数は問題文に書く）、目もり線は yt 人ごと、
     たて軸の数は yt ごと、横軸は lo から。それぞれの棒グラフにも上と右の線のあるわく。2026-11-21 直し係F2（決まり 2-2） */
- const HISTS=(o)=>{
+ const HISTS=(o)=>{   /* o.k＝字の倍率・o.yl＝たて軸の数を何人おきに書くか（2026-12-10 川上さん 15:16「見えないわ。ページ増やそう」：3つ縦に積んだ図は、紙の図の高さの上限 80mm でも字が 4.7pt。字を 1.5 倍にして 7pt に届かせる）。k が無ければ今までと1字も同じ */
+  const K=o.k||1;
   const hs=o.hs,n=hs[0].f.length,bw=o.bw||(n<=8?28:(n<=10?24:20)),mx=Math.max(...hs.flatMap(h=>h.f));
   const yt=o.yt||2,ymax=o.ymax||Math.ceil(mx/yt)*yt,ph=o.ph||Math.max(5,Math.min(9,Math.round(112/ymax)));
-  const L=40,PW=n*bw,PH=ymax*ph,PANEL=PH+62,W=L+PW+48,H=hs.length*PANEL+8;
+  const L=40,PW=n*bw,PH=ymax*ph,PANEL=PH+62,W=L+PW+48*K,H=hs.length*PANEL+8;
   let s=`<svg class="gr" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="ヒストグラム">`;
   s+=`<rect x="2" y="2" width="${W-4}" height="${H-4}" fill="none" stroke="#111" stroke-width="1.4"/>`;
   hs.forEach((h,k)=>{
    const top=k*PANEL+34,base=top+PH;
    s+=`<g data-k="h" data-h="${o.lo},${o.w},${h.f.join(',')}" data-ax="${L},${n_(bw/o.w)},${base},${ph}">`;
-   s+=TX(L+PW/2,top-8,h.ttl,{fs:13});
+   s+=TX(L+PW/2,top-8,h.ttl,{fs:13*K});
    for(let v=yt;v<=ymax;v+=yt)s+=LN(L,base-v*ph,L+PW,base-v*ph,{c:'#111',sw:0.7});
    h.f.forEach((v,i)=>{if(!v)return;s+=`<rect class="hbar" x="${n_(L+i*bw)}" y="${n_(base-v*ph)}" width="${bw}" height="${n_(v*ph)}" fill="#a3a3a3" stroke="#111" stroke-width="1.1"/>`;});
    s+=`<rect x="${L}" y="${top}" width="${PW}" height="${PH}" fill="none" stroke="#111" stroke-width="1.2"/>`;
-   for(let v=yt;v<=ymax;v+=yt)s+=TX(L-4,base-v*ph+4,String(v),{a:'end',fs:11});
-   if(o.lo!==0)s+=TX(L-4,base+4,'0',{a:'end',fs:11});s+=TX(L-22,top-10,'(人)',{fs:11});
-   for(let i=0;i<=n;i++){const x=o.lo+i*o.w;s+=TX(L+i*bw,base+15,nv(x),{fs:11});}
-   s+=TX(L+PW+10,base+15,`(${o.u})`,{a:'start',fs:11})+'</g>';});
+   for(let v=yt;v<=ymax;v+=yt){if(o.yl&&v%o.yl)continue;s+=TX(L-4,base-v*ph+4*K,String(v),{a:'end',fs:11*K});}
+   if(o.lo!==0)s+=TX(L-4,base+4,'0',{a:'end',fs:11*K});s+=TX(L-22,top-10,'(人)',{fs:11*K});
+   for(let i=0;i<=n;i++){const x=o.lo+i*o.w;s+=TX(L+i*bw,base+15,nv(x),{fs:11*K});}
+   s+=TX(L+PW+10+12*(K-1),base+15,`(${o.u})`,{a:'start',fs:11*K})+'</g>';});
   return s+'</svg>';};
  return {HIST,HISTS,BOX,BOXF,SIRYO,SEQ,n_};
 })();

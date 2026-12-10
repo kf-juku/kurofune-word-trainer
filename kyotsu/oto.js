@@ -8,6 +8,8 @@
 function ktAudio_(src){var a=(src===undefined)?new Audio():new Audio(src);
  /* 2026-12-02 質問DM エ：音のファイルが読めなかったら、ページが用意した受け口（window.ktAudioErr_）に知らせる。受け口が無いページでは何もしない */
  try{if(window.ktAudioErr_)a.addEventListener('error',function(){try{window.ktAudioErr_(a.currentSrc||a.src||'');}catch(_e){}});}catch(_e2){}
+ /* 2026-12-10 00:4x 知らせ No.823（結果画面の［音を聞く］を5秒に4回・画面は変わらない）：音のボタンは押しても画面が変わらないので、鳴ったかどうかを見張りが分かるように、鳴り始めた時刻と読めなかった時刻を覚える（mihari_kiroku.js の押しても反応しない が見る） */
+ try{a.addEventListener('playing',function(){window.__ktAuPlayT=Date.now();});a.addEventListener('error',function(){window.__ktAuErrT=Date.now();});}catch(_e3){}
  return a;}
 var _ktAc=null;
 function ktAc_(){if(!_ktAc){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;_ktAc=new C();}

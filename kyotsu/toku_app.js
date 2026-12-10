@@ -1036,12 +1036,13 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
  function __gWrNav(ph){const b=ph.querySelector('.gwnx');if(!b)return;const f=b.onclick;
   b.onclick=e=>{const L=__gWrLeft(ph);if(L.length){try{L[0].scrollIntoView({behavior:'smooth',block:'center'});}catch(x){}return;}if(f)f.call(b,e);};}
  /* 解き直し（11:14「元の画面の間違えたやつだけを集めた画面に。後ろから先生が見ても解き直しの画面と分かるように」） */
- function __gNoteCard(R){const wr=R.wr,G=[];wr.forEach(j=>{const b=TFL[j].b;let g=G.find(x=>x.b===b);if(!g){g={b,js:[]};G.push(g);}g.js.push(j);});
+ /* 2026-12-09 17:46 川上さん「イ　解答用紙ありが前提のものに関しては、解答用紙の裏を使うことをどこかに案内で出してください。解き直しパートの冒頭と類題パートの冒頭」（修正メモ箱 n86n・x798・t309）。紙で解いた（S.paper）まとめテスト・章まとめ（opt.guru なし）だけ。アプリだけで解いたときは今までどおりノート（12-10 02:08 川上さん「Aア」） */
+ function __gNoteCard(R){const wr=R.wr,G=[],PB=!GURU&&!!TSR().paper;wr.forEach(j=>{const b=TFL[j].b;let g=G.find(x=>x.b===b);if(!g){g={b,js:[]};G.push(g);}g.js.push(j);});
   const body=G.map(g=>{const b=TEST.blocks[g.b],x0=TFL[g.js[0]];const q=`<div class="q">${DN(b.num)}${b.grp?b.head:x0.it.q}</div>`;
    const subs=g.js.map(j=>{const x=TFL[j],st=x.st;const sq=b.ren?`${SN(x.k)}${STRIP(st.s)}`:b.grp?`${SNB(b,x.k)}${x.it.q}`:(x.it.ins||TEST.ins||'');
     return `<div class="tsq">${sq?`<div class="stepq">${sq}</div>`:''}${__eO(st)?__eUI(st,'n'+j,undefined,'note'):`<div class="gnchh">選択肢：自分の答えがあるか確かめる</div><div class="gnch">${st.c.map((c,k)=>`<span>${__gCK(c,k)}</span>`).join('')}</div>`}</div>`;}).join('');
    return `<div class="gnb">${q}${subs}</div>`;}).join('');
-  return `<div class="gnote-h kg-host">${window.ktGyo.kaku()}<b>解き直し</b><small>まちがえた ${wr.length}問を、ノートにもう一度解こう。解説は閉じて、自分の力で。</small>${GURU&&GURU.noteSvg?`<div class="gnfx"><b>始める前にあけておいた、ノートの<span class="gnR">右側</span>に解き直す</b><span>左の自分の式は消さない。どこでまちがえたか、ポイントを赤で書く。</span><div class="gnfs" role="img" aria-label="見本：左の×の問題を、右側に解き直したノート">${GURU.noteSvg.fix}</div></div>`:""}</div><div class="gnote">${body}</div><button class="next tsgo" data-go="note">ノートに解き直した</button>`;}
+  return `<div class="gnote-h kg-host">${window.ktGyo.kaku()}<b>解き直し</b><small>まちがえた ${wr.length}問を、${PB?'解答用紙の裏':'ノート'}にもう一度解こう。解説は閉じて、自分の力で。</small>${PB?'<div class="gnfx"><b>解答用紙の<span class="gnR">裏</span>に解き直す</b></div>':''}${GURU&&GURU.noteSvg?`<div class="gnfx"><b>始める前にあけておいた、ノートの<span class="gnR">右側</span>に解き直す</b><span>左の自分の式は消さない。どこでまちがえたか、ポイントを赤で書く。</span><div class="gnfs" role="img" aria-label="見本：左の×の問題を、右側に解き直したノート">${GURU.noteSvg.fix}</div></div>`:""}</div><div class="gnote">${body}</div><button class="next tsgo" data-go="note">${PB?'解答用紙の裏に解き直した':'ノートに解き直した'}</button>`;}
  /* 見直しのしかた（11:14。ぐるぐる・章まとめ・類題の見直しの画面） */
  const __gMinao=__EN?`<div class="tvg"><b>見直しのしかた</b><ol><li>答えの入れまちがい・ずれがないか。問題の番号と答えを1つずつ見る</li><li>自信のない問題は、英文をもう一度読む（聞く）。並び替えは、できた英文を声に出して読んで、日本語と合うかを確かめる</li></ol></div>`:`<div class="tvg"><b>見直しのしかた</b><ol><li>答えの入れまちがい・ずれがないか。問題の番号と答えを1つずつ見る</li><li>自信のない問題は、ノートでもう一度計算して、答えが合うかを確かめる。見るだけにしない（テストの本番でも同じ）</li></ol></div>`;
  /* 表紙の前回の結果（右上の小さい点数＋1行） */
@@ -2301,7 +2302,7 @@ const TSR=()=>LIVE()&&TSTATE?TSTATE:TLOC;
 function tSteps(R){const S=TSR(),L=[];
  if(S.paper)L.push({k:'mark',ic:'pen',t:'丸つけ',done:!!S.mark});
  if(R.wr.length){const sn=R.wr.filter(j=>TSEEN[j]).length;L.push({k:'read',ic:'book',t:'解説',done:sn===R.wr.length,c:`${sn}/${R.wr.length}`});
-  L.push({k:'note',ic:'note',t:'ノートに解き直し',done:tNoteOk(S)});
+  L.push({k:'note',ic:'note',t:(!GURU&&S.paper)?'解答用紙の裏に解き直し':'ノートに解き直し',done:tNoteOk(S)});   /* 2026-12-09 17:46 川上さん「イ」：解答用紙で解いたまとめテスト・章まとめは解答用紙の裏に解き直す */
   if(R.nq)L.push({k:'redo',ic:'rep',t:'類題',done:!!S.redo});}
  else L.push({k:'read',ic:'book',t:'解説',done:true,opt:1});
  return L;}
@@ -2328,7 +2329,7 @@ function drawTRes(ph,ok,ov){const T=TEST,R=TSUM(),S=TSR(),L=tSteps(R),pp=S.paper
  else if(st.k==='read'){h=__wrTeach(0)+card('解説を見よう','全問正解。先生に見せてから、次へ進もう。',__wrTList(),`<button class="next tsgo" data-go="read">次へ</button>`);}
  else if(st.k==='note'){h=`<div class="tstep tcur">${__gNoteCard(R)}</div>`;}   /* 2026-12-04 修正メモ箱 n50mg：英検まとめ・章まとめも ぐるぐると同じ解き直しの部品に（前の tNoteHtml は選択肢を出していなかった） */
  else if(st.k==='redo'&&S.redo){h=`<div class="tstep tcur"><div class="tsh">類題の結果</div>${__gRedoResHtml(S.redo_res||[],false)}</div>`;}
- else if(st.k==='redo'){h=card('類題を解こう',`まちがえた所から ${R.nq}問。同じ型の問題で、できるようになったかを確かめる。`,R.ms.map(m=>`<div class="redor"><span>${m.B.name}</span><span class="redon">× ${m.n}問</span></div>`).join(''),`<button type="button" class="next redogo" data-n="${R.nq}">類題 ${R.nq}問</button>`);}
+ else if(st.k==='redo'){h=card('類題を解こう',`まちがえた所から ${R.nq}問。同じ型の問題で、できるようになったかを確かめる。`,((!GURU&&S.paper)?'<div class="gnfx"><b>類題も解答用紙の<span class="gnR">裏</span>に解く</b></div>':'')+R.ms.map(m=>`<div class="redor"><span>${m.B.name}</span><span class="redon">× ${m.n}問</span></div>`).join(''),`<button type="button" class="next redogo" data-n="${R.nq}">類題 ${R.nq}問</button>`);}
  const back=at>0?`<button type="button" class="tsback">← ひとつ前にもどる</button>`:'';
  if(POP){S.stamp=true;if(LIVE()&&TSTATE)tSave();if(GURU&&opt.resFx){const lv=ok===TFL.length?'perfect':'done';setTimeout(()=>{try{opt.resFx(lv,{t:lv==='perfect'?'全問正解':'完了',score:ok,total:TFL.length});}catch(e){}},0);}}
  ph.innerHTML=`<div class="phone tres">${GURU?'':`<div class="prog"><span class="tag X">${T.tag||T.name}</span></div>`}${GURU?__gWrCard(T.name,ok,TFL.length,PASS?(ok===TFL.length?['y','全問正解']:['g','完了']):null,POP):__wrTHead(ok,ov,PASS,POP)}${__tTiles(ok,TFL.length,!!GURU)}${bar}${lead}${h}${back}</div>`;
@@ -2558,7 +2559,11 @@ function paper(ans){
   if(ans)h+='</div>';
   h+='</div>';
  });
- const TT=`<div class="sh-top"><div class="t">${HEAD1()}<br><span class="tt">${String(TEST.name).replace(/（([^）]*)）([A-C])$/,(m,r,v)=>'<b class="trg">（'+r+'）</b><svg class="tv" viewBox="0 0 100 100">'+(v==='A'?'<circle cx="50" cy="50" r="48" fill="#111"/>':v==='B'?'<rect x="3" y="3" width="94" height="94" rx="10" fill="#111"/>':'<polygon points="50,2 98,96 2,96" fill="#111"/>')+'<text x="50" y="'+(v==='C'?88:68)+'" text-anchor="middle" font-size="'+(v==='C'?52:54)+'" font-weight="800" fill="#fff">'+v+'</text></svg>')}</span>${ans?'<span class="kind">解答解説</span>':'<span class="kind">問題用紙</span>'}<div class="tinfo">${TEST.gr?`${(TEST.items||[]).reduce((n,it)=>n+(it.ren?it.steps.length:1),0)}問・${TEST.min||10}分`:`配点：${TEST.wpt||('各'+(TEST.pt||5)+'点')}（100点満点）／ 制限時間：${TEST.min||20}分`}</div></div>${ans?'':'<div class="f">名前 <span style="min-width:110px"></span></div>'}</div>`;
+ /* 2026-12-10 02:39 川上さん「Aア」（02:22「通常回じゃないやつは、そのテストのやつだよって、通常回じゃないんだよっていうのがわかるようにしてほしい」・02:17「Bア」上の小さい帯は消す・修正メモ箱 2gfc）：章まとめテスト・単元テスト（TEST.gr なし）の紙の頭を、ぐるぐるの通常回と同じ形（.ggp .sh-h.gm）にして、単元名の横に黒い札（ggPaper.TK）。QR は解答用紙だけ・右の端から 40mm の内（.sh-h.gm .sh-qr）。通常回の解答解説（TEST.gr）は今までどおり */
+ const __CTH=k=>{const nm=String(TEST.name||''),kl=/^単元テスト/.test(nm)?'単元テスト':'章まとめテスト',rd=__gRD(TEST.ver||'A1');let rest=nm.replace(/^(章まとめテスト|単元テスト)\s*/,'');if(rest.endsWith(rd))rest=rest.slice(0,-rd.length);rest=rest.trim();
+  const sk=String(BOOK).split(' ')[0],un=String(BOOK).slice(sk.length).trim();if(rest===un)rest='';const pn=k==='s'?'解答用紙':k==='a'?'解答解説':'問題用紙';
+  return `<div class="ggp ctph"><div class="sh-h gm"><div class="sh-l"><div class="sh-k">${sk}<b>ぐるぐる</b></div><div class="sh-tt tkw">${un}${window.ggPaper.TK(kl)}</div><div class="sh-ps">${rest}${rest?'　':''}${pn}</div></div><div class="sh-r"><div class="sh-rd">${rd}</div><div class="sh-rt">${TFL.length}問・${TEST.min||20}分・100点</div></div>${k==='s'?'<div class="sh-qr big">QR</div>':''}</div>${k==='s'?'<div class="sh-f"><span class="b" style="width:24mm">　月　　日</span><span class="b nm">名前</span><span class="b sc"><span>点数</span><span>／100</span></span></div>':''}<div class="sh-pt" style="display:flex;justify-content:space-between;align-items:flex-end"><span>配点：${TEST.wpt||('各'+(TEST.pt||5)+'点')}（100点満点）／制限時間：${TEST.min||20}分</span>${k==='q'?'<span style="font-weight:400">名前 <span style="display:inline-block;width:55mm;border-bottom:1px solid #111"></span></span>':''}</div></div>`;};   /* 2026-12-10 04:20 川上さん「推奨で」（質問A ア）：問題用紙の名前は配点の行の右に下線（前の紙と同じ置き方。枠の行にすると小6 の単元テストが 6→7 ページ）。枠で書くのは解答用紙だけ。B ア＝それでも 7 ページの小6（cts6u5 A1・A2）はそのまま */
+ const TT=!TEST.gr?__CTH(ans?'a':'q'):`<div class="sh-top"><div class="t">${HEAD1()}<br><span class="tt">${String(TEST.name).replace(/（([^）]*)）([A-C])$/,(m,r,v)=>'<b class="trg">（'+r+'）</b><svg class="tv" viewBox="0 0 100 100">'+(v==='A'?'<circle cx="50" cy="50" r="48" fill="#111"/>':v==='B'?'<rect x="3" y="3" width="94" height="94" rx="10" fill="#111"/>':'<polygon points="50,2 98,96 2,96" fill="#111"/>')+'<text x="50" y="'+(v==='C'?88:68)+'" text-anchor="middle" font-size="'+(v==='C'?52:54)+'" font-weight="800" fill="#fff">'+v+'</text></svg>')}</span>${ans?'<span class="kind">解答解説</span>':'<span class="kind">問題用紙</span>'}<div class="tinfo">${TEST.gr?`${(TEST.items||[]).reduce((n,it)=>n+(it.ren?it.steps.length:1),0)}問・${TEST.min||10}分`:`配点：${TEST.wpt||('各'+(TEST.pt||5)+'点')}（100点満点）／ 制限時間：${TEST.min||20}分`}</div></div>${ans?'':'<div class="f">名前 <span style="min-width:110px"></span></div>'}</div>`;
  h+=`<div class="sheet" data-sel="test" style="page:${kk}t">${TT}${ans?'<div class="acol">':`<div style="font-size:13px;margin-bottom:4px">正しいものを、ア〜カから1つずつ選び、解答用紙に記号で答えなさい。</div>`}`;
  /* 作図を選ぶ問題（選択肢が図で、問題文に「作図」）は計算の枠を出さない＝ぐるぐるの通常回の紙（guru/gg_paper.js の zuOf）と同じ決まり（ぐるぐる_作り方の決まり §0c 2026-11-01 18:41・§5）。2026-12-04 */
  const ZU=(st,q)=>(st.c||[]).some(c=>/<svg/.test(c))&&/作図/.test(String(q||'')+String(st.s||''));
@@ -2569,6 +2574,7 @@ function paper(ans){
   const it=its[0];h+=`<div class="qi">${ans?`<div class="ah">${DN(b.num)}<span class="st">${SHORT(it.q)}</span></div>`:QFIG(DN(b.num),it.q,'',ZU(it,it.q)).h}${tsub(it,'',it.back,!ans&&QFIG(DN(b.num),it.q).fig,it.q)}</div>`;});
  h+=(ans?'</div>':'')+'</div>';
  if(!ans){let g='';TEST.blocks.forEach((b,bi)=>{const js=TFL.map((x,j)=>x.b===bi?j:-1).filter(j=>j>=0);g+=`<div class="asrow"><div class="asn">${DN(b.num)}</div><div class="ascells">${js.map((j,k)=>`<div class="ascell"><span>${js.length>1?`(${k+1})`:''}</span><b></b></div>`).join('')}</div></div>`;});
+  if(!TEST.gr)h+=`<div class="sheet asheet" data-sel="ansheet" style="page:qs">${__CTH('s')}<div class="asbody"><div class="asnote">答えは記号（ア〜カ）で書く。</div></div>${g}</div>`;else
   h+=`<div class="sheet asheet" data-sel="ansheet" style="page:qs"><div class="sh-top"><div class="t">${HEAD1()}<br><span class="tt">${String(TEST.name).replace(/（([^）]*)）([A-C])$/,(m,r,v)=>'<b class="trg">（'+r+'）</b><svg class="tv" viewBox="0 0 100 100">'+(v==='A'?'<circle cx="50" cy="50" r="48" fill="#111"/>':v==='B'?'<rect x="3" y="3" width="94" height="94" rx="10" fill="#111"/>':'<polygon points="50,2 98,96 2,96" fill="#111"/>')+'<text x="50" y="'+(v==='C'?88:68)+'" text-anchor="middle" font-size="'+(v==='C'?52:54)+'" font-weight="800" fill="#fff">'+v+'</text></svg>')}</span><span class="kind">解答用紙</span><div class="tinfo">${TEST.gr?`${(TEST.items||[]).reduce((n,it)=>n+(it.ren?it.steps.length:1),0)}問・${TEST.min||10}分`:`配点：${TEST.wpt||('各'+(TEST.pt||5)+'点')}（100点満点）／ 制限時間：${TEST.min||20}分`}</div></div><div class="f">日付 <span></span> 名前 <span style="min-width:110px"></span> 点数 <span></span>／100</div></div><div class="asbody"><div class="qr">QR<br><span>（本番では、読むと答えを入れる画面が開く）</span></div><div class="asnote">答えは記号（ア〜カ）で書く。</div></div>${g}</div>`;}
  return h;
 }
@@ -2650,7 +2656,7 @@ function __paperBand(sh){const TXT=t=>String(t).replace(/\\\(|\\\)/g,'').replace
  const sel=sh.getAttribute('data-sel'),pat=sh.getAttribute('data-pat');
  if(pat){const pa=PATS.find(x=>String(x.no)===String(pat));return pa?`${ut}／パターン${pa.no}｜${TXT(pa.name)}`:ut;}
  if(sel==='rv')return `${ut}／${TXT(REVIEW.name)}`;
- if(sel==='test'||sel==='ansheet')return `${ut}／${TXT(TEST.name)}`;
+ if(sel==='test'||sel==='ansheet')return TEST.gr?`${ut}／${TXT(TEST.name)}`:'';   /* 2026-12-10 02:17 川上さん「Bア」：章まとめ・単元テストの紙は上の小さい帯を出さない（頭に同じ題がある） */
  return ut;}
 function __selRows(){const R=[];if(HAS_RV())R.push({t:'はじめに',ks:[['rv',REVIEW.name]]});
  PATS.forEach(pa=>{const hasEP=pa.parts.some(P=>P.k==='EP');const ks=[['p'+pa.no+'-P','Point']];if(pa.easy)ks.push(['p'+pa.no+'-Y','やさしい説明']);ks.push(['p'+pa.no+'-Q','WarmUp・Try・Exercise']);if(hasEP)ks.push(['p'+pa.no+'-EP','Exercise＋']);R.push({t:'パターン'+pa.no+' '+pa.name,ks:ks});});
