@@ -7924,12 +7924,15 @@ function _ggprFig7_(src){
   [].slice.call(src.querySelectorAll('svg:not(.katex svg):not([data-k="t"])')).forEach(function(sv){var r=sv.getBoundingClientRect();if(!r.height||!r.width||!sv.querySelector('text'))return;var pt=ggPaper.figPt(sv);if(!(pt<7))return;
     var cap=sv.closest('.qi')||sv.closest('.dv')||sv.parentElement,box=sv.closest('.dv')||cap,cw=Math.min(cap.getBoundingClientRect().width,box.getBoundingClientRect().width)*0.93;cw=Math.min(cw,90*MM);
     var f=Math.min(7.05/pt,cw/r.width,80*MM/r.height);if(f<=1.01)return;T.push([sv,cap,r.width*f,r.height*f,r.width]);});   /* t[4]＝元の幅（はみ出しを戻すときの下限） */
+  /* 2026-12-11 16:23 川上さん「ア」：大きくする前の、図から 1問の箱までの箱のはみ出し（図とは別の物のはみ出し。例 中1 m1u4p6 A教室の解答解説の .dv が 2px）を覚えておき、
+     下の「はみ出したら縮める」では、大きくして増えた分だけを見る（前は別の物の 2px のはみ出しでも図を縮めていた＝7pt 未満の残り 203 のうち 92 が幅の上限の 2〜9 割で止まっていた） */
+  T.forEach(function(t){var b=[],a=t[0].parentElement;while(a&&a!==src){b.push([a,a.scrollWidth-a.clientWidth]);if(a===t[1])break;a=a.parentElement;}t[5]=b;});
   /* 先に全部を測ってから書く（書きながら測ると、前に大きくした図で後の図の幅が変わる） */
   T.forEach(function(t){var sv=t[0],a=sv.parentElement;while(a&&a!==t[1]&&a!==src){a.style.setProperty('max-width','none','important');a=a.parentElement;}
     sv.style.setProperty('max-width','none','important');sv.style.setProperty('width',t[2].toFixed(1)+'px','important');sv.style.setProperty('height',t[3].toFixed(1)+'px','important');sv.setAttribute('data-f7','1');});
   /* 2026-12-11 00:3x 直し：大きくした図が、外の箱（横に流せる表の箱 .wtb・表の升・解説の箱）より広くなり、右が切れる・横の送り棒が出ていた（本番 cts6u5 A教室の解答解説の「ふくろに入っていた小麦粉全体」の表の図）。
      図から 1問の箱（.qi）までの箱で、中身が幅をこえている（scrollWidth＞clientWidth）箱があれば、こえた分だけ図を小さくする（元の大きさより小さくはしない）。3回まで */
-  T.forEach(function(t){var sv=t[0];for(var k=0;k<3;k++){var over=0,a=sv.parentElement;while(a&&a!==src){over=Math.max(over,a.scrollWidth-a.clientWidth);if(a===t[1])break;a=a.parentElement;}
+  T.forEach(function(t){var sv=t[0];for(var k=0;k<3;k++){var over=0;t[5].forEach(function(e){over=Math.max(over,(e[0].scrollWidth-e[0].clientWidth)-Math.max(0,e[1]));});
     if(over<=1)break;var w=sv.getBoundingClientRect().width,nw=Math.max(t[4],(w-over)*0.95),r=nw/w;sv.style.setProperty('width',nw.toFixed(1)+'px','important');sv.style.setProperty('height',(sv.getBoundingClientRect().height*r).toFixed(1)+'px','important');}});
   return T.length;}
 /* ぐるぐるの章まとめテストの解答用紙の番号（2026-11-03 23:08〜23:18 川上さん）＝「GM7-23456」：G＋教科（M＝数学・E＝英語）＋学年の数字（小1〜小6＝1〜6・中1〜中3＝7〜9）＋数字5けた。
