@@ -340,10 +340,10 @@ const T=rows=>`<table class="tb inc">${rows.join('')}</table>`;
 /* 約数の表：小さいほうの数の約数を並べ、大きいほうの数もわり切るかを ○・× で。いちばん大きい ○ に色 */
 function YAKU(a,b){const s=Math.min(a,b),l=Math.max(a,b),d=divs(s),g=d.filter(k=>l%k===0).pop();const st=k=>k===g?HI:(l%k===0?HB:C);
  return T([`<tr><th ${C}>${s} の約数</th>${d.map(k=>`<td ${st(k)}>${k}</td>`).join('')}</tr>`,`<tr><th ${C}>${l} をわり切る</th>${d.map(k=>`<td ${st(k)}>${l%k===0?'○':'×'}</td>`).join('')}</tr>`]);}
-/* 倍数の表：いちばん大きい数の倍数を upto まで並べ、ほかの数でわり切れるかを ○・× で。両方 ○ の列に色（first＝最初の1列だけ） */
-function BAI(nums,upto,first){const m=Math.max(...nums),o=nums.filter(n=>n!==m),cols=[];for(let v=m;v<=upto;v+=m)cols.push(v);
- const ok=v=>o.every(n=>v%n===0),L=cols.find(ok);const st=v=>ok(v)&&(!first||v===L)?HI:C;
- return T([`<tr><th ${C}>${m} の倍数</th>${cols.map(v=>`<td ${st(v)}>${v}</td>`).join('')}</tr>`].concat(o.map(n=>`<tr><th ${C}>${n} でわり切れる</th>${cols.map(v=>`<td ${st(v)}>${v%n===0?'○':'×'}</td>`).join('')}</tr>`)));}
+/* 倍数の表（2026-12-11 川上さん 17:40「Aア」：最小公倍数は、両方の倍数を小さい順に並べて、両方に出てくるいちばん小さい数をさがす）：数ごとに1段（小さい数が上）・upto と最小公倍数の大きいほうまで並べる。全部の段に出てくる数（公倍数）＝太字、いちばん小さい公倍数（最小公倍数）＝色。first は前の形の名残（使わない）。前の形＝いちばん大きい数の倍数の段と「わり切れる ○×」の段 */
+function BAI(nums,upto,first){const ns=[...nums].sort((a,b)=>a-b),gc=(a,b)=>b?gc(b,a%b):a,L=ns.reduce((x,y)=>x*y/gc(x,y)),top=Math.max(upto||0,L);
+ const st=v=>v===L?HI:(v%L===0?HB:C);
+ return T(ns.map(n=>{const cs=[];for(let v=n;v<=top;v+=n)cs.push(v);return `<tr><th ${C}>${n} の倍数</th>${cs.map(v=>`<td ${st(v)}>${v}</td>`).join('')}</tr>`;}));}
 /* 分ける表（最大公約数の文章題） */
 function WAKE(h,rows){return T([`<tr><th ${C}></th>${h.map(x=>`<th ${C}>${x}</th>`).join('')}</tr>`].concat(rows.map((r,i)=>`<tr><th ${C}>${r[0]}</th>${r.slice(1).map(x=>`<td ${i===1?HI:C}>${x}</td>`).join('')}</tr>`)));}
 /* 線・字（x の属性を使わない：chk_m1u1p1.py は x の文字を見ているため。線は path、字は transform） */
