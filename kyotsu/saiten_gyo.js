@@ -32,6 +32,10 @@
    ".wr-chs>span.me::after{content:'あなた';position:static;display:inline-block;margin-left:8px;vertical-align:middle;white-space:nowrap;background:var(--wr-sf);color:var(--wr-ng);font-size:9.5px;font-weight:800;padding:0 4px;border-radius:4px;line-height:1.4;border:1px solid var(--wr-ng)}",
    '.wr-okq .wr-chs>span.me{outline-color:var(--wr-ok);color:var(--wr-ok)}',
    ".wr-okq .wr-chs>span.me::before{content:'○'}",
+   /* 2026-12-11 川上さん（iPad の写真）「2つ選びなさいの問題で、片方だけ合っていても両方赤でバツ」：2つ選ぶ問題でまちがえた行のうち、合っていた方の選択肢は緑と○（hit） */
+   '.wr-chs>span.me.hit{outline-color:var(--wr-ok);color:var(--wr-ok)}',
+   ".wr-chs>span.me.hit::before{content:'○'}",
+   '.wr-chs>span.me.hit::after{color:var(--wr-ok);border-color:var(--wr-ok)}',
    '.wr-okq .wr-chs>span.me::after{color:var(--wr-ok);border-color:var(--wr-ok)}',
    '.wr-chs.col{flex-direction:column;flex-wrap:nowrap;gap:6px;align-items:stretch}',   /* 長い選択肢＝1行に1つ（2026-11-30） */
    '.wr-chs.col>span{padding:5px 10px}',

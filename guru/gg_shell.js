@@ -475,7 +475,8 @@ const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト
   M.innerHTML=`${BACKB}<div class="card">${(typeof window.ktLoadHtml_==='function')?window.ktLoadHtml_('問題を読み込み中…',{tip:true}):'<div class="cv-note" style="margin:0">問題を読み込み中…</div>'}</div>`;bindHome();
   loadL(n.L,!!n.backs).then(()=>{
    if(tk!==LDTOK)return;go();})
-  .catch(e=>{if(tk!==LDTOK)return;M.innerHTML=`${BACKB}<div class="card"><div class="cv-note" style="margin:0;color:var(--tk-ng-ink)">問題を読めませんでした（${esc_(e&&e.message||e)}）。もう一度、左の一覧から開いてください。</div></div>`;bindHome();});}
+  .catch(e=>{if(tk!==LDTOK)return;try{window.__kwtCaught&&window.__kwtCaught('ぐるぐるの問題を開く',e);}catch(_){}   /* 2026-12-11 画面に出したエラーも知らせに入れる（index.html の __kwtCaught・先生画面には無いので何もしない） */
+  M.innerHTML=`${BACKB}<div class="card"><div class="cv-note" style="margin:0;color:var(--tk-ng-ink)">問題を読めませんでした（${esc_(e&&e.message||e)}）。もう一度、左の一覧から開いてください。</div></div>`;bindHome();});}
  function openRound(id,R){const p=P_(id);if(!p)return;if(p.grade)GR=p.grade;if(SJS.includes(SJ_(p)))SUBJ=SJ_(p);VIEW='ws';SEL=id;CUR_R=R;drawLeft();inpart(true);API=null;withData('part',id,null,()=>openRound_(id,R));}
  function openRound_(id,R){const p=P_(id);if(!p)return;if(p.grade)GR=p.grade;VIEW='ws';SEL=id;CUR_R=R;drawLeft();inpart(true);
   const items=CL(p.rounds[R]);
@@ -555,7 +556,7 @@ const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト
   const T={k:'X',min:p.min||10,name:CALL(id,R),ver:R,test:true,pt:GPTof(id),ins:'正しいものを選ぼう',items:CL(p.rounds[R]),part_id:rowOf(id,R),gr:1};
   return ggMount(host,{UNIT_TITLE:H.ny?H.main:'単元'+H.k+' '+H.main,PATS:[],TEST:T,POOL:{}},{katexCss:KCSS,dark:false,book:H.ny?p.grade+SN+' 入試パターン '+H.main:p.grade+SN+' '+p.unit,shuffle:false,innerBack:false,tkey:'ggpp_'+id+R,startPid:T.part_id,en:SJ_(p)==='en',audioBase:opt.audioBase,preview:true});}
  render();
- return {render,prefetchNext,prefetch,open:(id,R)=>{try{const bk=BOOKS().find(b=>b.parts.some(x=>x.id===id));const ob=OPEN.get('bk')||DEF_BK();if(bk&&!ob.includes(bk.key)){ob.push(bk.key);OPEN.set('bk',ob);}const oc=OPEN.get('ch')||DEF_CH();if(!oc.includes(id)){oc.push(id);OPEN.set('ch',oc);}}catch(e){}openRound(id,R||nextR(id));},   /* 2026-11-17 外から開いたとき（［更新］のあと・紙の QR）その単元の本も開く＝左の一覧に選んだパートが出る */openCt:(id,R)=>openCt(id,R),state:()=>({SEL,VIEW,CUR_R,GR,FLT}),app:()=>API,paperLoad,paperMount,
+ return {render,prefetchNext,prefetch,open:(id,R)=>{try{const bk=BOOKS().find(b=>b.parts.some(x=>x.id===id));const ob=OPEN.get('bk')||DEF_BK();if(bk&&!ob.includes(bk.key)){ob.push(bk.key);OPEN.set('bk',ob);}const oc=OPEN.get('ch')||DEF_CH();if(!oc.includes(id)){oc.push(id);OPEN.set('ch',oc);}}catch(e){}openRound(id,R||nextR(id));},   /* 2026-11-17 外から開いたとき（［更新］のあと・紙の QR）その単元の本も開く＝左の一覧に選んだパートが出る */openCt:(id,R)=>openCt(id,R),state:()=>({SEL,VIEW,CUR_R,GR,FLT}),back:()=>{try{if(API&&API.back&&API.back())return true;}catch(e){}if(SEL||VIEW==='ct'){SEL=null;VIEW='cover';CUR_R=null;render();return true;}return false;},   /* 2026-12-11 川上さん：上の［戻る］は1つ前へ（回の中→回の入口→ぐるぐるの一覧→ホーム） */app:()=>API,paperLoad,paperMount,
   destroy:()=>{API=null;sh.innerHTML='';if(PV)Object.keys(localStorage).filter(k=>/^ggpv_/.test(k)).forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});}};
 };
 /* 記録をサーバーに送る形（2026-11-02 段3・生徒にはまだ出していない＝student.html はまだ使っていない）

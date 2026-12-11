@@ -45,6 +45,10 @@ var __RV_LAB='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
    ".wr-chs>span.me::after{content:'あなた';position:static;display:inline-block;margin-left:8px;vertical-align:middle;white-space:nowrap;background:var(--wr-sf);color:var(--wr-ng);font-size:9.5px;font-weight:800;padding:0 4px;border-radius:4px;line-height:1.4;border:1px solid var(--wr-ng)}",
    '.wr-okq .wr-chs>span.me{outline-color:var(--wr-ok);color:var(--wr-ok)}',
    ".wr-okq .wr-chs>span.me::before{content:'○'}",
+   /* 2026-12-11 川上さん（iPad の写真）「2つ選びなさいの問題で、片方だけ合っていても両方赤でバツ」：2つ選ぶ問題でまちがえた行のうち、合っていた方の選択肢は緑と○（hit） */
+   '.wr-chs>span.me.hit{outline-color:var(--wr-ok);color:var(--wr-ok)}',
+   ".wr-chs>span.me.hit::before{content:'○'}",
+   '.wr-chs>span.me.hit::after{color:var(--wr-ok);border-color:var(--wr-ok)}',
    '.wr-okq .wr-chs>span.me::after{color:var(--wr-ok);border-color:var(--wr-ok)}',
    '.wr-chs.col{flex-direction:column;flex-wrap:nowrap;gap:6px;align-items:stretch}',   /* 長い選択肢＝1行に1つ（2026-11-30） */
    '.wr-chs.col>span{padding:5px 10px}',
@@ -726,6 +730,7 @@ WS_CSS=window.ktGyo.css+"\n"+window.ktSb.css+"\n"+window.ktKc.css+"\n:host{--kc-
 WS_CSS=WS_CSS.replace("/*@SEN@*/",":host{--sn-line:var(--tk-000000-a14);--sn-sf:var(--tk-surface);--sn-ink:var(--tk-ink);--sn-ok:var(--ok);--sn-okbg:var(--tk-ok-soft);--sn-ng:var(--ng);--sn-ngbg:var(--tk-ng-soft);--sn-ac:var(--tk-blue);--sn-acbg:var(--tk-blue-soft);--sn-acink:var(--tk-blue-ink)}\n"+__SEN_CSS);   /* 2026-11-29 段2：選択肢のボタンの見た目は kyotsu/sentaku.css が正。色はここで渡す（色を1つにするのは順4） */   /* 2026-11-29 段2：採点後の1問の行は kyotsu/saiten_gyo.js が正 */
 WS_CSS+=".dg-plan{border:2px solid var(--ac,var(--tk-blue));background:var(--tk-blue-soft);border-radius:12px;padding:12px 14px;margin:12px 0 4px}.dg-pl{font-size:13px;color:var(--acink,var(--tk-blue-ink));font-weight:700}.dg-pt1{font-size:19px;font-weight:800;margin-top:2px}.dg-pc{font-size:13px;color:var(--tk-blue-ink);margin-top:4px}.dg-sec{margin-top:10px;border:1px solid var(--tk-line);border-radius:10px;overflow:hidden;background:var(--tk-surface)}.dg-sh{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--tk-bg2);font-size:14px;font-weight:700}.dg-sn{flex:1}.dg-ss{white-space:nowrap}.dg-ss.ok{color:var(--tk-ok)}.dg-ss.ng{color:var(--tk-ng-ink)}.dg-pr{display:flex;align-items:center;gap:8px;padding:9px 10px;border-top:1px solid var(--tk-line);font-size:14px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.dg-no{width:46px;flex:none;color:var(--sub,var(--tk-sub));font-weight:700}.dg-nm{flex:1;min-width:0}.dg-ox{font-size:12px;color:var(--sub,var(--tk-sub));white-space:nowrap}.dg-pill{font-size:11px;border-radius:999px;padding:2px 9px;font-weight:700;white-space:nowrap}.dg-pill.lr{background:var(--tk-blue-soft);color:var(--acink,var(--tk-blue-ink))}.dg-pill.ps{background:var(--tk-ok-soft);color:var(--tk-ok)}.dg-pill.here{background:var(--ac,var(--tk-blue));color:var(--tk-surface)}.dg-tm{font-size:10px;color:var(--tk-warn-ink);background:var(--tk-amber-soft);border-radius:4px;padding:1px 5px;margin-left:6px;font-weight:700}.ent-dg{font-size:14px;font-weight:700;color:var(--acink,var(--tk-blue-ink));margin:8px 0 2px}.dg-fs{font-size:12px;font-weight:400;color:var(--sub,var(--tk-sub));margin-left:8px}.dark .dg-plan{background:var(--tk-ink);border-color:var(--tk-blue)}.dark .dg-pl,.dark .dg-pc{color:var(--tk-blue-line)}.dark .dg-sec{background:var(--tk-ink);border-color:var(--tk-ink2)}.dark .dg-sh{background:var(--tk-ink)}.dark .dg-pr{border-color:var(--tk-ink2)}";
 WS_CSS+="\n"+__TI_CSS;
+WS_CSS+="\n.gwtip{position:relative;margin:10px auto 2px;width:max-content;max-width:100%;background:var(--tk-ink);color:var(--tk-surface);font-size:13px;font-weight:700;padding:7px 12px;border-radius:10px}.gwtip:after{content:'';position:absolute;left:50%;top:-7px;margin-left:-7px;border:7px solid transparent;border-top:0;border-bottom-color:var(--tk-ink)}@keyframes gwpl{0%,100%{box-shadow:0 0 0 0 rgba(59,130,246,0)/*iro:予備*/}50%{box-shadow:0 0 0 6px rgba(59,130,246,.45)/*iro:予備*/}}.wr-stk.gwpl{animation:gwpl .5s ease-in-out 2}";   /* 2026-12-11 シールの案内（質問C ア）。色＝文字の色と地の色を入れかえた吹き出し（暗い画面でも同じ入れかえ） */
 WS_CSS+="\n:host{--an-line:var(--tk-blue);--an-bg:var(--tk-blue-soft);--an-ink:var(--tk-blue-ink);--an-ok:var(--ok);--an-okbg:var(--tk-ok-soft)}\n"+__AN_CSS;   /* 2026-12-01 番号4③（質問BI ア）：文の中の穴は kyotsu/ana.css。色はここで渡す */   /* 2026-12-01 番号6・7：解く画面の部品の色は kyotsu/toku_iro.css の --tk-*（明るい値＝前の色・暗い値＝前の反転と同じ見え方） */
 /* 2026-12-01 番号7：暗い画面は画面全体の反転（filter:invert）をやめ、色の変数で描く。問題データや JS が要素にじかに書く色（インラインの style。式の色・表のぬり・線など）は、
    前の反転と同じ計算（invert(.92) hue-rotate(180deg)）で、描いたときに直す。図（SVG）は反転のまま＝ここでは直さない（質問BD）。直した値を覚え、二度直さない。 */
@@ -1034,7 +1039,12 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
  function __gWrLeft(ph){return [...ph.querySelectorAll('.wr-q[data-j]')].filter(q=>!TSEEN[+q.dataset.j]);}
  function __gWrUpd(ph){const b=ph.querySelector('.gwnx');if(!b)return;const n=__gWrLeft(ph).length;b.textContent=n?__gLeftT(n):(GURU?'解き直しへ':'つぎへ');b.classList.toggle('left',!!n);}
  function __gWrNav(ph){const b=ph.querySelector('.gwnx');if(!b)return;const f=b.onclick;
-  b.onclick=e=>{const L=__gWrLeft(ph);if(L.length){try{L[0].scrollIntoView({behavior:'smooth',block:'center'});}catch(x){}return;}if(f)f.call(b,e);};}
+  b.onclick=e=>{const L=__gWrLeft(ph);if(L.length){try{L[0].scrollIntoView({behavior:'smooth',block:'center'});}catch(x){}__gWrTip(L[0],L.length);return;}if(f)f.call(b,e);};}
+ /* 2026-12-11 18:34 川上さん「あ」（質問C ア・修正メモ箱 2xgd「シールをはがさないと解き直しに進めない理由が分からない」）：シールが残っているのに下のボタンを押したら、
+    動いた先のシールのすぐ下に「解説を読むと、解き直しに進める（あと n 問）」を 2 秒出し、シールを 2 回だけ光らせる。見本＝モック\20261211_シールの案内\ */
+ function __gWrTip(q,n){try{const st=q.querySelector('.wr-stk'),hd=st&&st.parentElement;if(!hd)return;const r=q.getRootNode();r.querySelectorAll('.gwtip').forEach(x=>x.remove());
+  const t=document.createElement('div');t.className='gwtip';t.textContent=GURU?`解説を読むと、解き直しに進める（あと ${n} 問）`:`解説を読むと、つぎへ進める（あと ${n} 問）`;hd.insertAdjacentElement('afterend',t);
+  st.classList.remove('gwpl');void st.offsetWidth;st.classList.add('gwpl');setTimeout(()=>{t.remove();st.classList.remove('gwpl');},2000);}catch(x){}}
  /* 解き直し（11:14「元の画面の間違えたやつだけを集めた画面に。後ろから先生が見ても解き直しの画面と分かるように」） */
  /* 2026-12-09 17:46 川上さん「イ　解答用紙ありが前提のものに関しては、解答用紙の裏を使うことをどこかに案内で出してください。解き直しパートの冒頭と類題パートの冒頭」（修正メモ箱 n86n・x798・t309）。紙で解いた（S.paper）まとめテスト・章まとめ（opt.guru なし）だけ。アプリだけで解いたときは今までどおりノート（12-10 02:08 川上さん「Aア」） */
  function __gNoteCard(R){const wr=R.wr,G=[],PB=!GURU&&!!TSR().paper;wr.forEach(j=>{const b=TFL[j].b;let g=G.find(x=>x.b===b);if(!g){g={b,js:[]};G.push(g);}g.js.push(j);});
@@ -1071,7 +1081,7 @@ function ktHsEx(c,L){if(!ktHsNY(c)){const e=(c||[])[0];return e?`<div class="gcx
  function __gEntHead(){const g=GURU,R=TEST.ver||'A1',P=__gPrev();
   const ex=__gCvEx(g.examples);
   return __gCvHd()
-   +(P?`<div class="gprev"><span class="gpvl">前回 ${P.dt}</span><b class="gpvs">${P.n} / ${TFL.length}<small> 正解</small></b><span class="ent-tag ${P.dn?'ok':'fx'}">${P.dn?'完了':'直しの途中'}</span>${P.dn?'<button type="button" class="next sub" data-e="cont">前回の解説を見る</button>':''}</div>${P.dn?'':'<button type="button" class="ent-big gcont" data-e="cont" style="margin:2px 0 14px">前回の続きから</button>'}`:'')
+   +(P?`<div class="gprev"><span class="gpvl">前回 ${P.dt}</span><b class="gpvs">${P.n} / ${TFL.length}<small> 正解</small></b><span class="ent-tag ${P.dn?'ok':'fx'}">${P.dn?'完了':'直しの途中'}</span>${P.dn?'<button type="button" class="next sub" data-e="read">前回の解説を見る</button>':''}</div>${P.dn?'':'<button type="button" class="ent-big gcont" data-e="cont" style="margin:2px 0 14px">前回の続きから</button>'}`:'')
    +`<div class="gcc">${g.catch||''}</div>`
    +(ex?`<div class="gcl">${__gCvNY(g.examples)?'この回で解けるようになる入試問題':'こんな問題が解けるようになる'}</div><div class="gcxs">${ex}</div>`:'')
    +(GURU.en&&GURU.en.meta?`<div class="gmeta">${GURU.en.meta}</div>`:`<div class="gmeta">ノートと鉛筆を用意しよう。</div>`)
@@ -1137,7 +1147,7 @@ function ktHsEx(c,L){if(!ktHsNY(c)){const e=(c||[])[0];return e?`<div class="gcx
    if(more){g.round=2;g.ph='solve';g.i=0;g.list2=LM;g.ans2=[];__gRSave();drawPhone();return;}
    const S=TSR();S.redo_res=__gRRec(g.res.concat(g.res2||[]));S.redo=true;if(LIVE()&&TSTATE)tSave();g.done=true;__gRSave();__gR=null;TSTEP=null;drawPhone();};}
  /* 類題の一覧（wr- の形）。×＝問題・選択肢の中の自分の答え（赤い枠と「あなた」）・シールの下に正解と解説。○＝たたむ（答えもシール・［全部はがす］） */
- function __gRWrRow(L,A,R,SN_,i,okm){const x=L[i];return ktGyo.row({ok:okm,no:i+1,attr:`${okm?'data-ro':'data-r'}="${i}"`,you:A[i]==null?'未回答':null,peel:!okm&&SN_[i],body:`${R[i].r===2?'<div class="gwty">もう1問</div>':''}${x.gh?`<div>${x.gh}</div>`:''}<div>${x.q}</div>${x.s?`<div class="wr-sq">${x.s}</div>`:''}<div class="wr-chs${(!x.op&&!__eO(x)&&ktGyo.long(x.c))?' col':''}">${x.op?`<div class="wr-opl" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px">${x.c.map((c,k)=>`<span>${__gCK(c,k)}</span>`).join('')}</div>`:''}${__eO(x)||(__eM(x)&&x.op)?(A[i]==null?'':`<span class="me">${__eAV(x,A[i])}</span>`):x.c.map((c,k)=>`<span${__eIs(x,A[i],k)?' class="me"':''}>${__gCK(__wrTCV(c),k)}</span>`).join('')}</div>`,ans:`<div class="wr-a"><small>正解</small>${__eAV(x,x.a,__wrTCV)}</div>${GURU?'':__aaBtn(x._it||{})}<div class="wr-x trw">${__gKiso(x.ty)}${__eRW(x,__gPk(A[i]))}</div><div class="wr-seen"${SN_[i]?'':' hidden'}>見た</div>`,stk:okm?__WR_STK:__gSTK()});}   /* 2026-11-19 Pア */
+ function __gRWrRow(L,A,R,SN_,i,okm){const x=L[i];return ktGyo.row({ok:okm,no:i+1,attr:`${okm?'data-ro':'data-r'}="${i}"`,you:A[i]==null?'未回答':null,peel:!okm&&SN_[i],body:`${R[i].r===2?'<div class="gwty">もう1問</div>':''}${x.gh?`<div>${x.gh}</div>`:''}<div>${x.q}</div>${x.s?`<div class="wr-sq">${x.s}</div>`:''}<div class="wr-chs${(!x.op&&!__eO(x)&&ktGyo.long(x.c))?' col':''}">${x.op?`<div class="wr-opl" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px">${x.c.map((c,k)=>`<span>${__gCK(c,k)}</span>`).join('')}</div>`:''}${__eO(x)||(__eM(x)&&x.op)?(A[i]==null?'':`<span class="me">${__eAV(x,A[i])}</span>`):x.c.map((c,k)=>`<span${__eIs(x,A[i],k)?(' class="me'+(!okm&&__eM(x)&&__eIs(x,x.a,k)?' hit':'')+'"'):''}>${__gCK(__wrTCV(c),k)}</span>`).join('')}</div>`,ans:`<div class="wr-a"><small>正解</small>${__eAV(x,x.a,__wrTCV)}</div>${GURU?'':__aaBtn(x._it||{})}<div class="wr-x trw">${__gKiso(x.ty)}${__eRW(x,__gPk(A[i]))}</div><div class="wr-seen"${SN_[i]?'':' hidden'}>見た</div>`,stk:okm?__WR_STK:__gSTK()});}   /* 2026-11-19 Pア */
  function __gRWrList(L,A,R,SN_){const ng=[],okk=[];L.forEach((x,i)=>(R[i].o?okk:ng).push(i));let h='<div class="wres wr-in">';
   if(ng.length)h+='<div class="wr-sec">'+ng.map(i=>__gRWrRow(L,A,R,SN_,i,false)).join('')+'</div>';
   else h+='<div class="wr-sec"><div class="wr-allok">まちがえた問題はありません</div></div>';
@@ -2075,7 +2085,7 @@ const __wrTGrp=b=>!!((b.grp&&b.items.length>1)||b.ren);
 function __wrTBlk(j){const x=TFL[j],b=TEST.blocks[x.b];if(!__wrTGrp(b)||__wrSeenB[x.b])return '';__wrSeenB[x.b]=1;return `<div class="wr-bh${b.ren?' r':''}">${DN(b.num)}<div class="wr-bhq">${b.grp?b.head:x.it.q}</div></div>`;}
 function __wrTRows(js,okm){__wrSeenB={};return js.map(j=>__wrTBlk(j)+__wrTRow(j,okm)).join('');}
 function __wrTRow(j,okm){const x=TFL[j],b=TEST.blocks[x.b],st=x.st,G=__wrTGrp(b);const q=G?(b.ren?'':x.it.q):(b.grp?`${b.head}<div class="wr-gq">${x.it.q}</div>`:x.it.q);const sq=b.ren?STRIP(st.s):'';
-  return ktGyo.row({ok:okm,no:G?`(${x.k+1})`:__wrTNo(j),attr:`${okm?'data-jo':'data-j'}="${j}"`,you:tans[j]===undefined?'未回答':null,peel:!okm&&GURU&&TSEEN[j],body:`${q?`<div>${q}</div>`:''}${sq?`<div class="wr-sq"${q?'':' style="margin-top:0"'}>${sq}</div>`:''}<div class="wr-chs${(!st.op&&!__eO(st)&&ktGyo.long(st.c))?' col':''}">${st.op?`<div class="wr-opl" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px">${st.c.map((c,k)=>`<span>${__gCK(c,k)}</span>`).join('')}</div>`:''}${__eO(st)||(__eM(st)&&st.op)?(tans[j]===undefined?'':`<span class="me">${__eAV(st,tans[j])}</span>`):st.c.map((c,k)=>`<span${__eIs(st,tans[j],k)?' class="me"':''}>${__gCK(__wrTCV(c),k)}</span>`).join('')}</div>`,ans:`<div class="wr-a"><small>正解</small>${__eAV(st,st.a,__wrTCV)}</div>${__aaBtn(x.it)}<div class="wr-x trw">${__eRW(st,__gPk(tans[j]))}</div><div class="wr-seen"${TSEEN[j]?'':' hidden'}>見た</div>`,stk:GURU&&!okm?__gSTK():__WR_STK});}   /* 2026-11-19 Pア まちがえた問題と正解した問題で同じ形 */
+  return ktGyo.row({ok:okm,no:G?`(${x.k+1})`:__wrTNo(j),attr:`${okm?'data-jo':'data-j'}="${j}"`,you:tans[j]===undefined?'未回答':null,peel:!okm&&GURU&&TSEEN[j],body:`${q?`<div>${q}</div>`:''}${sq?`<div class="wr-sq"${q?'':' style="margin-top:0"'}>${sq}</div>`:''}<div class="wr-chs${(!st.op&&!__eO(st)&&ktGyo.long(st.c))?' col':''}">${st.op?`<div class="wr-opl" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px">${st.c.map((c,k)=>`<span>${__gCK(c,k)}</span>`).join('')}</div>`:''}${__eO(st)||(__eM(st)&&st.op)?(tans[j]===undefined?'':`<span class="me">${__eAV(st,tans[j])}</span>`):st.c.map((c,k)=>`<span${__eIs(st,tans[j],k)?(' class="me'+(!okm&&__eM(st)&&__eIs(st,st.a,k)?' hit':'')+'"'):''}>${__gCK(__wrTCV(c),k)}</span>`).join('')}</div>`,ans:`<div class="wr-a"><small>正解</small>${__eAV(st,st.a,__wrTCV)}</div>${__aaBtn(x.it)}<div class="wr-x trw">${__eRW(st,__gPk(tans[j]))}</div><div class="wr-seen"${TSEEN[j]?'':' hidden'}>見た</div>`,stk:GURU&&!okm?__gSTK():__WR_STK});}   /* 2026-11-19 Pア まちがえた問題と正解した問題で同じ形 */
 function __wrTList(){const ng=[],ok=[];TFL.forEach((x,j)=>(tans[j]===x.st.a?ok:ng).push(j));
  let h='<div class="wres wr-in">';
  if(ng.length)h+=`<div class="wr-sec">`+__wrTRows(ng,false)+'</div>';
@@ -2297,7 +2307,7 @@ function TSUM(){const T=TEST;const okAt=j=>tans[j]===TFL[j].st.a;
    上に進み具合のバー（問題を解くときと同じ・名前つきの帯）。やることを1つずつ出す：
    ①丸つけ（紙で解いたとき＝自動採点・○×入力のどちらも。2026-10-19 16:10 川上さん「丸つけして点数を書こうで統一」）→ ②解説 → ③ノート → ④類題 → 旗（このあと）。
    アプリで受けたときは①を飛ばす。どこまで済んだかは TSTATE（本番）／TLOC（モック）に残す */
-let TSTEP=null,TLOC={};
+let TSTEP=null,TLOC={},__tGoRead=false;
 const TSR=()=>LIVE()&&TSTATE?TSTATE:TLOC;
 function tSteps(R){const S=TSR(),L=[];
  if(S.paper)L.push({k:'mark',ic:'pen',t:'丸つけ',done:!!S.mark});
@@ -2311,6 +2321,7 @@ const TLAB=j=>{const x=TFL[j],b=TEST.blocks[x.b];return b.ren?`${DN(b.num)}${SN(
 /* 類題の結果（2026-10-20 川上さん「どういう類題が出て、正解できたのかをその場で見たい」）。res＝[{id,h:問題の指紋,k:何問目の小問,o:1/0,p:選んだ記号}]。押すと問題・正解・解説が開く */
 function redoResHtml(res){return __gRedoResHtml(res);}   /* 2026-12-01 番号5：類題の結果の一覧は __gRedoResHtml の1つ（前のまとめテスト用の一覧は消した） */
 function drawTRes(ph,ok,ov){const T=TEST,R=TSUM(),S=TSR(),L=tSteps(R),pp=S.paper||'';
+ if(__tGoRead){__tGoRead=false;const j=L.findIndex(x=>x.k==='read');if(j>=0)TSTEP=j;}
  if(TSTEP===null||TSTEP>L.length){const i=L.findIndex(x=>!x.done&&!x.opt);TSTEP=i<0?L.length:i;}
  const at=TSTEP,st=L[at];
  const bar=(GURU?GBAR2:WD1)(L.map((x,i)=>({cls:i===at?'now':x.done?'done':'',ic:x.ic,t:(i===at&&x.k==='read'&&!x.opt)?`解説 <b>${x.c}</b>`:x.t,v:(i===at&&x.k==='read'&&!x.opt&&/^(\d+)\/(\d+)$/.test(String(x.c)))?(+RegExp.$1)/Math.max(1,+RegExp.$2):0})).concat((GURU&&at<L.length&&L.every(x=>x.done||x.opt))?[{t:'完了'}]:[]));   /* 2026-11-30 ゴールの四角はやめた。全部終わったあとに前の段を見返しているときだけ「完了」を出す（押すと完了の画面へ戻る） */
@@ -2741,7 +2752,7 @@ let __PAPER=null,__PA=null,__tPaperMode='';
 
 /* 入力＝解答用紙と同じ形の表＋下にいつも出ている記号のボタン（2026-10-18 03:42 川上さん「解答用紙に合わせた方がわかりやすい」・モック\20261018_モック_紙の答えの入力_2案.html の案B）。
    押すと青いマスに入って次のマスへ進む。直すときはマスを押す。ボタンは画面の下に固定し、表と重ならないように下に空きを取り、入れるマスはボタンより上に見える位置まで動かす */
-let __PCUR=0;
+let __PCUR=0,__PLAST=-1;   /* __PLAST＝紙の答えを最後に入れた（押した）マス。［知らせる］の番号に使う（2026-12-11 修正メモ箱 flj5・川上さん 20:04「知らせるOK」）。○×を押すと __PCUR は次のマスへ進むので、今のマスでなくこちらを送る */
 function __psub(x){const b=TEST.blocks[x.b];return b.ren?SN(x.k):b.grp?SNB(b,x.k):'';}
 function __pval(j){const v=__PA[j];return v===undefined?'':(__PAPER==='ox'?(v==='o'?'○':'×'):(__eM(TFL[j].st)?__eK(TFL[j].st,v):typeof v==='string'?'✓':KANA[v]));}
 function __pnext(j){let n=j+1;while(n<TFL.length&&__PA[n]!==undefined)n++;if(n>=TFL.length){n=__PA.findIndex(v=>v===undefined);}return n;}
@@ -2749,7 +2760,7 @@ function __pnext(j){let n=j+1;while(n<TFL.length&&__PA[n]!==undefined)n++;if(n>=
 function __pscroller(el,any){let n=el;while(n){n=n.parentElement||(n.getRootNode&&n.getRootNode().host)||null;if(!n||n===__realDoc.body||n===__realDoc.documentElement)break;const s=getComputedStyle(n);if(/(auto|scroll)/.test(s.overflowY)&&(any||n.scrollHeight>n.clientHeight))return n;}return null;}
 function __pshow(c,pad){try{const r=c.getBoundingClientRect(),pt=pad&&getComputedStyle(pad).position==='sticky'?pad.getBoundingClientRect().top:innerHeight,sc=__pscroller(c);let d=0;
  if(r.bottom>pt-12)d=r.bottom-(pt-12);else if(r.top<60)d=r.top-60;if(!d)return;if(sc)sc.scrollTop+=d;else window.scrollBy(0,d);}catch(e){}}
-function __drawPaper(ph){const T=TEST,ox=__PAPER==='ox',B=T.blocks;__tPerm(null);if(!__PA){__PA=TFL.map(()=>undefined);__PCUR=0;__pdLoad();}
+function __drawPaper(ph){const T=TEST,ox=__PAPER==='ox',B=T.blocks;__tPerm(null);if(!__PA){__PA=TFL.map(()=>undefined);__PCUR=0;__PLAST=-1;__pdLoad();}
  const nk=ox?2:Math.max(...TFL.map(x=>x.st.c.length));
  const keys=ox?[['o','○'],['x','×']]:[...Array(nk).keys()].map(k=>[k,KANA[k]]);
  const rows=B.map((b,bi)=>{const js=tJs(bi);return `<div class="pcr"><div class="pcn">${DN(b.num)}</div><div class="pcc">${js.map(j=>`<span class="pcx" data-j="${j}">${__psub(TFL[j])}<b></b></span>`).join('')}</div></div>`;}).join('');
@@ -2765,16 +2776,16 @@ function __drawPaper(ph){const T=TEST,ox=__PAPER==='ox',B=T.blocks;__tPerm(null)
   h.innerHTML=x?`いま入れる所：<b>${DN(TEST.blocks[x.b].num)} ${__psub(x)}</b>${!ox&&__eM(x.st)?`　<span class="pm2">${x.st.op?`${x.st.op[0]}番目→${x.st.op[1]}番目の順に押す${(__eMS['p'+__PCUR]||[]).filter(v=>v>=0).length===1?'（あと1つ）':''}`:`2つ選ぶ${(__eMS['p'+__PCUR]||[]).length===1?'（あと1つ）':''}`}</span>`:''}`:'全部のマスに入った。解答用紙と見比べてから採点しよう';K(h);
   if(!keepO){const po=ph.querySelector('.ppo'),pk=ph.querySelector('.ppk');if(po&&pk){if(!ox&&x&&x.st.ord){po.style.display='';pk.style.display='none';
    po.innerHTML=__eUI(x.st,'p'+__PCUR,typeof __PA[__PCUR]==='string'?__PA[__PCUR]:undefined,'');
-   __eBind(po,k=>TFL[+k.slice(1)].st,(k,v)=>{const j=+k.slice(1);__PA[j]=v;__pdSave();if(v!==undefined&&j===__PCUR){__PCUR=__pnext(__PCUR);setTimeout(()=>upd(true),0);}else upd(true,true);});}
+   __eBind(po,k=>TFL[+k.slice(1)].st,(k,v)=>{const j=+k.slice(1);__PA[j]=v;__PLAST=j;__pdSave();if(v!==undefined&&j===__PCUR){__PCUR=__pnext(__PCUR);setTimeout(()=>upd(true),0);}else upd(true,true);});}
    else{po.style.display='none';po.innerHTML='';pk.style.display='';}}}
   ph.querySelector('.tvh').innerHTML=u?`<span class="tvu">まだ ${u}問</span>`:'<span class="tvok">全部入れた</span>';
   if(scroll){const c=ph.querySelector('.pcx.cur');if(c)__pshow(c,ph.querySelector('.ppad'));}};
- ph.querySelectorAll('.pcx').forEach(c=>c.onclick=()=>{__PCUR=+c.dataset.j;upd(true);});
+ ph.querySelectorAll('.pcx').forEach(c=>c.onclick=()=>{__PCUR=+c.dataset.j;__PLAST=__PCUR;upd(true);});
  ph.querySelectorAll('.ppk button').forEach(b=>b.onclick=()=>{if(__PCUR<0||__PCUR>=TFL.length)return;const v=b.dataset.v;
   /* 2つ選ぶ（st.m2）：1つ目を押したらそのマスに残り、2つ目でマスが埋まって次へ。同じ記号をもう一度押すと外す */
-  if(!ox&&__eM(TFL[__PCUR].st)){if(+v>=TFL[__PCUR].st.c.length)return;const r=__eMTap(TFL[__PCUR].st,'p'+__PCUR,__PA[__PCUR],+v);__PA[__PCUR]=r;__pdSave();if(r!==undefined){__PCUR=__pnext(__PCUR);}const cf=ph.querySelector('.tconf');if(cf)cf.innerHTML='';upd(true);return;}
+  if(!ox&&__eM(TFL[__PCUR].st)){if(+v>=TFL[__PCUR].st.c.length)return;const r=__eMTap(TFL[__PCUR].st,'p'+__PCUR,__PA[__PCUR],+v);__PA[__PCUR]=r;__PLAST=__PCUR;__pdSave();if(r!==undefined){__PCUR=__pnext(__PCUR);}const cf=ph.querySelector('.tconf');if(cf)cf.innerHTML='';upd(true);return;}
   if(!ox&&+v>=TFL[__PCUR].st.c.length)return; /* その小問に無い記号は入れない */
-  __PA[__PCUR]=ox?v:+v;__pdSave();__PCUR=__pnext(__PCUR);const cf=ph.querySelector('.tconf');if(cf)cf.innerHTML='';upd(true);});
+  __PA[__PCUR]=ox?v:+v;__PLAST=__PCUR;__pdSave();__PCUR=__pnext(__PCUR);const cf=ph.querySelector('.tconf');if(cf)cf.innerHTML='';upd(true);});
  ph.querySelector('.ppgo').onclick=()=>{const u=__PA.filter(v=>v===undefined).length;const cf=ph.querySelector('.tconf');
   /* ○×入力は全部入れてから記録する。ボタンは押せるままにし、押したら最初の未入力のマスへ連れていく（仕上げプリントの「送る」と同じ・2026-09-01 の決まり） */
   if(u&&ox){__PCUR=__PA.findIndex(v=>v===undefined);upd(true);const c=ph.querySelector('.pcx.cur');if(c){c.classList.remove('miss');void c.offsetWidth;c.classList.add('miss');setTimeout(()=>c.classList.remove('miss'),1600);}
@@ -2783,7 +2794,7 @@ function __drawPaper(ph){const T=TEST,ox=__PAPER==='ox',B=T.blocks;__tPerm(null)
    cf.querySelector('[data-a=go]').onclick=__paperDone;cf.querySelector('[data-a=back]').onclick=()=>{cf.innerHTML='';};try{cf.scrollIntoView({block:'nearest'});}catch(e){}return;}
   __paperDone();};
  {const pd=ph.querySelector('.ppad'),sc=__pscroller(pd,true);if(sc){const pb=parseFloat(getComputedStyle(sc).paddingBottom)||0;pd.style.bottom=(-pb)+'px';}} /* 外の箱の下の余白のぶん下げて、画面のいちばん下に付ける */
- {const pc=ph.querySelector('.pdclr');if(pc)pc.onclick=()=>{__pdClear();__pdN=0;__PA=TFL.map(()=>undefined);__PCUR=0;drawPhone();};}
+ {const pc=ph.querySelector('.pdclr');if(pc)pc.onclick=()=>{__pdClear();__pdN=0;__PA=TFL.map(()=>undefined);__PCUR=0;__PLAST=-1;drawPhone();};}
  upd(false);__ptip(ph);}
 /* 初めて開いたときだけ、使い方の吹き出しを2つ（青いマス＝ここに入る／下のボタン＝ここで選ぶ）。吹き出しは生徒アプリの「ヒント」（_gdTip_）と同じ見た目で出す＝opt.tip に任せる（2026-10-18 03:56・04:01 川上さん） */
 function __ptip(ph){if(!opt.live||!opt.tip)return;try{opt.tip([ph.querySelector('.pcx.cur'),ph.querySelector('.ppk')],__PAPER);}catch(e){}}
@@ -2839,6 +2850,7 @@ function __drawEntry(ph){const T=TEST,S=(TSTATE&&TSTATE.got!=null)?TSTATE:null,H
  {const gp=ph.querySelector('.gpt');if(gp)gp.onclick=()=>{try{GURU.onPoint();}catch(e){}};}
  ph.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const e=b.dataset.e;__entPass=true;
   if(e==='cont'){TFRESH=false;TSTEP=null;}
+  else if(e==='read'){TFRESH=false;TSTEP=null;__tGoRead=true;}   /* 2026-12-11 川上さん（修正の報告・iPad の写真）：完了したパートで［前回の解説を見る］を押すと、解説でなく類題のあとの完了の画面へ飛んでいた。解説の段から開く */
   else if(e==='app'){TFRESH=true;TSTEP=null;}
   else{__PAPER=e;__PA=null;TFRESH=true;}
   drawPhone();try{ph.scrollIntoView({block:'start'});}catch(err){}});}
@@ -2917,17 +2929,24 @@ document.addEventListener('click',e=>{const z=document.querySelector('.gzoom');i
  /* 先生のプレビュー（opt.preview）：モックのプレビューのバー（◀ ▶・答え・解説を出す）をそのまま出す。opt.startPid のパートから */
  if(opt.preview&&!opt.live){try{pvBar();}catch(e){console.log(e);}
   if(opt.startPid){const n=NAV.findIndex(v=>{const P=v.test?TEST:v.rv?REVIEW:PATS[v.pi].parts[v.k];return P&&String(P.part_id)===String(opt.startPid);});const k=SCR.findIndex(x=>x.n===n);if(k>=0)pvGo(k);}}
- return {pvHook:function(){const _dp=drawPhone;drawPhone=function(){_dp.apply(this,arguments);try{pvAuto()}catch(e){}};},pvGo:function(k){return pvGo(k);},SCR:SCR,setShowAns:function(v){pvShowAns=!!v;},appView:function(){return appView();},cur:function(){return cur;},goList:function(){__mv='list';appView();},paperHtml:function(a){const e=sh.getElementById(a?'v-a':'v-q');return e?e.innerHTML:'';},paperBand:function(el){return __paperBand(el);},selRows:function(){return __selRows();},lfFix:function(s){try{return lfFix(s);}catch(e){return false;}},K:function(el){K(el);},arr:function(el){try{return __gArrPaper(el);}catch(e){return 0;}},mv:function(){return __mv;},goPart:function(n){return goPart(n);},testPid:function(){return TEST&&TEST.part_id||'';},
+ return {pvHook:function(){const _dp=drawPhone;drawPhone=function(){_dp.apply(this,arguments);try{pvAuto()}catch(e){}};},pvGo:function(k){return pvGo(k);},SCR:SCR,setShowAns:function(v){pvShowAns=!!v;},appView:function(){return appView();},cur:function(){return cur;},back:function(){if(!GURU||!opt.live||__entNeed())return false;try{if(cur.s>0&&tans.length)tDraftSave();}catch(e){}TSTEP=null;goPart(NAV.length-1);return true;},   /* 2026-12-11 19:03 川上さん「戻るを1つ前に戻るにすべき」：ぐるぐるの回の中（解く・採点のあと）から、その回の入口へ。入口にいるときは false（外の一覧へ戻す） */goList:function(){__mv='list';appView();},paperHtml:function(a){const e=sh.getElementById(a?'v-a':'v-q');return e?e.innerHTML:'';},paperBand:function(el){return __paperBand(el);},selRows:function(){return __selRows();},lfFix:function(s){try{return lfFix(s);}catch(e){return false;}},K:function(el){K(el);},arr:function(el){try{return __gArrPaper(el);}catch(e){return 0;}},mv:function(){return __mv;},goPart:function(n){return goPart(n);},testPid:function(){return TEST&&TEST.part_id||'';},
   /* 2026-11-29 共通部品化 段3 順5：［おかしい所を知らせる］に入れる「いま見ている所」。画面のまん中にいちばん近い問題（解く画面の .tsq・採点後の .wr-q）を返す。問題の無い画面（表紙・類題など）は画面の文の頭 */
   rpInfo:function(){try{
    const vh=window.innerHeight||800,strip=s=>{const d=__realDoc.createElement('div');d.innerHTML=String(s||'');return (d.textContent||'').replace(/\s+/g,' ').trim();};
    let best=null,bd=1e9;[...sh.querySelectorAll('.tsq[data-j],.wr-q[data-j]')].forEach(e=>{if(!e.offsetParent)return;const r=e.getBoundingClientRect();if(r.bottom<0||r.top>vh)return;const d=Math.abs((r.top+r.bottom)/2-vh/2);if(d<bd){bd=d;best=e;}});
-   const j=best?+best.dataset.j:null,x=(j!=null&&typeof TFL!=='undefined'&&TFL[j])?TFL[j]:null;
-   let no='';if(x&&TEST&&TEST.blocks&&TEST.blocks[x.b]){no=strip(String(TEST.blocks[x.b].num))+strip(__psub(x));}
+   /* 2026-12-11 flj5：紙の答えを入れる画面（自動採点・○×入力）では、最後に入れたマス（なければ今のマス）の問題を送る。番号を選び直す口（pick）と、入れた答え（ans）も渡す */
+   const onPaper=!best&&__PA&&__PAPER&&!!sh.querySelector('.pcx');
+   const j=best?+best.dataset.j:(onPaper?(__PLAST>=0?__PLAST:(__PCUR>=0&&__PCUR<TFL.length?__PCUR:null)):null),x=(j!=null&&typeof TFL!=='undefined'&&TFL[j])?TFL[j]:null;
+   const noOf=jj=>{const y=TFL[jj];return (y&&TEST&&TEST.blocks&&TEST.blocks[y.b])?strip(String(TEST.blocks[y.b].num))+strip(__psub(y)):'';};
+   const qOf=jj=>{const y=TFL[jj];return y?strip(((y.it&&y.it.q)||'')+' '+((y.st&&y.st.s)||'')).slice(0,160):'';};
+   let no=x?noOf(j):'';
    const ph=sh.querySelector('.phone')||sh.querySelector('.wsbody');
-   const scr=best?(best.classList.contains('tsq')?'解く画面':'採点のあと'):'';
-   return {test:(TEST&&(TEST.tag||TEST.name))||'',pid:(TEST&&TEST.part_id)||'',ver:(TEST&&TEST.ver)||'',screen:scr,j:j,no:no,
-    q:x?strip(((x.it&&x.it.q)||'')+' '+((x.st&&x.st.s)||'')).slice(0,160):(ph?String(ph.innerText||ph.textContent||'').replace(/\s+/g,' ').trim().slice(0,160):'')};
+   let scr=best?(best.classList.contains('tsq')?'解く画面':'採点のあと'):(onPaper?(__PAPER==='ox'?'○×入力':'自動採点'):'');
+   /* 2026-12-11 川上さん（iPad の写真）「どこがおかしい？の「」の中の文が長く、どの範囲を示しているか不明」：問題が決まらない画面（点数の画面・入口など）では、画面の字をまるごと入れない。画面の名前だけ（採点のあとは段の名前） */
+   if(!best&&!onPaper){try{const ws=sh.querySelector('.wres,.sbar');if(ws&&ws.offsetParent){const L=tSteps(TSUM()),st=(TSTEP!=null)?L[TSTEP]:null;scr='採点のあと（'+(st?st.t:'点数')+'）';}else if(sh.querySelector('.tent,.tstart'))scr='始める前の画面';}catch(eS){}}
+   const o={test:(TEST&&(TEST.tag||TEST.name))||'',pid:(TEST&&TEST.part_id)||'',ver:(TEST&&TEST.ver)||'',screen:scr,j:j,no:no,q:x?qOf(j):''};
+   if(onPaper){o.ans=(j!=null?__pval(j):'');o.nos=TFL.map((y,jj)=>noOf(jj));o.pick=jj=>({j:jj,no:noOf(jj),q:qOf(jj),ans:__pval(jj)});}
+   return o;
   }catch(e){return null;}},sh:sh};
 };
 })();
