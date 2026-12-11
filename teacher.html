@@ -7897,7 +7897,7 @@ function _ggprEqFit_(src){
     if(!over(g))return;g.classList.add('ggpr-n2');if(!over(g))return;g.classList.add('ggpr-stk');if(!over(g))return;
     g.style.zoom=Math.max(0.6,g.clientWidth/g.scrollWidth).toFixed(3);});
   [].slice.call(src.querySelectorAll('.katex-display,.exp > .katex')).forEach(function(k){var w=k.parentElement.clientWidth;if(k.scrollWidth>w+1)k.style.zoom=Math.max(0.6,w/k.scrollWidth).toFixed(3);});
-  _ggprFig7_(src);
+  if(_ggprFig7_(src)){_ppWsBoxFit_(src);_ggprFig7_(src);}   /* 2026-12-11 11:5x 図を大きくすると、浮いた箱（.gbox）が段の半分より広くなり、となりの表の箱（.wtb）が幅0になって図が消えていた（m2u4p5 B宿題の解答解説・0.5pt）。浮かせるかの判断（_ppWsBoxFit_）をもう一度して、まだ 7pt に届かない図をもう一度大きくする */
   /* 2026-12-10 12:02 川上さん「C ア」（解答解説の下の行にかかる中身は次へ）：1ページの本文（272mm）より高い解き方の表（.wtb＝横に流せるよう overflow:auto）は、
      overflow があるとブラウザが途中で切れない1つの塊として扱い、ページの下の行の上にはみ出していた（小6 単元テスト cts6u5 A宿題の解答解説 20 ページ目＝表 280mm・下の行に 8mm）。
      本文より高く、横にはみ出していない表だけ overflow を外して、表の段（手順のカード）の切れ目で次の段・ページへ送る。本文に入る表は今までどおり1つの塊のまま */
@@ -7917,6 +7917,10 @@ function _ggprFig7Fix_(pg){
 }
 function _ggprFig7_(src){
   if(!window.ggPaper||!ggPaper.figPt)return 0;var MM=96/25.4,T=[];
+  /* 2026-12-11 12:44 川上さん「ア」：浮いた囲み（.gbox）にはさまれて細くなっている図（7pt 未満 304 のうち 105）は、図の入った箱を囲みの下に送り（clear:both）、段の幅いっぱいまで大きくできるようにする。見本＝m2n13 A教室 3.2→6.2pt・cts6u2 A教室 4.3→8.8pt */
+  [].slice.call(src.querySelectorAll('svg:not(.katex svg):not([data-k="t"])')).forEach(function(sv){var r=sv.getBoundingClientRect();if(!r.height||!r.width||!sv.querySelector('text'))return;if(!(ggPaper.figPt(sv)<7))return;
+    var scope=sv.closest('.dv')||sv.closest('.qi')||sv.parentElement,fl=null;[].slice.call(scope.querySelectorAll('*')).forEach(function(e){if(fl||e.contains(sv))return;if(getComputedStyle(e).float==='none')return;var q=e.getBoundingClientRect();if(q.bottom>r.top&&q.top<r.bottom)fl=e;});
+    if(!fl)return;var a=sv;while(a&&a.parentElement!==fl.parentElement)a=a.parentElement;if(a)a.style.clear='both';});
   [].slice.call(src.querySelectorAll('svg:not(.katex svg):not([data-k="t"])')).forEach(function(sv){var r=sv.getBoundingClientRect();if(!r.height||!r.width||!sv.querySelector('text'))return;var pt=ggPaper.figPt(sv);if(!(pt<7))return;
     var cap=sv.closest('.qi')||sv.closest('.dv')||sv.parentElement,box=sv.closest('.dv')||cap,cw=Math.min(cap.getBoundingClientRect().width,box.getBoundingClientRect().width)*0.93;cw=Math.min(cw,90*MM);
     var f=Math.min(7.05/pt,cw/r.width,80*MM/r.height);if(f<=1.01)return;T.push([sv,cap,r.width*f,r.height*f,r.width]);});   /* t[4]＝元の幅（はみ出しを戻すときの下限） */
