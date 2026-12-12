@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Firestore の速さの試し</title>
+<style>
+body{font-family:-apple-system,"Hiragino Sans","Yu Gothic UI",sans-serif;margin:16px;line-height:1.6;color:#222}
+button{font-size:17px;padding:12px 16px;margin:6px 6px 6px 0;border-radius:10px;border:1px solid #888;background:#f4f4f4}
+button:disabled{opacity:.4}
+table{border-collapse:collapse;margin-top:10px}
+td,th{border:1px solid #bbb;padding:6px 10px;font-size:14px;text-align:left}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+#st{font-weight:700;margin-top:8px}
+textarea{width:100%;height:170px;font-size:12px;margin-top:12px}
+</style></head><body>
+<h1 style="font-size:20px">Firestore の速さの試し（2026-12-12）</h1>
+<p>クロトレの本番とは別のページです。生徒のデータは使いません。上から順に押してください。1つ押したら「おわり」と出るまで待ちます。</p>
+<div>
+<button id="b1">① 部品なしで読む</button>
+<button id="b2">② 部品を使って読む</button>
+<button id="b3">③ 端末に置く仕組みを入れて読む</button>
+</div><div>
+<button id="b4">④ 端末に置いた分だけで読む（ページを開き直してから押す）</button>
+<button id="b5">⑤ 結果をコピー</button>
+</div>
+<div id="st">まだ何も測っていません</div>
+<table id="tb"><tr><th>測ったもの</th><th>ミリ秒</th><th>メモ</th></tr></table>
+<textarea id="ta" readonly></textarea>
+<script type="module">
+/* 2026-12-12 ジョブス：引っ越し 段A の試し（設計 §17）。本番の index.html・student.html とは別のファイル。
+   読むだけ（Firestore の kwt_test_parts の2件）。書かない。 */
+const CFG={apiKey:"AIzaSyCsTZcJcFvQz_xuu9TAweL5thDw8k2Ao-8",authDomain:"kurofune-word-trainer.firebaseapp.com",projectId:"kurofune-word-trainer",storageBucket:"kurofune-word-trainer.firebasestorage.app",messagingSenderId:"510055174510",appId:"1:510055174510:web:7cf25ac9a1b8cda58ab17f"};
+const SDK='https://www.gstatic.com/firebasejs/13.4.0/';
+const COL='kwt_test_parts';
+const PARTS=[['真ん中の大きさ','part-fd-chiri2-kanto-chuya'],['いちばん大きい','gg_m2n09_RU']];
+const $=id=>document.getElementById(id);
+const rows=[];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let maxGap=0,lastT=performance.now();
+setInterval(()=>{const n=performance.now();const g=n-lastT-50;if(g>maxGap)maxGap=g;lastT=n;},50);
+function render(){
+  const tb=$('tb');while(tb.rows.length>1)tb.deleteRow(1);
+  for(const r of rows){const tr=tb.insertRow();tr.insertCell().textContent=r[0];const c=tr.insertCell();c.textContent=r[1];c.className='n';tr.insertCell().textContent=r[2];}
+  $('ta').value='Firestore の試し '+new Date().toLocaleString('ja-JP')+'\n'+navigator.userAgent+'\n'+rows.map(r=>r.join('\t')).join('\n');
+}
+async function timed(name,fn,memoFn){
+  maxGap=0;lastT=performance.now();
+  const t=performance.now();let r,err=null;
+  try{r=await fn();}catch(e){err=e;}
+  const ms=performance.now()-t;
+  await sleep(120);
+  let memo='';
+  if(err)memo='失敗：'+String((err&&err.message)||err).slice(0,160);
+  else if(memoFn){try{memo=memoFn(r);}catch(e){memo='メモの失敗：'+String(e).slice(0,80);}}
+  rows.push([name,Math.round(ms),memo+(memo?'・':'')+'止まり '+Math.round(maxGap)+' ms']);
+  render();
+  return err?null:r;
+}
+function busy(on,msg){for(const b of document.querySelectorAll('button'))b.disabled=on;$('st').textContent=msg;}
+function snapMemo(s){if(!s.exists())return '中身なし';const d=s.data();return (d.rows?d.rows.length:0)+' 行・'+(s.metadata&&s.metadata.fromCache?'端末から':'サーバーから');}
+
+$('b1').onclick=async()=>{
+  busy(true,'① 測っています…');
+  for(const [nm,id] of PARTS){
+    const url='https://firestore.googleapis.com/v1/projects/'+CFG.projectId+'/databases/(default)/documents/'+COL+'/'+encodeURIComponent(id)+'?key='+CFG.apiKey;
+    for(const k of ['1回目','2回目']){
+      let txt='';
+      await timed('① 部品なし・'+nm+'・'+k+'（受け取り）',async()=>{const r=await fetch(url,{cache:'no-store'});txt=await r.text();if(!r.ok)throw new Error('返事 '+r.status+' '+txt.slice(0,100));return txt;},t=>t.length+' 字');
+      await timed('① 部品なし・'+nm+'・'+k+'（中身に直す）',async()=>JSON.parse(txt),o=>((o.fields&&o.fields.rows&&o.fields.rows.arrayValue&&o.fields.rows.arrayValue.values)||[]).length+' 行');
+    }
+  }
+  busy(false,'① おわり');
+};
+
+let F=null,A=null;
+async function loadSdk(tag){
+  if(F)return;
+  A=await timed(tag+' 部品を読み込む（app）',()=>import(SDK+'firebase-app.js'));
+  F=await timed(tag+' 部品を読み込む（firestore）',()=>import(SDK+'firebase-firestore.js'));
+  if(!A||!F)throw new Error('部品を読み込めませんでした');
+}
+let dbMem=null,dbPer=null;
+$('b2').onclick=async()=>{
+  busy(true,'② 測っています…');
+  try{
+    await loadSdk('②');
+    if(!dbMem){const app=A.initializeApp(CFG,'mem');dbMem=F.initializeFirestore(app,{localCache:F.memoryLocalCache()});}
+    for(const [nm,id] of PARTS)for(const k of ['1回目','2回目'])
+      await timed('② 部品あり・'+nm+'・'+k,()=>F.getDoc(F.doc(dbMem,COL,id)),snapMemo);
+    busy(false,'② おわり');
+  }catch(e){busy(false,'② 失敗：'+String(e.message||e));}
+};
+function perDb(){
+  if(!dbPer){const app=A.initializeApp(CFG,'per');dbPer=F.initializeFirestore(app,{localCache:F.persistentLocalCache({})});}
+  return dbPer;
+}
+$('b3').onclick=async()=>{
+  busy(true,'③ 測っています…');
+  try{
+    await loadSdk('③');
+    const db=perDb();
+    for(const [nm,id] of PARTS)
+      await timed('③ 端末に置く・'+nm+'・サーバーから読む',()=>F.getDocFromServer(F.doc(db,COL,id)),snapMemo);
+    for(const [nm,id] of PARTS)
+      await timed('③ 端末に置く・'+nm+'・端末から読む',()=>F.getDocFromCache(F.doc(db,COL,id)),snapMemo);
+    busy(false,'③ おわり。このあとページを開き直して、④ を押してください');
+  }catch(e){busy(false,'③ 失敗：'+String(e.message||e));}
+};
+$('b4').onclick=async()=>{
+  busy(true,'④ 測っています…');
+  try{
+    await loadSdk('④');
+    const db=perDb();
+    for(const [nm,id] of PARTS)
+      await timed('④ 開き直したあと・'+nm+'・端末から読む',()=>F.getDocFromCache(F.doc(db,COL,id)),snapMemo);
+    busy(false,'④ おわり');
+  }catch(e){busy(false,'④ 失敗：'+String(e.message||e));}
+};
+$('b5').onclick=async()=>{
+  const ta=$('ta');
+  try{await navigator.clipboard.writeText(ta.value);$('st').textContent='⑤ コピーしました';}
+  catch(e){ta.focus();ta.select();$('st').textContent='⑤ 下の枠の字を全部選びました。長押ししてコピーしてください';}
+};
+render();
+</script>
+</body></html>
