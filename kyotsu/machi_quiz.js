@@ -92,7 +92,12 @@ var WQ_=[
  function esc_(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
  function css(){if(document.getElementById('wq-css'))return;var s=document.createElement('style');s.id='wq-css';s.textContent=CSS;(document.head||document.body).appendChild(s);}
  /* 2026-12-12 害のある不具合（毎日の点検 6回目・教羽健太 12-11 23:12〜 ほか）：要点カードの回は #step-label が display:none になるだけで印が残り、isConnected だけを見ていたので「読み込み中…」のまま止まっていた＝見えている印だけ数える */
- function loading(){var a=document.querySelectorAll('.wq-ph');for(var i=0;i<a.length;i++){if(a[i].isConnected&&a[i].getClientRects().length>0)return true;}return false;}
+ /* 2026-12-12 15:5x 川上さん「ぐるぐるの教材一覧開くときはでなかった」：ぐるぐる・解く画面は切り離した中（shadowRoot）に描くので、document から印が見えず、
+    パートの「問題を読み込み中…」で箱が出なかった＝箱を出すか決めるときに、切り離した中の入れ物を1回だけ全部さがして覚え（HS）、その中の印も数える */
+ var HS=[];
+ function hostsScan(){var out=[];(function walk(root){var a=root.querySelectorAll('*');for(var i=0;i<a.length;i++){if(a[i].shadowRoot){out.push(a[i]);walk(a[i].shadowRoot);}}})(document);HS=out;}
+ function phs(){var a=[].slice.call(document.querySelectorAll('.wq-ph'));for(var j=0;j<HS.length;j++){var h=HS[j];if(h.isConnected&&h.shadowRoot)a=a.concat([].slice.call(h.shadowRoot.querySelectorAll('.wq-ph')));}return a;}
+ function loading(){var a=phs();for(var i=0;i<a.length;i++){if(a[i].isConnected&&a[i].getClientRects().length>0)return true;}return false;}
  function pick(){var L=(typeof WQ_!=='undefined'&&WQ_)||[];if(!L.length)return null;var C=L.filter(function(x){return !seen[x.id];});if(!C.length){seen={};C=L.filter(function(x){return x.id!==last;});}var q=C[Math.floor(Math.random()*C.length)];seen[q.id]=1;last=q.id;return q;}   /* 同じ問題は、61問を出し切るまで出さない（この画面を開いているあいだ） */
  function spin(){try{return (typeof kwtSpin==='function')?kwtSpin(28):'';}catch(e){return '';}}
  var NM='<span class="wq-nm"><i class="ti ti-bulb"></i><span>'+R('待','ま')+'ち'+R('時間','じかん')+'クイズ</span></span>';
@@ -111,7 +116,7 @@ var WQ_=[
    [].forEach.call(ov.querySelectorAll('.wq-ch button'),function(b){b.onclick=function(){if(ans>=0)return;ans=+b.getAttribute('data-i');draw();};});}
  function shuf(){ord=[0,1,2,3].slice(0,Q.ch.length);for(var i=ord.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=ord[i];ord[i]=ord[j];ord[j]=t;}}
  function close(){if(iv){clearInterval(iv);iv=null;}if(ov&&ov.parentNode)ov.parentNode.removeChild(ov);ov=null;}
- function show(){if(ov||!loading())return;Q=pick();if(!Q)return;css();ans=-1;ready=false;shuf();
+ function show(){if(ov)return;try{hostsScan();}catch(eH){HS=[];}if(!loading())return;Q=pick();if(!Q)return;css();ans=-1;ready=false;shuf();
    ov=document.createElement('div');ov.id='wq-ov';document.body.appendChild(ov);draw();
    iv=setInterval(function(){var r=!loading();if(r!==ready){ready=r;draw();}},300);}
  /* 読み込み中の所に置く印。0.7 秒たっても残っていたら箱を出す */
