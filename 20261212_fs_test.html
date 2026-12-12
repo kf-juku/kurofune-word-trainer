@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Firestore の速さの試し</title>
+<title>Firestore と Supabase の速さの試し</title>
 <style>
 body{font-family:-apple-system,"Hiragino Sans","Yu Gothic UI",sans-serif;margin:16px;line-height:1.6;color:#222}
 button{font-size:17px;padding:12px 16px;margin:6px 6px 6px 0;border-radius:10px;border:1px solid #888;background:#f4f4f4}
@@ -11,8 +11,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 #st{font-weight:700;margin-top:8px}
 textarea{width:100%;height:170px;font-size:12px;margin-top:12px}
 </style></head><body>
-<h1 style="font-size:20px">Firestore の速さの試し（2026-12-12）</h1>
-<p>クロトレの本番とは別のページです。生徒のデータは使いません。上から順に押してください。1つ押したら「おわり」と出るまで待ちます。測った結果は、ページを開き直しても残ります（版 1213b）。</p>
+<h1 style="font-size:20px">Firestore と Supabase の速さの試し（2026-12-12）</h1>
+<p>クロトレの本番とは別のページです。生徒のデータは使いません。上から順に押してください。1つ押したら「おわり」と出るまで待ちます。測った結果は、ページを開き直しても残ります（版 1213c）。</p>
 <div>
 <button id="b1">① 部品なしで読む</button>
 <button id="b2">② 部品を使って読む</button>
@@ -25,6 +25,11 @@ textarea{width:100%;height:170px;font-size:12px;margin-top:12px}
 <button id="b6">⑥ 部品なしで読んで、端末に置く</button>
 <button id="b7">⑦ ⑥で置いた分を読む（ページを開き直してから押す）</button>
 <button id="b8">⑧ 部品を別のつなぎ方で読む（おまけ）</button>
+</div>
+<div style="margin-top:10px"><b>Supabase（1213c で足した）</b><br>
+<button id="b10">⑨ Supabase から読む</button>
+<button id="b11">⑩ Supabase から読んで、端末に置く</button>
+<button id="b12">⑪ ⑩で置いた分を読む（ページを開き直してから押す）</button>
 </div>
 <div id="st">まだ何も測っていません</div>
 <table id="tb"><tr><th>測ったもの</th><th>ミリ秒</th><th>メモ</th></tr></table>
@@ -46,7 +51,7 @@ function render(){
   const tb=$('tb');while(tb.rows.length>1)tb.deleteRow(1);
   for(const r of rows){const tr=tb.insertRow();tr.insertCell().textContent=r[0];const c=tr.insertCell();c.textContent=r[1];c.className='n';tr.insertCell().textContent=r[2];}
   try{localStorage.setItem(KEEP,JSON.stringify(rows));}catch(e){}
-  $('ta').value='Firestore の試し '+new Date().toLocaleString('ja-JP')+'\n'+navigator.userAgent+'\n'+rows.map(r=>r.join('\t')).join('\n');
+  $('ta').value='Firestore と Supabase の試し（版 1213c） '+new Date().toLocaleString('ja-JP')+'\n'+navigator.userAgent+'\n'+rows.map(r=>r.join('\t')).join('\n');
 }
 async function timed(name,fn,memoFn){
   maxGap=0;lastT=performance.now();
@@ -154,6 +159,42 @@ $('b7').onclick=async()=>{
     if(back)await timed('⑦ 開き直したあと・'+nm+'・中身に直す',async()=>JSON.parse(back),rowsOf);
   }
   busy(false,'⑦ おわり');
+};
+/* 1213c 川上さん指示(2026-12-13 05:09)：Supabase も同じ形で試す。読むだけ（入口 kwt_test_get_part に番号を1つ渡す）。公開用のキーだけを使う */
+const SB_URL='https://ysrocybovihmnnmlzjdy.supabase.co';
+const SB_KEY='sb_publishable_Fn9V3lSZ36AZQl5jmeL8bA_qbmsl7-w';
+async function sbGet(id){const r=await fetch(SB_URL+'/rest/v1/rpc/kwt_test_get_part',{method:'POST',cache:'no-store',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_id:id})});const t=await r.text();if(!r.ok)throw new Error('返事 '+r.status+' '+t.slice(0,100));return t;}
+function sbRows(o){return ((o&&o.rows)||[]).length+' 行';}
+$('b10').onclick=async()=>{
+  busy(true,'⑨ 測っています…');
+  for(const [nm,id] of PARTS)for(const k of ['1回目','2回目']){
+    let txt='';
+    await timed('⑨ Supabase・'+nm+'・'+k+'（受け取り）',async()=>{txt=await sbGet(id);return txt;},t=>t.length+' 字');
+    if(txt)await timed('⑨ Supabase・'+nm+'・'+k+'（中身に直す）',async()=>JSON.parse(txt),sbRows);
+  }
+  busy(false,'⑨ おわり');
+};
+$('b11').onclick=async()=>{
+  busy(true,'⑩ 測っています…');
+  for(const [nm,id] of PARTS){
+    let txt='';
+    await timed('⑩ Supabase・'+nm+'・受け取り',async()=>{txt=await sbGet(id);return txt;},t=>t.length+' 字');
+    if(!txt)continue;
+    await timed('⑩ '+nm+'・端末に置く',()=>idbPut('sb:'+id,txt),k=>k+' 字');
+    let back='';
+    await timed('⑩ '+nm+'・端末から読む',async()=>{back=await idbGet('sb:'+id);return back;},t=>t.length+' 字');
+    if(back)await timed('⑩ '+nm+'・中身に直す',async()=>JSON.parse(back),sbRows);
+  }
+  busy(false,'⑩ おわり。このあとページを開き直して、⑪ を押してください');
+};
+$('b12').onclick=async()=>{
+  busy(true,'⑪ 測っています…');
+  for(const [nm,id] of PARTS){
+    let back='';
+    await timed('⑪ 開き直したあと・'+nm+'・端末から読む',async()=>{back=await idbGet('sb:'+id);return back;},t=>t.length+' 字');
+    if(back)await timed('⑪ 開き直したあと・'+nm+'・中身に直す',async()=>JSON.parse(back),sbRows);
+  }
+  busy(false,'⑪ おわり');
 };
 let dbLp=null;
 $('b8').onclick=async()=>{
