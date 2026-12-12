@@ -12,7 +12,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 textarea{width:100%;height:170px;font-size:12px;margin-top:12px}
 </style></head><body>
 <h1 style="font-size:20px">Firestore の速さの試し（2026-12-12）</h1>
-<p>クロトレの本番とは別のページです。生徒のデータは使いません。上から順に押してください。1つ押したら「おわり」と出るまで待ちます。</p>
+<p>クロトレの本番とは別のページです。生徒のデータは使いません。上から順に押してください。1つ押したら「おわり」と出るまで待ちます。測った結果は、ページを開き直しても残ります（版 1213a）。</p>
 <div>
 <button id="b1">① 部品なしで読む</button>
 <button id="b2">② 部品を使って読む</button>
@@ -20,6 +20,7 @@ textarea{width:100%;height:170px;font-size:12px;margin-top:12px}
 </div><div>
 <button id="b4">④ 端末に置いた分だけで読む（ページを開き直してから押す）</button>
 <button id="b5">⑤ 結果をコピー</button>
+<button id="b6">結果を消してやり直す</button>
 </div>
 <div id="st">まだ何も測っていません</div>
 <table id="tb"><tr><th>測ったもの</th><th>ミリ秒</th><th>メモ</th></tr></table>
@@ -32,13 +33,15 @@ const SDK='https://www.gstatic.com/firebasejs/13.4.0/';
 const COL='kwt_test_parts';
 const PARTS=[['真ん中の大きさ','part-fd-chiri2-kanto-chuya'],['いちばん大きい','gg_m2n09_RU']];
 const $=id=>document.getElementById(id);
-const rows=[];
+const KEEP='kwt_fs_test_rows_1213';
+let rows=[];try{rows=JSON.parse(localStorage.getItem(KEEP)||'[]')||[];}catch(e){rows=[];}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let maxGap=0,lastT=performance.now();
 setInterval(()=>{const n=performance.now();const g=n-lastT-50;if(g>maxGap)maxGap=g;lastT=n;},50);
 function render(){
   const tb=$('tb');while(tb.rows.length>1)tb.deleteRow(1);
   for(const r of rows){const tr=tb.insertRow();tr.insertCell().textContent=r[0];const c=tr.insertCell();c.textContent=r[1];c.className='n';tr.insertCell().textContent=r[2];}
+  try{localStorage.setItem(KEEP,JSON.stringify(rows));}catch(e){}
   $('ta').value='Firestore の試し '+new Date().toLocaleString('ja-JP')+'\n'+navigator.userAgent+'\n'+rows.map(r=>r.join('\t')).join('\n');
 }
 async function timed(name,fn,memoFn){
@@ -119,6 +122,8 @@ $('b5').onclick=async()=>{
   try{await navigator.clipboard.writeText(ta.value);$('st').textContent='⑤ コピーしました';}
   catch(e){ta.focus();ta.select();$('st').textContent='⑤ 下の枠の字を全部選びました。長押ししてコピーしてください';}
 };
+$('b6').onclick=()=>{rows.length=0;try{localStorage.removeItem(KEEP);}catch(e){}render();$('st').textContent='結果を消しました';};
+if(rows.length)$('st').textContent='前に測った結果が '+rows.length+' 行残っています（開き直しても消えません）';
 render();
 </script>
 </body></html>
