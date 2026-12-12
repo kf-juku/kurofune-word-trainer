@@ -72,6 +72,7 @@ var WQ_=[
   +'#wq-ov .wq{width:min(420px,100%);border:1.5px solid var(--line2,var(--line));border-radius:16px;background:var(--surface);color:var(--ink);overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.18)}'
   +'#wq-ov .wq-h{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg);border-bottom:1px solid var(--line);min-height:48px}'
   +'#wq-ov .wq-st{font-size:13px;color:var(--sub);font-weight:700}'
+  +'#wq-ov .wq-x{flex:0 0 auto;border:1.5px solid var(--line2,var(--line));background:var(--surface);color:var(--ink);border-radius:8px;padding:4px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;margin-left:8px}'
   +'#wq-ov .wq-nm{margin-left:auto;font-size:13px;font-weight:800;color:var(--ink2,var(--ink));display:flex;align-items:center;gap:5px}'
   +'#wq-ov .wq-hr{padding:10px 14px;background:var(--bg);border-bottom:1px solid var(--line)}'
   +'#wq-ov .wq-go{display:block;width:100%;border:0;border-radius:12px;padding:13px;font:inherit;font-size:16px;font-weight:800;background:var(--accent);color:#fff;cursor:pointer}'
@@ -90,12 +91,13 @@ var WQ_=[
  var R=function(a,b){try{return (typeof rb==='function')?rb(a,b):a;}catch(e){return a;}};
  function esc_(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
  function css(){if(document.getElementById('wq-css'))return;var s=document.createElement('style');s.id='wq-css';s.textContent=CSS;(document.head||document.body).appendChild(s);}
- function loading(){var a=document.querySelectorAll('.wq-ph');for(var i=0;i<a.length;i++){if(a[i].isConnected)return true;}return false;}
+ /* 2026-12-12 害のある不具合（毎日の点検 6回目・教羽健太 12-11 23:12〜 ほか）：要点カードの回は #step-label が display:none になるだけで印が残り、isConnected だけを見ていたので「読み込み中…」のまま止まっていた＝見えている印だけ数える */
+ function loading(){var a=document.querySelectorAll('.wq-ph');for(var i=0;i<a.length;i++){if(a[i].isConnected&&a[i].getClientRects().length>0)return true;}return false;}
  function pick(){var L=(typeof WQ_!=='undefined'&&WQ_)||[];if(!L.length)return null;var C=L.filter(function(x){return !seen[x.id];});if(!C.length){seen={};C=L.filter(function(x){return x.id!==last;});}var q=C[Math.floor(Math.random()*C.length)];seen[q.id]=1;last=q.id;return q;}   /* 同じ問題は、61問を出し切るまで出さない（この画面を開いているあいだ） */
  function spin(){try{return (typeof kwtSpin==='function')?kwtSpin(28):'';}catch(e){return '';}}
  var NM='<span class="wq-nm"><i class="ti ti-bulb"></i><span>'+R('待','ま')+'ち'+R('時間','じかん')+'クイズ</span></span>';
  function head(ready){return ready?'<div class="wq-hr"><button type="button" class="wq-go">'+R('準備','じゅんび')+'ができました　'+R('始','はじ')+'める</button>'+NM+'</div>'
-   :'<div class="wq-h">'+spin()+'<span class="wq-st">'+R('読','よ')+'み'+R('込','こ')+'み'+R('中','ちゅう')+'…</span>'+NM+'</div>';}
+   :'<div class="wq-h">'+spin()+'<span class="wq-st">'+R('読','よ')+'み'+R('込','こ')+'み'+R('中','ちゅう')+'…</span>'+NM+'<button type="button" class="wq-x" aria-label="とじる">とじる</button></div>';}   /* 2026-12-12：読み込み中でも［とじる］を必ず出す（印の消し忘れがまたあっても生徒が止まらない） */
  function body(){var h='<div class="wq-b"><span class="wq-c">'+esc_(Q.c)+'</span><div class="wq-q">'+esc_(Q.q)+'</div><div class="wq-ch">'
    +ord.map(function(i){var cl=ans<0?'':(i===Q.a?'ok':(i===ans?'ng':''));return '<button type="button" data-i="'+i+'" class="'+cl+'">'+(ans>=0&&i===Q.a?'○ ':'')+esc_(Q.ch[i])+'</button>';}).join('')+'</div>';
    h+=ans<0?'<div class="wq-skip">'+R('答','こた')+'えなくても、'+R('準備','じゅんび')+'ができたら'+R('始','はじ')+'められます</div>'
@@ -104,7 +106,7 @@ var WQ_=[
    return h+'</div>';}
  var ready=false;
  function draw(){if(!ov)return;ov.innerHTML='<div class="wq" role="dialog" aria-label="待ち時間クイズ">'+head(ready)+body()+'</div>';
-   var g=ov.querySelector('.wq-go');if(g)g.onclick=close;
+   var g=ov.querySelector('.wq-go');if(g)g.onclick=close;var gx=ov.querySelector('.wq-x');if(gx)gx.onclick=close;
    var mo=ov.querySelector('.wq-more');if(mo)mo.onclick=function(){var q=pick();if(!q)return;Q=q;ans=-1;shuf();draw();};
    [].forEach.call(ov.querySelectorAll('.wq-ch button'),function(b){b.onclick=function(){if(ans>=0)return;ans=+b.getAttribute('data-i');draw();};});}
  function shuf(){ord=[0,1,2,3].slice(0,Q.ch.length);for(var i=ord.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=ord[i];ord[i]=ord[j];ord[j]=t;}}
