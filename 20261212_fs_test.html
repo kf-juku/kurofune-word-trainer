@@ -12,7 +12,15 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 textarea{width:100%;height:170px;font-size:12px;margin-top:12px}
 </style></head><body>
 <h1 style="font-size:20px">Firestore と Supabase の速さの試し（2026-12-12）</h1>
-<p>クロトレの本番とは別のページです。生徒のデータは使いません。上から順に押してください。1つ押したら「おわり」と出るまで待ちます。測った結果は、ページを開き直しても残ります（版 1213c）。</p>
+<p>クロトレの本番とは別のページです。生徒のデータは使いません。上から順に押してください。1つ押したら「おわり」と出るまで待ちます。測った結果は、ページを開き直しても残ります（版 1213d）。</p>
+<div style="border:2px solid #2a7;border-radius:10px;padding:10px 12px;margin:10px 0;background:#f3fbf5">
+<b>教室の iPad 用（版 1213d）</b>：下の2つだけ押せば、このページの試しを全部まとめて測ります。<br>
+端末の名前 <input id="dn" style="font-size:16px;width:9em" placeholder="例 iPad(2)">　iOS <input id="dv" style="font-size:16px;width:6em" placeholder="例 17.7.11"><br>
+<button id="bA">★1 まとめて測る（約 14 分・画面をさわらずに待つ）</button><br>
+<button id="bB">★2 つづき（★1 のあと、ページを開き直してから押す）</button>
+<button id="bD">大きい試しのデータを端末から消す</button>
+<div style="font-size:13px">★1 の間は、この画面を出したままにします（ほかのアプリやタブに切りかえない・ふたを閉じない）。結果は自動でジョブスに届きます。届かなかったときだけ、表の写真をください。</div>
+</div>
 <div>
 <button id="b1">① 部品なしで読む</button>
 <button id="b2">② 部品を使って読む</button>
@@ -51,12 +59,12 @@ function render(){
   const tb=$('tb');while(tb.rows.length>1)tb.deleteRow(1);
   for(const r of rows){const tr=tb.insertRow();tr.insertCell().textContent=r[0];const c=tr.insertCell();c.textContent=r[1];c.className='n';tr.insertCell().textContent=r[2];}
   try{localStorage.setItem(KEEP,JSON.stringify(rows));}catch(e){}
-  $('ta').value='Firestore と Supabase の試し（版 1213c） '+new Date().toLocaleString('ja-JP')+'\n'+navigator.userAgent+'\n'+rows.map(r=>r.join('\t')).join('\n');
+  $('ta').value='Firestore と Supabase の試し（版 1213d） '+new Date().toLocaleString('ja-JP')+'\n'+navigator.userAgent+'\n'+rows.map(r=>r.join('\t')).join('\n');
 }
-async function timed(name,fn,memoFn){
+async function timed(name,fn,memoFn,limit){
   maxGap=0;lastT=performance.now();
   const t=performance.now();let r,err=null;
-  try{r=await Promise.race([fn(),new Promise((_,rj)=>setTimeout(()=>rj(new Error('40 秒待っても返事がありません')),40000))]);}catch(e){err=e;}
+  try{r=await Promise.race([fn(),new Promise((_,rj)=>setTimeout(()=>rj(new Error(Math.round((limit||40000)/1000)+' 秒待っても返事がありません')),limit||40000))]);}catch(e){err=e;}
   const ms=performance.now()-t;
   await sleep(120);
   let memo='';
@@ -66,7 +74,8 @@ async function timed(name,fn,memoFn){
   render();
   return err?null:r;
 }
-function busy(on,msg){for(const b of document.querySelectorAll('button'))b.disabled=on;$('st').textContent=msg;}
+let ALL=false;/* 1213d：まとめて測る間は、途中でボタンを押せるようにしない */
+function busy(on,msg){for(const b of document.querySelectorAll('button'))b.disabled=on||ALL;$('st').textContent=msg;}
 function snapMemo(s){if(!s.exists())return '中身なし';const d=s.data();return (d.rows?d.rows.length:0)+' 行・'+(s.metadata&&s.metadata.fromCache?'端末から':'サーバーから');}
 
 $('b1').onclick=async()=>{
@@ -195,6 +204,179 @@ $('b12').onclick=async()=>{
     if(back)await timed('⑪ 開き直したあと・'+nm+'・中身に直す',async()=>JSON.parse(back),sbRows);
   }
   busy(false,'⑪ おわり');
+};
+/* 1213d 川上さん指示(2026-12-13 08:45)：教室の iPad で1回で測り終わるように、試しをまとめて回す。
+   足した試し＝一覧（生徒100人）・30本同時・間をあけたあとの最初の1回・小さい通信を入れ続けたとき・教材ぜんぶに近い量を端末に置く。
+   読むだけ（結果を送る入口 kwt_test_put_result だけ書く・期限つき）。本番のデータは使わない */
+const LBL='kwt_fs_test_lbl';
+try{const o=JSON.parse(localStorage.getItem(LBL)||'{}');$('dn').value=o.n||'';$('dv').value=o.v||'';}catch(e){}
+function lblSave(){try{localStorage.setItem(LBL,JSON.stringify({n:$('dn').value,v:$('dv').value}));}catch(e){}}
+$('dn').oninput=lblSave;$('dv').oninput=lblSave;
+function note(name,memo){rows.push([name,'-',memo]);render();}
+let wl=null;
+async function wake(){try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen');}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wl)wake();});
+const fsDocUrl=id=>'https://firestore.googleapis.com/v1/projects/'+CFG.projectId+'/databases/(default)/documents/'+COL+'/'+encodeURIComponent(id)+'?key='+CFG.apiKey;
+async function fsGet(id){const r=await fetch(fsDocUrl(id),{cache:'no-store'});const t=await r.text();if(!r.ok)throw new Error('返事 '+r.status);return t;}
+async function sbRpc(fn,arg){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',cache:'no-store',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(arg)});const t=await r.text();if(!r.ok)throw new Error('返事 '+r.status+' '+t.slice(0,100));return t;}
+async function fsQuery(col,from,to){
+  const body={structuredQuery:{from:[{collectionId:col}],where:{compositeFilter:{op:'AND',filters:[
+    {fieldFilter:{field:{fieldPath:'day'},op:'GREATER_THAN_OR_EQUAL',value:{stringValue:from}}},
+    {fieldFilter:{field:{fieldPath:'day'},op:'LESS_THAN_OR_EQUAL',value:{stringValue:to}}}]}}}};
+  const r=await fetch('https://firestore.googleapis.com/v1/projects/'+CFG.projectId+'/databases/(default)/documents:runQuery?key='+CFG.apiKey,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const t=await r.text();if(!r.ok)throw new Error('返事 '+r.status+' '+t.slice(0,100));return t;
+}
+async function fsList(col){
+  const out=[];let tok='';
+  for(let i=0;i<10;i++){
+    const r=await fetch('https://firestore.googleapis.com/v1/projects/'+CFG.projectId+'/databases/(default)/documents/'+col+'?pageSize=300&key='+CFG.apiKey+(tok?'&pageToken='+encodeURIComponent(tok):''),{cache:'no-store'});
+    const t=await r.text();if(!r.ok)throw new Error('返事 '+r.status+' '+t.slice(0,100));
+    out.push(t);const o=JSON.parse(t);tok=o.nextPageToken||'';if(!tok)break;
+  }
+  return out;
+}
+/* 一覧：生徒ごとに、終えたパートの数と勉強した日数。少ない順のいちばん上と合計をメモに出す */
+function memoList(list,read,chars){
+  list.sort((a,b)=>a.parts-b.parts||a.days-b.days||(a.id<b.id?-1:1));
+  const tot=list.reduce((s,x)=>s+x.parts,0),z=list.filter(x=>x.parts===0).length,f=list[0]||{id:'-',parts:0,days:0};
+  return '生徒 '+list.length+' 人・合計 '+tot+' 件・0件の生徒 '+z+' 人・いちばん少ない '+f.id+'（'+f.parts+' 件 '+f.days+' 日）・読んだ '+read+' 件・返事 '+chars+' 字';
+}
+async function listFs(col,from,to){
+  const [stu,q]=await Promise.all([fsList('kwt_test_students'),fsQuery(col,from,to)]);
+  const m=new Map();let read=0,chars=q.length;
+  for(const t of stu){chars+=t.length;for(const d of (JSON.parse(t).documents||[])){read++;m.set(d.fields.student_id.stringValue,{parts:0,days:new Set()});}}
+  for(const x of JSON.parse(q)){if(!x.document)continue;read++;const f=x.document.fields,id=f.student_id.stringValue;
+    if(!m.has(id))m.set(id,{parts:0,days:new Set()});const e=m.get(id);
+    e.parts+=f.parts?Number(f.parts.integerValue):1;e.days.add(f.day.stringValue);}
+  return memoList([...m].map(([id,e])=>({id,parts:e.parts,days:e.days.size})),read,chars);
+}
+async function listSb(from,to){
+  const t=await sbRpc('kwt_test_week_summary100',{p_from:from,p_to:to});
+  const a=JSON.parse(t)||[];
+  return memoList(a.map(x=>({id:x.student_id,parts:Number(x.parts),days:Number(x.days)})),1,t.length);
+}
+async function runList(){
+  const W=['2026-12-07','2026-12-13'],M=['2026-11-14','2026-12-13'],Y=['2025-12-14','2026-12-13'];
+  for(const k of ['1回目','2回目']){
+    await timed('一覧（生徒100人・1週間）Supabase・'+k,()=>listSb(W[0],W[1]),s=>s);
+    await timed('一覧（生徒100人・1週間）Firestore 記録を全部読む・'+k,()=>listFs('kwt_test_sessions',W[0],W[1]),s=>s);
+    await timed('一覧（生徒100人・1週間）Firestore 日ごとのまとめ・'+k,()=>listFs('kwt_test_sum',W[0],W[1]),s=>s);
+  }
+  await timed('一覧（生徒100人・30日）Supabase',()=>listSb(M[0],M[1]),s=>s);
+  await timed('一覧（生徒100人・30日）Firestore 記録を全部読む',()=>listFs('kwt_test_sessions',M[0],M[1]),s=>s);
+  await timed('一覧（生徒100人・30日）Firestore 日ごとのまとめ',()=>listFs('kwt_test_sum',M[0],M[1]),s=>s);
+  await timed('一覧（生徒100人・1年）Supabase（Firestore は無料の枠に入らないので入れていない）',()=>listSb(Y[0],Y[1]),s=>s);
+}
+/* 30本を同時に読む（授業で同時に開くときの形に近づける。1台の端末から） */
+async function runPara(){
+  const sm=PARTS[0][1];
+  for(const [nm,fn] of [['Firestore',()=>fsGet(sm)],['Supabase',()=>sbGet(sm)]]){
+    await timed('30本を同時に読む・'+nm+'（全部が返るまで）',async()=>{
+      const ts=await Promise.all(Array.from({length:30},async()=>{const t=performance.now();await fn();return performance.now()-t;}));
+      ts.sort((a,b)=>a-b);return ts;
+    },ts=>'速い '+Math.round(ts[0])+'・真ん中 '+Math.round(ts[15])+'・遅い '+Math.round(ts[29])+' ms');
+  }
+}
+async function waitSec(sec,msg,tick){
+  const end=Date.now()+sec*1000;let last=Date.now();
+  while(Date.now()<end){
+    $('st').textContent=msg+'（あと '+Math.ceil((end-Date.now())/1000)+' 秒・さわらずに待つ）';
+    if(tick&&Date.now()-last>=40000){last=Date.now();try{await tick();}catch(e){}}
+    await sleep(1000);
+  }
+}
+/* 間をあけたあとの最初の1回（設計 §34 の PC の測りと同じ形）と、40 秒ごとに小さい通信を入れたとき */
+async function runGap(){
+  const sm=PARTS[0][1];
+  try{await fsGet(sm);await sbGet(sm);}catch(e){}
+  for(const g of [60,120,240]){
+    await waitSec(g,'間を '+g+' 秒あけています');
+    for(const k of ['1回目','すぐ2回目'])await timed('間 '+g+' 秒のあと・Firestore・'+k,()=>fsGet(sm),t=>t.length+' 字');
+    for(const k of ['1回目','すぐ2回目'])await timed('間 '+g+' 秒のあと・Supabase・'+k,()=>sbGet(sm),t=>t.length+' 字');
+  }
+  let n=0;
+  await waitSec(240,'40 秒ごとに小さい通信を入れながら 240 秒待っています',async()=>{n++;await Promise.all([fetch(fsDocUrl('nai'),{cache:'no-store'}).then(r=>r.text()),sbGet('nai')]);});
+  for(const k of ['1回目','すぐ2回目'])await timed('小さい通信を '+n+' 回入れた 240 秒のあと・Firestore・'+k,()=>fsGet(sm),t=>t.length+' 字');
+  for(const k of ['1回目','すぐ2回目'])await timed('小さい通信を '+n+' 回入れた 240 秒のあと・Supabase・'+k,()=>sbGet(sm),t=>t.length+' 字');
+}
+/* 教材ぜんぶに近い量（2,500 件・1件 18,000 字）を端末に置く。Safari が置かせてくれるか・時間・あとの日に残っているかを見る */
+const BIGN=2500;
+function idbBig(){return new Promise((ok,ng)=>{const q=indexedDB.open('kwt_fs_test_big',1);q.onupgradeneeded=()=>{q.result.createObjectStore('p');};q.onsuccess=()=>ok(q.result);q.onerror=()=>ng(q.error);});}
+async function bigPut(){
+  const d=await idbBig(),base='教材の文'.repeat(500)+'x'.repeat(16000),at=Date.now();
+  try{
+    for(let i=0;i<BIGN;i+=100){
+      await new Promise((ok,ng)=>{const t=d.transaction('p','readwrite'),s=t.objectStore('p');
+        for(let j=i;j<i+100;j++)s.put({v:'big1',at:at,body:j+':'+base},'b'+j);
+        t.oncomplete=()=>ok();t.onerror=()=>ng(t.error);t.onabort=()=>ng(t.error||new Error('途中で止められました'));});
+      $('st').textContent='端末に置いています… '+(i+100)+' / '+BIGN+' 件';
+    }
+  }finally{d.close();}
+  return BIGN*(base.length+5);
+}
+async function bigCheck(){
+  const d=await idbBig();
+  try{
+    const cnt=await new Promise((ok,ng)=>{const q=d.transaction('p','readonly').objectStore('p').count();q.onsuccess=()=>ok(q.result);q.onerror=()=>ng(q.error);});
+    if(!cnt)return '端末に残っている 0 件';
+    let mx=0,at=0;
+    for(let i=0;i<20;i++){
+      const key='b'+Math.floor(Math.random()*BIGN),t=performance.now();
+      const v=await new Promise((ok,ng)=>{const q=d.transaction('p','readonly').objectStore('p').get(key);q.onsuccess=()=>ok(q.result);q.onerror=()=>ng(q.error);});
+      const ms=performance.now()-t;if(ms>mx)mx=ms;if(v&&v.at)at=v.at;
+    }
+    return '端末に残っている '+cnt+' 件・20 件読んでいちばん遅い '+Math.round(mx)+' ms・置いた日時 '+(at?new Date(at).toLocaleString('ja-JP'):'不明');
+  }finally{d.close();}
+}
+async function storeNote(tag){
+  try{
+    const e=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null;
+    const p=navigator.storage&&navigator.storage.persisted?await navigator.storage.persisted():null;
+    note('端末の保存の空き（'+tag+'）',e?('使っている '+Math.round((e.usage||0)/1048576)+' MB・上限 '+Math.round((e.quota||0)/1048576)+' MB・消されない約束 '+(p===null?'分からない':(p?'あり':'なし'))):'この Safari では分からない');
+  }catch(x){note('端末の保存の空き（'+tag+'）','失敗：'+String(x.message||x).slice(0,80));}
+}
+async function sendResult(tag){
+  const body='【'+tag+'】端末 '+($('dn').value||'名前なし')+'・iOS '+($('dv').value||'未記入')+'・画面 '+screen.width+'x'+screen.height+'\n'+$('ta').value;
+  try{const t=await sbRpc('kwt_test_put_result',{p_body:body});note('結果を送った（'+tag+'）','届いた・番号 '+t);return true;}
+  catch(e){note('結果を送った（'+tag+'）','届かなかった：'+String(e.message||e).slice(0,100)+'。表の写真をください');return false;}
+}
+async function step(msg,fn){$('st').textContent=msg;try{await fn();}catch(e){note(msg,'失敗：'+String((e&&e.message)||e).slice(0,120));}}
+$('bA').onclick=async()=>{
+  rows.length=0;render();ALL=true;busy(true,'★1 測っています…');await wake();
+  note('はじめ',new Date().toLocaleString('ja-JP')+'・端末 '+($('dn').value||'名前なし')+'・iOS '+($('dv').value||'未記入'));
+  await storeNote('はじめ');
+  await step('★1 Firestore から読む',async()=>{$('b1').onclick&&await $('b1').onclick();});
+  await step('★1 Supabase から読む',async()=>{await $('b10').onclick();});
+  busy(true,'★1 測っています…');
+  await step('★1 Firestore を端末に置く',async()=>{await $('b6').onclick();});
+  await step('★1 Supabase を端末に置く',async()=>{await $('b11').onclick();});
+  busy(true,'★1 一覧を測っています…');
+  await step('★1 一覧',runList);
+  await step('★1 30本同時',runPara);
+  await step('★1 教材ぜんぶに近い量を端末に置く',async()=>{
+    await timed('教材ぜんぶに近い量（2,500 件）を端末に置く',bigPut,k=>Math.round(k/10000)/100+' 百万字',300000);
+    await timed('置いた分から 20 件読む',bigCheck,s=>s);
+  });
+  await storeNote('大きい分を置いたあと');
+  await step('★1 間をあける試し',runGap);
+  note('おわり',new Date().toLocaleString('ja-JP'));
+  await sendResult('★1');
+  ALL=false;busy(false,'★1 おわり。このあとページを開き直して、★2 を押してください');
+};
+$('bB').onclick=async()=>{
+  ALL=true;busy(true,'★2 測っています…');
+  await step('★2 Firestore の分を読む',async()=>{await $('b7').onclick();});
+  await step('★2 Supabase の分を読む',async()=>{await $('b12').onclick();});
+  busy(true,'★2 測っています…');
+  await step('★2 大きい分',async()=>{await timed('開き直したあと・置いた分から 20 件読む',bigCheck,s=>s);});
+  await storeNote('開き直したあと');
+  await sendResult('★2');
+  ALL=false;busy(false,'★2 おわり。大きい試しのデータは端末に残してあります（あとの日に残っているかを見るため）');
+};
+$('bD').onclick=async()=>{
+  busy(true,'消しています…');
+  await new Promise(ok=>{const q=indexedDB.deleteDatabase('kwt_fs_test_big');q.onsuccess=q.onerror=q.onblocked=()=>ok();});
+  busy(false,'大きい試しのデータを端末から消しました');
 };
 let dbLp=null;
 $('b8').onclick=async()=>{
