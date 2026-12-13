@@ -5003,7 +5003,21 @@ function ktGasRaw_(url,b,o,_try){
 }
 function ktBeacon_(url,body){try{return !!navigator.sendBeacon(url,new Blob([typeof body==='string'?body:JSON.stringify(body)],{type:'text/plain;charset=UTF-8'}));}catch(e){return false;}}
 function ktJson_(path,v){return fetch(path+(v?((path.indexOf('?')<0?'?':'&')+'v='+encodeURIComponent(v)):''),{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(path+' '+r.status);return r.json();});}
-try{if(typeof window!=='undefined'){window.ktBusyNow_=ktBusyNow_;window.ktGas_=ktGas_;window.ktJson_=ktJson_;window.ktBeacon_=ktBeacon_;}}catch(e){}
+/* 2026-12-13 引っ越し 段B-4 の1歩目（設計 §49・川上さん 20:12「ア」）：Supabase の入口（rpc）を呼ぶ。ここは送って受けるだけ（決まりは呼ぶ側）。
+   ktSb_(Supabase の場所, 公開用のキー, 入口の名前, 送る中身, 打ち切る ms) → {st: 返事の番号（0＝通信が切れた・時間切れ）, d: 返事の中身（JSON でなければ null）}。落ちても投げない */
+function ktSb_(url,key,fn,arg,timeoutMs){
+  var ac=null,tid=null;
+  try{if(timeoutMs&&window.AbortController){ac=new AbortController();tid=setTimeout(function(){try{ac.abort();}catch(e){}},timeoutMs);}}catch(e){ac=null;}
+  var opt={method:'POST',cache:'no-store',headers:{'apikey':key,'Content-Type':'application/json'},body:JSON.stringify(arg)};if(ac)opt.signal=ac.signal;
+  var clr=function(){if(tid){clearTimeout(tid);tid=null;}};
+  var ng=function(){clr();return {st:0,d:null};};
+  try{
+    return fetch(url+'/rest/v1/rpc/'+fn,opt).then(function(r){
+      return r.text().then(function(t){clr();var d=null;try{d=JSON.parse(t);}catch(e){d=null;}return {st:r.status,d:d};},ng);
+    },ng);
+  }catch(e){return Promise.resolve(ng());}
+}
+try{if(typeof window!=='undefined'){window.ktBusyNow_=ktBusyNow_;window.ktGas_=ktGas_;window.ktJson_=ktJson_;window.ktBeacon_=ktBeacon_;window.ktSb_=ktSb_;}}catch(e){}
 /*KT-TS:ここまで*/
 /*KT-OT:ここから（正＝kyotsu/oto.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
 /* 音を鳴らす部品（全部の画面で1つ）。2026-12-01 共通部品化 3-b。
