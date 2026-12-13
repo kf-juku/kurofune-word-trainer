@@ -2643,10 +2643,20 @@ function pvAuto(){
  if(P.wu&&cur.pt<99)return;
  const st=P.items[cur.i].steps[cur.s];if(!st.fill){const b=ph.querySelectorAll('.ch button')[st.a];if(b&&!b.disabled)b.click();}
 }
+/* 2026-12-14 川上さん 01:05・01:31：プレビューのバーにいつも［修正依頼］。欄はページの部品（kyotsu/shusei_irai.js の window.ktSi）。ここは「いま出している所」を渡すだけ */
+let __rpI=null;
+function pvSiCtx(){const k=scrIdx();let P=null,it=null,I=null,tx='';
+ try{P=curPart();if(P&&!P.test&&P.items){it=P.items[cur.i]||null;}}catch(e){}
+ try{I=__rpI?__rpI():null;}catch(e){}
+ try{const ph=sh.querySelector('.phone')||sh.querySelector('.wsbody');tx=String((ph&&(ph.innerText||ph.textContent))||'').replace(/\s+/g,' ').trim().slice(0,700);}catch(e){}
+ let nm='';try{nm=navName(cur.n);}catch(e){}
+ return {kyozai:String(BOOK||''),part:String(nm||''),nanmon:((I&&I.no)?(I.no+'（'+(I.screen||'')+'）・'):'')+(k+1)+' / '+SCR.length+' 画面目',hikae:((I&&I.q)?('問題：'+I.q+' ／ '):'')+(tx?('画面の字：'+tx):''),
+  ids:{part_id:String((P&&P.part_id)||(I&&I.pid)||''),word_id:String((it&&it.wid)||''),n:cur.n,i:cur.i,s:cur.s,scr:k,j:(I&&I.j!=null)?I.j:'',ver:String((I&&I.ver)||'')}};}
 function pvBar(){
  const d=document.createElement('div');d.id='pv-bar';
  d.innerHTML='<button type="button" id="pv-p10">◀◀</button><button type="button" id="pv-prev">◀</button><span id="pv-pos"></span><button type="button" id="pv-next">▶</button><button type="button" id="pv-n10">▶▶</button><label><input type="checkbox" id="pv-ans" checked> 答え・解説を出す</label><span class="pvn">プレビュー（解かずに送れる）</span>';
  document.body.appendChild(d);
+ try{if(window.ktSi)window.ktSi.barBtn(d,()=>{window.ktSi.open(pvSiCtx());},d.querySelector('.pvn'));}catch(e){console.log(e);}
  const pos=()=>{const k=scrIdx();document.getElementById('pv-pos').textContent=`${k+1} / ${SCR.length}　${navName(cur.n)}`;};
  document.getElementById('pv-prev').onclick=()=>{pvGo(scrIdx()-1)};document.getElementById('pv-next').onclick=()=>{pvGo(scrIdx()+1)};
  document.getElementById('pv-p10').onclick=()=>{const k=scrIdx();const n=SCR.findIndex(x=>x.n===cur.n);pvGo(n<k?n:SCR.findIndex(x=>x.n===Math.max(0,cur.n-1)))};
@@ -2931,7 +2941,7 @@ document.addEventListener('click',e=>{const z=document.querySelector('.gzoom');i
   if(opt.startPid){const n=NAV.findIndex(v=>{const P=v.test?TEST:v.rv?REVIEW:PATS[v.pi].parts[v.k];return P&&String(P.part_id)===String(opt.startPid);});const k=SCR.findIndex(x=>x.n===n);if(k>=0)pvGo(k);}}
  return {pvHook:function(){const _dp=drawPhone;drawPhone=function(){_dp.apply(this,arguments);try{pvAuto()}catch(e){}};},pvGo:function(k){return pvGo(k);},SCR:SCR,setShowAns:function(v){pvShowAns=!!v;},appView:function(){return appView();},cur:function(){return cur;},back:function(){if(!GURU||!opt.live||__entNeed())return false;try{if(cur.s>0&&tans.length)tDraftSave();}catch(e){}TSTEP=null;goPart(NAV.length-1);return true;},   /* 2026-12-11 19:03 川上さん「戻るを1つ前に戻るにすべき」：ぐるぐるの回の中（解く・採点のあと）から、その回の入口へ。入口にいるときは false（外の一覧へ戻す） */goList:function(){__mv='list';appView();},paperHtml:function(a){const e=sh.getElementById(a?'v-a':'v-q');return e?e.innerHTML:'';},paperBand:function(el){return __paperBand(el);},selRows:function(){return __selRows();},lfFix:function(s){try{return lfFix(s);}catch(e){return false;}},K:function(el){K(el);},arr:function(el){try{return __gArrPaper(el);}catch(e){return 0;}},mv:function(){return __mv;},goPart:function(n){return goPart(n);},testPid:function(){return TEST&&TEST.part_id||'';},
   /* 2026-11-29 共通部品化 段3 順5：［おかしい所を知らせる］に入れる「いま見ている所」。画面のまん中にいちばん近い問題（解く画面の .tsq・採点後の .wr-q）を返す。問題の無い画面（表紙・類題など）は画面の文の頭 */
-  rpInfo:function(){try{
+  rpInfo:__rpI=function(){try{
    const vh=window.innerHeight||800,strip=s=>{const d=__realDoc.createElement('div');d.innerHTML=String(s||'');return (d.textContent||'').replace(/\s+/g,' ').trim();};
    let best=null,bd=1e9;[...sh.querySelectorAll('.tsq[data-j],.wr-q[data-j]')].forEach(e=>{if(!e.offsetParent)return;const r=e.getBoundingClientRect();if(r.bottom<0||r.top>vh)return;const d=Math.abs((r.top+r.bottom)/2-vh/2);if(d<bd){bd=d;best=e;}});
    /* 2026-12-11 flj5：紙の答えを入れる画面（自動採点・○×入力）では、最後に入れたマス（なければ今のマス）の問題を送る。番号を選び直す口（pick）と、入れた答え（ans）も渡す */
