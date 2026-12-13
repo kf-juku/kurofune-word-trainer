@@ -12,13 +12,14 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 textarea{width:100%;height:170px;font-size:12px;margin-top:12px}
 </style></head><body>
 <h1 style="font-size:20px">Firestore と Supabase の速さの試し（2026-12-12）</h1>
-<p>クロトレの本番とは別のページです。生徒のデータは使いません。上から順に押してください。1つ押したら「おわり」と出るまで待ちます。測った結果は、ページを開き直しても残ります（版 1213d）。</p>
+<p>クロトレの本番とは別のページです。生徒のデータは使いません。上から順に押してください。1つ押したら「おわり」と出るまで待ちます。測った結果は、ページを開き直しても残ります（版 1213e）。</p>
 <div style="border:2px solid #2a7;border-radius:10px;padding:10px 12px;margin:10px 0;background:#f3fbf5">
-<b>教室の iPad 用（版 1213d）</b>：下の2つだけ押せば、このページの試しを全部まとめて測ります。<br>
+<b>教室の iPad 用（版 1213e）</b>：下の2つだけ押せば、このページの試しを全部まとめて測ります。<br>
 端末の名前 <input id="dn" style="font-size:16px;width:9em" placeholder="例 iPad(2)">　iOS <input id="dv" style="font-size:16px;width:6em" placeholder="例 17.7.11"><br>
 <button id="bA">★1 まとめて測る（約 14 分・画面をさわらずに待つ）</button><br>
 <button id="bB">★2 つづき（★1 のあと、ページを開き直してから押す）</button>
-<button id="bD">大きい試しのデータを端末から消す</button>
+<button id="bD">大きい試しのデータを端末から消す</button><br>
+<button id="bC" style="background:#fff3d6;border-color:#c80">★3 同時の試し（約 4 分・全部の iPad で、1分以内に押す）</button>
 <div style="font-size:13px">★1 の間は、この画面を出したままにします（ほかのアプリやタブに切りかえない・ふたを閉じない）。結果は自動でジョブスに届きます。届かなかったときだけ、表の写真をください。</div>
 </div>
 <div>
@@ -59,7 +60,7 @@ function render(){
   const tb=$('tb');while(tb.rows.length>1)tb.deleteRow(1);
   for(const r of rows){const tr=tb.insertRow();tr.insertCell().textContent=r[0];const c=tr.insertCell();c.textContent=r[1];c.className='n';tr.insertCell().textContent=r[2];}
   try{localStorage.setItem(KEEP,JSON.stringify(rows));}catch(e){}
-  $('ta').value='Firestore と Supabase の試し（版 1213d） '+new Date().toLocaleString('ja-JP')+'\n'+navigator.userAgent+'\n'+rows.map(r=>r.join('\t')).join('\n');
+  $('ta').value='Firestore と Supabase の試し（版 1213e） '+new Date().toLocaleString('ja-JP')+'\n'+navigator.userAgent+'\n'+rows.map(r=>r.join('\t')).join('\n');
 }
 async function timed(name,fn,memoFn,limit){
   maxGap=0;lastT=performance.now();
@@ -377,6 +378,50 @@ $('bD').onclick=async()=>{
   busy(true,'消しています…');
   await new Promise(ok=>{const q=indexedDB.deleteDatabase('kwt_fs_test_big');q.onsuccess=q.onerror=q.onblocked=()=>ok();});
   busy(false,'大きい試しのデータを端末から消しました');
+};
+/* 1213e 川上さん指示(2026-12-13 14:33)：教室に iPad がたくさんある間に、何台も同時に使ったときを測る。
+   次の「ちょうど0秒」まで待って始めるので、1分以内に全部の iPad で押せば同時になる。
+   読むのは試しの2件。書くのは試しの場所 kwt_test_writes だけ（Firestore・Supabase とも期限つき）。本番のデータは使わない */
+function sumRow(name,ts,ng,err){
+  ts.sort((a,b)=>a-b);const n=ts.length;
+  rows.push([name,n?Math.round(ts[Math.floor(n/2)]):'-','成功 '+n+' 回・速い '+(n?Math.round(ts[0]):'-')+'・真ん中 '+(n?Math.round(ts[Math.floor(n/2)]):'-')+'・遅い '+(n?Math.round(ts[n-1]):'-')+' ms・0.3 秒をこえた '+ts.filter(t=>t>300).length+' 回・1 秒をこえた '+ts.filter(t=>t>1000).length+' 回・失敗 '+ng+' 回'+(err?'（'+err+'）':'')]);
+  render();
+}
+async function burst(label,n,fns){
+  const res=fns.map(()=>({ts:[],ng:0,err:''}));
+  const t0=Date.now();const ps=[];
+  for(let i=0;i<n;i++){
+    const wait=t0+i*1000-Date.now();if(wait>0)await sleep(wait);
+    $('st').textContent='★3 '+label+'… '+(i+1)+' / '+n;
+    fns.forEach((f,j)=>{const t=performance.now();
+      ps.push(Promise.race([f[1](i),new Promise((_,rj)=>setTimeout(()=>rj(new Error('20 秒待っても返事なし')),20000))]).then(()=>{res[j].ts.push(performance.now()-t);},e=>{res[j].ng++;res[j].err=String((e&&e.message)||e).slice(0,60);}));});
+  }
+  await Promise.all(ps);
+  fns.forEach((f,j)=>sumRow('同時・'+label+'・'+f[0],res[j].ts,res[j].ng,res[j].err));
+}
+async function fsWrite(dev,i){
+  const r=await fetch('https://firestore.googleapis.com/v1/projects/'+CFG.projectId+'/databases/(default)/documents/kwt_test_writes?key='+CFG.apiKey,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({fields:{dev:{stringValue:dev},n:{integerValue:String(i)},at:{timestampValue:new Date().toISOString()}}})});
+  const t=await r.text();if(!r.ok)throw new Error('返事 '+r.status);return t;
+}
+$('bC').onclick=async()=>{
+  ALL=true;busy(true,'★3 待っています…');await wake();
+  const dev=($('dn').value||'名前なし')+'-'+Math.random().toString(36).slice(2,6);
+  let start=Math.ceil(Date.now()/60000)*60000;if(start-Date.now()<8000)start+=60000;
+  while(Date.now()<start){$('st').textContent='★3 あと '+Math.ceil((start-Date.now())/1000)+' 秒で、いっせいに始まります。ほかの iPad でも ★3 を押してください';await sleep(250);}
+  note('★3 はじめ',new Date(start).toLocaleTimeString('ja-JP')+' 開始・端末 '+dev+'・iOS '+($('dv').value||'未記入'));
+  const sm=PARTS[0][1],bg=PARTS[1][1];
+  try{
+    await burst('小さいパートを読む',20,[['Firestore',()=>fsGet(sm)],['Supabase',()=>sbGet(sm)]]);
+    await burst('いちばん大きいパートを読む',5,[['Firestore',()=>fsGet(bg)],['Supabase',()=>sbGet(bg)]]);
+    await burst('記録を1件書く',20,[['Firestore',i=>fsWrite(dev,i)],['Supabase',i=>sbRpc('kwt_test_write',{p_dev:dev,p_n:i})]]);
+    const end=Math.ceil((Date.now()+110000)/60000)*60000;
+    while(Date.now()<end){$('st').textContent='★3 全員で手を止めています（あと '+Math.ceil((end-Date.now())/1000)+' 秒・さわらずに待つ）';await sleep(250);}
+    await burst('手を止めたあと、いっせいに開く（1回目）',1,[['Firestore',()=>fsGet(sm)],['Supabase',()=>sbGet(sm)]]);
+    await burst('手を止めたあと、いっせいに開く（すぐ2回目）',1,[['Firestore',()=>fsGet(sm)],['Supabase',()=>sbGet(sm)]]);
+  }catch(e){note('★3','失敗：'+String((e&&e.message)||e).slice(0,120));}
+  await sendResult('★3');
+  ALL=false;busy(false,'★3 おわり。この iPad はもう閉じて大丈夫です');
 };
 let dbLp=null;
 $('b8').onclick=async()=>{
