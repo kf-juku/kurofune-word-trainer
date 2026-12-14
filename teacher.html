@@ -3444,6 +3444,8 @@ function loadDash(){
     if(gotFresh||mySeq!==_dashSeq_||!c||!c.students||c.who!==who)return;
     shownCache=true;window._dashStale=true;window._dashAt=new Date(c.at);
     try{applyDash_(c.students);}catch(e){}
+    /* 2026-12-15 川上さん 01:14「Zイ」：前の一覧を読むのに 0.3 秒より長くかかると、全面の「読み込み中…」が先に出て、前の一覧を描いたあとも最新が届くまで（約20秒）上にかぶさったままだった（本番で確かめた：読むのを 0.6 秒おくらせると、一覧 57 人を描いたあとも読み込み中が出たまま）。前の一覧を出したら消す */
+    try{clearTimeout(ovT);hideLoading();}catch(eOv){}
   });
   /* 前の内容が無いときだけ、これまでどおり全面の「読み込み中…」を出す */
   var ovT=setTimeout(function(){if(!shownCache&&!gotFresh)showLoading('読み込み中…');},300);
@@ -7804,7 +7806,9 @@ function mpGgPreview_(mid,dt0){
     _ggRow0=(R.parts[0]&&R.parts[0].id)||'';   /* 2026-11-03 #pv= の行（回を開いていないとき） */
     _ggData=ggBuildData({material:R.mat,parts:R.parts,words:R.words},{lazy:true});   /* 2026-11-02 段3 一覧だけ。問題は開いたときに読む */
     mpGgMount_();
-  }).catch(function(e){$('mpBody').innerHTML='<div style="color:var(--crimson);font-size:13px;padding:10px;">数式・図・ぐるぐるの部品を読めませんでした（'+esc(String(e&&e.message||e))+'）</div>';});
+  }).catch(function(e){$('mpBody').innerHTML='<div style="color:var(--crimson);font-size:13px;padding:10px;">数式・図・ぐるぐるの部品を読めませんでした（'+esc(String(e&&e.message||e))+'）。画面を読み直すと直ることがあります。 <button type="button" class="rp-allbtn" onclick="location.reload()">読み直す</button></div>';
+    /* 2026-12-15 川上さん 01:02 の写真：ここのエラーは知らせの箱に行かず、画面の版が記録に残らなかった → 見張りに渡す（版・画面つきで箱に入る） */
+    try{setTimeout(function(){throw new Error('ぐるぐるのプレビューの部品を読めなかった：'+String(e&&e.message||e));},0);}catch(eRp){}});
 }
 /* ===== ぐるぐる印刷（2026-11-03 21:4x 川上さん「推奨でOK」）=====
    正＝ジョブス用\仕様書\ぐるぐる_作り方の決まり.md の頭・ぐるぐる英語_作り方の決まり.md 9d（紙と印刷）。
