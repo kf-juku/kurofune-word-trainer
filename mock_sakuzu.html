@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>モック：作図を指でかく（垂直二等分線・角の二等分線）</title>
 <style>
-/* 2026-12-15 モック 7版（本番の部品ではない・記録しない）。
+/* 2026-12-15 モック 8版（本番の部品ではない・記録しない）。
    川上さん 02:09「コンパスの開きを決める手順を入れるべきかも。開きを決めるっぽいアイコンを画面内に作って、押すと変更できる。補助なしの見本も見たい。今ある見本と並べてほしい」
    ・道具＝コンパス（針を置く点を押す／開きを決める／弧をかく）と定規（直線を引く）。開きは変えるまで同じ＝本物のコンパスと同じ。弧は指の向きに合わせて、決めた開きでかける。
    ・補助あり＝手順ごとに判定して理由を出す。補助なし＝何も言わず、［できた］で丸バツ。どちらも同じ道具・同じ判定の式。 */
@@ -23,7 +23,7 @@ button{touch-action:manipulation;font:inherit;cursor:pointer}
 .card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:14px}
 .q{font-weight:700;font-size:17px;margin-bottom:8px}
 .steps{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap;min-height:5.4em;align-content:flex-start}
-.steps span{font-size:12px;border:1px solid #d1d5db;border-radius:999px;padding:2px 9px;color:#6b7280;background:#fff}
+.steps span{flex:none;white-space:nowrap;font-size:12px;border:1px solid #d1d5db;border-radius:999px;padding:2px 9px;color:#6b7280;background:#fff}
 .steps span.now{border-color:#005AFF;color:#005AFF;font-weight:700}
 .steps span.ok{border-color:#03AF7A;color:#03AF7A}
 .steps span.ng{border-color:#FF4B00;color:#FF4B00}
@@ -31,15 +31,16 @@ button{touch-action:manipulation;font:inherit;cursor:pointer}
 .msg{min-height:3.2em;font-size:14px;color:#c2410c;margin-bottom:4px}
 .free .steps,.free .do{display:none}
 .free .msg{min-height:1.6em}
-.tools{display:flex;gap:8px;align-items:stretch;margin-bottom:8px}
-.tools .tl{flex:none;display:flex;gap:6px}
-.tools .tl button{padding:8px 12px;border:1px solid #d1d5db;background:#fff;border-radius:10px;font-weight:700;font-size:14px}
-.tools .tl button.on{background:#111827;color:#fff;border-color:#111827}
-.cp{flex:1;display:flex;align-items:center;gap:8px;border:1px solid #d1d5db;border-radius:10px;padding:4px 8px;background:#fff;min-width:0;text-align:left}
-.cp.arm{border-color:#005AFF;background:#eff6ff}
-.cp svg{flex:none}
-.cp .v{flex:1;min-width:0;font-size:12px;color:#374151;line-height:1.35}
-.cp .bar{display:block;height:3px;background:#005AFF;border-radius:2px;margin-top:3px;max-width:100%}
+.tools{display:flex;gap:8px;margin-bottom:6px}
+.tools button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 6px;border:2px solid #d1d5db;background:#fff;border-radius:12px;font-weight:700;font-size:16px;color:#6b7280}
+.tools button svg{flex:none}
+.tools button.on{border-color:#005AFF;background:#eff6ff;color:#111827}
+.sub{display:flex;gap:6px;align-items:center;margin-bottom:6px;min-height:40px}
+.sub button{flex:1;padding:7px 2px;border:1px solid #d1d5db;background:#fff;border-radius:999px;font-size:13px;color:#6b7280}
+.sub button.on{background:#005AFF;border-color:#005AFF;color:#fff;font-weight:700}
+.sub .ar{flex:none;color:#9ca3af;font-size:12px}
+.nowbar{background:#111827;color:#fff;border-radius:10px;padding:8px 12px;margin-bottom:8px;font-size:14px;min-height:2.9em;display:flex;align-items:center;gap:8px}
+.nowbar b{flex:none;background:#fff;color:#111827;border-radius:6px;padding:1px 8px;font-size:13px}
 .cvw{position:relative;width:100%;aspect-ratio:340/300;border:1px solid #e5e7eb;border-radius:10px;background:#fff;touch-action:pinch-zoom;overflow:hidden}
 .cvw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pinch-zoom}
 .row{display:flex;gap:8px;margin-top:10px}
@@ -55,7 +56,7 @@ button{touch-action:manipulation;font:inherit;cursor:pointer}
 </head>
 <body>
 <div class="wrap">
-<p class="note">モック（見本）です。記録はしません。コンパス＝図の点を押すと針を置く／指を動かすと弧。定規＝指を動かすと直線。</p>
+<p class="note">モック（見本）です。記録はしません。</p>
 <div class="tabs" id="tp"><button type="button" data-p="0" class="on">垂直二等分線</button><button type="button" data-p="1">角の二等分線</button></div>
 <div class="tabs md" id="tm"><button type="button" data-m="guide" class="on">補助あり（手順ごと）</button><button type="button" data-m="free">補助なし（最後に丸バツ）</button></div>
 <div class="card" id="card">
@@ -64,12 +65,11 @@ button{touch-action:manipulation;font:inherit;cursor:pointer}
   <div class="do" id="do"></div>
   <div class="msg" id="msg"></div>
   <div class="tools">
-    <div class="tl"><button type="button" id="tc" class="on">コンパス</button><button type="button" id="tr">定規</button></div>
-    <button type="button" class="cp" id="cp" aria-label="コンパスの開きを決める">
-      <svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><circle cx="15" cy="5" r="3" fill="#111827"/><path d="M15 7 L5 30 M15 7 L25 30" stroke="#111827" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M5 30 l-1 3" stroke="#111827" stroke-width="1.6"/><circle cx="25" cy="31" r="1.8" fill="#005AFF"/></svg>
-      <span class="v"><span id="cpt">開き：まだ決めていない</span><span class="bar" id="cpb" style="width:0"></span></span>
-    </button>
+    <button type="button" id="tc" class="on"><svg width="26" height="30" viewBox="0 0 30 34" aria-hidden="true"><circle cx="15" cy="5" r="3" fill="currentColor"/><path d="M15 7 L5 30 M15 7 L25 30" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M5 30 l-1 3" stroke="currentColor" stroke-width="1.6"/><circle cx="25" cy="31" r="2" fill="#005AFF"/></svg>コンパス</button>
+    <button type="button" id="tr"><svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><rect x="1.5" y="5" width="31" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 5v5M12 5v3.5M17 5v5M22 5v3.5M27 5v5" stroke="currentColor" stroke-width="1.6"/></svg>定規</button>
   </div>
+  <div class="sub" id="sub"><button type="button" id="c_n">針を置く</button><span class="ar">▶</span><button type="button" id="c_o">開きを決める</button><span class="ar">▶</span><button type="button" id="c_a">弧をかく</button></div>
+  <div class="nowbar" id="now"></div>
   <div class="cvw"><canvas id="cv"></canvas></div>
   <div class="row"><button type="button" id="undo">← 1つ戻す</button><button type="button" id="redo">最初から</button><button type="button" id="fin" class="go" style="display:none">できた</button></div>
   <div class="res" id="res"></div>
@@ -113,7 +113,7 @@ var PROBS=[
   ans:function(S,X){X=X.slice().sort(function(a,b){return a[1]-b[1];});return [[X[0][0],X[0][1]-18],[X[1][0],X[1][1]+18]];},
   coach:function(S,k,a){var A=S.pts.A,B=S.pts.B,d=dist(A,B),o,c,x,L;
     if(k===0){if(a.t!=='needle')return no('最初は、コンパスで針を置く点を押す。');if(a.n!=='A'&&a.n!=='B')return no('針を置くのは、線分の両はしの点 A か B。');return yes();}
-    if(k===1){if(a.t!=='open')return no('先に、コンパスの開きを決める（右のコンパスの絵を押してから、針の点から指を動かす）。');if(a.r<=d*0.56)return no('開きがせまい。AB の半分より長くしないと、2つの弧が交わらない。');if(a.r>d*1.15)return no('開きが広すぎる。図の中に収まる開きにする。');return yes();}
+    if(k===1){if(a.t!=='open')return no('先に、コンパスの開きを決める（針の点から指を動かす）。');if(a.r<=d*0.56)return no('開きがせまい。AB の半分より長くしないと、2つの弧が交わらない。');if(a.r>d*1.15)return no('開きが広すぎる。図の中に収まる開きにする。');return yes();}
     if(k===2||k===4){if(a.t==='open')return no('開きは変えない。同じ開きのまま弧をかく。');if(a.t!=='arc')return no('ここは、コンパスで弧をかく。');c=S.needle;o=same(c,A)?B:A;x=Math.acos(Math.min(1,(d/2)/a.r));L=arcsOf(S,c,a.r).concat([a]);
       return [ang(c,o)-x,ang(c,o)+x].every(function(th){return covers(L,c,th,0.04);})?yes():wait('弧が足りない。線分 AB の上と下の両方で、2つの弧がはっきり交わる所までのばす。');}
     if(k===3){if(a.t==='open')return no('開きは変えない。そのまま、次に針を置く点を押す。');if(a.t!=='needle')return no('次は、針を置く点を押す。');o=arcsOf(S,A).length?B:A;if(!same(a.p,o))return no('その点ではない。まだ弧をかいていないほうの、線分のはしの点に針を置く。');return yes();}
@@ -132,35 +132,37 @@ var PROBS=[
   ans:function(S,X){var O=X[0],P=X[1],d=dist(O,P);return [O,[P[0]+(P[0]-O[0])/d*45,P[1]+(P[1]-O[1])/d*45]];},
   coach:function(S,k,a){var P=this,O=S.pts.O,CD,C,D,X,c,L,r1;
     if(k===0){if(a.t!=='needle')return no('最初は、コンパスで針を置く点を押す。');return a.n==='O'?yes():no('最初に針を置くのは、角の頂点 O。');}
-    if(k===1){if(a.t!=='open')return no('先に、コンパスの開きを決める（右のコンパスの絵を押してから、針の点から指を動かす）。');if(a.r<=55)return no('開きがせまい。もう少し広げる。');if(a.r>=185)return no('開きが広すぎる。弧が辺 OA、OB の両方と交わるようにする。');return yes();}
+    if(k===1){if(a.t!=='open')return no('先に、コンパスの開きを決める（針の点から指を動かす）。');if(a.r<=55)return no('開きがせまい。もう少し広げる。');if(a.r>=185)return no('開きが広すぎる。弧が辺 OA、OB の両方と交わるようにする。');return yes();}
     if(k===2){if(a.t!=='arc')return no('ここは、コンパスで弧をかく。');L=arcsOf(S,O,a.r).concat([a]);return (covers(L,O,-1.02,0.04)&&covers(L,O,0,0.04))?yes():wait('弧が足りない。辺 OA と辺 OB の両方を、はっきり横切る所までのばす。');}
     r1=arcsOf(S,O)[0].r;CD=P.cd(S,r1);C=CD[0];D=CD[1];
     if(k===3){if(a.t!=='needle')return no('次は、針を置く点を押す。');if(same(a.p,O))return no('O にはもう針を置いた。次は、弧と辺が交わった点。');return (same(a.p,C)||same(a.p,D))?yes():no('針を置くのは、弧と辺 OA・OB が交わった点。');}
     if(k===4){if(a.t==='open'){if(a.r<=dist(C,D)*0.56)return no('開きがせまい。2つの弧が交わらない。');if(a.r>dist(C,D)*1.6)return no('開きが広すぎる。');return yes();}
       if(a.t==='arc'&&a.r>dist(C,D)*0.56&&a.r<=dist(C,D)*1.6){X=P.far(S,C,D,a.r);c=S.needle;return has(a,ang(c,X),0.04)?yes(2):skip('弧が足りない。角の内側で、もう1つの弧とはっきり交わる所までのばす。');}
-      return no(a.t==='arc'?'今の開きでは、2つの弧が交わらない。開きを決め直す。':'ここは、開きを決める（今の開きのままでよければ、そのまま弧をかく）。');}
+      return no(a.t==='arc'?'今の開きでは、2つの弧が交わらない。［開きを決める］を押して決め直す。':'ここは、開きを決め直すか、今の開きのまま弧をかく。');}
     if(k===5||k===7){if(a.t==='open')return no('開きは変えない。同じ開きのまま弧をかく。');if(a.t!=='arc')return no('ここは、コンパスで弧をかく。');c=S.needle;X=P.far(S,C,D,a.r);if(!X)return no('今の開きでは、2つの弧が交わらない。');L=arcsOf(S,c,a.r).concat([a]);
       return covers(L,c,ang(c,X),0.04)?yes():wait('弧が足りない。角の内側で、もう1つの弧とはっきり交わる所までのばす。');}
     if(k===6){if(a.t==='open')return no('開きは変えない。そのまま、次に針を置く点を押す。');if(a.t!=='needle')return no('次は、針を置く点を押す。');c=arcsOf(S,C).length?D:C;return same(a.p,c)?yes():no('その点ではない。まだ弧をかいていないほうの、弧と辺が交わった点に針を置く。');}
     if(a.t!=='line')return no('最後は、定規で半直線を引く。');X=P.far(S,C,D,S.r);return (onLine(a,O,11)&&onLine(a,X,11))?yes():no('引く場所がちがう。O から、2つの弧が交わった点を通る半直線を引く。');},
   kai:['点 O を中心として円をかき、辺 OA、OB との交点を C、D とする','点 C、D を中心として、同じ半径の円をかく','その交点と点 O を通る半直線を引く']}];
 function yes(n){return {ok:true,adv:n||1};}function wait(m){return {ok:true,adv:0,msg:m};}function skip(m){return {ok:true,adv:1,msg:m};}function no(m){return {ok:false,msg:m};}
-var DO=[['コンパスの針を置く点を押す。','右のコンパスの絵を押してから、針の点から指を動かして、開きを決める。','指を動かして、弧をかく（線分 AB の上と下の両方に）。','次に針を置く点を押す。','開きを変えずに、弧をかく（上と下の両方に）。','定規にかえて、2つの弧の交点を通る直線を引く。'],
- ['最初にコンパスの針を置く点を押す。','右のコンパスの絵を押してから、針の点から指を動かして、開きを決める。','指を動かして、辺 OA と辺 OB の両方に交わる弧をかく。','次に針を置く点を押す。','開きを決める（今の開きのままでよければ、そのまま弧をかく）。','角の内側に弧をかく。','次に針を置く点を押す。','開きを変えずに、角の内側に弧をかく。','定規にかえて、O から2つの弧の交点を通る半直線を引く。']];
+var DO=[['コンパスの針を置く点を押す。','針の点から指を動かして、開きを決める。','指を動かして、弧をかく（線分 AB の上と下の両方に）。','次に針を置く点を押す。','開きを変えずに、弧をかく（上と下の両方に）。','定規にかえて、2つの弧の交点を通る直線を引く。'],
+ ['最初にコンパスの針を置く点を押す。','針の点から指を動かして、開きを決める。','指を動かして、辺 OA と辺 OB の両方に交わる弧をかく。','次に針を置く点を押す。','開きを変えるなら［開きを決める］を押して決め直す。今のままでよければ、弧をかく。','角の内側に弧をかく。','次に針を置く点を押す。','開きを変えずに、角の内側に弧をかく。','定規にかえて、O から2つの弧の交点を通る半直線を引く。']];
 
 var pi=0,mode='guide',S=null,hist=[];
 function snap(){return JSON.stringify(S);}
-function start(){var P=PROBS[pi];S={k:0,miss:[],acts:[],needle:null,r:null,arm:false,tool:'c',done:false,ans:null,bad:null};P.names.forEach(function(){S.miss.push(0);});P.init(S);hist=[];
+function start(){var P=PROBS[pi];S={k:0,miss:[],acts:[],needle:null,r:null,cm:'n',la:-0.8,tool:'c',done:false,ans:null,bad:null};P.names.forEach(function(){S.miss.push(0);});P.init(S);hist=[];
   $('q').textContent=P.q;$('res').style.display='none';$('card').className='card'+(mode==='free'?' free':'');$('fin').style.display=mode==='free'?'':'none';say('');ui();draw();}
 function say(t){$('msg').textContent=t||'';}
 function ui(){var P=PROBS[pi],h='';if(mode==='guide'){P.names.forEach(function(n,i){h+='<span class="'+(S.done||i<S.k?(S.miss[i]?'ng':'ok'):i===S.k?'now':'')+'">'+(i+1)+' '+n+'</span>';});$('steps').innerHTML=h;$('do').textContent=S.done?'できあがり。':DO[pi][S.k];}
   $('tc').className=S.tool==='c'?'on':'';$('tr').className=S.tool==='r'?'on':'';
-  $('cp').className='cp'+(S.arm?' arm':'');$('cpt').textContent=S.arm?'針の点から指を動かして、開きを決める':(S.r==null?'開き：まだ決めていない（ここを押して決める）':'開き（押すと変えられる）');$('cpb').style.width=(S.r==null||S.arm?0:Math.round(S.r*0.42))+'px';}
-function commit(a){hist.push(snap());S.bad=null;if(a.t==='needle'){S.needle=a.p;}else if(a.t==='open'){S.r=a.r;S.arm=false;}else S.acts.push(a);}
+  var c=S.tool==='c';['n','o','a'].forEach(function(k){var b=$('c_'+k);b.className=(c&&S.cm===k&&!S.done)?'on':'';b.style.visibility=c?'':'hidden';});[].forEach.call(document.querySelectorAll('#sub .ar'),function(x){x.style.visibility=c?'':'hidden';});
+  var t=!c?['直線を引く','指を動かして線を引く。']:S.cm==='n'?['針を置く','図の点か、線が交わった所を押す。']:S.cm==='o'?['開きを決める','針の点から指を動かす。指をはなした所までが開き。']:['弧をかく','指を動かす。開きは今のまま。'];
+  $('now').innerHTML='<b>今：'+t[0]+'</b><span>'+t[1]+'</span>';$('now').style.visibility=S.done?'hidden':'';}
+function commit(a){hist.push(snap());S.bad=null;if(a.t==='needle'){S.needle=a.p;S.cm=(S.r==null)?'o':'a';}else if(a.t==='open'){S.r=a.r;S.cm='a';}else{S.acts.push(a);if(a.t==='arc')S.la=a.cur;}}
 function act(a){if(S.done)return;var P=PROBS[pi];
   if(mode==='free'){commit(a);say('');ui();draw();return;}
   var v=P.coach(S,S.k,a);
-  if(!v.ok){S.miss[S.k]++;S.bad=a;S.arm=false;say(v.msg);ui();draw();return;}
+  if(!v.ok){S.miss[S.k]++;S.bad=a;if(a.t==='open'&&S.r!=null&&/^開きは変えない/.test(v.msg))S.cm='a';say(v.msg);ui();draw();return;}
   commit(a);S.k+=v.adv;say(v.msg||'');
   if(S.k>=P.names.length){S.done=true;S.ans=P.ans(S,P.judge(S)||fallback());finish();}
   ui();draw();}
@@ -185,6 +187,7 @@ function draw(){if(!S)return;g.clearRect(0,0,W,H);g.lineCap='round';g.lineJoin='
   if(S.bad){if(S.bad.t==='arc')pa(S.bad,RED,2,[6,6]);else if(S.bad.t==='line')pl(S.bad.p,S.bad.q,RED,2,[6,6]);else if(S.bad.t==='open'&&S.needle)pa({c:S.needle,r:S.bad.r,a0:0,a1:Math.PI*2},RED,1.2,[4,6]);}
   if(pv){if(pv.t==='arc')pa(pv,INK,3);else if(pv.t==='line')pl(pv.p,pv.q,INK,3);else if(pv.t==='open'){pl(pv.c,pv.p,INK,2,[5,5]);g.fillStyle=INK;g.beginPath();g.arc(pv.p[0],pv.p[1],4,0,7);g.fill();}}
   if(S.ans)pl(S.ans[0],S.ans[1],RED,2.8);
+  if(S.needle&&S.r!=null&&!S.done&&S.tool==='c'&&S.cm!=='o'&&!(pv&&pv.t==='open')){var la=(pv&&pv.t==='arc')?pv.cur:S.la,q=[S.needle[0]+S.r*Math.cos(la),S.needle[1]+S.r*Math.sin(la)];pl(S.needle,q,'rgba(0,90,255,.45)',1.4,[3,5]);g.fillStyle=INK;g.beginPath();g.arc(q[0],q[1],3.2,0,7);g.fill();}
   if(S.needle&&!S.done){g.strokeStyle=INK;g.lineWidth=2;g.beginPath();g.arc(S.needle[0],S.needle[1],8,0,7);g.stroke();}
   for(n in S.pts){var p=S.pts[n];g.fillStyle='#111';g.beginPath();g.arc(p[0],p[1],3.6,0,7);g.fill();g.font='bold 15px sans-serif';g.textAlign='center';g.textBaseline='middle';
     var off={A:pi?[-12,-10]:[-14,0],B:pi?[12,-10]:[14,0],O:[-12,10]}[n]||[10,-10];g.lineWidth=4;g.strokeStyle='#fff';g.strokeText(n,p[0]+off[0],p[1]+off[1]);g.fillText(n,p[0]+off[0],p[1]+off[1]);}}
@@ -194,12 +197,12 @@ function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)/sc,(
 var dn=null,pid=null,moved=false,lastA=0;
 function snapEnd(p){var s=nearSpot(S,p,14);return s?s.p.slice():p;}
 function onDown(e){if(!S||S.done||dn)return;dn=pos(e);pid=e.pointerId;moved=false;pv=null;S.bad=null;try{cv.setPointerCapture(e.pointerId);}catch(x){}if(e.cancelable)e.preventDefault();
-  if(S.tool==='c'&&S.needle&&!(S.arm||S.r==null)){lastA=ang(S.needle,dn);pv={t:'arc',c:S.needle,r:S.r,a0:lastA,a1:lastA,cur:lastA};}
+  if(S.tool==='c'&&S.needle&&S.cm==='a'&&S.r!=null){lastA=ang(S.needle,dn);pv={t:'arc',c:S.needle,r:S.r,a0:lastA,a1:lastA,cur:lastA};}
   draw();}
 function onMove(e){if(!dn||e.pointerId!==pid)return;if(e.cancelable)e.preventDefault();var p=pos(e);if(dist(p,dn)>7)moved=true;if(!moved)return;
   if(S.tool==='r'){pv={t:'line',p:snapEnd(dn),q:p};}
   else if(!S.needle){pv=null;}
-  else if(S.arm||S.r==null){pv={t:'open',c:S.needle,p:p,r:dist(S.needle,p)};}
+  else if(S.cm==='o'){pv={t:'open',c:S.needle,p:p,r:dist(S.needle,p)};}
   else if(pv&&pv.t==='arc'){var a=ang(S.needle,p);pv.cur+=nd(a-lastA);lastA=a;if(pv.cur<pv.a0)pv.a0=pv.cur;if(pv.cur>pv.a1)pv.a1=pv.cur;if(pv.a1-pv.a0>Math.PI*2){pv.a1=pv.a0+Math.PI*2;}}
   draw();}
 function onUp(e){if(!dn)return;if(e&&e.pointerId!==undefined&&e.pointerId!==pid)return;var p=(e&&e.type!=='pointercancel'&&e.clientX!==undefined)?pos(e):dn,v=pv;dn=null;pid=null;pv=null;
@@ -207,7 +210,8 @@ function onUp(e){if(!dn)return;if(e&&e.pointerId!==undefined&&e.pointerId!==pid)
   if(S.tool==='r'){if(v&&v.t==='line'){v.q=snapEnd(v.q);if(dist(v.p,v.q)<20)say('線が短い。');else act({t:'line',p:v.p,q:v.q});}}
   else if(!S.needle)say('先に、針を置く点を押す。');
   else if(v&&v.t==='open'){if(v.r<10)say('針の点から指を動かして、開きを決める。');else act({t:'open',r:v.r});}
-  else if(v&&v.t==='arc'){if(v.a1-v.a0<0.12)say('弧が短い。もっと長くかく。');else act({t:'arc',c:v.c.slice(),r:v.r,a0:v.a0,a1:v.a1});}
+  else if(v&&v.t==='arc'){if(v.a1-v.a0<0.12)say('弧が短い。もっと長くかく。');else act({t:'arc',c:v.c.slice(),r:v.r,a0:v.a0,a1:v.a1,cur:v.cur});}
+  else if(S.cm==='n')say('針を置くときは、指を動かさずに点を押す。');
   draw();}
 cv.addEventListener('pointerdown',onDown);cv.addEventListener('pointermove',onMove);cv.addEventListener('pointerup',onUp);cv.addEventListener('pointercancel',onUp);
 ['touchstart','touchmove','touchend'].forEach(function(t){cv.addEventListener(t,function(e){if(e.cancelable&&(!e.touches||e.touches.length<2))e.preventDefault();},{passive:false});});
@@ -215,8 +219,10 @@ cv.addEventListener('touchstart',function(e){if(e.touches&&e.touches.length>1){d
 cv.addEventListener('contextmenu',function(e){e.preventDefault();});
 var _lt=0;document.addEventListener('touchend',function(e){var n=Date.now();if(n-_lt<350&&e.cancelable&&e.target!==cv)e.preventDefault();_lt=n;},{passive:false});
 function tap(el,f){el.addEventListener('click',f);}
-tap($('tc'),function(){S.tool='c';ui();});tap($('tr'),function(){S.tool='r';S.arm=false;ui();});
-tap($('cp'),function(){if(S.done)return;S.tool='c';if(!S.needle){say('先に、針を置く点を押す。');ui();return;}S.arm=(S.r==null)?true:!S.arm;say('');ui();});
+tap($('tc'),function(){S.tool='c';say('');ui();draw();});tap($('tr'),function(){S.tool='r';say('');ui();draw();});
+tap($('c_n'),function(){if(S.done)return;S.cm='n';say('');ui();draw();});
+tap($('c_o'),function(){if(S.done)return;if(!S.needle){say('先に、針を置く点を押す。');return;}S.cm='o';say('');ui();draw();});
+tap($('c_a'),function(){if(S.done)return;if(!S.needle){say('先に、針を置く点を押す。');return;}if(S.r==null){S.cm='o';say('先に、開きを決める。');ui();return;}S.cm='a';say('');ui();draw();});
 tap($('undo'),undo);tap($('redo'),start);tap($('fin'),check);
 [].forEach.call(document.querySelectorAll('#tp button'),function(b){tap(b,function(){pi=+b.getAttribute('data-p');[].forEach.call(document.querySelectorAll('#tp button'),function(x){x.classList.toggle('on',x===b);});start();});});
 [].forEach.call(document.querySelectorAll('#tm button'),function(b){tap(b,function(){setMode(b.getAttribute('data-m'));});});
