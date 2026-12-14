@@ -1950,7 +1950,7 @@ table.pt-tb{border-collapse:collapse;width:100%;table-layout:fixed;font-size:12p
     <div style="margin-bottom:12px;display:flex;gap:10px;">
       <button class="btn-primary" style="width:auto;" onclick="openTargetModal('assign')">📚 まとめて割り当てる</button>
       <button class="btn-primary btn-outlineK" style="width:auto;" onclick="openTargetModal('remove')" title="生徒を複数×教材を複数をまとめて外す。単元別対策は確認テストも一緒に外れます（記録は残る）">🗑 まとめて外す</button>
-      <button class="btn-primary btn-outlineK" style="width:auto;" onclick="ggAgOpen_()" title="ぐるぐるの本を割り当てる（中学生は中1〜中3 の全部・小学生は小学生の本の全部）。まだ割り当てていない本だけ足す。毎朝 7 時にも自動で足す">🔄 ぐるぐるを学年どおりに割り当てる</button>
+      <button class="btn-primary btn-outlineK" style="width:auto;" onclick="ggAgOpen_()" title="ぐるぐるの本を、生徒の学年どおりに割り当てる（中3 は中1〜中3 の全部）。まだ割り当てていない本だけ足す">🔄 ぐるぐるを学年どおりに割り当てる</button>
     </div>
     <!-- 印刷の帯（2026-12-02 番号9 の 9-2・正＝仕様書 KWT_紙と印刷.md の末尾「印刷の入口を用途別に1か所へ」）。紙はここから刷る。教材タブのぐるぐる印刷・まとめテストを印刷はここへ移した -->
     <div class="prband"><span class="prband-l">🖨 印刷</span>
@@ -5001,6 +5001,48 @@ function ktSb_(url,key,fn,arg,timeoutMs){
 }
 try{if(typeof window!=='undefined'){window.ktBusyNow_=ktBusyNow_;window.ktGas_=ktGas_;window.ktJson_=ktJson_;window.ktBeacon_=ktBeacon_;window.ktSb_=ktSb_;}}catch(e){}
 /*KT-TS:ここまで*/
+/*KT-BM:ここから（正＝kyotsu/ban_mihari.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
+/* kyotsu/ban_mihari.js：開いたままの古いページを見つけて「新しい版があります［読み直す］」を出す。自動では読み直さない（先生が押す）。
+   入れる先＝teacher.html・realtime.html（印 KT-BM・道具 gyo_kumikomu.py）。
+   根拠：川上さん 2026-12-14 22:53「Qイ」（毎日の不具合点検9回目の No.1285・1286＝開いたままの古い先生画面のエラー）。
+   見方：このページを読んだときの中身の大きさ（performance の decodedBodySize）と、サーバーの今のファイルの大きさ（HEAD の ETag の後ろ＝GitHub Pages では中身のバイト数）をくらべ、ちがうときだけ出す。
+     Last-Modified は使わない（GitHub Pages では、ほかのファイルだけを push しても全部のファイルの日時が変わるため・2026-12-14 23:3x に本番で確かめた）。
+     大きさが同じ直し（1字の入れかえなど）は見つけられない＝出ないだけで、害はない。
+   見に行く時＝タブに戻ったとき・タブが見えているあいだ1分ごとに調べて、前に見てから10分たっていれば HEAD を1回。
+   ほかの所からも出せる：window.ktBan.furui('字')（例：ぐるぐるの窓で部品が無いとき）。 */
+(function(){
+  if(window.ktBan)return;
+  var MIN=10*60000,last=0,busy=false,shown=false,mine=0;
+  try{var nv=performance.getEntriesByType('navigation')[0];mine=(nv&&nv.decodedBodySize)||0;}catch(e){}
+  function on(){return location.protocol==='http:'||location.protocol==='https:';}
+  function sizeOf(et){var m=/-([0-9a-f]+)"?\s*$/i.exec(String(et||''));return m?parseInt(m[1],16):0;}
+  function show(msg){
+    if(shown)return;shown=true;
+    var d=document.createElement('div');d.id='kt-ban';d.setAttribute('role','status');
+    d.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:2147483000;background:#1e3a8a;color:#fff;border-radius:10px;padding:10px 12px 10px 16px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:14px;line-height:1.5;display:flex;align-items:center;gap:12px;max-width:92vw;';
+    var t=document.createElement('span');t.textContent=msg||'新しい版があります';
+    var b=document.createElement('button');b.type='button';b.textContent='読み直す';
+    b.style.cssText='flex:none;background:#fff;color:#1e3a8a;border:0;border-radius:8px;padding:6px 14px;font-size:14px;font-weight:700;cursor:pointer;';
+    b.onclick=function(){b.disabled=true;b.textContent='読み直しています…';var go=function(){try{location.reload();}catch(e){}};fetch(location.pathname,{cache:'reload'}).then(go,go);};
+    d.appendChild(t);d.appendChild(b);(document.body||document.documentElement).appendChild(d);
+  }
+  function look(force){
+    if(!on()||busy||shown||!mine)return;
+    if(navigator.onLine===false)return;
+    if(!force&&Date.now()-last<MIN)return;
+    busy=true;
+    fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(function(r){
+      busy=false;last=Date.now();
+      var sv=sizeOf(r.headers.get('etag'));
+      if(sv&&sv!==mine)show('');
+    },function(){busy=false;last=Date.now();});
+  }
+  last=Date.now();   /* 開いた直後は見ない（読んだばかり） */
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)look(false);});
+  setInterval(function(){if(!document.hidden)look(false);},60000);
+  window.ktBan={furui:show,look:function(){look(true);}};
+})();
+/*KT-BM:ここまで*/
 /*KT-OT:ここから（正＝kyotsu/oto.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
 /* 音を鳴らす部品（全部の画面で1つ）。2026-12-01 共通部品化 3-b。
    ktAudio_(src)  mp3 を鳴らす部品（HTMLAudioElement）を作る。new Audio を書くのはここだけ。
@@ -7693,7 +7735,7 @@ function toastH(m){_ktToast_(m,true);}
    2026-11-02 段3 速くした：開いたときは［中身］の最初の material_preview の返事（ぐるぐるは words を読まない＝parts の行と表紙の説明だけ）で一覧を出す（ggBuildData の lazy）。
    回・［確かめる］・章まとめを開いたときに、そのパートの行だけ gg_preview_part で読む（gg_shell.js の opt.loadParts → ggFillWords）。読んだパートはこの窓を閉じるまで覚えておく */
 var TANGO_V='20261203a';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
-var GG_LIB_V='20261214a',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
+var GG_LIB_V='20261215a',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
 var KYOTSU_V='20261214b';
 /* 2026-11-04 13:31 ぐるぐるの教材の名前の横：できたパート n / m（ふつうのパート）。n が 0 なら［準備中］も出す */
 function _ggDoneTag_(m){
@@ -7725,6 +7767,7 @@ function mpGgMount_(){
   if(!_ggData.parts.length&&!_ggData.cts.length){var n=document.createElement('div');n.style.cssText='padding:10px 14px 0;color:var(--text-muted);font-size:13px;';n.textContent='この単元は、まだ問題が入っていません（パートの名前だけ）。';b.appendChild(n);}
   var root=document.createElement('div');root.style.paddingBottom='70px';root.style.position='relative';b.appendChild(root);   /* relative＝中の position:absolute（KaTeX の MathML など）を #mpBody の中に収める。無いと窓（.modal）ごと縦に伸びて上の帯が隠れる */
   var g0=(_ggData.units[0]&&_ggData.units[0].grade)||'';
+  if(!window.ktFuda||typeof ggShellMount!=='function'){try{ktBan.furui('この画面は古い版です。ぐるぐるを開くには［読み直す］を押してください');}catch(eBan){}}   /* 川上さん 2026-12-14「Qイ」：部品が無い古いページで窓が壊れて開くのを、案内で知らせる */
   _ggApi=ggShellMount(root,_ggData,{preview:true,katexCss:'kyotsu/katex/katex.min.css',dark:_ggDark,grade:g0,imgBase:'guru/',libV:GG_LIB_V,loadParts:_ggLoadParts_});
 }
 /* 2026-11-03 ぐるぐる：［生徒の画面で見る］［QR］＝ワークシートと同じ #pv=<パートの行 id>（mpPvOpen_・mpPvQr_）。開いている回の行（無ければ最初のパートの A-1・表紙の行）。
@@ -7845,6 +7888,7 @@ function _g2Pick_(mid){mid=String(mid);var i=_g2.mids.indexOf(mid);
   ['catch'](function(e){_g2.D[mid]={ld:true,err:'ぐるぐるの部品を読めませんでした（'+String(e&&e.message||e)+'）'};_g2Draw_();});}
 /* 刷るときに、その教材の部品を見えない所に組む（_ggApi.paperLoad が _ggData を使う） */
 function _g2Mount_(mid){_ggDestroy_();_ggData=_g2.D[mid].data;_ggMid=mid;_ggpr.mid=mid;var h=$('g2Hide');h.innerHTML='';var root=document.createElement('div');h.appendChild(root);var g0=(_ggData.units[0]&&_ggData.units[0].grade)||'';
+  if(!window.ktFuda||typeof ggShellMount!=='function'){try{ktBan.furui('この画面は古い版です。ぐるぐるを開くには［読み直す］を押してください');}catch(eBan){}}   /* 川上さん 2026-12-14「Qイ」：部品が無い古いページで窓が壊れて開くのを、案内で知らせる */
   _ggApi=ggShellMount(root,_ggData,{preview:true,katexCss:'kyotsu/katex/katex.min.css',dark:false,grade:g0,imgBase:'guru/',libV:GG_LIB_V,loadParts:_ggLoadParts_});}
 function _g2Ld_(){return _g2.mids.filter(function(m){return _g2.D[m]&&_g2.D[m].data;});}
 function _g2Rows_(){var o=[];_g2Ld_().forEach(function(mid){var D=_g2.D[mid].data;(_g2.what==='rd'?(D.parts||[]):(D.cts||[])).forEach(function(x){if(_ggprRs_(x).length)o.push({x:x,mid:mid});});});return o;}
@@ -9238,7 +9282,7 @@ var _ggAg={plan:null,busy:false};
 function ggAgOpen_(){var m=$('ggAgModal');
   if(!m){document.body.insertAdjacentHTML('beforeend','<div class="modal-back" id="ggAgModal"><div class="modal" style="max-width:none;width:min(96vw,640px);position:relative;">'
     +'<button type="button" class="ggpr-x" onclick="closeModal(\'ggAgModal\')" aria-label="閉じる">×</button><h3 style="margin-bottom:6px;">🔄 ぐるぐるを学年どおりに割り当てる</h3>'
-    +'<div style="color:var(--text-muted);line-height:1.7;margin-bottom:10px">まだ割り当てていない本だけ足します。外してある割り当ては戻しません。<br>中学生は中1〜中3 の全部（数学・英語）、小学生は小学生の本の全部です。毎朝 7 時にも自動で足しています。</div>'
+    +'<div style="color:var(--text-muted);line-height:1.7;margin-bottom:10px">まだ割り当てていない本だけ足します。外してある割り当ては戻しません。<br>中3 は中1〜中3 の全部、ほかの学年はその学年の本です。</div>'
     +'<div class="err" id="ggAgErr"></div><div id="ggAgBody"></div><div id="ggAgDone"></div>'
     +'<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px"><button class="btn-primary btn-outlineK" style="width:auto" onclick="closeModal(\'ggAgModal\')">やめる</button><button class="btn-primary" style="width:auto" id="ggAgGo" onclick="ggAgGo_()" disabled>割り当てる</button></div></div></div>');m=$('ggAgModal');}
   $('ggAgErr').textContent='';$('ggAgDone').innerHTML='';_ggAg.plan=null;$('ggAgGo').disabled=true;$('ggAgGo').textContent='割り当てる';

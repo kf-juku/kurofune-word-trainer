@@ -1,6 +1,6 @@
 /* gg_fig.js：ぐるぐる（数学）の図を描く関数。tools\gg_export.js が問題データ（helpers.js・{パート}_meta.js）から作る。手で直さない（直すときは問題データを直して gg_export.js を回し直す）
    本番の ws\math_fig.js のあとに読む。MathFig.ns に名前空間を足すだけ（math_fig.js は変えない）。
-   gg＝helpers.js の図の道具（OBI・OIKOSHI・TB・TBA・ZA・GS・G6・NYGP・HENKA_AX2・NETF・NET_CYL・NET_CONE・NET_PRISM）／gg_<パートid>＝そのパートの meta.js の図の道具
+   gg＝helpers.js の図の道具（OBI・OIKOSHI・TB・TBA・ZA・GS・G6・BOX90・IDOU3・NYGP・HENKA_AX2・NETF・NET_CYL・NET_CONE・NET_PRISM）／gg_<パートid>＝そのパートの meta.js の図の道具
    シートの問題（words の qdata）には図の印 ⟦F:名前空間.関数:[引数]⟧ だけが入っている。MathFig.data(qdata) で SVG にもどる */
 (function(){
 var NS=window.MathFig&&window.MathFig.ns;if(!NS){if(window.console)console.log('gg_fig.js：math_fig.js を先に読んでください');return;}
@@ -176,7 +176,305 @@ function HENKA_AX2(){const R='#FF4B00',B='#005AFF';
  s+=AR(201,220,224,142,R)+T(234,170,'この a は',12,R,'start')+T(234,186,'比例定数の a',12,R,'start');
  s+=T(160,294,'↑ 関数 y＝ax² の変化の割合の公式',12,'#713f12')+T(160,313,'x₁、x₂ ＝ x の値が「何から何まで」の2つの数',11.5,'#374151');
  return s+'</svg>';}
-return {"OBI":OBI,"OIKOSHI":OIKOSHI,"TB":TB,"TBA":TBA,"ZA":ZA,"GS":GS,"G6":G6,"NYGP":NYGP,"HENKA_AX2":HENKA_AX2,"NETF":NETF,"NET_CYL":NET_CYL,"NET_CONE":NET_CONE,"NET_PRISM":NET_PRISM};
+const M1U6P1_SK=(()=>{
+const RED='#c2410c',SH='stroke="#fff" stroke-width="4" paint-order="stroke"',WD={g:2.1,r:2.1,c:1.1};
+const n1=v=>String(Math.round(v*10)/10);
+const add=(p,q,k)=>[p[0]+q[0]*(k===undefined?1:k),p[1]+q[1]*(k===undefined?1:k)],sub=(p,q)=>[p[0]-q[0],p[1]-q[1]],dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+const unit=v=>{const L=Math.hypot(v[0],v[1]);return [v[0]/L,v[1]/L];},mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2],deg=v=>Math.atan2(v[1],v[0])*180/Math.PI;
+function cc(c1,r1,c2,r2){const d=dist(c1,c2);if(d>r1+r2-1e-9||d<Math.abs(r1-r2)+1e-9)return [];const a=(r1*r1-r2*r2+d*d)/(2*d),h=Math.sqrt(Math.max(r1*r1-a*a,0)),ux=(c2[0]-c1[0])/d,uy=(c2[1]-c1[1])/d,m=[c1[0]+ux*a,c1[1]+uy*a];return [[m[0]-uy*h,m[1]+ux*h],[m[0]+uy*h,m[1]-ux*h]];}
+function lc(p,q,c,r){const d=unit(sub(q,p)),f=sub(p,c),b=2*(f[0]*d[0]+f[1]*d[1]),k=f[0]*f[0]+f[1]*f[1]-r*r,D=b*b-4*k;if(D<0)return [];const s=Math.sqrt(D);return [add(p,d,(-b-s)/2),add(p,d,(-b+s)/2)];}
+function foot(p,a,b){const d=unit(sub(b,a)),t=(p[0]-a[0])*d[0]+(p[1]-a[1])*d[1];return add(a,d,t);}
+function side(p,a,b){return (b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);}
+const nd=d=>((d%360)+540)%360-180;/* -180〜180 */
+function Fig(){this.pt={};this.ref={};this.order=[];this.it=[];this.fitp=[];}
+const FP=Fig.prototype;
+FP.P=function(nm,xy,o){o=o||{};this.pt[nm]={xy,dot:o.dot!==false,lab:o.lab===undefined?nm:o.lab,ld:o.ld,red:!!o.red};this.order.push(nm);return xy;};
+FP.R=function(nm,xy){if(this.sfx&&nm[0]==='_')this.ref[nm+this.sfx]=xy;this.ref[nm]=xy;return xy;};
+FP.xy=function(a){if(typeof a!=='string')return a;if(this.pt[a])return this.pt[a].xy;if(this.ref[a])return this.ref[a];throw new Error('点が無い '+a);};
+FP.fit=function(...ps){ps.forEach(p=>this.fitp.push(this.xy(p)));};
+FP.seg=function(a,b,o){this.it.push({k:'seg',a:this.xy(a),b:this.xy(b),o:o||{}});this.fit(a,b);};
+FP.line=function(a,b,o){this.it.push({k:'line',a:this.xy(a),b:this.xy(b),o:o||{}});};
+FP.ray=function(a,b,o){this.it.push({k:'ray',a:this.xy(a),b:this.xy(b),o:o||{}});this.fit(a);};
+FP.arc=function(c,r,t0,t1,o){c=this.xy(c);this.it.push({k:'arc',c,r,t0,t1,o:o||{}});const n=Math.max(4,Math.floor(Math.abs(t1-t0)/6));for(let i=0;i<=n;i++){const t=(t0+(t1-t0)*i/n)*Math.PI/180;this.fitp.push([c[0]+r*Math.cos(t),c[1]+r*Math.sin(t)]);}};
+/* 中心 c の弧を、点 at の所に短くかく（コンパスの印）。span は図の大きさに合わせた長さ */
+FP.arcat=function(c,at,span,r){c=this.xy(c);at=this.xy(at);r=r||dist(c,at);const t=deg(sub(at,c)),sp=(span||20)*2.6/Math.max(r,1.2);this.arc(c,r,t-sp,t+sp);};
+/* 2点 p・q を両方通る弧（中心 c・半径は c から p まで）。ext 度ずつ外へのばす。短い向きでつなぐ */
+FP.arc2=function(c,p,q,ext){c=this.xy(c);const r=dist(c,p),tp=deg(sub(p,c)),d=nd(deg(sub(q,c))-tp);const a=d>=0?tp:tp+d,b=d>=0?tp+d:tp;this.arc(c,r,a-ext,b+ext);};
+FP.ra=function(v,a,b){this.it.push({k:'ra',v:this.xy(v),a:this.xy(a),b:this.xy(b)});};
+FP.tick=function(a,b,n,red){this.it.push({k:'tick',a:this.xy(a),b:this.xy(b),n:n||1,red:!!red});};
+FP.dim=function(a,b,t,col){this.it.push({k:'dim',a:this.xy(a),b:this.xy(b),t,col});};
+FP.lab=function(at,t,red){this.it.push({k:'lab',at:this.xy(at),t,red:red!==false});};
+FP.svg=function(size,cls,pad,H,fs){size=size||120;cls=cls||'gch';pad=pad===undefined?10:pad;const Ht=H||size;
+ const ps=Object.values(this.pt).map(v=>v.xy).concat(this.fitp);const xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]);
+ const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const sc=Math.min((size-2*pad)/Math.max(x1-x0,1e-9),(Ht-2*pad)/Math.max(y1-y0,1e-9)),ox=(size-(x1-x0)*sc)/2,oy=(Ht-(y1-y0)*sc)/2;
+ const X=p=>[ox+(p[0]-x0)*sc,oy+(y1-p[1])*sc];fs=fs||(size<=140?13:14);
+ const o=[`<svg class="${cls}" viewBox="0 0 ${size} ${n1(Ht)}" width="${size}" height="${n1(Ht)}">`],smp=[],m=2;
+ const clip=(p,d,both)=>{const ts=[];[[0,[m,size-m]],[1,[m,Ht-m]]].forEach(([i,lim])=>{if(Math.abs(d[i])>1e-9)lim.forEach(L=>ts.push((L-p[i])/d[i]));});
+  const pts=[];ts.forEach(t=>{const q=[p[0]+d[0]*t,p[1]+d[1]*t];if(q[0]>=m-.01&&q[0]<=size-m+.01&&q[1]>=m-.01&&q[1]<=Ht-m+.01)pts.push([t,q]);});pts.sort((a,b)=>a[0]-b[0]);
+  if(both)return [pts[0][1],pts[pts.length-1][1]];return [p,pts.filter(z=>z[0]>0).pop()[1]];};
+ const ln=(a,b,op)=>{const w=typeof op.w==='number'?op.w:WD[op.w||'g'];o.push(`<line x1="${n1(a[0])}" y1="${n1(a[1])}" x2="${n1(b[0])}" y2="${n1(b[1])}" stroke="${op.col||'#111'}" stroke-width="${w}" stroke-linecap="round"${op.dash?' stroke-dasharray="5 4"':''}/>`);
+  const L=Math.hypot(b[0]-a[0],b[1]-a[1]),k=Math.max(2,Math.floor(L/4));for(let i=0;i<=k;i++)smp.push([a[0]+(b[0]-a[0])*i/k,a[1]+(b[1]-a[1])*i/k]);};
+ const later=[],xl=[];/* 2026-12-05 m1u6p2：xl＝新しい部品（cang・arw）の字の場所 */
+ /* 2026-12-05 m1u6p3：矢じり（o.arrow）。u＝向き */const AH=(b,u,col)=>{const nv=[-u[1],u[0]],h=add(b,u,-8);o.push(`<polygon points="${n1(b[0])},${n1(b[1])} ${n1(h[0]+nv[0]*4)},${n1(h[1]+nv[1]*4)} ${n1(h[0]-nv[0]*4)},${n1(h[1]-nv[1]*4)}" fill="${col||'#111'}"/>`);};
+ this.it.forEach(t=>{
+  /* 2026-12-05 m1u6p3：grid＝方眼（字の置き場所の計算には入れない）・poly＝多角形（fill でうすくぬる） */
+  if(t.k==='grid'){const [x0,y0,x1,y1]=t.g;for(let i=Math.ceil(x0);i<=x1+1e-9;i++){const p=X([i,y0]),q=X([i,y1]);o.push(`<line x1="${n1(p[0])}" y1="${n1(p[1])}" x2="${n1(q[0])}" y2="${n1(q[1])}" stroke="#c7ccd4" stroke-width="0.8"/>`);}for(let j=Math.ceil(y0);j<=y1+1e-9;j++){const p=X([x0,j]),q=X([x1,j]);o.push(`<line x1="${n1(p[0])}" y1="${n1(p[1])}" x2="${n1(q[0])}" y2="${n1(q[1])}" stroke="#c7ccd4" stroke-width="0.8"/>`);}}
+  else if(t.k==='poly'){const P=t.P.map(X),op=t.o||{},w=typeof op.w==='number'?op.w:WD[op.w||'g'];o.push(`<polygon points="${P.map(p=>n1(p[0])+','+n1(p[1])).join(' ')}" fill="${op.fill||'none'}"${op.fill?` fill-opacity="${op.fo||.22}"`:''} stroke="${op.col||'#111'}" stroke-width="${w}" stroke-linejoin="round"${op.dash?' stroke-dasharray="5 4"':''}/>`);P.forEach((a,i)=>{const b=P[(i+1)%P.length],k=Math.max(2,Math.floor(Math.hypot(b[0]-a[0],b[1]-a[1])/4));for(let j=0;j<=k;j++)smp.push([a[0]+(b[0]-a[0])*j/k,a[1]+(b[1]-a[1])*j/k]);});}
+  else if(t.k==='seg'||t.k==='line'||t.k==='ray'){const a=X(t.a),b=X(t.b);if(t.k==='seg'){ln(a,b,t.o);if(t.o.arrow)AH(b,unit(sub(b,a)),t.o.col);}else{const [p,q]=clip(a,[b[0]-a[0],b[1]-a[1]],t.k==='line');ln(p,q,t.o);}}
+  else if(t.k==='arc'){const [cx,cy]=X(t.c),R=t.r*sc,n=Math.max(6,Math.floor(Math.abs(t.t1-t.t0)/4)),pts=[];
+   for(let i=0;i<=n;i++){const a=(t.t0+(t.t1-t.t0)*i/n)*Math.PI/180;pts.push([cx+R*Math.cos(a),cy-R*Math.sin(a)]);}smp.push(...pts);
+   const lg=Math.abs(t.t1-t.t0)>180?1:0,sw=t.t1>t.t0?0:1,w=typeof t.o.w==='number'?t.o.w:WD[t.o.w||'c'];
+   o.push(`<path d="M${n1(pts[0][0])} ${n1(pts[0][1])} A${n1(R)} ${n1(R)} 0 ${lg} ${sw} ${n1(pts[n][0])} ${n1(pts[n][1])}" fill="none" stroke="${t.o.col||'#111'}" stroke-width="${w}"${t.o.dash?' stroke-dasharray="4 3"':''}/>`);if(t.o.arrow)AH(pts[n],unit(sub(pts[n],pts[n-1])),t.o.col);}
+  else if(t.k==='ra'){const V=X(t.v),u1=unit(sub(X(t.a),V)),u2=unit(sub(X(t.b),V)),k=7,p1=add(V,u1,k),p3=add(V,u2,k),p2=add(p1,u2,k);
+   o.push(`<polyline points="${n1(p1[0])},${n1(p1[1])} ${n1(p2[0])},${n1(p2[1])} ${n1(p3[0])},${n1(p3[1])}" fill="none" stroke="#111" stroke-width="1.4"/>`);smp.push(p1,p2,p3);}
+  else if(t.k==='tick'){const A=X(t.a),B=X(t.b),M=mid(A,B),u=unit(sub(B,A)),nx=-u[1],ny=u[0],col=t.red?RED:'#111';
+   for(let i=0;i<t.n;i++){const off=(i-(t.n-1)/2)*4,cx=M[0]+u[0]*off,cy=M[1]+u[1]*off;o.push(`<line x1="${n1(cx+nx*5)}" y1="${n1(cy+ny*5)}" x2="${n1(cx-nx*5)}" y2="${n1(cy-ny*5)}" stroke="${col}" stroke-width="1.8"/>`);}}
+  /* 2026-12-05 m1u6p2：新しい部品。fan＝おうぎ形のぬり／cang＝角の弧と字（字は両方の辺から 11px 以上はなす）／arw＝矢印と札（用語を指す） */
+  else if(t.k==='fan'){const C=X(t.c),R=t.r*sc,pp=a=>[C[0]+R*Math.cos(a*Math.PI/180),C[1]-R*Math.sin(a*Math.PI/180)],P0=pp(t.t0),P1=pp(t.t1);o.push(`<path d="M${n1(C[0])} ${n1(C[1])} L${n1(P0[0])} ${n1(P0[1])} A${n1(R)} ${n1(R)} 0 ${t.t1-t.t0>180?1:0} 0 ${n1(P1[0])} ${n1(P1[1])} Z" fill="${t.col||'#fde68a'}" fill-opacity=".85" stroke="none"/>`);}
+  else if(t.k==='cang'){const V=X(t.v),sa=q=>{const P=X(q);return Math.atan2(-(P[1]-V[1]),P[0]-V[0])*180/Math.PI;};let a1=sa(t.a),d=nd(sa(t.b)-a1);if(d<0){a1=a1+d;d=-d;}
+   const rr=t.r||14,col=t.col||'#111',n=Math.max(6,Math.ceil(d/5)),pts=[];for(let i=0;i<=n;i++){const a=(a1+d*i/n)*Math.PI/180;pts.push([V[0]+rr*Math.cos(a),V[1]-rr*Math.sin(a)]);}smp.push(...pts);
+   o.push(`<path d="M${n1(pts[0][0])} ${n1(pts[0][1])} A${rr} ${rr} 0 0 0 ${n1(pts[n][0])} ${n1(pts[n][1])}" fill="none" stroke="${col}" stroke-width="${t.w||1.5}"/>`);
+   if(t.t){const h=d/2*Math.PI/180,mid=(a1+d/2)*Math.PI/180,Ln=String(t.t).length,dd=Math.max(rr+fs*.5+6,Math.min(90,(11+fs*.5)/Math.max(Math.sin(h),.05)))+Math.max(0,Ln-1)*fs*.18,P=[V[0]+dd*Math.cos(mid),V[1]-dd*Math.sin(mid)];xl.push(P);
+    o.push(`<text x="${n1(P[0])}" y="${n1(P[1]+fs*.36)}" text-anchor="middle" font-size="${fs}" font-weight="bold"${t.it?' font-style="italic" font-family="serif"':''} fill="${col}" ${SH}>${t.t}</text>`);}}
+  else if(t.k==='arw'){const A=X(t.a),B=X(t.b),u=unit(sub(B,A)),E=add(B,u,-2),hd=add(E,u,-8),nv=[-u[1],u[0]],col=t.col||'#111';
+   o.push(`<line x1="${n1(A[0])}" y1="${n1(A[1])}" x2="${n1(hd[0])}" y2="${n1(hd[1])}" stroke="${col}" stroke-width="1.5"/><polygon points="${n1(E[0])},${n1(E[1])} ${n1(hd[0]+nv[0]*4)},${n1(hd[1]+nv[1]*4)} ${n1(hd[0]-nv[0]*4)},${n1(hd[1]-nv[1]*4)}" fill="${col}"/>`);
+   const k=Math.max(2,Math.floor(dist(A,B)/4));for(let i=0;i<=k;i++)smp.push(add(A,sub(B,A),i/k));
+   if(t.t){const w=String(t.t).length*fs*.95,P=add(A,u,-(fs*.55+Math.abs(u[0])*w/2));xl.push(P);o.push(`<text x="${n1(P[0])}" y="${n1(P[1]+fs*.36)}" text-anchor="middle" font-size="${fs}" font-weight="bold" fill="${col}" ${SH}>${t.t}</text>`);}}
+  else later.push(t);});
+ const dots=[];this.order.forEach(k=>{const v=this.pt[k];if(!v.dot)return;const P=X(v.xy);o.push(`<circle cx="${n1(P[0])}" cy="${n1(P[1])}" r="2.8" fill="#111"/>`);dots.push(P);});
+ const labs=[];labs.push(...xl);
+ /* 辺の長さの字：辺のまん中から、図の外側へ */
+ const cen=(()=>{const q=Object.values(this.pt).filter(v=>v.dot).map(v=>X(v.xy));return q.length?[q.reduce((s,p)=>s+p[0],0)/q.length,q.reduce((s,p)=>s+p[1],0)/q.length]:[size/2,Ht/2];})();
+ later.filter(t=>t.k==='dim').forEach(t=>{const A=X(t.a),B=X(t.b),M=mid(A,B),u=unit(sub(B,A));let nv=[-u[1],u[0]];if((M[0]-cen[0])*nv[0]+(M[1]-cen[1])*nv[1]<0)nv=[-nv[0],-nv[1]];
+  const w=String(t.t).length*fs*.32+6,P=[M[0]+nv[0]*(Math.abs(nv[0])*w+fs*.7),M[1]+nv[1]*(fs*.85)];o.push(`<text x="${n1(P[0])}" y="${n1(P[1]+fs*.36)}" text-anchor="middle" font-size="${fs-1}" font-weight="700"${t.col?` fill="${t.col}"`:''} ${SH}>${t.t}</text>`);labs.push(P);});
+ const place=(P,cands,r,len,nb)=>{let best=-1e9,bp=null;cands.forEach(a=>{const ar=a*Math.PI/180,c=[P[0]+Math.cos(ar)*r,P[1]-Math.sin(ar)*r];
+   let dmin=99;smp.forEach(q=>{dmin=Math.min(dmin,Math.hypot(c[0]-q[0],c[1]-q[1]));});dots.forEach(q=>{if(q!==P)dmin=Math.min(dmin,Math.hypot(c[0]-q[0],c[1]-q[1])*.8);});let hit=0;labs.forEach(q=>{const dd=Math.hypot(c[0]-q[0],c[1]-q[1]);dmin=Math.min(dmin,dd*.6);if(dd<fs*1.15)hit=1;});/* 2026-11-21 番号どうしが重ならないように（C の型で ❹❺ が重なった） */
+   const hw=fs*.45*(len||1),edge=Math.min(c[0]-hw,size-c[0]-hw,c[1]-fs*.55,Ht-c[1]-fs*.45);let s=dmin+(edge>=0?0:edge*3);if([60,120,240,300,45,135,225,315].includes(a))s+=.2;if(hit&&nb)s-=100;if(s>best){best=s;bp=c;}});return bp;};
+ const ALL=[];for(let a=0;a<360;a+=15)ALL.push(a);
+ later.filter(t=>t.k==='txt').forEach(t=>{const P=X(t.at);labs.push(P);o.push(`<text x="${n1(P[0])}" y="${n1(P[1]+fs*.36)}" text-anchor="middle" font-size="${fs}" font-weight="700"${t.col?` fill="${t.col}"`:''} ${SH}>${t.t}</text>`);});
+ later.filter(t=>t.k==='lab').forEach(t=>{const fz=this.one?fs*1.35:fs,P=X(t.at),bp=place(P,ALL,fz*.95,String(t.t).length,1);labs.push(bp);o.push(`<text x="${n1(bp[0])}" y="${n1(bp[1]+fz*.36)}" text-anchor="middle" font-size="${fz}" font-weight="700"${t.red?` fill="${t.col||RED}"`:''} ${SH}>${t.t}</text>`);});
+ this.order.forEach(k=>{const v=this.pt[k];if(!v.lab)return;const P=X(v.xy),bp=place(P,v.ld!==undefined?[v.ld]:ALL,fs*.78,1);labs.push(bp);
+  const it=(v.lab==='ℓ'||v.lab==='m')?' font-style="italic"':'';o.push(`<text x="${n1(bp[0])}" y="${n1(bp[1]+fs*.36)}" text-anchor="middle" font-size="${fs}" font-weight="700"${it}${v.red?` fill="${RED}"`:''} ${SH}>${v.lab}</text>`);});
+ return o.join('')+'</svg>';};
+/* ---- 作図の手順 ---- */
+function bis(F,s,num,ord){const a=F.xy(s.a),b=F.xy(s.b),ca=s.ca?F.xy(s.ca):a,cb=s.cb?F.xy(s.cb):b,r=s.r||dist(a,b)*.72,rb=s.rb||r,ext=s.ext===undefined?14:s.ext;
+ F.R('_M',mid(a,b));const I=cc(ca,r,cb,rb);
+ if(I.length){const [X,Y]=I;F.R('_X',X);F.R('_Y',Y);F.arc2(ca,X,Y,ext);F.arc2(cb,X,Y,ext);
+  if(s.draw===undefined||s.draw==='XY')F.line(X,Y,{w:'c'});else if(s.draw==='XA')F.line(X,a,{w:'c'});
+  /* 2026-11-21 フォレスタ中1 5-8 と同じ：❶＝A・B を中心にした2本の弧の両方・❷＝直線の先 */
+  if(ord&&!num){if(!s.lo)lab2(F,F.one&&s.draw!=='XA'?Y:X,[ca,cb],[r,rb],NB(s,0));const e=s.draw==='XA'?unit(sub(X,a)):unit(sub(X,Y)),E=add(X,e,dist(X,Y)*.22);F.fitp.push(add(X,e,dist(X,Y)*.3));if(s.draw!=='none')F.lab(E,NB(s,s.lo?0:1));}
+  if(num){const t=deg(sub(X,ca));F.lab(add(ca,[Math.cos((t+ext*.6)*Math.PI/180),Math.sin((t+ext*.6)*Math.PI/180)],r),'❶');F.lab(add(Y,unit(sub(Y,X)),dist(X,Y)*.18),'❷');}
+  return;}
+ /* 弧が交わらない（半径が短い）：相手の中心の向きに ±50° の弧 */
+ [[ca,cb,r],[cb,ca,rb]].forEach(([c,c2,rr])=>{const t=deg(sub(c2,c));F.arc(c,rr,t-50,t+50);if(ord&&!num&&!s.lo&&!(F.one&&c===cb))F.lab(add(c,dirv(t+40),rr),NB(s,0));});}
+/* 2026-11-21 作図の番号をフォレスタ（中1 5-10）の形に：❶＝大きな弧1本・❷＝×印の2本の弧の両方・❸＝直線の先。lab2＝×印の弧（中心 cs・半径 rs）の、×から少し外がわに ❷ を付ける */
+/* 2026-11-21 C の型（作図を2つ使う問題）：s.n0＝この手順の番号を何番から始めるか（0＝❶）。7番＝垂直二等分線 ❶❷ のあと垂線を n0:2 で ❸〜 */
+const NB=(s,i)=>'❶❷❸❹❺❻❼❽'[s&&s.nmap?s.nmap[i]:(s&&s.n0||0)+i];
+const dirv=t=>[Math.cos(t*Math.PI/180),Math.sin(t*Math.PI/180)];
+function lab2(F,X,cs,rs,t){if(F.one){if(t)F.lab(X,t);return;}cs.forEach((c,i)=>{const r=rs[i]||rs[0],a=deg(sub(X,c)),o=cs[1-i];const P1=add(c,dirv(a+24),r),P2=add(c,dirv(a-24),r);F.lab(o&&dist(P1,o)<dist(P2,o)?P2:P1,t);});}
+/* P を中心にして、ℓ と U・V で交わり n の側を通る大きな弧（half＝U の側から n まで） */
+function semi(F,p,U,V,n,half){const r=dist(p,U),tu=deg(sub(U,p)),tn=deg(n);let du=nd(tn-tu);const a0=tu-8*Math.sign(du),a1=half?tn+10*Math.sign(du):tu+2*du+8*Math.sign(du);F.arc(p,r,Math.min(a0,a1),Math.max(a0,a1));return add(p,dirv(tu+du*.55),r);}
+function pon(F,s,num,ord){const p=F.xy(s.p),l1=F.xy(s.l[0]),l2=F.xy(s.l[1]),r1=s.r1||dist(l1,l2)*.2;const [U,V]=lc(l1,l2,p,r1);F.R('_U',U);F.R('_V',V);
+ const r2=Math.max(s.r2||r1*1.5,(num||ord)?r1*2.3:0),X0=cc(U,r2,V,r2);let n=X0.length?unit(sub(X0[0],p)):[0,-1];if(s.sgn<0)n=[-n[0],-n[1]];const A1=semi(F,p,U,V,n,false);bis(F,{a:U,b:V,r:r2,draw:s.draw},false);if(num||ord){const X=F.xy('_X');if(s.lo){F.lab(add(X,unit(sub(X,p)),r1*1.05),NB(s,0));}else{F.lab(A1,NB(s,0));lab2(F,X,[U,V],[r2],NB(s,1));if(!s.noln){if(F.one){const E2=add(p,unit(sub(p,X)),r1*1.15);F.fitp.push(add(p,unit(sub(p,X)),r1*1.4));F.lab(E2,NB(s,2));}else F.lab(add(X,unit(sub(X,p)),r1*1.05),NB(s,2));}}F.fitp.push(add(X,unit(sub(X,p)),r1*1.3));}}
+function pext(F,s,num,ord){if(ord)num=true;const p=F.xy(s.p),l1=F.xy(s.l[0]),l2=F.xy(s.l[1]),c=s.c1?F.xy(s.c1):p,H=foot(p,l1,l2);F.R('_H',H);
+ let r1=s.r1||dist(p,H)*1.45;{/* 2026-11-21 川上さん「1つ目の弧で点 B を通るのはたまたま。誤解を生む」：❶ の弧が三角形の頂点（直線の2点）をちょうど通らないように、近いときは半径を頂点の手前にする */const h0=dist(c,H),dm=Math.min(dist(c,l1),dist(c,l2));if(Math.abs(r1-dist(c,l1))<.45||Math.abs(r1-dist(c,l2))<.45)r1=(dm-h0)>1.2?h0+(dm-h0)*.45:h0*1.08;}const I=lc(l1,l2,c,r1);if(I.length<2)return;let [U,V]=I;
+ /* ❶ の弧：中心から見て直線の側を通り、U・V の外へ少しのばす */
+ const tu=deg(sub(U,c)),dd=nd(deg(sub(V,c))-tu);let a0=tu,a1=tu+dd;if(Math.abs(side(c,l1,l2))<1e-6*dist(l1,l2)){/* 中心が直線上：P と反対側の半円 */let nv=unit([-(l2[1]-l1[1]),l2[0]-l1[0]]);if(side(add(c,nv),l1,l2)*side(p,l1,l2)>0)nv=[-nv[0],-nv[1]];const md=deg(nv);a0=md-90;a1=md+90;}
+ if(a1<a0){const z=a0;a0=a1;a1=z;}F.arc(c,s.r1d||r1,a0-12,a1+12);
+ if(s.dv)V=add(V,sub(V,U),s.dv);F.R('_U',U);F.R('_V',V);
+ const cs=(s.c2||['_U','_V']).map(z=>F.xy(z)),r2=s.r2||dist(U,V)*.75,r2b=s.r2b||r2,sp=side(p,l1,l2);
+ const Xs=cc(cs[0],r2,cs[1],r2b).filter(q=>side(q,l1,l2)*sp<0);
+ if(Xs.length){const X=Xs[0];F.R('_X',X);F.arcat(cs[0],X,s.span||22,r2);F.arcat(cs[1],X,s.span||22,r2b);if(s.draw==='PX'){F.line(p,X,{w:'c'});/* H は、ひいた直線 PX と ℓ の交点（まちがいの図でも H が線の上に来る） */const d1=sub(X,p),d2=sub(l2,l1),den=d1[0]*d2[1]-d1[1]*d2[0];if(Math.abs(den)>1e-12){const t=((l1[0]-p[0])*d2[1]-(l1[1]-p[1])*d2[0])/den;F.R('_H',add(p,d1,t));}}}
+ else{/* 交わらない：それぞれ、相手の中心とのまん中の向こう側に向けて短い弧 */const M=mid(cs[0],cs[1]),nv=unit([-(l2[1]-l1[1]),l2[0]-l1[0]]),k=side(add(M,nv),l1,l2)*sp<0?1:-1,T=add(M,nv,k*dist(cs[0],cs[1])*.6);
+  [[cs[0],r2],[cs[1],r2b]].forEach(([cc_,rr])=>{const t=deg(sub(T,cc_)),spn=(s.span||22)*2.6/Math.max(rr,1.2);F.arc(cc_,rr,t-spn,t+spn);});F.R('_X',T);}
+ if(s.draw===undefined||s.draw==='perp')F.line(p,H,{w:'c'});
+ if(num){const X=F.xy('_X');if(s.lo){F.lab(add(X,unit(sub(X,p)),dist(p,H)*.4),NB(s,0));}else{F.lab(add(c,dirv(a0+(a1-a0)*.18),s.r1d||r1),'❶');lab2(F,X,cs,[r2,r2b],'❷');F.lab(add(X,unit(sub(X,p)),dist(p,H)*.4),'❸');}}}
+function abis(F,s,num,ord){const o=F.xy(s.o),a=F.xy(s.a),b=F.xy(s.b),r1=s.r1||Math.min(dist(o,a),dist(o,b))*.55,U=add(o,unit(sub(a,o)),r1),V=add(o,unit(sub(b,o)),r1);F.R('_U',U);F.R('_V',V);
+ const m=s.mode||'ok',sp=s.span||22;/* 2026-12-05 m1u6p2：s.mode＝手順がちがう形（'noarc' ❶ の弧なし・'rev' ×印の弧が先・'lnfirst' 半直線が先・'one' ×印の弧が1つ・'cO' ×印の弧の1つを O を中心にかいた）。mode なしは今までどおり */
+ if(m!=='noarc')F.arc2(o,U,V,10);const r2=s.r2||dist(U,V)*.8,r2b=s.r2b||r2,Xs=cc(U,r2,V,r2b).filter(q=>dist(q,o)>r1);if(!Xs.length)return;const X=Xs[0];F.R('_X',X);
+ if(m==='one')F.arcat(U,X,sp*1.4,r2);else if(m==='cO'){F.arcat(o,X,sp);F.arcat(U,X,sp,r2);}else{F.arcat(U,X,sp,r2);F.arcat(V,X,sp,r2b);}
+ if(s.draw===undefined||s.draw==='OX')F.ray(o,X,{w:'c'});if(num){F.lab(U,'❶');F.lab(X,'❷');}
+ /* 2026-12-05 m1u6p2：選択肢の図（sp.ord）にかいた順の番号。フォレスタ中1 5-9＝❶ O を中心にした弧・❷ ×印の2本の弧・❸ 半直線の先。s.lo＝作図1つに番号1つ（作図を2つ以上使う問題） */
+ else if(ord){const e=unit(sub(X,o)),D=dist(o,X),RE=add(o,e,D*1.45);F.fitp.push(add(o,e,D*1.6));
+  if(s.lo)F.lab(RE,NB(s,0));
+  else{const tu=deg(sub(U,o)),A1=add(o,dirv(tu+nd(deg(sub(V,o))-tu)*.25),r1),L2=(cs,t)=>lab2(F,X,cs,cs.map(q=>dist(q,X)),t);
+   if(m==='noarc'){L2([U,V],NB(s,0));F.lab(RE,NB(s,1));}
+   else if(m==='rev'){L2([U,V],NB(s,0));F.lab(A1,NB(s,1));F.lab(RE,NB(s,2));}
+   else if(m==='lnfirst'){F.lab(A1,NB(s,0));L2([U,V],NB(s,2));F.lab(RE,NB(s,1));}
+   else if(m==='one'){F.lab(A1,NB(s,0));L2([U],NB(s,1));F.lab(RE,NB(s,2));}
+   else if(m==='cO'){F.lab(A1,NB(s,0));L2([o,U],NB(s,1));F.lab(RE,NB(s,2));}
+   else{F.lab(A1,NB(s,0));L2([U,V],NB(s,1));F.lab(RE,NB(s,2));}}}
+ if(s.lab)F.P(s.lab,add(o,unit(sub(X,o)),dist(o,X)*1.75),{dot:false});}
+function a60(F,s,num,ord){const o=F.xy(s.o),b=F.xy(s.b),d=unit(sub(b,o)),r=s.r||dist(o,b)*.5,sg=s.sgn||1,U=add(o,d,r),t0=deg(d);F.R('_U',U);
+ if(sg>0)F.arc(o,r,t0-10,t0+80);else F.arc(o,r,t0-80,t0+10);const r2=s.r2||r,Xs=cc(o,r,U,r2).filter(q=>side(q,o,b)*sg>0);if(!Xs.length)return;const X=Xs[0];F.R('_X',X);F.arcat(U,X,22,r2);
+ if(s.draw===undefined||s.draw==='OX')F.ray(o,X,{w:'c'});if(num){F.lab(add(o,[Math.cos((t0+70*sg)*Math.PI/180),Math.sin((t0+70*sg)*Math.PI/180)],r),'❶');F.lab(X,'❷');}
+ /* 2026-12-05 m1u6p2：選択肢の図（sp.ord）の番号（❶ O を中心にした弧・❷ U を中心にした弧・❸ 半直線の先。s.lo＝作図1つに番号1つ）と s.lab（半直線の名前） */
+ else if(ord){const e=unit(sub(X,o)),RE=add(o,e,r*1.55);F.fitp.push(add(o,e,r*1.7));if(s.lo)F.lab(RE,NB(s,0));else{F.lab(add(o,dirv(t0+40*sg),r),NB(s,0));F.lab(add(U,dirv(deg(sub(X,U))+24*sg),r2),NB(s,1));F.lab(RE,NB(s,2));}}
+ if(s.lab)F.P(s.lab,add(o,unit(sub(X,o)),r*1.75),{dot:false});}
+/* 解説の図に書きこみを足す（2026-11-09 系統K1）。svg＝問題の図そのまま（zukei の図）。図の中の点（circle）と字（text）を読んで、字の名前で場所を決める
+   notes＝[{k:'end', p:'A', t:'端'}（点のそばに朱の字）, {k:'go', a:'A', b:'B', t:'のびる'}（A→B の線の B の先に朱の矢印と字）,
+           {k:'ang', v:'A', t:'∠BAD'}（頂点 v の角の印を朱にして、そばに字）, {k:'t', x, y, t, an}（場所を決めて字）] */
+function NOTE(svg,notes){const num=v=>parseFloat(v),P={},L=[],T=[];let m;
+ const C=[];const rc=/<circle cx="([\d.\-]+)" cy="([\d.\-]+)"/g;while((m=rc.exec(svg)))C.push([num(m[1]),num(m[2])]);
+ const rt=/<text x="([\d.\-]+)" y="([\d.\-]+)"[^>]*>([^<]*)<\/text>/g;while((m=rt.exec(svg))){const q=[num(m[1]),num(m[2])-4.5];T.push(q);if(/^[A-Z]$/.test(m[3])&&C.length){let b=C[0];C.forEach(c=>{if(dist(c,q)<dist(b,q))b=c;});P[m[3]]=b;}}
+ const rl=/<line x1="([\d.\-]+)" y1="([\d.\-]+)" x2="([\d.\-]+)" y2="([\d.\-]+)"/g;while((m=rl.exec(svg)))L.push([[num(m[1]),num(m[2])],[num(m[3]),num(m[4])]]);
+ const vb=(svg.match(/viewBox="([\d.\-]+) ([\d.\-]+) ([\d.\-]+) ([\d.\-]+)"/)||[0,0,0,200,200]).slice(1).map(num);
+ const smp=[];L.forEach(([a,b])=>{for(let i=0;i<=40;i++)smp.push([a[0]+(b[0]-a[0])*i/40,a[1]+(b[1]-a[1])*i/40]);});
+ const onL=(p,[a,b])=>{const d=sub(b,a),t=((p[0]-a[0])*d[0]+(p[1]-a[1])*d[1])/(d[0]*d[0]+d[1]*d[1]),q=add(a,d,t);return t>-.02&&t<1.02&&dist(p,q)<2.5;};
+ const box=[];let o='';const fs=13;
+ const put=(c0,t,cands,r)=>{let best=-1e9,bp=null;const w=t.length*fs*.95;cands.forEach(a=>{for(const rr of r){const ar=a*Math.PI/180,c=[c0[0]+Math.cos(ar)*rr,c0[1]-Math.sin(ar)*rr];
+   let dmin=99;const xs=[-w/2,-w/4,0,w/4,w/2];smp.forEach(q=>xs.forEach(dx=>{dmin=Math.min(dmin,Math.hypot(c[0]+dx-q[0],(c[1]-q[1])*1.3));}));T.concat(box).forEach(q=>xs.forEach(dx=>{dmin=Math.min(dmin,Math.hypot(c[0]+dx-q[0],c[1]-q[1])*.9);}));
+   const edge=Math.min(c[0]-w/2-vb[0]-1,vb[0]+vb[2]-c[0]-w/2-1,c[1]-fs*.6-vb[1],vb[1]+vb[3]-c[1]-fs*.5);const s=dmin+(edge>=0?0:edge*4)-rr*.02;if(s>best){best=s;bp=c;}}});
+  box.push(bp);o+=`<text x="${n1(bp[0])}" y="${n1(bp[1]+fs*.36)}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${RED}" ${SH}>${t}</text>`;};
+ const ALL=[];for(let a=0;a<360;a+=15)ALL.push(a);
+ (notes||[]).forEach(n=>{
+  if(n.k==='end')put(P[n.p],n.t,n.an||[195,210,225,240,255,270,180,165],[18,22,26]);
+  else if(n.k==='go'){const a=P[n.a],b=P[n.b],ln=L.find(l=>onL(a,l)&&onL(b,l));if(!ln)return;const u=unit(sub(b,a));const E=[ln[0],ln[1]].sort((p,q)=>((q[0]-a[0])*u[0]+(q[1]-a[1])*u[1])-((p[0]-a[0])*u[0]+(p[1]-a[1])*u[1]))[0];
+   const Lb=(E[0]-b[0])*u[0]+(E[1]-b[1])*u[1];if(Lb<12)return;const s0=add(b,u,Math.max(8,Lb*.3)),e0=add(E,u,-2),h=add(e0,u,-9),nv=[-u[1],u[0]];
+   o+=`<line x1="${n1(s0[0])}" y1="${n1(s0[1])}" x2="${n1(h[0])}" y2="${n1(h[1])}" stroke="${RED}" stroke-width="3" stroke-linecap="round"/><polygon points="${n1(e0[0])},${n1(e0[1])} ${n1(h[0]+nv[0]*5)},${n1(h[1]+nv[1]*5)} ${n1(h[0]-nv[0]*5)},${n1(h[1]-nv[1]*5)}" fill="${RED}"/>`;
+   const M=mid(s0,e0),an=deg([nv[0],-nv[1]]);put(M,n.t,[an,an+180,an+20,an-20,an+160,an+200],[14,18,22]);}
+  else if(n.k==='ang'){const v=P[n.v],rp=/<path d="M([\d.\-]+) ([\d.\-]+) A([\d.\-]+) [\d.\-]+ 0 0 [01] ([\d.\-]+) ([\d.\-]+)"([^>]*)\/>/g;let best=null,mm;
+   while((mm=rp.exec(svg))){const s0=[num(mm[1]),num(mm[2])],e0=[num(mm[4]),num(mm[5])],R=num(mm[3]);if(Math.abs(dist(s0,v)-R)<2&&Math.abs(dist(e0,v)-R)<2)best={s0,e0,R,src:mm[0]};}
+   if(!best)return;svg=svg.replace(best.src,best.src.replace('stroke="#111"',`stroke="${RED}"`).replace(/stroke-width="[\d.]+"/,'stroke-width="2.4"'));
+   const md=unit(sub(mid(best.s0,best.e0),v)),an=deg([md[0],-md[1]]);put(v,n.t,[an,an-8,an+8,an-16,an+16],[best.R+22,best.R+28,best.R+34,best.R+42]);}
+  else if(n.k==='t'){o+=`<text x="${n.x}" y="${n.y}" text-anchor="${n.an||'middle'}" font-size="${fs}" font-weight="700" fill="${RED}" ${SH}>${n.t}</text>`;}});
+ return svg.replace(/<\/svg>$/,o+'</svg>');}
+/* 直線上にない点 P を通る垂線の「手順がちがう」作図（2026-11-09 15:10 川上さん「もっと手順を間違えているやり方に」）。
+   どの形も、最後の直線は P を通り ℓ に垂直（線の向きでは見分けられない。作図の跡＝弧で見分ける）。mode：
+   'noarc'＝❶ の弧をかかずに、×印だけ／'c2P'＝❷ の弧の1つを P を中心にかいた／'tan'＝❶ の弧が ℓ に1点でふれるだけ／
+   'bis'＝P と関係ない ℓ 上の2点で垂直二等分線の作図（大きな弧）／'one'＝❷ の弧が1つだけで×印が無い */
+function pextw(F,s,num,ord){const p=F.xy(s.p),l1=F.xy(s.l[0]),l2=F.xy(s.l[1]),H=foot(p,l1,l2);F.R('_H',H);const h=dist(p,H),d=unit(sub(l2,l1)),n=unit(sub(H,p));
+ let w=s.w||1.45;{const near=ww=>{const r=h*Math.hypot(1,ww*.73);return Math.abs(r-dist(p,l1))<.45||Math.abs(r-dist(p,l2))<.45;};for(let g=0;g<12&&near(w);g++)w-=.06;}const U=add(H,d,-w*h*.73),V=add(H,d,w*h*.73),X=add(H,n,(s.xd||1.1)*h),sp=s.span||22;
+ const arc1=(r)=>{const tu=deg(sub(U,p)),dd=nd(deg(sub(V,p))-tu);let a0=tu,a1=tu+dd;if(a1<a0){const z=a0;a0=a1;a1=z;}F.arc(p,r,a0-12,a1+12);};
+ if(s.mode==='noarc'){F.arcat(U,X,sp);F.arcat(V,X,sp);}
+ else if(s.mode==='c2P'){arc1(dist(p,U));F.arcat(p,X,sp);F.arcat(U,X,sp);}
+ else if(s.mode==='tan'){const t=deg(n);const ts=s.tspan||50;F.arc(p,h,t-ts,t+ts);F.arcat(U,X,sp);F.arcat(V,X,sp);}
+ else if(s.mode==='bis'){const a=add(H,d,-h*1.05),b=add(H,d,h*1.05),r=dist(a,X);const I=cc(a,r,b,r);if(I.length){F.arc2(a,I[0],I[1],14);F.arc2(b,I[0],I[1],14);}}
+ else if(s.mode==='one'){arc1(dist(p,U));F.arcat(U,X,sp*1.3);}
+ else if(s.mode==='rev'||s.mode==='lnfirst'){arc1(dist(p,U));F.arcat(U,X,sp);F.arcat(V,X,sp);}
+ F.line(p,X,{w:'c'});
+ /* 2026-11-21 川上さん「×のつけ方とその順番で、まちがいの選択肢は十分作れる」：選択肢の図（sp.ord）は、弧と線にかいた順の番号 ❶❷❸ を付ける。
+    'rev'＝弧は正しい形と同じで、×印の弧が ❶・P を中心にした弧が ❷（×印の弧の中心 U・V は ❶ でできる点なので、この順ではかけない） */
+ if(ord){const r=dist(p,U),tu=deg(sub(U,p)),tv=deg(sub(V,p)),A1=add(p,dirv(tu+nd(tv-tu)*.2),r),LE=add(X,n,h*.8),m=(F.fitp.push(add(X,n,h*1.0)),s.mode),XX=c=>lab2(F,X,c,c.map(q=>dist(q,X)),'');
+  const L2=(cs,t)=>lab2(F,X,cs,cs.map(q=>dist(q,X)),t);
+  if(m==='noarc'){L2([U,V],'❶');F.lab(LE,'❷');}
+  else if(m==='bis'){F.lab(add(H,d,-h*1.05),'❶');F.lab(LE,'❷');}
+  else if(m==='tan'){const t=deg(n),ts=s.tspan||50;F.lab(add(p,dirv(t-ts*.6),h),'❶');L2([U,V],'❷');F.lab(LE,'❸');}
+  else if(m==='rev'){L2([U,V],'❶');F.lab(A1,'❷');F.lab(LE,'❸');}
+  else if(m==='lnfirst'){F.lab(A1,'❶');L2([U,V],'❸');F.lab(LE,'❷');}   /* 'lnfirst'＝直線を ❷ でひいてから×印の弧を ❸（直線は×印の交点を通るので、この順ではひけない） */
+  else if(m==='one'){F.lab(A1,'❶');L2([U],'❷');F.lab(LE,'❸');}
+  else if(m==='c2P'){F.lab(A1,'❶');L2([p,U],'❷');F.lab(LE,'❸');}
+  else{F.lab(A1,'❶');L2([U,V],'❷');F.lab(LE,'❸');}}}
+/* 直線上の点 P を通る垂線の作図（正しい形と、手順がちがう形）。どれも最後の直線は P を通り ℓ に垂直（2026-11-09 系統K2）
+   mode：'ok'／'noarc'＝❶ の印が無く×印だけ／'c2P'＝×印の弧の1つを P を中心にかいた／'one'＝❷ の弧が1つだけ／'same'＝❷ の半径を ❶ と同じにして弧が P でふれるだけ／'half'＝❶ の印が片側だけで、×印の弧の1つを P を中心にかいた */
+const m0=s=>s.mode||'ok';
+function ponw(F,s,num,ord){const p=F.xy(s.p),l1=F.xy(s.l[0]),l2=F.xy(s.l[1]),d=unit(sub(l2,l1));let n=[-d[1],d[0]];if(s.sgn<0)n=[-n[0],-n[1]];
+ const r1=s.r1||dist(l1,l2)*.2,U=add(p,d,-r1),V=add(p,d,r1),r2=r1*(ord&&m0(s)!=='same'?Math.max(s.k2||1.6,2.3):(s.k2||1.6)),X=add(p,n,Math.sqrt(r2*r2-r1*r1)),sp=s.span||22,m=s.mode||'ok';F.R('_U',U);F.R('_V',V);F.R('_X',X);
+ let A1=null;if(m!=='noarc')A1=semi(F,p,U,V,n,m==='half');   /* 2026-11-21 ❶ はフォレスタと同じく P を中心にした大きな弧1本（前は ℓ との交点のそばの小さな弧2つ） */
+ if(m==='ok'||m==='noarc'||m==='rev'||m==='lnfirst'){F.arcat(U,X,sp,r2);F.arcat(V,X,sp,r2);}
+ else if(m==='c2P'||m==='half'){F.arcat(p,X,sp);F.arcat(U,X,sp,r2);}
+ else if(m==='one'){F.arcat(U,X,sp*1.4,r2);}
+ else if(m==='same'){const ss=s.sgn<0?-1:1,tU=deg(sub(p,U)),tV=deg(sub(p,V));if(ss>0){F.arc(U,r1,tU-8,tU+60);F.arc(V,r1,tV-60,tV+8);}else{F.arc(U,r1,tU-60,tU+8);F.arc(V,r1,tV-8,tV+60);}}
+ F.line(p,X,{w:'c'});
+ if(ord){const LE=add(X,n,r1*1.05),L2=(cs,t)=>lab2(F,X,cs,cs.map(q=>dist(q,X)),t);F.fitp.push(add(X,n,r1*1.3));
+  if(m==='noarc'){L2([U,V],NB(s,0));F.lab(LE,NB(s,1));}
+  else if(m==='rev'){L2([U,V],NB(s,0));F.lab(A1,NB(s,1));F.lab(LE,NB(s,2));}
+  else if(m==='lnfirst'){F.lab(A1,NB(s,0));L2([U,V],NB(s,2));F.lab(LE,NB(s,1));}
+  else if(m==='same'){F.lab(A1,NB(s,0));F.lab(add(p,n,r1*.45),NB(s,1));F.lab(LE,NB(s,2));}
+  else if(m==='one'){F.lab(A1,NB(s,0));L2([U],NB(s,1));F.lab(LE,NB(s,2));}
+  else if(m==='c2P'||m==='half'){F.lab(A1,NB(s,0));L2([p,U],NB(s,1));F.lab(LE,NB(s,2));}
+  else{F.lab(A1,NB(s,0));L2([U,V],NB(s,1));F.lab(LE,NB(s,2));}}}
+/* 60° の作図（正しい形と、手順がちがう形）。どれも半直線 OX は OB と 60° をつくる
+   mode：'ok'／'noarc'＝❶ の弧が無く×印だけ／'one'＝❷ の弧が無い／'only2'＝❶ の弧が無く ❷ の弧だけ／'nomeet'＝❶ の弧が OB と交わっていない／'cB'＝❷ の弧の中心が U ではなく B */
+function a60w(F,s,num,ord){const o=F.xy(s.o),b=F.xy(s.b),d=unit(sub(b,o)),r=s.r||dist(o,b)*.5,U=add(o,d,r),t0=deg(d),m=s.mode||'ok',sp=s.span||22;F.R('_U',U);
+ const X=add(o,[Math.cos((t0+60)*Math.PI/180),Math.sin((t0+60)*Math.PI/180)],r);F.R('_X',X);const pa=t=>add(o,[Math.cos(t*Math.PI/180),Math.sin(t*Math.PI/180)],r);F.R('_N1',pa(t0+28));{const tx=deg(sub(X,U))+22;F.R('_N2',add(U,[Math.cos(tx*Math.PI/180),Math.sin(tx*Math.PI/180)],r));}
+ if(m==='ok'||m==='one'||m==='cB')F.arc(o,r,t0-10,t0+80);
+ if(m==='nomeet')F.arc(o,r,t0+28,t0+85);
+ if(m==='ok'||m==='nomeet')F.arcat(U,X,sp,r);
+ if(m==='noarc'){F.arcat(o,X,sp,r);F.arcat(U,X,sp,r);}
+ if(m==='only2')F.arcat(U,X,sp*1.6,r);
+ if(m==='cB')F.arcat(b,X,sp,dist(b,X));
+ if(m==='rev'){F.arc(o,r,t0-10,t0+80);F.arcat(U,X,sp,r);}
+ F.ray(o,X,{w:'c'});if(s.lab)F.P(s.lab,add(o,unit(sub(X,o)),r*1.75),{dot:false});
+ /* 2026-11-21 フォレスタ中1 の作図と同じ番号：❶＝O を中心にした弧・❷＝U を中心にした弧・❸＝半直線の先。'rev'＝弧は正しい形と同じで、U を中心にした弧が ❶（U は ❶ の弧でできる点なので、この順ではかけない） */
+ if(ord){const RE=add(o,unit(sub(X,o)),r*1.55);F.fitp.push(add(o,unit(sub(X,o)),r*1.7));const A1=pa(t0+40),A2=add(U,dirv(deg(sub(X,U))+24),r);
+  if(m==='ok'){F.lab(A1,'❶');F.lab(A2,'❷');F.lab(RE,'❸');}
+  else if(m==='rev'){F.lab(A2,'❶');F.lab(A1,'❷');F.lab(RE,'❸');}
+  else if(m==='one'){F.lab(A1,'❶');F.lab(RE,'❷');}
+  else if(m==='only2'){F.lab(A2,'❶');F.lab(RE,'❷');}
+  else if(m==='nomeet'){F.lab(pa(t0+60),'❶');F.lab(A2,'❷');F.lab(RE,'❸');}
+  else if(m==='noarc'){lab2(F,X,[o,U],[r,r],'❶');F.lab(RE,'❷');}
+  else if(m==='cB'){F.lab(A1,'❶');F.lab(add(b,dirv(deg(sub(X,b))+12),dist(b,X)),'❷');F.lab(RE,'❸');}}}
+/* 2本の直線の交点に点をおく：{k:'meet', a:[点,点], b:[点,点], nm:'P', lab} */
+function meet(F,s){const p1=F.xy(s.a[0]),p2=F.xy(s.a[1]),q1=F.xy(s.b[0]),q2=F.xy(s.b[1]),d1=sub(p2,p1),d2=sub(q2,q1),den=d1[0]*d2[1]-d1[1]*d2[0];if(Math.abs(den)<1e-12)return;
+ const t=((q1[0]-p1[0])*d2[1]-(q1[1]-p1[1])*d2[0])/den,P=add(p1,d1,t);F.R(s.nm,P);if(s.show!==false)F.P(s.nm.replace(/^_/,''),P,{lab:s.lab===undefined?s.nm.replace(/^_/,''):s.lab,red:!!s.red});}
+/* 作った点に点をおく／線をひく：{k:'pt', at:'_M1', nm:'P'}・{k:'ln', a, b, o} */
+function ptk(F,s){F.P(s.nm,F.xy(s.at),{lab:s.lab===undefined?s.nm:s.lab});}
+function lnk(F,s){(s.seg?F.seg:F.line).call(F,s.a,s.b,s.o||{w:'c'});}
+const STEP={bis,pon,pext,pextw,ponw,a60w,meet,pt:ptk,ln:lnk,abis,a60};
+function SAKU(sp){const F=new Fig();
+ /* rot＝図全体を原点のまわりに回す角度（度）。ℓ の向きを選択肢ごとに変えるため（2026-11-09 系統K2） */
+ if(sp.rot){const a=sp.rot*Math.PI/180,R=q=>[q[0]*Math.cos(a)-q[1]*Math.sin(a),q[0]*Math.sin(a)+q[1]*Math.cos(a)],isP=v=>Array.isArray(v)&&v.length===2&&typeof v[0]==='number';
+  sp=JSON.parse(JSON.stringify(sp));(sp.pts||[]).forEach(q=>{const r=R([q[1],q[2]]);q[1]=r[0];q[2]=r[1];});
+  (sp.steps||[]).forEach(s=>Object.keys(s).forEach(k=>{if(isP(s[k]))s[k]=R(s[k]);}));(sp.txts||[]).forEach(q=>{const r=R([q[0],q[1]]);q[0]=r[0];q[1]=r[1];});}
+ (sp.pts||[]).forEach(q=>F.P(q[0],[q[1],q[2]],q[3]));
+ /* 2026-12-05 m1u6p2：fans＝[[中心, 半径, 角0, 角1, 色]] おうぎ形のぬり（いちばん下に描く）。rot では回らない */
+ (sp.fans||[]).forEach(q=>F.it.push({k:'fan',c:F.xy(q[0]),r:q[1],t0:q[2],t1:q[3],col:q[4]}));
+ /* 2026-12-05 m1u6p3（図形の移動）で足した設定。渡さなければ今までどおり（rot はこの設定の座標を回さない）
+    grid:[x0,y0,x1,y1]＝方眼（1マス＝1）／polys:[[[点か座標,…],{col,fill,fo,w,dash}]]＝多角形（先にかくので点や字の下）
+    mcircs:[[中心,半径,{col,w}]]＝円（太さ 1.6・弧を2つ）／marws:[[点,点,{col,w}]]＝矢印の線分／rarcs:[[中心,半径,始めの角,終わりの角,{col,w,dash,arrow}]]＝弧（回転の向き）
+    mangs:[[頂点,点,点,{r,t,col,w,tr}]]＝角の弧（小さいほうの角・半径は図の座標）と字 t（弧から tr はなす）
+    2026-12-05 まとめ：案1（m1u6p2）の circs・arws・angs と名前が同じで描き方がちがうので、案2の分は mcircs・marws・mangs にした（m1u6p3 のデータも直した） */
+ if(sp.grid){F.it.push({k:'grid',g:sp.grid});F.fitp.push([sp.grid[0],sp.grid[1]],[sp.grid[2],sp.grid[3]]);}
+ (sp.polys||[]).forEach(q=>{const P=q[0].map(z=>F.xy(z));F.it.push({k:'poly',P,o:q[1]||{}});P.forEach(p=>F.fitp.push(p));});
+ (sp.segs||[]).forEach(q=>F.seg(q[0],q[1],q[2]));(sp.lines||[]).forEach(q=>F.line(q[0],q[1],q[2]));(sp.rays||[]).forEach(q=>F.ray(q[0],q[1],q[2]));
+ /* 2026-12-05 m1u6p2：circs＝[[中心, 半径か円周上の点, {w,col,dash}]] 円・arcs＝[[中心, 半径, 角0, 角1, {…}]] 円の一部（もとの図の太さ）。rot では回らない */
+ (sp.circs||[]).forEach(q=>{const c=F.xy(q[0]),r=typeof q[1]==='number'?q[1]:dist(c,F.xy(q[1]));F.arc(c,r,0,359.6,Object.assign({w:'g'},q[2]||{}));});
+ (sp.arcs||[]).forEach(q=>F.arc(q[0],q[1],q[2],q[3],Object.assign({w:'g'},q[4]||{})));
+ F.one=!!sp.one;/* 2026-11-21 11:59 川上さん「番号がぐちゃぐちゃ」：sp.one＝1つの手順に番号1つ */
+ (sp.steps||[]).forEach(s=>{F.sfx=s.id||'';const i0=F.it.length;STEP[s.k](F,s,!!sp.num,!!sp.ord);F.sfx='';
+  /* 2026-11-21 s.col＝この手順の弧と線の色・s.acol＝弧だけの色・s.lw＝線の太さ（作図を2つ使う問題で、どの線がどの作図かを色で分ける） */
+  if(s.col||s.acol||s.lw||s.dash)F.it.slice(i0).forEach(t=>{if(t.k==='arc'){const c=s.acol||s.col;if(c)t.o=Object.assign({},t.o,{col:c});}else if(t.k==='line'||t.k==='ray'||t.k==='seg'){t.o=Object.assign({},t.o,s.col?{col:s.col}:{},s.lw?{w:s.lw}:{},s.dash?{dash:1}:{});}/* s.dash＝白黒で刷っても見分けられるように、後にかく作図の直線を点線に */else if(t.k==='lab'&&s.col&&s.lo)t.col=s.col;});});
+ (sp.mcircs||[]).forEach(q=>{const o=Object.assign({w:1.6},q[2]||{});F.arc(q[0],q[1],0,180,o);F.arc(q[0],q[1],180,360,o);});
+ (sp.marws||[]).forEach(q=>F.seg(q[0],q[1],Object.assign({w:1.6},q[2]||{},{arrow:1})));
+ (sp.rarcs||[]).forEach(q=>F.arc(q[0],q[1],q[2],q[3],Object.assign({w:1.4},q[4]||{})));
+ (sp.mangs||[]).forEach(q=>{const v=F.xy(q[0]),o=q[3]||{},t1=Math.atan2(F.xy(q[1])[1]-v[1],F.xy(q[1])[0]-v[0])*180/Math.PI;let d=Math.atan2(F.xy(q[2])[1]-v[1],F.xy(q[2])[0]-v[0])*180/Math.PI-t1;d=((d%360)+540)%360-180;const a0=d>=0?t1:t1+d,a1=d>=0?t1+d:t1,r=o.r||.6;
+  F.arc(v,r,a0,a1,{col:o.col,w:o.w||1.6});if(o.t){const m=(a0+a1)/2*Math.PI/180,rr=r+(o.tr||.45);F.it.push({k:'txt',at:[v[0]+rr*Math.cos(m),v[1]+rr*Math.sin(m)],t:o.t,col:o.col});}});
+ (sp.show||[]).forEach(q=>F.P(q[1],F.xy(q[0]),q[2]));
+ /* 2026-12-05 m1u6p2：angs＝[[頂点, 点, 点, 字, 弧の半径(px), 色, 斜体]] 角の弧と字・arws＝[[もと, 先, 札, 色]] 用語を指す矢印 */
+ (sp.angs||[]).forEach(q=>F.it.push({k:'cang',v:F.xy(q[0]),a:F.xy(q[1]),b:F.xy(q[2]),t:q[3],r:q[4],col:q[5],it:q[6]}));
+ (sp.arws||[]).forEach(q=>{const a=F.xy(q[0]),b=F.xy(q[1]),u=unit(sub(a,b));F.it.push({k:'arw',a,b,t:q[2],col:q[3]});F.fit(q[0],q[1]);F.fitp.push(add(a,u,.3+.1*String(q[2]||'').length),add(a,[0,1],.25),add(a,[0,-1],.25));});
+ (sp.ra||[]).forEach(q=>F.ra(q[0],q[1],q[2]));(sp.tick||[]).forEach(q=>F.tick(q[0],q[1],q[2],q[3]));(sp.dims||[]).forEach(q=>F.dim(q[0],q[1],q[2],q[3]));
+ (sp.labs||[]).forEach(q=>F.lab(q[0],q[1],q[2]));
+ (sp.txts||[]).forEach(q=>F.it.push({k:'txt',at:[q[0],q[1]],t:q[2],col:q[3]}));
+ return F.svg(sp.size||120,sp.cls||'gch',sp.pad,sp.H,sp.fs);}
+/* 座標平面の三角形の面積：長方形で囲み、まわりの3つの直角三角形を ①②③ でぬり分け、直角をはさむ2辺の長さを書く（2026-11-09 系統K1）
+   o＝{A:[x,y],B:[x,y],C:[x,y], w:220}。①＝辺 AB のそば・②＝辺 BC のそば・③＝辺 CA のそば */
+function AREA3(o){const P=[o.A,o.B,o.C],N=['A','B','C'],xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const gx0=Math.min(x0,0)-1,gx1=Math.max(x1,0)+1,gy0=Math.min(y0,0)-1,gy1=Math.max(y1,0)+1,W=o.w||230,U=Math.min((W-20)/(gx1-gx0),(W-20)/(gy1-gy0)),Hh=(gy1-gy0)*U+20,Ww=(gx1-gx0)*U+20;
+ const X=x=>10+(x-gx0)*U,Y=y=>10+(gy1-y)*U;let s=`<svg class="gr" viewBox="0 0 ${n1(Ww)} ${n1(Hh)}" width="${n1(Ww)}" height="${n1(Hh)}">`;
+ for(let i=Math.ceil(gx0);i<=gx1;i++)s+=`<line x1="${n1(X(i))}" y1="${n1(Y(gy0))}" x2="${n1(X(i))}" y2="${n1(Y(gy1))}" stroke="#e5e7eb" stroke-width="1"/>`;
+ for(let j=Math.ceil(gy0);j<=gy1;j++)s+=`<line x1="${n1(X(gx0))}" y1="${n1(Y(j))}" x2="${n1(X(gx1))}" y2="${n1(Y(j))}" stroke="#e5e7eb" stroke-width="1"/>`;
+ s+=`<line x1="${n1(X(gx0))}" y1="${n1(Y(0))}" x2="${n1(X(gx1))}" y2="${n1(Y(0))}" stroke="#9ca3af" stroke-width="1.2"/><line x1="${n1(X(0))}" y1="${n1(Y(gy0))}" x2="${n1(X(0))}" y2="${n1(Y(gy1))}" stroke="#9ca3af" stroke-width="1.2"/>`;
+ const COL=['#fde68a','#bfdbfe','#bbf7d0'],NUM=['①','②','③'],lab=[];
+ const side=(p,a,b)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
+ [[0,1,2],[1,2,0],[2,0,1]].forEach(([i,j,k],t)=>{const p=P[i],q=P[j],r=P[k];let R=[p[0],q[1]];if(side(R,p,q)*side(r,p,q)>0)R=[q[0],p[1]];
+  s+=`<polygon points="${[p,q,R].map(z=>n1(X(z[0]))+','+n1(Y(z[1]))).join(' ')}" fill="${COL[t]}" fill-opacity=".85" stroke="none"/>`;
+  const g=[(p[0]+q[0]+R[0])/3,(p[1]+q[1]+R[1])/3];lab.push(`<text x="${n1(X(g[0]))}" y="${n1(Y(g[1])+5)}" text-anchor="middle" font-size="14" font-weight="700">${NUM[t]}</text>`);
+  /* 直角をはさむ2辺の長さ（辺のまん中・長方形の外がわ） */
+  [[p,R],[q,R]].forEach(([a,b])=>{const L=Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]);if(L<1e-9)return;const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],hz=Math.abs(a[1]-b[1])<1e-9;
+   const kk=L<1.5?1.7:1,out=hz?(Math.abs(m[1]-y1)<1e-9?[0,.45]:[0,-.6]):(Math.abs(m[0]-x1)<1e-9?[.42*kk,0]:[-.42*kk,0]);
+   lab.push(`<text x="${n1(X(m[0]+out[0]))}" y="${n1(Y(m[1]+out[1])+4)}" text-anchor="middle" font-size="12" font-weight="700" fill="#374151" ${SH}>${n1(L)}</text>`);});});
+ s+=`<polygon points="${[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(z=>n1(X(z[0]))+','+n1(Y(z[1]))).join(' ')}" fill="none" stroke="#6b7280" stroke-width="1.3" stroke-dasharray="5 4"/>`;
+ s+=`<polygon points="${P.map(z=>n1(X(z[0]))+','+n1(Y(z[1]))).join(' ')}" fill="none" stroke="#111" stroke-width="2.1"/>`;
+ P.forEach((p,i)=>{s+=`<circle cx="${n1(X(p[0]))}" cy="${n1(Y(p[1]))}" r="3" fill="#111"/>`;const c=[(xs[0]+xs[1]+xs[2])/3,(ys[0]+ys[1]+ys[2])/3],d=unit([p[0]-c[0],p[1]-c[1]]);
+  lab.push(`<text x="${n1(X(p[0])+d[0]*19)}" y="${n1(Y(p[1])-d[1]*19+5)}" text-anchor="middle" font-size="14" font-weight="700" ${SH}>${N[i]}</text>`);});
+ return s+lab.join('')+'</svg>';}
+return {SAKU,NOTE,AREA3};})();
+const BOX90=kind=>M1U6P1_SK.SAKU(kind==='cw'?{"grid": [0, 0, 6, 2], "pts": [["O", 1, 1], ["O2", 5, 1, {"lab": "O"}]], "marws": [[[1, 1], [2, 1], {"col": "#005AFF", "w": 2}], [[1, 1], [1, 0], {"col": "#FF4B00", "w": 2}], [[5, 1], [5, 2], {"col": "#005AFF", "w": 2}], [[5, 1], [6, 1], {"col": "#FF4B00", "w": 2}]], "rarcs": [[[1, 1], 0.55, 0, -90, {"dash": 1, "arrow": 1, "col": "#6b7280"}], [[5, 1], 0.55, 90, 0, {"dash": 1, "arrow": 1, "col": "#6b7280"}]], "size": 220, "H": 84, "cls": "gr", "pad": 8}:{"grid": [0, 0, 6, 2], "pts": [["O", 1, 1], ["O2", 5, 1, {"lab": "O"}]], "marws": [[[1, 1], [2, 1], {"col": "#005AFF", "w": 2}], [[1, 1], [1, 2], {"col": "#FF4B00", "w": 2}], [[5, 1], [5, 2], {"col": "#005AFF", "w": 2}], [[5, 1], [4, 1], {"col": "#FF4B00", "w": 2}]], "rarcs": [[[1, 1], 0.55, 0, 90, {"dash": 1, "arrow": 1, "col": "#6b7280"}], [[5, 1], 0.55, 90, 180, {"dash": 1, "arrow": 1, "col": "#6b7280"}]], "size": 220, "H": 84, "cls": "gr", "pad": 8});
+const IDOU3=()=>M1U6P1_SK.SAKU({"pts": [["P", 5, 0], ["L1", 9.3, -0.3, {"dot": false, "lab": ""}], ["L2", 9.3, 1.6, {"dot": false, "lab": "ℓ", "ld": 0}], ["Z1", 0, -1.2, {"dot": false, "lab": ""}], ["Z2", 11.2, 1.6, {"dot": false, "lab": ""}]], "polys": [[[[0, 0], [1.4, 0], [0.3, 0.9]], {"w": 1.8}], [[[1.7, 0.3], [3.1, 0.3], [2, 1.2]], {"w": 1.8, "col": "#FF4B00", "fill": "#FF4B00", "fo": 0.15}], [[[5, 0], [6.4, 0], [5.3, 0.9]], {"w": 1.8}], [[[5, 0], [5, 1.4], [4.1, 0.3]], {"w": 1.8, "col": "#FF4B00", "fill": "#FF4B00", "fo": 0.15}], [[[7.4, 0], [8.8, 0], [7.7, 0.9]], {"w": 1.8}], [[[11.2, 0], [9.8, 0], [10.9, 0.9]], {"w": 1.8, "col": "#FF4B00", "fill": "#FF4B00", "fo": 0.15}]], "segs": [["L1", "L2", {"w": 1.8}]], "marws": [[[0.45, 0.3], [1.75, 0.6], {"col": "#6b7280", "w": 1.3}]], "rarcs": [[[5, 0], 1, 8, 82, {"dash": 1, "arrow": 1, "col": "#6b7280"}]], "txts": [[1.55, -0.85, "平行移動"], [5, -0.85, "回転移動"], [9.3, -0.85, "対称移動"]], "size": 330, "cls": "gr", "H": 120, "pad": 8});
+return {"OBI":OBI,"OIKOSHI":OIKOSHI,"TB":TB,"TBA":TBA,"ZA":ZA,"GS":GS,"G6":G6,"BOX90":BOX90,"IDOU3":IDOU3,"NYGP":NYGP,"HENKA_AX2":HENKA_AX2,"NETF":NETF,"NET_CYL":NET_CYL,"NET_CONE":NET_CONE,"NET_PRISM":NET_PRISM};
 })();
 NS["gg_m1n04"]=(function(){
 const NETC={A:'#FF4B00',B:'#005AFF',C:'#03AF7A',K:'#111'};
@@ -478,7 +776,6 @@ function HG(o){const R=o.R||6,U=20,L=R+.5,W=(2*R+1)*U,c=W/2,X=x=>c+x*U,Y=y=>c-y*
  (o.labs||[]).forEach(q=>{s+=`<text x="${X(q[0])}" y="${Y(q[1])}" text-anchor="${q[3]||'middle'}" font-size="${f1(14*S)}" font-weight="700" ${H}>${q[2]}</text>`;});
  return s+'</svg>';}
 const HGP_=(f,R)=>{const p=[];for(let x=-(R-1);x<=R-1;x++){if(!x)continue;const y=f(x);if(Math.abs(y-Math.round(y))<1e-9&&Math.abs(y)<=R-1&&y!==0)p.push([x,Math.round(y)]);}return p;};
-/* 2026-12-10 川上さん 01:28「Aア」（修正メモ箱 3ecf）：3つ目の引数 np（1）＝格子点の●を打たない。グラフを選ぶ問題の選択肢だけに使う（解説の図は●あり） */
 const HG6=(a,R,np)=>HG({sm:true,R:R,hyp:[a],pts:np?[]:HGP_(x=>a/x,R)});
 const HL6=(k,R,np)=>HG({sm:true,R:R,lines:[k],pts:np?[]:HGP_(x=>k*x,R)});
 return {"HG":HG,"HG6":HG6,"HL6":HL6};
@@ -558,13 +855,13 @@ const tick=(x1,y1,x2,y2,n)=>{const mx=(x1+x2)/2,my=(y1+y2)/2,L=Math.hypot(x2-x1,
 const arc=(cx,cy,r,a1,a2,st)=>{const p=a=>[cx+r*Math.cos(a*Math.PI/180),cy-r*Math.sin(a*Math.PI/180)];const [x1,y1]=p(a1),[x2,y2]=p(a2);return `<path d="M${nr(x1)},${nr(y1)} A${r},${r} 0 ${a2-a1>180?1:0} 0 ${nr(x2)},${nr(y2)}" fill="none" ${st||'stroke="#111" stroke-width="1.3"'}/>`;};
 /* 一直線の角：secs＝右から順の [角度, 字]。90 は直角の印 */
 /* o.q＝問題の図（下の「180°（一直線）」を出さない・x を黒）。字が 'x' のときは斜体。'?' と解説の 'x' は朱（2026-11-09 系統K8） */
-function ANG(secs,o){o=o||{};const cx=130,cy=96,R=78;let s=ln(14,cy,246,cy),a=0;const hl=t=>t==='?'||(t==='x'&&!o.q);
+function ANG(secs,o){o=o||{};const fu=!!o.full,cx=130,cy=fu?104:96,R=78;let s=fu?ln(cx,cy,cx+R,cy):ln(14,cy,246,cy),a=0;/* 2026-12-05 m1u6p3 o.full＝一回りの角（0° の半直線も引き、下の字は 360°（一回り）） */const hl=t=>t==='?'||(t==='x'&&!o.q);
  secs.forEach(([d,t],i)=>{const b=a+d;if(i<secs.length-1){const e=b*Math.PI/180;s+=ln(cx,cy,cx+R*Math.cos(e),cy-R*Math.sin(e));}
   const m=(a+b)/2*Math.PI/180,r=d===90?0:24+i*4;
   if(d===90)s+=`<polyline points="${nr(cx+12*Math.cos(a*Math.PI/180))},${nr(cy-12*Math.sin(a*Math.PI/180))} ${nr(cx+17*Math.cos(m))},${nr(cy-17*Math.sin(m))} ${nr(cx+12*Math.cos(b*Math.PI/180))},${nr(cy-12*Math.sin(b*Math.PI/180))}" fill="none" stroke="#111" stroke-width="1.2"/>`;
   else s+=arc(cx,cy,r,a,b,hl(t)?`stroke="${RD}" stroke-width="2"`:undefined);
   const lr=d===90?32:r+(d<40?30:16);s+=tx(cx+lr*Math.cos(m),cy-lr*Math.sin(m)+5,t,'middle',(hl(t)?`fill="${RD}"`:'')+(t==='x'?' font-style="italic" font-family="serif"':''));a=b;});
- s+=dot(cx,cy);if(!o.q)s+=tx(cx,cy+18,'180°（一直線）');return SVG(260,o.q?108:120,s,'一直線の角の図');}
+ s+=dot(cx,cy);if(!o.q)s+=fu?tx(cx,cy+R+22,'360°（一回り）'):tx(cx,cy+18,'180°（一直線）');return fu?SVG(260,o.q?196:216,s,'一回りの角の図'):SVG(260,o.q?108:120,s,'一直線の角の図');}
 /* 直線・線分・半直線 */
 function LINES3(){let s='';const row=(y,k,lab)=>{const ax=70,bx=150;let t='';const x1=k==='seg'||k==='ray'?ax:30,x2=k==='seg'?bx:200;t+=ln(x1,y,x2,y,'stroke="#111" stroke-width="2"');
   if(k!=='seg')t+=`<polygon points="${x2},${y-4} ${x2+8},${y} ${x2},${y+4}" fill="#111"/>`;if(k==='line')t+=`<polygon points="${x1},${y-4} ${x1-8},${y} ${x1},${y+4}" fill="#111"/>`;
@@ -641,20 +938,35 @@ FP.svg=function(size,cls,pad,H,fs){size=size||120;cls=cls||'gch';pad=pad===undef
   if(both)return [pts[0][1],pts[pts.length-1][1]];return [p,pts.filter(z=>z[0]>0).pop()[1]];};
  const ln=(a,b,op)=>{const w=typeof op.w==='number'?op.w:WD[op.w||'g'];o.push(`<line x1="${n1(a[0])}" y1="${n1(a[1])}" x2="${n1(b[0])}" y2="${n1(b[1])}" stroke="${op.col||'#111'}" stroke-width="${w}" stroke-linecap="round"${op.dash?' stroke-dasharray="5 4"':''}/>`);
   const L=Math.hypot(b[0]-a[0],b[1]-a[1]),k=Math.max(2,Math.floor(L/4));for(let i=0;i<=k;i++)smp.push([a[0]+(b[0]-a[0])*i/k,a[1]+(b[1]-a[1])*i/k]);};
- const later=[];
+ const later=[],xl=[];/* 2026-12-05 m1u6p2：xl＝新しい部品（cang・arw）の字の場所 */
+ /* 2026-12-05 m1u6p3：矢じり（o.arrow）。u＝向き */const AH=(b,u,col)=>{const nv=[-u[1],u[0]],h=add(b,u,-8);o.push(`<polygon points="${n1(b[0])},${n1(b[1])} ${n1(h[0]+nv[0]*4)},${n1(h[1]+nv[1]*4)} ${n1(h[0]-nv[0]*4)},${n1(h[1]-nv[1]*4)}" fill="${col||'#111'}"/>`);};
  this.it.forEach(t=>{
-  if(t.k==='seg'||t.k==='line'||t.k==='ray'){const a=X(t.a),b=X(t.b);if(t.k==='seg')ln(a,b,t.o);else{const [p,q]=clip(a,[b[0]-a[0],b[1]-a[1]],t.k==='line');ln(p,q,t.o);}}
+  /* 2026-12-05 m1u6p3：grid＝方眼（字の置き場所の計算には入れない）・poly＝多角形（fill でうすくぬる） */
+  if(t.k==='grid'){const [x0,y0,x1,y1]=t.g;for(let i=Math.ceil(x0);i<=x1+1e-9;i++){const p=X([i,y0]),q=X([i,y1]);o.push(`<line x1="${n1(p[0])}" y1="${n1(p[1])}" x2="${n1(q[0])}" y2="${n1(q[1])}" stroke="#c7ccd4" stroke-width="0.8"/>`);}for(let j=Math.ceil(y0);j<=y1+1e-9;j++){const p=X([x0,j]),q=X([x1,j]);o.push(`<line x1="${n1(p[0])}" y1="${n1(p[1])}" x2="${n1(q[0])}" y2="${n1(q[1])}" stroke="#c7ccd4" stroke-width="0.8"/>`);}}
+  else if(t.k==='poly'){const P=t.P.map(X),op=t.o||{},w=typeof op.w==='number'?op.w:WD[op.w||'g'];o.push(`<polygon points="${P.map(p=>n1(p[0])+','+n1(p[1])).join(' ')}" fill="${op.fill||'none'}"${op.fill?` fill-opacity="${op.fo||.22}"`:''} stroke="${op.col||'#111'}" stroke-width="${w}" stroke-linejoin="round"${op.dash?' stroke-dasharray="5 4"':''}/>`);P.forEach((a,i)=>{const b=P[(i+1)%P.length],k=Math.max(2,Math.floor(Math.hypot(b[0]-a[0],b[1]-a[1])/4));for(let j=0;j<=k;j++)smp.push([a[0]+(b[0]-a[0])*j/k,a[1]+(b[1]-a[1])*j/k]);});}
+  else if(t.k==='seg'||t.k==='line'||t.k==='ray'){const a=X(t.a),b=X(t.b);if(t.k==='seg'){ln(a,b,t.o);if(t.o.arrow)AH(b,unit(sub(b,a)),t.o.col);}else{const [p,q]=clip(a,[b[0]-a[0],b[1]-a[1]],t.k==='line');ln(p,q,t.o);}}
   else if(t.k==='arc'){const [cx,cy]=X(t.c),R=t.r*sc,n=Math.max(6,Math.floor(Math.abs(t.t1-t.t0)/4)),pts=[];
    for(let i=0;i<=n;i++){const a=(t.t0+(t.t1-t.t0)*i/n)*Math.PI/180;pts.push([cx+R*Math.cos(a),cy-R*Math.sin(a)]);}smp.push(...pts);
    const lg=Math.abs(t.t1-t.t0)>180?1:0,sw=t.t1>t.t0?0:1,w=typeof t.o.w==='number'?t.o.w:WD[t.o.w||'c'];
-   o.push(`<path d="M${n1(pts[0][0])} ${n1(pts[0][1])} A${n1(R)} ${n1(R)} 0 ${lg} ${sw} ${n1(pts[n][0])} ${n1(pts[n][1])}" fill="none" stroke="${t.o.col||'#111'}" stroke-width="${w}"/>`);}
+   o.push(`<path d="M${n1(pts[0][0])} ${n1(pts[0][1])} A${n1(R)} ${n1(R)} 0 ${lg} ${sw} ${n1(pts[n][0])} ${n1(pts[n][1])}" fill="none" stroke="${t.o.col||'#111'}" stroke-width="${w}"${t.o.dash?' stroke-dasharray="4 3"':''}/>`);if(t.o.arrow)AH(pts[n],unit(sub(pts[n],pts[n-1])),t.o.col);}
   else if(t.k==='ra'){const V=X(t.v),u1=unit(sub(X(t.a),V)),u2=unit(sub(X(t.b),V)),k=7,p1=add(V,u1,k),p3=add(V,u2,k),p2=add(p1,u2,k);
    o.push(`<polyline points="${n1(p1[0])},${n1(p1[1])} ${n1(p2[0])},${n1(p2[1])} ${n1(p3[0])},${n1(p3[1])}" fill="none" stroke="#111" stroke-width="1.4"/>`);smp.push(p1,p2,p3);}
   else if(t.k==='tick'){const A=X(t.a),B=X(t.b),M=mid(A,B),u=unit(sub(B,A)),nx=-u[1],ny=u[0],col=t.red?RED:'#111';
    for(let i=0;i<t.n;i++){const off=(i-(t.n-1)/2)*4,cx=M[0]+u[0]*off,cy=M[1]+u[1]*off;o.push(`<line x1="${n1(cx+nx*5)}" y1="${n1(cy+ny*5)}" x2="${n1(cx-nx*5)}" y2="${n1(cy-ny*5)}" stroke="${col}" stroke-width="1.8"/>`);}}
+  /* 2026-12-05 m1u6p2：新しい部品。fan＝おうぎ形のぬり／cang＝角の弧と字（字は両方の辺から 11px 以上はなす）／arw＝矢印と札（用語を指す） */
+  else if(t.k==='fan'){const C=X(t.c),R=t.r*sc,pp=a=>[C[0]+R*Math.cos(a*Math.PI/180),C[1]-R*Math.sin(a*Math.PI/180)],P0=pp(t.t0),P1=pp(t.t1);o.push(`<path d="M${n1(C[0])} ${n1(C[1])} L${n1(P0[0])} ${n1(P0[1])} A${n1(R)} ${n1(R)} 0 ${t.t1-t.t0>180?1:0} 0 ${n1(P1[0])} ${n1(P1[1])} Z" fill="${t.col||'#fde68a'}" fill-opacity=".85" stroke="none"/>`);}
+  else if(t.k==='cang'){const V=X(t.v),sa=q=>{const P=X(q);return Math.atan2(-(P[1]-V[1]),P[0]-V[0])*180/Math.PI;};let a1=sa(t.a),d=nd(sa(t.b)-a1);if(d<0){a1=a1+d;d=-d;}
+   const rr=t.r||14,col=t.col||'#111',n=Math.max(6,Math.ceil(d/5)),pts=[];for(let i=0;i<=n;i++){const a=(a1+d*i/n)*Math.PI/180;pts.push([V[0]+rr*Math.cos(a),V[1]-rr*Math.sin(a)]);}smp.push(...pts);
+   o.push(`<path d="M${n1(pts[0][0])} ${n1(pts[0][1])} A${rr} ${rr} 0 0 0 ${n1(pts[n][0])} ${n1(pts[n][1])}" fill="none" stroke="${col}" stroke-width="${t.w||1.5}"/>`);
+   if(t.t){const h=d/2*Math.PI/180,mid=(a1+d/2)*Math.PI/180,Ln=String(t.t).length,dd=Math.max(rr+fs*.5+6,Math.min(90,(11+fs*.5)/Math.max(Math.sin(h),.05)))+Math.max(0,Ln-1)*fs*.18,P=[V[0]+dd*Math.cos(mid),V[1]-dd*Math.sin(mid)];xl.push(P);
+    o.push(`<text x="${n1(P[0])}" y="${n1(P[1]+fs*.36)}" text-anchor="middle" font-size="${fs}" font-weight="bold"${t.it?' font-style="italic" font-family="serif"':''} fill="${col}" ${SH}>${t.t}</text>`);}}
+  else if(t.k==='arw'){const A=X(t.a),B=X(t.b),u=unit(sub(B,A)),E=add(B,u,-2),hd=add(E,u,-8),nv=[-u[1],u[0]],col=t.col||'#111';
+   o.push(`<line x1="${n1(A[0])}" y1="${n1(A[1])}" x2="${n1(hd[0])}" y2="${n1(hd[1])}" stroke="${col}" stroke-width="1.5"/><polygon points="${n1(E[0])},${n1(E[1])} ${n1(hd[0]+nv[0]*4)},${n1(hd[1]+nv[1]*4)} ${n1(hd[0]-nv[0]*4)},${n1(hd[1]-nv[1]*4)}" fill="${col}"/>`);
+   const k=Math.max(2,Math.floor(dist(A,B)/4));for(let i=0;i<=k;i++)smp.push(add(A,sub(B,A),i/k));
+   if(t.t){const w=String(t.t).length*fs*.95,P=add(A,u,-(fs*.55+Math.abs(u[0])*w/2));xl.push(P);o.push(`<text x="${n1(P[0])}" y="${n1(P[1]+fs*.36)}" text-anchor="middle" font-size="${fs}" font-weight="bold" fill="${col}" ${SH}>${t.t}</text>`);}}
   else later.push(t);});
  const dots=[];this.order.forEach(k=>{const v=this.pt[k];if(!v.dot)return;const P=X(v.xy);o.push(`<circle cx="${n1(P[0])}" cy="${n1(P[1])}" r="2.8" fill="#111"/>`);dots.push(P);});
- const labs=[];
+ const labs=[];labs.push(...xl);
  /* 辺の長さの字：辺のまん中から、図の外側へ */
  const cen=(()=>{const q=Object.values(this.pt).filter(v=>v.dot).map(v=>X(v.xy));return q.length?[q.reduce((s,p)=>s+p[0],0)/q.length,q.reduce((s,p)=>s+p[1],0)/q.length]:[size/2,Ht/2];})();
  later.filter(t=>t.k==='dim').forEach(t=>{const A=X(t.a),B=X(t.b),M=mid(A,B),u=unit(sub(B,A));let nv=[-u[1],u[0]];if((M[0]-cen[0])*nv[0]+(M[1]-cen[1])*nv[1]<0)nv=[-nv[0],-nv[1]];
@@ -681,7 +993,7 @@ function bis(F,s,num,ord){const a=F.xy(s.a),b=F.xy(s.b),ca=s.ca?F.xy(s.ca):a,cb=
  [[ca,cb,r],[cb,ca,rb]].forEach(([c,c2,rr])=>{const t=deg(sub(c2,c));F.arc(c,rr,t-50,t+50);if(ord&&!num&&!s.lo&&!(F.one&&c===cb))F.lab(add(c,dirv(t+40),rr),NB(s,0));});}
 /* 2026-11-21 作図の番号をフォレスタ（中1 5-10）の形に：❶＝大きな弧1本・❷＝×印の2本の弧の両方・❸＝直線の先。lab2＝×印の弧（中心 cs・半径 rs）の、×から少し外がわに ❷ を付ける */
 /* 2026-11-21 C の型（作図を2つ使う問題）：s.n0＝この手順の番号を何番から始めるか（0＝❶）。7番＝垂直二等分線 ❶❷ のあと垂線を n0:2 で ❸〜 */
-const NB=(s,i)=>'❶❷❸❹❺❻❼❽'[(s&&s.n0||0)+i];
+const NB=(s,i)=>'❶❷❸❹❺❻❼❽'[s&&s.nmap?s.nmap[i]:(s&&s.n0||0)+i];
 const dirv=t=>[Math.cos(t*Math.PI/180),Math.sin(t*Math.PI/180)];
 function lab2(F,X,cs,rs,t){if(F.one){if(t)F.lab(X,t);return;}cs.forEach((c,i)=>{const r=rs[i]||rs[0],a=deg(sub(X,c)),o=cs[1-i];const P1=add(c,dirv(a+24),r),P2=add(c,dirv(a-24),r);F.lab(o&&dist(P1,o)<dist(P2,o)?P2:P1,t);});}
 /* P を中心にして、ℓ と U・V で交わり n の側を通る大きな弧（half＝U の側から n まで） */
@@ -701,12 +1013,28 @@ function pext(F,s,num,ord){if(ord)num=true;const p=F.xy(s.p),l1=F.xy(s.l[0]),l2=
   [[cs[0],r2],[cs[1],r2b]].forEach(([cc_,rr])=>{const t=deg(sub(T,cc_)),spn=(s.span||22)*2.6/Math.max(rr,1.2);F.arc(cc_,rr,t-spn,t+spn);});F.R('_X',T);}
  if(s.draw===undefined||s.draw==='perp')F.line(p,H,{w:'c'});
  if(num){const X=F.xy('_X');if(s.lo){F.lab(add(X,unit(sub(X,p)),dist(p,H)*.4),NB(s,0));}else{F.lab(add(c,dirv(a0+(a1-a0)*.18),s.r1d||r1),'❶');lab2(F,X,cs,[r2,r2b],'❷');F.lab(add(X,unit(sub(X,p)),dist(p,H)*.4),'❸');}}}
-function abis(F,s,num){const o=F.xy(s.o),a=F.xy(s.a),b=F.xy(s.b),r1=s.r1||Math.min(dist(o,a),dist(o,b))*.55,U=add(o,unit(sub(a,o)),r1),V=add(o,unit(sub(b,o)),r1);F.R('_U',U);F.R('_V',V);
- F.arc2(o,U,V,10);const r2=s.r2||dist(U,V)*.8,r2b=s.r2b||r2,Xs=cc(U,r2,V,r2b).filter(q=>dist(q,o)>r1);if(!Xs.length)return;const X=Xs[0];F.R('_X',X);F.arcat(U,X,22,r2);F.arcat(V,X,22,r2b);
- if(s.draw===undefined||s.draw==='OX')F.ray(o,X,{w:'c'});if(num){F.lab(U,'❶');F.lab(X,'❷');}}
-function a60(F,s,num){const o=F.xy(s.o),b=F.xy(s.b),d=unit(sub(b,o)),r=s.r||dist(o,b)*.5,sg=s.sgn||1,U=add(o,d,r),t0=deg(d);F.R('_U',U);
+function abis(F,s,num,ord){const o=F.xy(s.o),a=F.xy(s.a),b=F.xy(s.b),r1=s.r1||Math.min(dist(o,a),dist(o,b))*.55,U=add(o,unit(sub(a,o)),r1),V=add(o,unit(sub(b,o)),r1);F.R('_U',U);F.R('_V',V);
+ const m=s.mode||'ok',sp=s.span||22;/* 2026-12-05 m1u6p2：s.mode＝手順がちがう形（'noarc' ❶ の弧なし・'rev' ×印の弧が先・'lnfirst' 半直線が先・'one' ×印の弧が1つ・'cO' ×印の弧の1つを O を中心にかいた）。mode なしは今までどおり */
+ if(m!=='noarc')F.arc2(o,U,V,10);const r2=s.r2||dist(U,V)*.8,r2b=s.r2b||r2,Xs=cc(U,r2,V,r2b).filter(q=>dist(q,o)>r1);if(!Xs.length)return;const X=Xs[0];F.R('_X',X);
+ if(m==='one')F.arcat(U,X,sp*1.4,r2);else if(m==='cO'){F.arcat(o,X,sp);F.arcat(U,X,sp,r2);}else{F.arcat(U,X,sp,r2);F.arcat(V,X,sp,r2b);}
+ if(s.draw===undefined||s.draw==='OX')F.ray(o,X,{w:'c'});if(num){F.lab(U,'❶');F.lab(X,'❷');}
+ /* 2026-12-05 m1u6p2：選択肢の図（sp.ord）にかいた順の番号。フォレスタ中1 5-9＝❶ O を中心にした弧・❷ ×印の2本の弧・❸ 半直線の先。s.lo＝作図1つに番号1つ（作図を2つ以上使う問題） */
+ else if(ord){const e=unit(sub(X,o)),D=dist(o,X),RE=add(o,e,D*1.45);F.fitp.push(add(o,e,D*1.6));
+  if(s.lo)F.lab(RE,NB(s,0));
+  else{const tu=deg(sub(U,o)),A1=add(o,dirv(tu+nd(deg(sub(V,o))-tu)*.25),r1),L2=(cs,t)=>lab2(F,X,cs,cs.map(q=>dist(q,X)),t);
+   if(m==='noarc'){L2([U,V],NB(s,0));F.lab(RE,NB(s,1));}
+   else if(m==='rev'){L2([U,V],NB(s,0));F.lab(A1,NB(s,1));F.lab(RE,NB(s,2));}
+   else if(m==='lnfirst'){F.lab(A1,NB(s,0));L2([U,V],NB(s,2));F.lab(RE,NB(s,1));}
+   else if(m==='one'){F.lab(A1,NB(s,0));L2([U],NB(s,1));F.lab(RE,NB(s,2));}
+   else if(m==='cO'){F.lab(A1,NB(s,0));L2([o,U],NB(s,1));F.lab(RE,NB(s,2));}
+   else{F.lab(A1,NB(s,0));L2([U,V],NB(s,1));F.lab(RE,NB(s,2));}}}
+ if(s.lab)F.P(s.lab,add(o,unit(sub(X,o)),dist(o,X)*1.75),{dot:false});}
+function a60(F,s,num,ord){const o=F.xy(s.o),b=F.xy(s.b),d=unit(sub(b,o)),r=s.r||dist(o,b)*.5,sg=s.sgn||1,U=add(o,d,r),t0=deg(d);F.R('_U',U);
  if(sg>0)F.arc(o,r,t0-10,t0+80);else F.arc(o,r,t0-80,t0+10);const r2=s.r2||r,Xs=cc(o,r,U,r2).filter(q=>side(q,o,b)*sg>0);if(!Xs.length)return;const X=Xs[0];F.R('_X',X);F.arcat(U,X,22,r2);
- if(s.draw===undefined||s.draw==='OX')F.ray(o,X,{w:'c'});if(num){F.lab(add(o,[Math.cos((t0+70*sg)*Math.PI/180),Math.sin((t0+70*sg)*Math.PI/180)],r),'❶');F.lab(X,'❷');}}
+ if(s.draw===undefined||s.draw==='OX')F.ray(o,X,{w:'c'});if(num){F.lab(add(o,[Math.cos((t0+70*sg)*Math.PI/180),Math.sin((t0+70*sg)*Math.PI/180)],r),'❶');F.lab(X,'❷');}
+ /* 2026-12-05 m1u6p2：選択肢の図（sp.ord）の番号（❶ O を中心にした弧・❷ U を中心にした弧・❸ 半直線の先。s.lo＝作図1つに番号1つ）と s.lab（半直線の名前） */
+ else if(ord){const e=unit(sub(X,o)),RE=add(o,e,r*1.55);F.fitp.push(add(o,e,r*1.7));if(s.lo)F.lab(RE,NB(s,0));else{F.lab(add(o,dirv(t0+40*sg),r),NB(s,0));F.lab(add(U,dirv(deg(sub(X,U))+24*sg),r2),NB(s,1));F.lab(RE,NB(s,2));}}
+ if(s.lab)F.P(s.lab,add(o,unit(sub(X,o)),r*1.75),{dot:false});}
 /* 解説の図に書きこみを足す（2026-11-09 系統K1）。svg＝問題の図そのまま（zukei の図）。図の中の点（circle）と字（text）を読んで、字の名前で場所を決める
    notes＝[{k:'end', p:'A', t:'端'}（点のそばに朱の字）, {k:'go', a:'A', b:'B', t:'のびる'}（A→B の線の B の先に朱の矢印と字）,
            {k:'ang', v:'A', t:'∠BAD'}（頂点 v の角の印を朱にして、そばに字）, {k:'t', x, y, t, an}（場所を決めて字）] */
@@ -773,13 +1101,13 @@ function ponw(F,s,num,ord){const p=F.xy(s.p),l1=F.xy(s.l[0]),l2=F.xy(s.l[1]),d=u
  else if(m==='same'){const ss=s.sgn<0?-1:1,tU=deg(sub(p,U)),tV=deg(sub(p,V));if(ss>0){F.arc(U,r1,tU-8,tU+60);F.arc(V,r1,tV-60,tV+8);}else{F.arc(U,r1,tU-60,tU+8);F.arc(V,r1,tV-8,tV+60);}}
  F.line(p,X,{w:'c'});
  if(ord){const LE=add(X,n,r1*1.05),L2=(cs,t)=>lab2(F,X,cs,cs.map(q=>dist(q,X)),t);F.fitp.push(add(X,n,r1*1.3));
-  if(m==='noarc'){L2([U,V],'❶');F.lab(LE,'❷');}
-  else if(m==='rev'){L2([U,V],'❶');F.lab(A1,'❷');F.lab(LE,'❸');}
-  else if(m==='lnfirst'){F.lab(A1,'❶');L2([U,V],'❸');F.lab(LE,'❷');}
-  else if(m==='same'){F.lab(A1,'❶');F.lab(add(p,n,r1*.45),'❷');F.lab(LE,'❸');}
-  else if(m==='one'){F.lab(A1,'❶');L2([U],'❷');F.lab(LE,'❸');}
-  else if(m==='c2P'||m==='half'){F.lab(A1,'❶');L2([p,U],'❷');F.lab(LE,'❸');}
-  else{F.lab(A1,'❶');L2([U,V],'❷');F.lab(LE,'❸');}}}
+  if(m==='noarc'){L2([U,V],NB(s,0));F.lab(LE,NB(s,1));}
+  else if(m==='rev'){L2([U,V],NB(s,0));F.lab(A1,NB(s,1));F.lab(LE,NB(s,2));}
+  else if(m==='lnfirst'){F.lab(A1,NB(s,0));L2([U,V],NB(s,2));F.lab(LE,NB(s,1));}
+  else if(m==='same'){F.lab(A1,NB(s,0));F.lab(add(p,n,r1*.45),NB(s,1));F.lab(LE,NB(s,2));}
+  else if(m==='one'){F.lab(A1,NB(s,0));L2([U],NB(s,1));F.lab(LE,NB(s,2));}
+  else if(m==='c2P'||m==='half'){F.lab(A1,NB(s,0));L2([p,U],NB(s,1));F.lab(LE,NB(s,2));}
+  else{F.lab(A1,NB(s,0));L2([U,V],NB(s,1));F.lab(LE,NB(s,2));}}}
 /* 60° の作図（正しい形と、手順がちがう形）。どれも半直線 OX は OB と 60° をつくる
    mode：'ok'／'noarc'＝❶ の弧が無く×印だけ／'one'＝❷ の弧が無い／'only2'＝❶ の弧が無く ❷ の弧だけ／'nomeet'＝❶ の弧が OB と交わっていない／'cB'＝❷ の弧の中心が U ではなく B */
 function a60w(F,s,num,ord){const o=F.xy(s.o),b=F.xy(s.b),d=unit(sub(b,o)),r=s.r||dist(o,b)*.5,U=add(o,d,r),t0=deg(d),m=s.mode||'ok',sp=s.span||22;F.R('_U',U);
@@ -814,12 +1142,32 @@ function SAKU(sp){const F=new Fig();
   sp=JSON.parse(JSON.stringify(sp));(sp.pts||[]).forEach(q=>{const r=R([q[1],q[2]]);q[1]=r[0];q[2]=r[1];});
   (sp.steps||[]).forEach(s=>Object.keys(s).forEach(k=>{if(isP(s[k]))s[k]=R(s[k]);}));(sp.txts||[]).forEach(q=>{const r=R([q[0],q[1]]);q[0]=r[0];q[1]=r[1];});}
  (sp.pts||[]).forEach(q=>F.P(q[0],[q[1],q[2]],q[3]));
+ /* 2026-12-05 m1u6p2：fans＝[[中心, 半径, 角0, 角1, 色]] おうぎ形のぬり（いちばん下に描く）。rot では回らない */
+ (sp.fans||[]).forEach(q=>F.it.push({k:'fan',c:F.xy(q[0]),r:q[1],t0:q[2],t1:q[3],col:q[4]}));
+ /* 2026-12-05 m1u6p3（図形の移動）で足した設定。渡さなければ今までどおり（rot はこの設定の座標を回さない）
+    grid:[x0,y0,x1,y1]＝方眼（1マス＝1）／polys:[[[点か座標,…],{col,fill,fo,w,dash}]]＝多角形（先にかくので点や字の下）
+    mcircs:[[中心,半径,{col,w}]]＝円（太さ 1.6・弧を2つ）／marws:[[点,点,{col,w}]]＝矢印の線分／rarcs:[[中心,半径,始めの角,終わりの角,{col,w,dash,arrow}]]＝弧（回転の向き）
+    mangs:[[頂点,点,点,{r,t,col,w,tr}]]＝角の弧（小さいほうの角・半径は図の座標）と字 t（弧から tr はなす）
+    2026-12-05 まとめ：案1（m1u6p2）の circs・arws・angs と名前が同じで描き方がちがうので、案2の分は mcircs・marws・mangs にした（m1u6p3 のデータも直した） */
+ if(sp.grid){F.it.push({k:'grid',g:sp.grid});F.fitp.push([sp.grid[0],sp.grid[1]],[sp.grid[2],sp.grid[3]]);}
+ (sp.polys||[]).forEach(q=>{const P=q[0].map(z=>F.xy(z));F.it.push({k:'poly',P,o:q[1]||{}});P.forEach(p=>F.fitp.push(p));});
  (sp.segs||[]).forEach(q=>F.seg(q[0],q[1],q[2]));(sp.lines||[]).forEach(q=>F.line(q[0],q[1],q[2]));(sp.rays||[]).forEach(q=>F.ray(q[0],q[1],q[2]));
+ /* 2026-12-05 m1u6p2：circs＝[[中心, 半径か円周上の点, {w,col,dash}]] 円・arcs＝[[中心, 半径, 角0, 角1, {…}]] 円の一部（もとの図の太さ）。rot では回らない */
+ (sp.circs||[]).forEach(q=>{const c=F.xy(q[0]),r=typeof q[1]==='number'?q[1]:dist(c,F.xy(q[1]));F.arc(c,r,0,359.6,Object.assign({w:'g'},q[2]||{}));});
+ (sp.arcs||[]).forEach(q=>F.arc(q[0],q[1],q[2],q[3],Object.assign({w:'g'},q[4]||{})));
  F.one=!!sp.one;/* 2026-11-21 11:59 川上さん「番号がぐちゃぐちゃ」：sp.one＝1つの手順に番号1つ */
  (sp.steps||[]).forEach(s=>{F.sfx=s.id||'';const i0=F.it.length;STEP[s.k](F,s,!!sp.num,!!sp.ord);F.sfx='';
   /* 2026-11-21 s.col＝この手順の弧と線の色・s.acol＝弧だけの色・s.lw＝線の太さ（作図を2つ使う問題で、どの線がどの作図かを色で分ける） */
   if(s.col||s.acol||s.lw||s.dash)F.it.slice(i0).forEach(t=>{if(t.k==='arc'){const c=s.acol||s.col;if(c)t.o=Object.assign({},t.o,{col:c});}else if(t.k==='line'||t.k==='ray'||t.k==='seg'){t.o=Object.assign({},t.o,s.col?{col:s.col}:{},s.lw?{w:s.lw}:{},s.dash?{dash:1}:{});}/* s.dash＝白黒で刷っても見分けられるように、後にかく作図の直線を点線に */else if(t.k==='lab'&&s.col&&s.lo)t.col=s.col;});});
+ (sp.mcircs||[]).forEach(q=>{const o=Object.assign({w:1.6},q[2]||{});F.arc(q[0],q[1],0,180,o);F.arc(q[0],q[1],180,360,o);});
+ (sp.marws||[]).forEach(q=>F.seg(q[0],q[1],Object.assign({w:1.6},q[2]||{},{arrow:1})));
+ (sp.rarcs||[]).forEach(q=>F.arc(q[0],q[1],q[2],q[3],Object.assign({w:1.4},q[4]||{})));
+ (sp.mangs||[]).forEach(q=>{const v=F.xy(q[0]),o=q[3]||{},t1=Math.atan2(F.xy(q[1])[1]-v[1],F.xy(q[1])[0]-v[0])*180/Math.PI;let d=Math.atan2(F.xy(q[2])[1]-v[1],F.xy(q[2])[0]-v[0])*180/Math.PI-t1;d=((d%360)+540)%360-180;const a0=d>=0?t1:t1+d,a1=d>=0?t1+d:t1,r=o.r||.6;
+  F.arc(v,r,a0,a1,{col:o.col,w:o.w||1.6});if(o.t){const m=(a0+a1)/2*Math.PI/180,rr=r+(o.tr||.45);F.it.push({k:'txt',at:[v[0]+rr*Math.cos(m),v[1]+rr*Math.sin(m)],t:o.t,col:o.col});}});
  (sp.show||[]).forEach(q=>F.P(q[1],F.xy(q[0]),q[2]));
+ /* 2026-12-05 m1u6p2：angs＝[[頂点, 点, 点, 字, 弧の半径(px), 色, 斜体]] 角の弧と字・arws＝[[もと, 先, 札, 色]] 用語を指す矢印 */
+ (sp.angs||[]).forEach(q=>F.it.push({k:'cang',v:F.xy(q[0]),a:F.xy(q[1]),b:F.xy(q[2]),t:q[3],r:q[4],col:q[5],it:q[6]}));
+ (sp.arws||[]).forEach(q=>{const a=F.xy(q[0]),b=F.xy(q[1]),u=unit(sub(a,b));F.it.push({k:'arw',a,b,t:q[2],col:q[3]});F.fit(q[0],q[1]);F.fitp.push(add(a,u,.3+.1*String(q[2]||'').length),add(a,[0,1],.25),add(a,[0,-1],.25));});
  (sp.ra||[]).forEach(q=>F.ra(q[0],q[1],q[2]));(sp.tick||[]).forEach(q=>F.tick(q[0],q[1],q[2],q[3]));(sp.dims||[]).forEach(q=>F.dim(q[0],q[1],q[2],q[3]));
  (sp.labs||[]).forEach(q=>F.lab(q[0],q[1],q[2]));
  (sp.txts||[]).forEach(q=>F.it.push({k:'txt',at:[q[0],q[1]],t:q[2],col:q[3]}));
@@ -848,6 +1196,716 @@ function AREA3(o){const P=[o.A,o.B,o.C],N=['A','B','C'],xs=P.map(p=>p[0]),ys=P.m
  return s+lab.join('')+'</svg>';}
 return {SAKU,NOTE,AREA3};})();
 return {"M1U6P1_ZU_ANG":(...a)=>M1U6P1_ZU.ANG(...a),"M1U6P1_ZU_TBL":(...a)=>M1U6P1_ZU.TBL(...a),"M1U6P1_ZU_LINES3":(...a)=>M1U6P1_ZU.LINES3(...a),"M1U6P1_SK_NOTE":(...a)=>M1U6P1_SK.NOTE(...a),"M1U6P1_SK_SAKU":(...a)=>M1U6P1_SK.SAKU(...a),"M1U6P1_ZU_PARPERP":(...a)=>M1U6P1_ZU.PARPERP(...a),"M1U6P1_ZU_DIST":(...a)=>M1U6P1_ZU.DIST(...a),"M1U6P1_ZU_BISECT":(...a)=>M1U6P1_ZU.BISECT(...a),"M1U6P1_ZU_PERP":(...a)=>M1U6P1_ZU.PERP(...a),"M1U6P1_ZU_HEIGHT":(...a)=>M1U6P1_ZU.HEIGHT(...a),"M1U6P1_ZU_SEG":(...a)=>M1U6P1_ZU.SEG(...a),"M1U6P1_ZU_TRI60":(...a)=>M1U6P1_ZU.TRI60(...a),"M1U6P1_SK_AREA3":(...a)=>M1U6P1_SK.AREA3(...a)};
+})();
+NS["gg_m1u6p2"]=(function(){
+const M1U6P1_ZU=(()=>{
+const FS='font-size="13"',RD='#FF4B00',GR='#6b7280';
+const nr=v=>Math.round(v*100)/100;
+const SVG=(W,H,b,lab)=>`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-label="${lab}">${b}</svg>`;
+const ln=(x1,y1,x2,y2,st)=>`<line x1="${nr(x1)}" y1="${nr(y1)}" x2="${nr(x2)}" y2="${nr(y2)}" ${st||'stroke="#111" stroke-width="1.6"'}/>`;
+const tx=(x,y,t,an,ex)=>`<text x="${nr(x)}" y="${nr(y)}" ${FS} text-anchor="${an||'middle'}" font-weight="700" ${ex||''}>${t}</text>`;
+const dot=(x,y)=>`<circle cx="${nr(x)}" cy="${nr(y)}" r="3" fill="#111"/>`;
+const sq=(x,y,ux,uy,s)=>{s=s||9;const vx=-uy,vy=ux;return `<polyline points="${nr(x+ux*s)},${nr(y+uy*s)} ${nr(x+ux*s+vx*s)},${nr(y+uy*s+vy*s)} ${nr(x+vx*s)},${nr(y+vy*s)}" fill="none" stroke="#111" stroke-width="1.2"/>`;};
+const tick=(x1,y1,x2,y2,n)=>{const mx=(x1+x2)/2,my=(y1+y2)/2,L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L,vx=-uy,vy=ux;let s='';for(let i=0;i<n;i++){const o=(i-(n-1)/2)*4;s+=ln(mx+ux*o-vx*5,my+uy*o-vy*5,mx+ux*o+vx*5,my+uy*o+vy*5,`stroke="${RD}" stroke-width="1.6"`);}return s;};
+const arc=(cx,cy,r,a1,a2,st)=>{const p=a=>[cx+r*Math.cos(a*Math.PI/180),cy-r*Math.sin(a*Math.PI/180)];const [x1,y1]=p(a1),[x2,y2]=p(a2);return `<path d="M${nr(x1)},${nr(y1)} A${r},${r} 0 ${a2-a1>180?1:0} 0 ${nr(x2)},${nr(y2)}" fill="none" ${st||'stroke="#111" stroke-width="1.3"'}/>`;};
+/* 一直線の角：secs＝右から順の [角度, 字]。90 は直角の印 */
+/* o.q＝問題の図（下の「180°（一直線）」を出さない・x を黒）。字が 'x' のときは斜体。'?' と解説の 'x' は朱（2026-11-09 系統K8） */
+function ANG(secs,o){o=o||{};const fu=!!o.full,cx=130,cy=fu?104:96,R=78;let s=fu?ln(cx,cy,cx+R,cy):ln(14,cy,246,cy),a=0;/* 2026-12-05 m1u6p3 o.full＝一回りの角（0° の半直線も引き、下の字は 360°（一回り）） */const hl=t=>t==='?'||(t==='x'&&!o.q);
+ secs.forEach(([d,t],i)=>{const b=a+d;if(i<secs.length-1){const e=b*Math.PI/180;s+=ln(cx,cy,cx+R*Math.cos(e),cy-R*Math.sin(e));}
+  const m=(a+b)/2*Math.PI/180,r=d===90?0:24+i*4;
+  if(d===90)s+=`<polyline points="${nr(cx+12*Math.cos(a*Math.PI/180))},${nr(cy-12*Math.sin(a*Math.PI/180))} ${nr(cx+17*Math.cos(m))},${nr(cy-17*Math.sin(m))} ${nr(cx+12*Math.cos(b*Math.PI/180))},${nr(cy-12*Math.sin(b*Math.PI/180))}" fill="none" stroke="#111" stroke-width="1.2"/>`;
+  else s+=arc(cx,cy,r,a,b,hl(t)?`stroke="${RD}" stroke-width="2"`:undefined);
+  const lr=d===90?32:r+(d<40?30:16);s+=tx(cx+lr*Math.cos(m),cy-lr*Math.sin(m)+5,t,'middle',(hl(t)?`fill="${RD}"`:'')+(t==='x'?' font-style="italic" font-family="serif"':''));a=b;});
+ s+=dot(cx,cy);if(!o.q)s+=fu?tx(cx,cy+R+22,'360°（一回り）'):tx(cx,cy+18,'180°（一直線）');return fu?SVG(260,o.q?196:216,s,'一回りの角の図'):SVG(260,o.q?108:120,s,'一直線の角の図');}
+/* 直線・線分・半直線 */
+function LINES3(){let s='';const row=(y,k,lab)=>{const ax=70,bx=150;let t='';const x1=k==='seg'||k==='ray'?ax:30,x2=k==='seg'?bx:200;t+=ln(x1,y,x2,y,'stroke="#111" stroke-width="2"');
+  if(k!=='seg')t+=`<polygon points="${x2},${y-4} ${x2+8},${y} ${x2},${y+4}" fill="#111"/>`;if(k==='line')t+=`<polygon points="${x1},${y-4} ${x1-8},${y} ${x1},${y+4}" fill="#111"/>`;
+  t+=dot(ax,y)+dot(bx,y)+tx(ax,y-8,'A')+tx(bx,y-8,'B')+tx(214,y+5,lab,'start');return t;};
+ s+=row(24,'line','直線 AB')+row(58,'seg','線分 AB')+row(92,'ray','半直線 AB');return SVG(290,104,s,'直線・線分・半直線の図');}
+/* 平行と垂直 */
+function PARPERP(){let s=ln(14,24,124,24)+ln(14,54,124,54)+tx(18,18,'A','start')+tx(120,18,'B','end')+tx(18,72,'C','start')+tx(120,72,'D','end')+tx(70,94,'AB∥CD');
+ s+=ln(150,60,250,60)+ln(200,12,200,78)+sq(200,60,1,0)+tx(154,54,'A','start')+tx(246,54,'B','end')+tx(208,22,'C','start')+tx(208,80,'D','start')+tx(200,102,'AB⊥CD');return SVG(270,110,s,'平行と垂直の図');}
+/* 点と直線の距離 */
+function DIST(){let s=ln(14,84,250,84)+tx(244,78,'ℓ')+dot(100,22)+tx(92,20,'P','end')+ln(100,22,100,84,`stroke="${RD}" stroke-width="2.6"`)+sq(100,84,1,0)+dot(100,84)+tx(100,102,'H');
+ s+=ln(100,22,196,84,'stroke="#9ca3af" stroke-width="1.4" stroke-dasharray="5 4"')+dot(196,84)+tx(196,102,'Q');return SVG(260,110,s,'点と直線の距離の図');}
+/* 垂直二等分線 */
+function BISECT(a,b){a=a||'A';b=b||'B';const y=92,ax=40,bx=200,mx=120;let s=ln(ax,y,bx,y,'stroke="#111" stroke-width="2"')+ln(mx,8,mx,116,`stroke="${RD}" stroke-width="2"`)+sq(mx,y,1,0)+tick(ax,y,mx,y,1)+tick(mx,y,bx,y,1);
+ s+=ln(mx,30,ax,y,'stroke="#6b7280" stroke-width="1.3" stroke-dasharray="5 4"')+ln(mx,30,bx,y,'stroke="#6b7280" stroke-width="1.3" stroke-dasharray="5 4"')+tick(mx,30,ax,y,2)+tick(mx,30,bx,y,2);
+ s+=dot(ax,y)+dot(bx,y)+dot(mx,30)+tx(ax-4,y+18,a)+tx(bx+4,y+18,b)+tx(mx+16,y+18,'M')+tx(mx+10,30,'P','start');return SVG(240,124,s,'垂直二等分線の図');}
+/* 垂線（on＝直線上の点を通る） */
+function PERP(on,pt,lab){pt=pt||'P';lab=lab||'ℓ';const y=84;let s=ln(14,y,226,y)+tx(222,y-6,lab,'end')+ln(110,10,110,104,`stroke="${RD}" stroke-width="2"`)+sq(110,y,1,0);
+ s+=on?dot(110,y)+tx(98,y+18,pt):dot(110,30)+tx(120,32,pt,'start');return SVG(240,110,s,on?'直線上の点を通る垂線の図':'直線上にない点を通る垂線の図');}
+/* 鈍角三角形の高さ */
+function HEIGHT(ob){if(!ob){const B=[24,96],C=[214,96],A=[90,22],H=[90,96];let s=`<polygon points="${B} ${C} ${A}" fill="none" stroke="#111" stroke-width="1.8"/>`+ln(A[0],A[1],H[0],H[1],`stroke="${RD}" stroke-width="2.4"`)+sq(H[0],96,1,0);
+  return SVG(240,122,s+tx(B[0],114,'B')+tx(C[0],114,'C')+tx(A[0],16,'A')+tx(H[0],114,'H')+tx(H[0]+20,64,'高さ','start',`fill="${RD}"`),'三角形の高さの図');}
+ const B=[24,96],C=[130,96],A=[196,24],H=[196,96];let s=`<polygon points="${B} ${C} ${A}" fill="none" stroke="#111" stroke-width="1.8"/>`+ln(C[0],96,H[0]+14,96,'stroke="#6b7280" stroke-width="1.4" stroke-dasharray="5 4"');
+ s+=ln(A[0],A[1],H[0],H[1],`stroke="${RD}" stroke-width="2.4"`)+sq(H[0],96,-1,0)+tx(B[0],114,'B')+tx(C[0],114,'C')+tx(A[0],16,'A')+tx(H[0]+2,114,'H')+tx(H[0]+8,64,'高さ','start',`fill="${RD}"`);
+ return SVG(250,122,s,'三角形の高さの図');}
+/* 60° の作図（正三角形） */
+function TRI60(){const c=Math.cos(Math.PI/3),sn=Math.sin(Math.PI/3),O=[30,110],U=[122,110],X=[30+92*c,110-92*sn],RL=124;let s=ln(20,110,236,110)+ln(O[0],O[1],O[0]+RL*c,110-RL*sn,`stroke="${RD}" stroke-width="2"`);
+ s+=`<polygon points="${O} ${U} ${nr(X[0])},${nr(X[1])}" fill="none" stroke="#6b7280" stroke-width="1.3" stroke-dasharray="5 4"/>`+tick(O[0],O[1],U[0],U[1],1)+tick(O[0],O[1],X[0],X[1],1)+tick(U[0],U[1],X[0],X[1],1);
+ s+=arc(O[0],O[1],22,0,60)+tx(O[0]+30,O[1]-8,'60°','start')+dot(...O)+dot(...U)+dot(X[0],X[1])+tx(O[0],128,'O')+tx(U[0],128,'U')+tx(X[0]-10,X[1]+4,'X','end')+tx(230,128,'B')+tx(O[0]+RL*c+8,110-RL*sn+10,'A','start');
+ return SVG(250,134,s,'正三角形で 60° をつくる図');}
+/* 線分の上の点：pts＝[[字, 0〜1]]、dims＝[[i, j, 字, 段]]（段 1・2…＝上、−1＝下）、tk＝[[i, j, 本数]] */
+function SEG(pts,dims,tk){const L=24,W=220,X=p=>L+p*W,mx=Math.max(0,...(dims||[]).map(d=>d[3])),Y=22+mx*20;let s=ln(X(0),Y,X(1),Y,'stroke="#111" stroke-width="2"');
+ (tk||[]).forEach(([i,j,n])=>{s+=tick(X(pts[i][1]),Y,X(pts[j][1]),Y,n);});
+ (dims||[]).forEach(([i,j,t,lv])=>{const y=Y-12-(lv-1)*20,x1=X(pts[i][1]),x2=X(pts[j][1]);s+=ln(x1,y,x2,y,`stroke="${GR}" stroke-width="1.2"`)+ln(x1,y-4,x1,y+4,`stroke="${GR}" stroke-width="1.2"`)+ln(x2,y-4,x2,y+4,`stroke="${GR}" stroke-width="1.2"`)+`<text x="${nr((x1+x2)/2)}" y="${nr(y-4)}" ${FS} text-anchor="middle" font-weight="700" stroke="#f5f6f8" stroke-width="4" paint-order="stroke">${t}</text>`;});
+ pts.forEach(([t,p])=>{s+=dot(X(p),Y)+tx(X(p),Y+18,t);});return SVG(L*2+W,Y+26,s,'線分の図');}
+/* 表（x と y の値） */
+function TBL(rows){return `<table class="tb inc">${rows.map(r=>`<tr>${r.map((c,j)=>j===0?`<th style="min-width:24px;padding:1px 6px">${c}</th>`:`<td style="min-width:24px;padding:1px 6px">${c}</td>`).join('')}</tr>`).join('')}</table>`;}
+return {ANG,LINES3,PARPERP,DIST,BISECT,PERP,HEIGHT,TRI60,SEG,TBL};})();
+const M1U6P1_SK=(()=>{
+const RED='#c2410c',SH='stroke="#fff" stroke-width="4" paint-order="stroke"',WD={g:2.1,r:2.1,c:1.1};
+const n1=v=>String(Math.round(v*10)/10);
+const add=(p,q,k)=>[p[0]+q[0]*(k===undefined?1:k),p[1]+q[1]*(k===undefined?1:k)],sub=(p,q)=>[p[0]-q[0],p[1]-q[1]],dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+const unit=v=>{const L=Math.hypot(v[0],v[1]);return [v[0]/L,v[1]/L];},mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2],deg=v=>Math.atan2(v[1],v[0])*180/Math.PI;
+function cc(c1,r1,c2,r2){const d=dist(c1,c2);if(d>r1+r2-1e-9||d<Math.abs(r1-r2)+1e-9)return [];const a=(r1*r1-r2*r2+d*d)/(2*d),h=Math.sqrt(Math.max(r1*r1-a*a,0)),ux=(c2[0]-c1[0])/d,uy=(c2[1]-c1[1])/d,m=[c1[0]+ux*a,c1[1]+uy*a];return [[m[0]-uy*h,m[1]+ux*h],[m[0]+uy*h,m[1]-ux*h]];}
+function lc(p,q,c,r){const d=unit(sub(q,p)),f=sub(p,c),b=2*(f[0]*d[0]+f[1]*d[1]),k=f[0]*f[0]+f[1]*f[1]-r*r,D=b*b-4*k;if(D<0)return [];const s=Math.sqrt(D);return [add(p,d,(-b-s)/2),add(p,d,(-b+s)/2)];}
+function foot(p,a,b){const d=unit(sub(b,a)),t=(p[0]-a[0])*d[0]+(p[1]-a[1])*d[1];return add(a,d,t);}
+function side(p,a,b){return (b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);}
+const nd=d=>((d%360)+540)%360-180;/* -180〜180 */
+function Fig(){this.pt={};this.ref={};this.order=[];this.it=[];this.fitp=[];}
+const FP=Fig.prototype;
+FP.P=function(nm,xy,o){o=o||{};this.pt[nm]={xy,dot:o.dot!==false,lab:o.lab===undefined?nm:o.lab,ld:o.ld,red:!!o.red};this.order.push(nm);return xy;};
+FP.R=function(nm,xy){if(this.sfx&&nm[0]==='_')this.ref[nm+this.sfx]=xy;this.ref[nm]=xy;return xy;};
+FP.xy=function(a){if(typeof a!=='string')return a;if(this.pt[a])return this.pt[a].xy;if(this.ref[a])return this.ref[a];throw new Error('点が無い '+a);};
+FP.fit=function(...ps){ps.forEach(p=>this.fitp.push(this.xy(p)));};
+FP.seg=function(a,b,o){this.it.push({k:'seg',a:this.xy(a),b:this.xy(b),o:o||{}});this.fit(a,b);};
+FP.line=function(a,b,o){this.it.push({k:'line',a:this.xy(a),b:this.xy(b),o:o||{}});};
+FP.ray=function(a,b,o){this.it.push({k:'ray',a:this.xy(a),b:this.xy(b),o:o||{}});this.fit(a);};
+FP.arc=function(c,r,t0,t1,o){c=this.xy(c);this.it.push({k:'arc',c,r,t0,t1,o:o||{}});const n=Math.max(4,Math.floor(Math.abs(t1-t0)/6));for(let i=0;i<=n;i++){const t=(t0+(t1-t0)*i/n)*Math.PI/180;this.fitp.push([c[0]+r*Math.cos(t),c[1]+r*Math.sin(t)]);}};
+/* 中心 c の弧を、点 at の所に短くかく（コンパスの印）。span は図の大きさに合わせた長さ */
+FP.arcat=function(c,at,span,r){c=this.xy(c);at=this.xy(at);r=r||dist(c,at);const t=deg(sub(at,c)),sp=(span||20)*2.6/Math.max(r,1.2);this.arc(c,r,t-sp,t+sp);};
+/* 2点 p・q を両方通る弧（中心 c・半径は c から p まで）。ext 度ずつ外へのばす。短い向きでつなぐ */
+FP.arc2=function(c,p,q,ext){c=this.xy(c);const r=dist(c,p),tp=deg(sub(p,c)),d=nd(deg(sub(q,c))-tp);const a=d>=0?tp:tp+d,b=d>=0?tp+d:tp;this.arc(c,r,a-ext,b+ext);};
+FP.ra=function(v,a,b){this.it.push({k:'ra',v:this.xy(v),a:this.xy(a),b:this.xy(b)});};
+FP.tick=function(a,b,n,red){this.it.push({k:'tick',a:this.xy(a),b:this.xy(b),n:n||1,red:!!red});};
+FP.dim=function(a,b,t,col){this.it.push({k:'dim',a:this.xy(a),b:this.xy(b),t,col});};
+FP.lab=function(at,t,red){this.it.push({k:'lab',at:this.xy(at),t,red:red!==false});};
+FP.svg=function(size,cls,pad,H,fs){size=size||120;cls=cls||'gch';pad=pad===undefined?10:pad;const Ht=H||size;
+ const ps=Object.values(this.pt).map(v=>v.xy).concat(this.fitp);const xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]);
+ const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const sc=Math.min((size-2*pad)/Math.max(x1-x0,1e-9),(Ht-2*pad)/Math.max(y1-y0,1e-9)),ox=(size-(x1-x0)*sc)/2,oy=(Ht-(y1-y0)*sc)/2;
+ const X=p=>[ox+(p[0]-x0)*sc,oy+(y1-p[1])*sc];fs=fs||(size<=140?13:14);
+ const o=[`<svg class="${cls}" viewBox="0 0 ${size} ${n1(Ht)}" width="${size}" height="${n1(Ht)}">`],smp=[],m=2;
+ const clip=(p,d,both)=>{const ts=[];[[0,[m,size-m]],[1,[m,Ht-m]]].forEach(([i,lim])=>{if(Math.abs(d[i])>1e-9)lim.forEach(L=>ts.push((L-p[i])/d[i]));});
+  const pts=[];ts.forEach(t=>{const q=[p[0]+d[0]*t,p[1]+d[1]*t];if(q[0]>=m-.01&&q[0]<=size-m+.01&&q[1]>=m-.01&&q[1]<=Ht-m+.01)pts.push([t,q]);});pts.sort((a,b)=>a[0]-b[0]);
+  if(both)return [pts[0][1],pts[pts.length-1][1]];return [p,pts.filter(z=>z[0]>0).pop()[1]];};
+ const ln=(a,b,op)=>{const w=typeof op.w==='number'?op.w:WD[op.w||'g'];o.push(`<line x1="${n1(a[0])}" y1="${n1(a[1])}" x2="${n1(b[0])}" y2="${n1(b[1])}" stroke="${op.col||'#111'}" stroke-width="${w}" stroke-linecap="round"${op.dash?' stroke-dasharray="5 4"':''}/>`);
+  const L=Math.hypot(b[0]-a[0],b[1]-a[1]),k=Math.max(2,Math.floor(L/4));for(let i=0;i<=k;i++)smp.push([a[0]+(b[0]-a[0])*i/k,a[1]+(b[1]-a[1])*i/k]);};
+ const later=[],xl=[];/* 2026-12-05 m1u6p2：xl＝新しい部品（cang・arw）の字の場所 */
+ /* 2026-12-05 m1u6p3：矢じり（o.arrow）。u＝向き */const AH=(b,u,col)=>{const nv=[-u[1],u[0]],h=add(b,u,-8);o.push(`<polygon points="${n1(b[0])},${n1(b[1])} ${n1(h[0]+nv[0]*4)},${n1(h[1]+nv[1]*4)} ${n1(h[0]-nv[0]*4)},${n1(h[1]-nv[1]*4)}" fill="${col||'#111'}"/>`);};
+ this.it.forEach(t=>{
+  /* 2026-12-05 m1u6p3：grid＝方眼（字の置き場所の計算には入れない）・poly＝多角形（fill でうすくぬる） */
+  if(t.k==='grid'){const [x0,y0,x1,y1]=t.g;for(let i=Math.ceil(x0);i<=x1+1e-9;i++){const p=X([i,y0]),q=X([i,y1]);o.push(`<line x1="${n1(p[0])}" y1="${n1(p[1])}" x2="${n1(q[0])}" y2="${n1(q[1])}" stroke="#c7ccd4" stroke-width="0.8"/>`);}for(let j=Math.ceil(y0);j<=y1+1e-9;j++){const p=X([x0,j]),q=X([x1,j]);o.push(`<line x1="${n1(p[0])}" y1="${n1(p[1])}" x2="${n1(q[0])}" y2="${n1(q[1])}" stroke="#c7ccd4" stroke-width="0.8"/>`);}}
+  else if(t.k==='poly'){const P=t.P.map(X),op=t.o||{},w=typeof op.w==='number'?op.w:WD[op.w||'g'];o.push(`<polygon points="${P.map(p=>n1(p[0])+','+n1(p[1])).join(' ')}" fill="${op.fill||'none'}"${op.fill?` fill-opacity="${op.fo||.22}"`:''} stroke="${op.col||'#111'}" stroke-width="${w}" stroke-linejoin="round"${op.dash?' stroke-dasharray="5 4"':''}/>`);P.forEach((a,i)=>{const b=P[(i+1)%P.length],k=Math.max(2,Math.floor(Math.hypot(b[0]-a[0],b[1]-a[1])/4));for(let j=0;j<=k;j++)smp.push([a[0]+(b[0]-a[0])*j/k,a[1]+(b[1]-a[1])*j/k]);});}
+  else if(t.k==='seg'||t.k==='line'||t.k==='ray'){const a=X(t.a),b=X(t.b);if(t.k==='seg'){ln(a,b,t.o);if(t.o.arrow)AH(b,unit(sub(b,a)),t.o.col);}else{const [p,q]=clip(a,[b[0]-a[0],b[1]-a[1]],t.k==='line');ln(p,q,t.o);}}
+  else if(t.k==='arc'){const [cx,cy]=X(t.c),R=t.r*sc,n=Math.max(6,Math.floor(Math.abs(t.t1-t.t0)/4)),pts=[];
+   for(let i=0;i<=n;i++){const a=(t.t0+(t.t1-t.t0)*i/n)*Math.PI/180;pts.push([cx+R*Math.cos(a),cy-R*Math.sin(a)]);}smp.push(...pts);
+   const lg=Math.abs(t.t1-t.t0)>180?1:0,sw=t.t1>t.t0?0:1,w=typeof t.o.w==='number'?t.o.w:WD[t.o.w||'c'];
+   o.push(`<path d="M${n1(pts[0][0])} ${n1(pts[0][1])} A${n1(R)} ${n1(R)} 0 ${lg} ${sw} ${n1(pts[n][0])} ${n1(pts[n][1])}" fill="none" stroke="${t.o.col||'#111'}" stroke-width="${w}"${t.o.dash?' stroke-dasharray="4 3"':''}/>`);if(t.o.arrow)AH(pts[n],unit(sub(pts[n],pts[n-1])),t.o.col);}
+  else if(t.k==='ra'){const V=X(t.v),u1=unit(sub(X(t.a),V)),u2=unit(sub(X(t.b),V)),k=7,p1=add(V,u1,k),p3=add(V,u2,k),p2=add(p1,u2,k);
+   o.push(`<polyline points="${n1(p1[0])},${n1(p1[1])} ${n1(p2[0])},${n1(p2[1])} ${n1(p3[0])},${n1(p3[1])}" fill="none" stroke="#111" stroke-width="1.4"/>`);smp.push(p1,p2,p3);}
+  else if(t.k==='tick'){const A=X(t.a),B=X(t.b),M=mid(A,B),u=unit(sub(B,A)),nx=-u[1],ny=u[0],col=t.red?RED:'#111';
+   for(let i=0;i<t.n;i++){const off=(i-(t.n-1)/2)*4,cx=M[0]+u[0]*off,cy=M[1]+u[1]*off;o.push(`<line x1="${n1(cx+nx*5)}" y1="${n1(cy+ny*5)}" x2="${n1(cx-nx*5)}" y2="${n1(cy-ny*5)}" stroke="${col}" stroke-width="1.8"/>`);}}
+  /* 2026-12-05 m1u6p2：新しい部品。fan＝おうぎ形のぬり／cang＝角の弧と字（字は両方の辺から 11px 以上はなす）／arw＝矢印と札（用語を指す） */
+  else if(t.k==='fan'){const C=X(t.c),R=t.r*sc,pp=a=>[C[0]+R*Math.cos(a*Math.PI/180),C[1]-R*Math.sin(a*Math.PI/180)],P0=pp(t.t0),P1=pp(t.t1);o.push(`<path d="M${n1(C[0])} ${n1(C[1])} L${n1(P0[0])} ${n1(P0[1])} A${n1(R)} ${n1(R)} 0 ${t.t1-t.t0>180?1:0} 0 ${n1(P1[0])} ${n1(P1[1])} Z" fill="${t.col||'#fde68a'}" fill-opacity=".85" stroke="none"/>`);}
+  else if(t.k==='cang'){const V=X(t.v),sa=q=>{const P=X(q);return Math.atan2(-(P[1]-V[1]),P[0]-V[0])*180/Math.PI;};let a1=sa(t.a),d=nd(sa(t.b)-a1);if(d<0){a1=a1+d;d=-d;}
+   const rr=t.r||14,col=t.col||'#111',n=Math.max(6,Math.ceil(d/5)),pts=[];for(let i=0;i<=n;i++){const a=(a1+d*i/n)*Math.PI/180;pts.push([V[0]+rr*Math.cos(a),V[1]-rr*Math.sin(a)]);}smp.push(...pts);
+   o.push(`<path d="M${n1(pts[0][0])} ${n1(pts[0][1])} A${rr} ${rr} 0 0 0 ${n1(pts[n][0])} ${n1(pts[n][1])}" fill="none" stroke="${col}" stroke-width="${t.w||1.5}"/>`);
+   if(t.t){const h=d/2*Math.PI/180,mid=(a1+d/2)*Math.PI/180,Ln=String(t.t).length,dd=Math.max(rr+fs*.5+6,Math.min(90,(11+fs*.5)/Math.max(Math.sin(h),.05)))+Math.max(0,Ln-1)*fs*.18,P=[V[0]+dd*Math.cos(mid),V[1]-dd*Math.sin(mid)];xl.push(P);
+    o.push(`<text x="${n1(P[0])}" y="${n1(P[1]+fs*.36)}" text-anchor="middle" font-size="${fs}" font-weight="bold"${t.it?' font-style="italic" font-family="serif"':''} fill="${col}" ${SH}>${t.t}</text>`);}}
+  else if(t.k==='arw'){const A=X(t.a),B=X(t.b),u=unit(sub(B,A)),E=add(B,u,-2),hd=add(E,u,-8),nv=[-u[1],u[0]],col=t.col||'#111';
+   o.push(`<line x1="${n1(A[0])}" y1="${n1(A[1])}" x2="${n1(hd[0])}" y2="${n1(hd[1])}" stroke="${col}" stroke-width="1.5"/><polygon points="${n1(E[0])},${n1(E[1])} ${n1(hd[0]+nv[0]*4)},${n1(hd[1]+nv[1]*4)} ${n1(hd[0]-nv[0]*4)},${n1(hd[1]-nv[1]*4)}" fill="${col}"/>`);
+   const k=Math.max(2,Math.floor(dist(A,B)/4));for(let i=0;i<=k;i++)smp.push(add(A,sub(B,A),i/k));
+   if(t.t){const w=String(t.t).length*fs*.95,P=add(A,u,-(fs*.55+Math.abs(u[0])*w/2));xl.push(P);o.push(`<text x="${n1(P[0])}" y="${n1(P[1]+fs*.36)}" text-anchor="middle" font-size="${fs}" font-weight="bold" fill="${col}" ${SH}>${t.t}</text>`);}}
+  else later.push(t);});
+ const dots=[];this.order.forEach(k=>{const v=this.pt[k];if(!v.dot)return;const P=X(v.xy);o.push(`<circle cx="${n1(P[0])}" cy="${n1(P[1])}" r="2.8" fill="#111"/>`);dots.push(P);});
+ const labs=[];labs.push(...xl);
+ /* 辺の長さの字：辺のまん中から、図の外側へ */
+ const cen=(()=>{const q=Object.values(this.pt).filter(v=>v.dot).map(v=>X(v.xy));return q.length?[q.reduce((s,p)=>s+p[0],0)/q.length,q.reduce((s,p)=>s+p[1],0)/q.length]:[size/2,Ht/2];})();
+ later.filter(t=>t.k==='dim').forEach(t=>{const A=X(t.a),B=X(t.b),M=mid(A,B),u=unit(sub(B,A));let nv=[-u[1],u[0]];if((M[0]-cen[0])*nv[0]+(M[1]-cen[1])*nv[1]<0)nv=[-nv[0],-nv[1]];
+  const w=String(t.t).length*fs*.32+6,P=[M[0]+nv[0]*(Math.abs(nv[0])*w+fs*.7),M[1]+nv[1]*(fs*.85)];o.push(`<text x="${n1(P[0])}" y="${n1(P[1]+fs*.36)}" text-anchor="middle" font-size="${fs-1}" font-weight="700"${t.col?` fill="${t.col}"`:''} ${SH}>${t.t}</text>`);labs.push(P);});
+ const place=(P,cands,r,len,nb)=>{let best=-1e9,bp=null;cands.forEach(a=>{const ar=a*Math.PI/180,c=[P[0]+Math.cos(ar)*r,P[1]-Math.sin(ar)*r];
+   let dmin=99;smp.forEach(q=>{dmin=Math.min(dmin,Math.hypot(c[0]-q[0],c[1]-q[1]));});dots.forEach(q=>{if(q!==P)dmin=Math.min(dmin,Math.hypot(c[0]-q[0],c[1]-q[1])*.8);});let hit=0;labs.forEach(q=>{const dd=Math.hypot(c[0]-q[0],c[1]-q[1]);dmin=Math.min(dmin,dd*.6);if(dd<fs*1.15)hit=1;});/* 2026-11-21 番号どうしが重ならないように（C の型で ❹❺ が重なった） */
+   const hw=fs*.45*(len||1),edge=Math.min(c[0]-hw,size-c[0]-hw,c[1]-fs*.55,Ht-c[1]-fs*.45);let s=dmin+(edge>=0?0:edge*3);if([60,120,240,300,45,135,225,315].includes(a))s+=.2;if(hit&&nb)s-=100;if(s>best){best=s;bp=c;}});return bp;};
+ const ALL=[];for(let a=0;a<360;a+=15)ALL.push(a);
+ later.filter(t=>t.k==='txt').forEach(t=>{const P=X(t.at);labs.push(P);o.push(`<text x="${n1(P[0])}" y="${n1(P[1]+fs*.36)}" text-anchor="middle" font-size="${fs}" font-weight="700"${t.col?` fill="${t.col}"`:''} ${SH}>${t.t}</text>`);});
+ later.filter(t=>t.k==='lab').forEach(t=>{const fz=this.one?fs*1.35:fs,P=X(t.at),bp=place(P,ALL,fz*.95,String(t.t).length,1);labs.push(bp);o.push(`<text x="${n1(bp[0])}" y="${n1(bp[1]+fz*.36)}" text-anchor="middle" font-size="${fz}" font-weight="700"${t.red?` fill="${t.col||RED}"`:''} ${SH}>${t.t}</text>`);});
+ this.order.forEach(k=>{const v=this.pt[k];if(!v.lab)return;const P=X(v.xy),bp=place(P,v.ld!==undefined?[v.ld]:ALL,fs*.78,1);labs.push(bp);
+  const it=(v.lab==='ℓ'||v.lab==='m')?' font-style="italic"':'';o.push(`<text x="${n1(bp[0])}" y="${n1(bp[1]+fs*.36)}" text-anchor="middle" font-size="${fs}" font-weight="700"${it}${v.red?` fill="${RED}"`:''} ${SH}>${v.lab}</text>`);});
+ return o.join('')+'</svg>';};
+/* ---- 作図の手順 ---- */
+function bis(F,s,num,ord){const a=F.xy(s.a),b=F.xy(s.b),ca=s.ca?F.xy(s.ca):a,cb=s.cb?F.xy(s.cb):b,r=s.r||dist(a,b)*.72,rb=s.rb||r,ext=s.ext===undefined?14:s.ext;
+ F.R('_M',mid(a,b));const I=cc(ca,r,cb,rb);
+ if(I.length){const [X,Y]=I;F.R('_X',X);F.R('_Y',Y);F.arc2(ca,X,Y,ext);F.arc2(cb,X,Y,ext);
+  if(s.draw===undefined||s.draw==='XY')F.line(X,Y,{w:'c'});else if(s.draw==='XA')F.line(X,a,{w:'c'});
+  /* 2026-11-21 フォレスタ中1 5-8 と同じ：❶＝A・B を中心にした2本の弧の両方・❷＝直線の先 */
+  if(ord&&!num){if(!s.lo)lab2(F,F.one&&s.draw!=='XA'?Y:X,[ca,cb],[r,rb],NB(s,0));const e=s.draw==='XA'?unit(sub(X,a)):unit(sub(X,Y)),E=add(X,e,dist(X,Y)*.22);F.fitp.push(add(X,e,dist(X,Y)*.3));if(s.draw!=='none')F.lab(E,NB(s,s.lo?0:1));}
+  if(num){const t=deg(sub(X,ca));F.lab(add(ca,[Math.cos((t+ext*.6)*Math.PI/180),Math.sin((t+ext*.6)*Math.PI/180)],r),'❶');F.lab(add(Y,unit(sub(Y,X)),dist(X,Y)*.18),'❷');}
+  return;}
+ /* 弧が交わらない（半径が短い）：相手の中心の向きに ±50° の弧 */
+ [[ca,cb,r],[cb,ca,rb]].forEach(([c,c2,rr])=>{const t=deg(sub(c2,c));F.arc(c,rr,t-50,t+50);if(ord&&!num&&!s.lo&&!(F.one&&c===cb))F.lab(add(c,dirv(t+40),rr),NB(s,0));});}
+/* 2026-11-21 作図の番号をフォレスタ（中1 5-10）の形に：❶＝大きな弧1本・❷＝×印の2本の弧の両方・❸＝直線の先。lab2＝×印の弧（中心 cs・半径 rs）の、×から少し外がわに ❷ を付ける */
+/* 2026-11-21 C の型（作図を2つ使う問題）：s.n0＝この手順の番号を何番から始めるか（0＝❶）。7番＝垂直二等分線 ❶❷ のあと垂線を n0:2 で ❸〜 */
+const NB=(s,i)=>'❶❷❸❹❺❻❼❽'[s&&s.nmap?s.nmap[i]:(s&&s.n0||0)+i];
+const dirv=t=>[Math.cos(t*Math.PI/180),Math.sin(t*Math.PI/180)];
+function lab2(F,X,cs,rs,t){if(F.one){if(t)F.lab(X,t);return;}cs.forEach((c,i)=>{const r=rs[i]||rs[0],a=deg(sub(X,c)),o=cs[1-i];const P1=add(c,dirv(a+24),r),P2=add(c,dirv(a-24),r);F.lab(o&&dist(P1,o)<dist(P2,o)?P2:P1,t);});}
+/* P を中心にして、ℓ と U・V で交わり n の側を通る大きな弧（half＝U の側から n まで） */
+function semi(F,p,U,V,n,half){const r=dist(p,U),tu=deg(sub(U,p)),tn=deg(n);let du=nd(tn-tu);const a0=tu-8*Math.sign(du),a1=half?tn+10*Math.sign(du):tu+2*du+8*Math.sign(du);F.arc(p,r,Math.min(a0,a1),Math.max(a0,a1));return add(p,dirv(tu+du*.55),r);}
+function pon(F,s,num,ord){const p=F.xy(s.p),l1=F.xy(s.l[0]),l2=F.xy(s.l[1]),r1=s.r1||dist(l1,l2)*.2;const [U,V]=lc(l1,l2,p,r1);F.R('_U',U);F.R('_V',V);
+ const r2=Math.max(s.r2||r1*1.5,(num||ord)?r1*2.3:0),X0=cc(U,r2,V,r2);let n=X0.length?unit(sub(X0[0],p)):[0,-1];if(s.sgn<0)n=[-n[0],-n[1]];const A1=semi(F,p,U,V,n,false);bis(F,{a:U,b:V,r:r2,draw:s.draw},false);if(num||ord){const X=F.xy('_X');if(s.lo){F.lab(add(X,unit(sub(X,p)),r1*1.05),NB(s,0));}else{F.lab(A1,NB(s,0));lab2(F,X,[U,V],[r2],NB(s,1));if(!s.noln){if(F.one){const E2=add(p,unit(sub(p,X)),r1*1.15);F.fitp.push(add(p,unit(sub(p,X)),r1*1.4));F.lab(E2,NB(s,2));}else F.lab(add(X,unit(sub(X,p)),r1*1.05),NB(s,2));}}F.fitp.push(add(X,unit(sub(X,p)),r1*1.3));}}
+function pext(F,s,num,ord){if(ord)num=true;const p=F.xy(s.p),l1=F.xy(s.l[0]),l2=F.xy(s.l[1]),c=s.c1?F.xy(s.c1):p,H=foot(p,l1,l2);F.R('_H',H);
+ let r1=s.r1||dist(p,H)*1.45;{/* 2026-11-21 川上さん「1つ目の弧で点 B を通るのはたまたま。誤解を生む」：❶ の弧が三角形の頂点（直線の2点）をちょうど通らないように、近いときは半径を頂点の手前にする */const h0=dist(c,H),dm=Math.min(dist(c,l1),dist(c,l2));if(Math.abs(r1-dist(c,l1))<.45||Math.abs(r1-dist(c,l2))<.45)r1=(dm-h0)>1.2?h0+(dm-h0)*.45:h0*1.08;}const I=lc(l1,l2,c,r1);if(I.length<2)return;let [U,V]=I;
+ /* ❶ の弧：中心から見て直線の側を通り、U・V の外へ少しのばす */
+ const tu=deg(sub(U,c)),dd=nd(deg(sub(V,c))-tu);let a0=tu,a1=tu+dd;if(Math.abs(side(c,l1,l2))<1e-6*dist(l1,l2)){/* 中心が直線上：P と反対側の半円 */let nv=unit([-(l2[1]-l1[1]),l2[0]-l1[0]]);if(side(add(c,nv),l1,l2)*side(p,l1,l2)>0)nv=[-nv[0],-nv[1]];const md=deg(nv);a0=md-90;a1=md+90;}
+ if(a1<a0){const z=a0;a0=a1;a1=z;}F.arc(c,s.r1d||r1,a0-12,a1+12);
+ if(s.dv)V=add(V,sub(V,U),s.dv);F.R('_U',U);F.R('_V',V);
+ const cs=(s.c2||['_U','_V']).map(z=>F.xy(z)),r2=s.r2||dist(U,V)*.75,r2b=s.r2b||r2,sp=side(p,l1,l2);
+ const Xs=cc(cs[0],r2,cs[1],r2b).filter(q=>side(q,l1,l2)*sp<0);
+ if(Xs.length){const X=Xs[0];F.R('_X',X);F.arcat(cs[0],X,s.span||22,r2);F.arcat(cs[1],X,s.span||22,r2b);if(s.draw==='PX'){F.line(p,X,{w:'c'});/* H は、ひいた直線 PX と ℓ の交点（まちがいの図でも H が線の上に来る） */const d1=sub(X,p),d2=sub(l2,l1),den=d1[0]*d2[1]-d1[1]*d2[0];if(Math.abs(den)>1e-12){const t=((l1[0]-p[0])*d2[1]-(l1[1]-p[1])*d2[0])/den;F.R('_H',add(p,d1,t));}}}
+ else{/* 交わらない：それぞれ、相手の中心とのまん中の向こう側に向けて短い弧 */const M=mid(cs[0],cs[1]),nv=unit([-(l2[1]-l1[1]),l2[0]-l1[0]]),k=side(add(M,nv),l1,l2)*sp<0?1:-1,T=add(M,nv,k*dist(cs[0],cs[1])*.6);
+  [[cs[0],r2],[cs[1],r2b]].forEach(([cc_,rr])=>{const t=deg(sub(T,cc_)),spn=(s.span||22)*2.6/Math.max(rr,1.2);F.arc(cc_,rr,t-spn,t+spn);});F.R('_X',T);}
+ if(s.draw===undefined||s.draw==='perp')F.line(p,H,{w:'c'});
+ if(num){const X=F.xy('_X');if(s.lo){F.lab(add(X,unit(sub(X,p)),dist(p,H)*.4),NB(s,0));}else{F.lab(add(c,dirv(a0+(a1-a0)*.18),s.r1d||r1),'❶');lab2(F,X,cs,[r2,r2b],'❷');F.lab(add(X,unit(sub(X,p)),dist(p,H)*.4),'❸');}}}
+function abis(F,s,num,ord){const o=F.xy(s.o),a=F.xy(s.a),b=F.xy(s.b),r1=s.r1||Math.min(dist(o,a),dist(o,b))*.55,U=add(o,unit(sub(a,o)),r1),V=add(o,unit(sub(b,o)),r1);F.R('_U',U);F.R('_V',V);
+ const m=s.mode||'ok',sp=s.span||22;/* 2026-12-05 m1u6p2：s.mode＝手順がちがう形（'noarc' ❶ の弧なし・'rev' ×印の弧が先・'lnfirst' 半直線が先・'one' ×印の弧が1つ・'cO' ×印の弧の1つを O を中心にかいた）。mode なしは今までどおり */
+ if(m!=='noarc')F.arc2(o,U,V,10);const r2=s.r2||dist(U,V)*.8,r2b=s.r2b||r2,Xs=cc(U,r2,V,r2b).filter(q=>dist(q,o)>r1);if(!Xs.length)return;const X=Xs[0];F.R('_X',X);
+ if(m==='one')F.arcat(U,X,sp*1.4,r2);else if(m==='cO'){F.arcat(o,X,sp);F.arcat(U,X,sp,r2);}else{F.arcat(U,X,sp,r2);F.arcat(V,X,sp,r2b);}
+ if(s.draw===undefined||s.draw==='OX')F.ray(o,X,{w:'c'});if(num){F.lab(U,'❶');F.lab(X,'❷');}
+ /* 2026-12-05 m1u6p2：選択肢の図（sp.ord）にかいた順の番号。フォレスタ中1 5-9＝❶ O を中心にした弧・❷ ×印の2本の弧・❸ 半直線の先。s.lo＝作図1つに番号1つ（作図を2つ以上使う問題） */
+ else if(ord){const e=unit(sub(X,o)),D=dist(o,X),RE=add(o,e,D*1.45);F.fitp.push(add(o,e,D*1.6));
+  if(s.lo)F.lab(RE,NB(s,0));
+  else{const tu=deg(sub(U,o)),A1=add(o,dirv(tu+nd(deg(sub(V,o))-tu)*.25),r1),L2=(cs,t)=>lab2(F,X,cs,cs.map(q=>dist(q,X)),t);
+   if(m==='noarc'){L2([U,V],NB(s,0));F.lab(RE,NB(s,1));}
+   else if(m==='rev'){L2([U,V],NB(s,0));F.lab(A1,NB(s,1));F.lab(RE,NB(s,2));}
+   else if(m==='lnfirst'){F.lab(A1,NB(s,0));L2([U,V],NB(s,2));F.lab(RE,NB(s,1));}
+   else if(m==='one'){F.lab(A1,NB(s,0));L2([U],NB(s,1));F.lab(RE,NB(s,2));}
+   else if(m==='cO'){F.lab(A1,NB(s,0));L2([o,U],NB(s,1));F.lab(RE,NB(s,2));}
+   else{F.lab(A1,NB(s,0));L2([U,V],NB(s,1));F.lab(RE,NB(s,2));}}}
+ if(s.lab)F.P(s.lab,add(o,unit(sub(X,o)),dist(o,X)*1.75),{dot:false});}
+function a60(F,s,num,ord){const o=F.xy(s.o),b=F.xy(s.b),d=unit(sub(b,o)),r=s.r||dist(o,b)*.5,sg=s.sgn||1,U=add(o,d,r),t0=deg(d);F.R('_U',U);
+ if(sg>0)F.arc(o,r,t0-10,t0+80);else F.arc(o,r,t0-80,t0+10);const r2=s.r2||r,Xs=cc(o,r,U,r2).filter(q=>side(q,o,b)*sg>0);if(!Xs.length)return;const X=Xs[0];F.R('_X',X);F.arcat(U,X,22,r2);
+ if(s.draw===undefined||s.draw==='OX')F.ray(o,X,{w:'c'});if(num){F.lab(add(o,[Math.cos((t0+70*sg)*Math.PI/180),Math.sin((t0+70*sg)*Math.PI/180)],r),'❶');F.lab(X,'❷');}
+ /* 2026-12-05 m1u6p2：選択肢の図（sp.ord）の番号（❶ O を中心にした弧・❷ U を中心にした弧・❸ 半直線の先。s.lo＝作図1つに番号1つ）と s.lab（半直線の名前） */
+ else if(ord){const e=unit(sub(X,o)),RE=add(o,e,r*1.55);F.fitp.push(add(o,e,r*1.7));if(s.lo)F.lab(RE,NB(s,0));else{F.lab(add(o,dirv(t0+40*sg),r),NB(s,0));F.lab(add(U,dirv(deg(sub(X,U))+24*sg),r2),NB(s,1));F.lab(RE,NB(s,2));}}
+ if(s.lab)F.P(s.lab,add(o,unit(sub(X,o)),r*1.75),{dot:false});}
+/* 解説の図に書きこみを足す（2026-11-09 系統K1）。svg＝問題の図そのまま（zukei の図）。図の中の点（circle）と字（text）を読んで、字の名前で場所を決める
+   notes＝[{k:'end', p:'A', t:'端'}（点のそばに朱の字）, {k:'go', a:'A', b:'B', t:'のびる'}（A→B の線の B の先に朱の矢印と字）,
+           {k:'ang', v:'A', t:'∠BAD'}（頂点 v の角の印を朱にして、そばに字）, {k:'t', x, y, t, an}（場所を決めて字）] */
+function NOTE(svg,notes){const num=v=>parseFloat(v),P={},L=[],T=[];let m;
+ const C=[];const rc=/<circle cx="([\d.\-]+)" cy="([\d.\-]+)"/g;while((m=rc.exec(svg)))C.push([num(m[1]),num(m[2])]);
+ const rt=/<text x="([\d.\-]+)" y="([\d.\-]+)"[^>]*>([^<]*)<\/text>/g;while((m=rt.exec(svg))){const q=[num(m[1]),num(m[2])-4.5];T.push(q);if(/^[A-Z]$/.test(m[3])&&C.length){let b=C[0];C.forEach(c=>{if(dist(c,q)<dist(b,q))b=c;});P[m[3]]=b;}}
+ const rl=/<line x1="([\d.\-]+)" y1="([\d.\-]+)" x2="([\d.\-]+)" y2="([\d.\-]+)"/g;while((m=rl.exec(svg)))L.push([[num(m[1]),num(m[2])],[num(m[3]),num(m[4])]]);
+ const vb=(svg.match(/viewBox="([\d.\-]+) ([\d.\-]+) ([\d.\-]+) ([\d.\-]+)"/)||[0,0,0,200,200]).slice(1).map(num);
+ const smp=[];L.forEach(([a,b])=>{for(let i=0;i<=40;i++)smp.push([a[0]+(b[0]-a[0])*i/40,a[1]+(b[1]-a[1])*i/40]);});
+ const onL=(p,[a,b])=>{const d=sub(b,a),t=((p[0]-a[0])*d[0]+(p[1]-a[1])*d[1])/(d[0]*d[0]+d[1]*d[1]),q=add(a,d,t);return t>-.02&&t<1.02&&dist(p,q)<2.5;};
+ const box=[];let o='';const fs=13;
+ const put=(c0,t,cands,r)=>{let best=-1e9,bp=null;const w=t.length*fs*.95;cands.forEach(a=>{for(const rr of r){const ar=a*Math.PI/180,c=[c0[0]+Math.cos(ar)*rr,c0[1]-Math.sin(ar)*rr];
+   let dmin=99;const xs=[-w/2,-w/4,0,w/4,w/2];smp.forEach(q=>xs.forEach(dx=>{dmin=Math.min(dmin,Math.hypot(c[0]+dx-q[0],(c[1]-q[1])*1.3));}));T.concat(box).forEach(q=>xs.forEach(dx=>{dmin=Math.min(dmin,Math.hypot(c[0]+dx-q[0],c[1]-q[1])*.9);}));
+   const edge=Math.min(c[0]-w/2-vb[0]-1,vb[0]+vb[2]-c[0]-w/2-1,c[1]-fs*.6-vb[1],vb[1]+vb[3]-c[1]-fs*.5);const s=dmin+(edge>=0?0:edge*4)-rr*.02;if(s>best){best=s;bp=c;}}});
+  box.push(bp);o+=`<text x="${n1(bp[0])}" y="${n1(bp[1]+fs*.36)}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${RED}" ${SH}>${t}</text>`;};
+ const ALL=[];for(let a=0;a<360;a+=15)ALL.push(a);
+ (notes||[]).forEach(n=>{
+  if(n.k==='end')put(P[n.p],n.t,n.an||[195,210,225,240,255,270,180,165],[18,22,26]);
+  else if(n.k==='go'){const a=P[n.a],b=P[n.b],ln=L.find(l=>onL(a,l)&&onL(b,l));if(!ln)return;const u=unit(sub(b,a));const E=[ln[0],ln[1]].sort((p,q)=>((q[0]-a[0])*u[0]+(q[1]-a[1])*u[1])-((p[0]-a[0])*u[0]+(p[1]-a[1])*u[1]))[0];
+   const Lb=(E[0]-b[0])*u[0]+(E[1]-b[1])*u[1];if(Lb<12)return;const s0=add(b,u,Math.max(8,Lb*.3)),e0=add(E,u,-2),h=add(e0,u,-9),nv=[-u[1],u[0]];
+   o+=`<line x1="${n1(s0[0])}" y1="${n1(s0[1])}" x2="${n1(h[0])}" y2="${n1(h[1])}" stroke="${RED}" stroke-width="3" stroke-linecap="round"/><polygon points="${n1(e0[0])},${n1(e0[1])} ${n1(h[0]+nv[0]*5)},${n1(h[1]+nv[1]*5)} ${n1(h[0]-nv[0]*5)},${n1(h[1]-nv[1]*5)}" fill="${RED}"/>`;
+   const M=mid(s0,e0),an=deg([nv[0],-nv[1]]);put(M,n.t,[an,an+180,an+20,an-20,an+160,an+200],[14,18,22]);}
+  else if(n.k==='ang'){const v=P[n.v],rp=/<path d="M([\d.\-]+) ([\d.\-]+) A([\d.\-]+) [\d.\-]+ 0 0 [01] ([\d.\-]+) ([\d.\-]+)"([^>]*)\/>/g;let best=null,mm;
+   while((mm=rp.exec(svg))){const s0=[num(mm[1]),num(mm[2])],e0=[num(mm[4]),num(mm[5])],R=num(mm[3]);if(Math.abs(dist(s0,v)-R)<2&&Math.abs(dist(e0,v)-R)<2)best={s0,e0,R,src:mm[0]};}
+   if(!best)return;svg=svg.replace(best.src,best.src.replace('stroke="#111"',`stroke="${RED}"`).replace(/stroke-width="[\d.]+"/,'stroke-width="2.4"'));
+   const md=unit(sub(mid(best.s0,best.e0),v)),an=deg([md[0],-md[1]]);put(v,n.t,[an,an-8,an+8,an-16,an+16],[best.R+22,best.R+28,best.R+34,best.R+42]);}
+  else if(n.k==='t'){o+=`<text x="${n.x}" y="${n.y}" text-anchor="${n.an||'middle'}" font-size="${fs}" font-weight="700" fill="${RED}" ${SH}>${n.t}</text>`;}});
+ return svg.replace(/<\/svg>$/,o+'</svg>');}
+/* 直線上にない点 P を通る垂線の「手順がちがう」作図（2026-11-09 15:10 川上さん「もっと手順を間違えているやり方に」）。
+   どの形も、最後の直線は P を通り ℓ に垂直（線の向きでは見分けられない。作図の跡＝弧で見分ける）。mode：
+   'noarc'＝❶ の弧をかかずに、×印だけ／'c2P'＝❷ の弧の1つを P を中心にかいた／'tan'＝❶ の弧が ℓ に1点でふれるだけ／
+   'bis'＝P と関係ない ℓ 上の2点で垂直二等分線の作図（大きな弧）／'one'＝❷ の弧が1つだけで×印が無い */
+function pextw(F,s,num,ord){const p=F.xy(s.p),l1=F.xy(s.l[0]),l2=F.xy(s.l[1]),H=foot(p,l1,l2);F.R('_H',H);const h=dist(p,H),d=unit(sub(l2,l1)),n=unit(sub(H,p));
+ let w=s.w||1.45;{const near=ww=>{const r=h*Math.hypot(1,ww*.73);return Math.abs(r-dist(p,l1))<.45||Math.abs(r-dist(p,l2))<.45;};for(let g=0;g<12&&near(w);g++)w-=.06;}const U=add(H,d,-w*h*.73),V=add(H,d,w*h*.73),X=add(H,n,(s.xd||1.1)*h),sp=s.span||22;
+ const arc1=(r)=>{const tu=deg(sub(U,p)),dd=nd(deg(sub(V,p))-tu);let a0=tu,a1=tu+dd;if(a1<a0){const z=a0;a0=a1;a1=z;}F.arc(p,r,a0-12,a1+12);};
+ if(s.mode==='noarc'){F.arcat(U,X,sp);F.arcat(V,X,sp);}
+ else if(s.mode==='c2P'){arc1(dist(p,U));F.arcat(p,X,sp);F.arcat(U,X,sp);}
+ else if(s.mode==='tan'){const t=deg(n);const ts=s.tspan||50;F.arc(p,h,t-ts,t+ts);F.arcat(U,X,sp);F.arcat(V,X,sp);}
+ else if(s.mode==='bis'){const a=add(H,d,-h*1.05),b=add(H,d,h*1.05),r=dist(a,X);const I=cc(a,r,b,r);if(I.length){F.arc2(a,I[0],I[1],14);F.arc2(b,I[0],I[1],14);}}
+ else if(s.mode==='one'){arc1(dist(p,U));F.arcat(U,X,sp*1.3);}
+ else if(s.mode==='rev'||s.mode==='lnfirst'){arc1(dist(p,U));F.arcat(U,X,sp);F.arcat(V,X,sp);}
+ F.line(p,X,{w:'c'});
+ /* 2026-11-21 川上さん「×のつけ方とその順番で、まちがいの選択肢は十分作れる」：選択肢の図（sp.ord）は、弧と線にかいた順の番号 ❶❷❸ を付ける。
+    'rev'＝弧は正しい形と同じで、×印の弧が ❶・P を中心にした弧が ❷（×印の弧の中心 U・V は ❶ でできる点なので、この順ではかけない） */
+ if(ord){const r=dist(p,U),tu=deg(sub(U,p)),tv=deg(sub(V,p)),A1=add(p,dirv(tu+nd(tv-tu)*.2),r),LE=add(X,n,h*.8),m=(F.fitp.push(add(X,n,h*1.0)),s.mode),XX=c=>lab2(F,X,c,c.map(q=>dist(q,X)),'');
+  const L2=(cs,t)=>lab2(F,X,cs,cs.map(q=>dist(q,X)),t);
+  if(m==='noarc'){L2([U,V],'❶');F.lab(LE,'❷');}
+  else if(m==='bis'){F.lab(add(H,d,-h*1.05),'❶');F.lab(LE,'❷');}
+  else if(m==='tan'){const t=deg(n),ts=s.tspan||50;F.lab(add(p,dirv(t-ts*.6),h),'❶');L2([U,V],'❷');F.lab(LE,'❸');}
+  else if(m==='rev'){L2([U,V],'❶');F.lab(A1,'❷');F.lab(LE,'❸');}
+  else if(m==='lnfirst'){F.lab(A1,'❶');L2([U,V],'❸');F.lab(LE,'❷');}   /* 'lnfirst'＝直線を ❷ でひいてから×印の弧を ❸（直線は×印の交点を通るので、この順ではひけない） */
+  else if(m==='one'){F.lab(A1,'❶');L2([U],'❷');F.lab(LE,'❸');}
+  else if(m==='c2P'){F.lab(A1,'❶');L2([p,U],'❷');F.lab(LE,'❸');}
+  else{F.lab(A1,'❶');L2([U,V],'❷');F.lab(LE,'❸');}}}
+/* 直線上の点 P を通る垂線の作図（正しい形と、手順がちがう形）。どれも最後の直線は P を通り ℓ に垂直（2026-11-09 系統K2）
+   mode：'ok'／'noarc'＝❶ の印が無く×印だけ／'c2P'＝×印の弧の1つを P を中心にかいた／'one'＝❷ の弧が1つだけ／'same'＝❷ の半径を ❶ と同じにして弧が P でふれるだけ／'half'＝❶ の印が片側だけで、×印の弧の1つを P を中心にかいた */
+const m0=s=>s.mode||'ok';
+function ponw(F,s,num,ord){const p=F.xy(s.p),l1=F.xy(s.l[0]),l2=F.xy(s.l[1]),d=unit(sub(l2,l1));let n=[-d[1],d[0]];if(s.sgn<0)n=[-n[0],-n[1]];
+ const r1=s.r1||dist(l1,l2)*.2,U=add(p,d,-r1),V=add(p,d,r1),r2=r1*(ord&&m0(s)!=='same'?Math.max(s.k2||1.6,2.3):(s.k2||1.6)),X=add(p,n,Math.sqrt(r2*r2-r1*r1)),sp=s.span||22,m=s.mode||'ok';F.R('_U',U);F.R('_V',V);F.R('_X',X);
+ let A1=null;if(m!=='noarc')A1=semi(F,p,U,V,n,m==='half');   /* 2026-11-21 ❶ はフォレスタと同じく P を中心にした大きな弧1本（前は ℓ との交点のそばの小さな弧2つ） */
+ if(m==='ok'||m==='noarc'||m==='rev'||m==='lnfirst'){F.arcat(U,X,sp,r2);F.arcat(V,X,sp,r2);}
+ else if(m==='c2P'||m==='half'){F.arcat(p,X,sp);F.arcat(U,X,sp,r2);}
+ else if(m==='one'){F.arcat(U,X,sp*1.4,r2);}
+ else if(m==='same'){const ss=s.sgn<0?-1:1,tU=deg(sub(p,U)),tV=deg(sub(p,V));if(ss>0){F.arc(U,r1,tU-8,tU+60);F.arc(V,r1,tV-60,tV+8);}else{F.arc(U,r1,tU-60,tU+8);F.arc(V,r1,tV-8,tV+60);}}
+ F.line(p,X,{w:'c'});
+ if(ord){const LE=add(X,n,r1*1.05),L2=(cs,t)=>lab2(F,X,cs,cs.map(q=>dist(q,X)),t);F.fitp.push(add(X,n,r1*1.3));
+  if(m==='noarc'){L2([U,V],NB(s,0));F.lab(LE,NB(s,1));}
+  else if(m==='rev'){L2([U,V],NB(s,0));F.lab(A1,NB(s,1));F.lab(LE,NB(s,2));}
+  else if(m==='lnfirst'){F.lab(A1,NB(s,0));L2([U,V],NB(s,2));F.lab(LE,NB(s,1));}
+  else if(m==='same'){F.lab(A1,NB(s,0));F.lab(add(p,n,r1*.45),NB(s,1));F.lab(LE,NB(s,2));}
+  else if(m==='one'){F.lab(A1,NB(s,0));L2([U],NB(s,1));F.lab(LE,NB(s,2));}
+  else if(m==='c2P'||m==='half'){F.lab(A1,NB(s,0));L2([p,U],NB(s,1));F.lab(LE,NB(s,2));}
+  else{F.lab(A1,NB(s,0));L2([U,V],NB(s,1));F.lab(LE,NB(s,2));}}}
+/* 60° の作図（正しい形と、手順がちがう形）。どれも半直線 OX は OB と 60° をつくる
+   mode：'ok'／'noarc'＝❶ の弧が無く×印だけ／'one'＝❷ の弧が無い／'only2'＝❶ の弧が無く ❷ の弧だけ／'nomeet'＝❶ の弧が OB と交わっていない／'cB'＝❷ の弧の中心が U ではなく B */
+function a60w(F,s,num,ord){const o=F.xy(s.o),b=F.xy(s.b),d=unit(sub(b,o)),r=s.r||dist(o,b)*.5,U=add(o,d,r),t0=deg(d),m=s.mode||'ok',sp=s.span||22;F.R('_U',U);
+ const X=add(o,[Math.cos((t0+60)*Math.PI/180),Math.sin((t0+60)*Math.PI/180)],r);F.R('_X',X);const pa=t=>add(o,[Math.cos(t*Math.PI/180),Math.sin(t*Math.PI/180)],r);F.R('_N1',pa(t0+28));{const tx=deg(sub(X,U))+22;F.R('_N2',add(U,[Math.cos(tx*Math.PI/180),Math.sin(tx*Math.PI/180)],r));}
+ if(m==='ok'||m==='one'||m==='cB')F.arc(o,r,t0-10,t0+80);
+ if(m==='nomeet')F.arc(o,r,t0+28,t0+85);
+ if(m==='ok'||m==='nomeet')F.arcat(U,X,sp,r);
+ if(m==='noarc'){F.arcat(o,X,sp,r);F.arcat(U,X,sp,r);}
+ if(m==='only2')F.arcat(U,X,sp*1.6,r);
+ if(m==='cB')F.arcat(b,X,sp,dist(b,X));
+ if(m==='rev'){F.arc(o,r,t0-10,t0+80);F.arcat(U,X,sp,r);}
+ F.ray(o,X,{w:'c'});if(s.lab)F.P(s.lab,add(o,unit(sub(X,o)),r*1.75),{dot:false});
+ /* 2026-11-21 フォレスタ中1 の作図と同じ番号：❶＝O を中心にした弧・❷＝U を中心にした弧・❸＝半直線の先。'rev'＝弧は正しい形と同じで、U を中心にした弧が ❶（U は ❶ の弧でできる点なので、この順ではかけない） */
+ if(ord){const RE=add(o,unit(sub(X,o)),r*1.55);F.fitp.push(add(o,unit(sub(X,o)),r*1.7));const A1=pa(t0+40),A2=add(U,dirv(deg(sub(X,U))+24),r);
+  if(m==='ok'){F.lab(A1,'❶');F.lab(A2,'❷');F.lab(RE,'❸');}
+  else if(m==='rev'){F.lab(A2,'❶');F.lab(A1,'❷');F.lab(RE,'❸');}
+  else if(m==='one'){F.lab(A1,'❶');F.lab(RE,'❷');}
+  else if(m==='only2'){F.lab(A2,'❶');F.lab(RE,'❷');}
+  else if(m==='nomeet'){F.lab(pa(t0+60),'❶');F.lab(A2,'❷');F.lab(RE,'❸');}
+  else if(m==='noarc'){lab2(F,X,[o,U],[r,r],'❶');F.lab(RE,'❷');}
+  else if(m==='cB'){F.lab(A1,'❶');F.lab(add(b,dirv(deg(sub(X,b))+12),dist(b,X)),'❷');F.lab(RE,'❸');}}}
+/* 2本の直線の交点に点をおく：{k:'meet', a:[点,点], b:[点,点], nm:'P', lab} */
+function meet(F,s){const p1=F.xy(s.a[0]),p2=F.xy(s.a[1]),q1=F.xy(s.b[0]),q2=F.xy(s.b[1]),d1=sub(p2,p1),d2=sub(q2,q1),den=d1[0]*d2[1]-d1[1]*d2[0];if(Math.abs(den)<1e-12)return;
+ const t=((q1[0]-p1[0])*d2[1]-(q1[1]-p1[1])*d2[0])/den,P=add(p1,d1,t);F.R(s.nm,P);if(s.show!==false)F.P(s.nm.replace(/^_/,''),P,{lab:s.lab===undefined?s.nm.replace(/^_/,''):s.lab,red:!!s.red});}
+/* 作った点に点をおく／線をひく：{k:'pt', at:'_M1', nm:'P'}・{k:'ln', a, b, o} */
+function ptk(F,s){F.P(s.nm,F.xy(s.at),{lab:s.lab===undefined?s.nm:s.lab});}
+function lnk(F,s){(s.seg?F.seg:F.line).call(F,s.a,s.b,s.o||{w:'c'});}
+const STEP={bis,pon,pext,pextw,ponw,a60w,meet,pt:ptk,ln:lnk,abis,a60};
+function SAKU(sp){const F=new Fig();
+ /* rot＝図全体を原点のまわりに回す角度（度）。ℓ の向きを選択肢ごとに変えるため（2026-11-09 系統K2） */
+ if(sp.rot){const a=sp.rot*Math.PI/180,R=q=>[q[0]*Math.cos(a)-q[1]*Math.sin(a),q[0]*Math.sin(a)+q[1]*Math.cos(a)],isP=v=>Array.isArray(v)&&v.length===2&&typeof v[0]==='number';
+  sp=JSON.parse(JSON.stringify(sp));(sp.pts||[]).forEach(q=>{const r=R([q[1],q[2]]);q[1]=r[0];q[2]=r[1];});
+  (sp.steps||[]).forEach(s=>Object.keys(s).forEach(k=>{if(isP(s[k]))s[k]=R(s[k]);}));(sp.txts||[]).forEach(q=>{const r=R([q[0],q[1]]);q[0]=r[0];q[1]=r[1];});}
+ (sp.pts||[]).forEach(q=>F.P(q[0],[q[1],q[2]],q[3]));
+ /* 2026-12-05 m1u6p2：fans＝[[中心, 半径, 角0, 角1, 色]] おうぎ形のぬり（いちばん下に描く）。rot では回らない */
+ (sp.fans||[]).forEach(q=>F.it.push({k:'fan',c:F.xy(q[0]),r:q[1],t0:q[2],t1:q[3],col:q[4]}));
+ /* 2026-12-05 m1u6p3（図形の移動）で足した設定。渡さなければ今までどおり（rot はこの設定の座標を回さない）
+    grid:[x0,y0,x1,y1]＝方眼（1マス＝1）／polys:[[[点か座標,…],{col,fill,fo,w,dash}]]＝多角形（先にかくので点や字の下）
+    mcircs:[[中心,半径,{col,w}]]＝円（太さ 1.6・弧を2つ）／marws:[[点,点,{col,w}]]＝矢印の線分／rarcs:[[中心,半径,始めの角,終わりの角,{col,w,dash,arrow}]]＝弧（回転の向き）
+    mangs:[[頂点,点,点,{r,t,col,w,tr}]]＝角の弧（小さいほうの角・半径は図の座標）と字 t（弧から tr はなす）
+    2026-12-05 まとめ：案1（m1u6p2）の circs・arws・angs と名前が同じで描き方がちがうので、案2の分は mcircs・marws・mangs にした（m1u6p3 のデータも直した） */
+ if(sp.grid){F.it.push({k:'grid',g:sp.grid});F.fitp.push([sp.grid[0],sp.grid[1]],[sp.grid[2],sp.grid[3]]);}
+ (sp.polys||[]).forEach(q=>{const P=q[0].map(z=>F.xy(z));F.it.push({k:'poly',P,o:q[1]||{}});P.forEach(p=>F.fitp.push(p));});
+ (sp.segs||[]).forEach(q=>F.seg(q[0],q[1],q[2]));(sp.lines||[]).forEach(q=>F.line(q[0],q[1],q[2]));(sp.rays||[]).forEach(q=>F.ray(q[0],q[1],q[2]));
+ /* 2026-12-05 m1u6p2：circs＝[[中心, 半径か円周上の点, {w,col,dash}]] 円・arcs＝[[中心, 半径, 角0, 角1, {…}]] 円の一部（もとの図の太さ）。rot では回らない */
+ (sp.circs||[]).forEach(q=>{const c=F.xy(q[0]),r=typeof q[1]==='number'?q[1]:dist(c,F.xy(q[1]));F.arc(c,r,0,359.6,Object.assign({w:'g'},q[2]||{}));});
+ (sp.arcs||[]).forEach(q=>F.arc(q[0],q[1],q[2],q[3],Object.assign({w:'g'},q[4]||{})));
+ F.one=!!sp.one;/* 2026-11-21 11:59 川上さん「番号がぐちゃぐちゃ」：sp.one＝1つの手順に番号1つ */
+ (sp.steps||[]).forEach(s=>{F.sfx=s.id||'';const i0=F.it.length;STEP[s.k](F,s,!!sp.num,!!sp.ord);F.sfx='';
+  /* 2026-11-21 s.col＝この手順の弧と線の色・s.acol＝弧だけの色・s.lw＝線の太さ（作図を2つ使う問題で、どの線がどの作図かを色で分ける） */
+  if(s.col||s.acol||s.lw||s.dash)F.it.slice(i0).forEach(t=>{if(t.k==='arc'){const c=s.acol||s.col;if(c)t.o=Object.assign({},t.o,{col:c});}else if(t.k==='line'||t.k==='ray'||t.k==='seg'){t.o=Object.assign({},t.o,s.col?{col:s.col}:{},s.lw?{w:s.lw}:{},s.dash?{dash:1}:{});}/* s.dash＝白黒で刷っても見分けられるように、後にかく作図の直線を点線に */else if(t.k==='lab'&&s.col&&s.lo)t.col=s.col;});});
+ (sp.mcircs||[]).forEach(q=>{const o=Object.assign({w:1.6},q[2]||{});F.arc(q[0],q[1],0,180,o);F.arc(q[0],q[1],180,360,o);});
+ (sp.marws||[]).forEach(q=>F.seg(q[0],q[1],Object.assign({w:1.6},q[2]||{},{arrow:1})));
+ (sp.rarcs||[]).forEach(q=>F.arc(q[0],q[1],q[2],q[3],Object.assign({w:1.4},q[4]||{})));
+ (sp.mangs||[]).forEach(q=>{const v=F.xy(q[0]),o=q[3]||{},t1=Math.atan2(F.xy(q[1])[1]-v[1],F.xy(q[1])[0]-v[0])*180/Math.PI;let d=Math.atan2(F.xy(q[2])[1]-v[1],F.xy(q[2])[0]-v[0])*180/Math.PI-t1;d=((d%360)+540)%360-180;const a0=d>=0?t1:t1+d,a1=d>=0?t1+d:t1,r=o.r||.6;
+  F.arc(v,r,a0,a1,{col:o.col,w:o.w||1.6});if(o.t){const m=(a0+a1)/2*Math.PI/180,rr=r+(o.tr||.45);F.it.push({k:'txt',at:[v[0]+rr*Math.cos(m),v[1]+rr*Math.sin(m)],t:o.t,col:o.col});}});
+ (sp.show||[]).forEach(q=>F.P(q[1],F.xy(q[0]),q[2]));
+ /* 2026-12-05 m1u6p2：angs＝[[頂点, 点, 点, 字, 弧の半径(px), 色, 斜体]] 角の弧と字・arws＝[[もと, 先, 札, 色]] 用語を指す矢印 */
+ (sp.angs||[]).forEach(q=>F.it.push({k:'cang',v:F.xy(q[0]),a:F.xy(q[1]),b:F.xy(q[2]),t:q[3],r:q[4],col:q[5],it:q[6]}));
+ (sp.arws||[]).forEach(q=>{const a=F.xy(q[0]),b=F.xy(q[1]),u=unit(sub(a,b));F.it.push({k:'arw',a,b,t:q[2],col:q[3]});F.fit(q[0],q[1]);F.fitp.push(add(a,u,.3+.1*String(q[2]||'').length),add(a,[0,1],.25),add(a,[0,-1],.25));});
+ (sp.ra||[]).forEach(q=>F.ra(q[0],q[1],q[2]));(sp.tick||[]).forEach(q=>F.tick(q[0],q[1],q[2],q[3]));(sp.dims||[]).forEach(q=>F.dim(q[0],q[1],q[2],q[3]));
+ (sp.labs||[]).forEach(q=>F.lab(q[0],q[1],q[2]));
+ (sp.txts||[]).forEach(q=>F.it.push({k:'txt',at:[q[0],q[1]],t:q[2],col:q[3]}));
+ return F.svg(sp.size||120,sp.cls||'gch',sp.pad,sp.H,sp.fs);}
+/* 座標平面の三角形の面積：長方形で囲み、まわりの3つの直角三角形を ①②③ でぬり分け、直角をはさむ2辺の長さを書く（2026-11-09 系統K1）
+   o＝{A:[x,y],B:[x,y],C:[x,y], w:220}。①＝辺 AB のそば・②＝辺 BC のそば・③＝辺 CA のそば */
+function AREA3(o){const P=[o.A,o.B,o.C],N=['A','B','C'],xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const gx0=Math.min(x0,0)-1,gx1=Math.max(x1,0)+1,gy0=Math.min(y0,0)-1,gy1=Math.max(y1,0)+1,W=o.w||230,U=Math.min((W-20)/(gx1-gx0),(W-20)/(gy1-gy0)),Hh=(gy1-gy0)*U+20,Ww=(gx1-gx0)*U+20;
+ const X=x=>10+(x-gx0)*U,Y=y=>10+(gy1-y)*U;let s=`<svg class="gr" viewBox="0 0 ${n1(Ww)} ${n1(Hh)}" width="${n1(Ww)}" height="${n1(Hh)}">`;
+ for(let i=Math.ceil(gx0);i<=gx1;i++)s+=`<line x1="${n1(X(i))}" y1="${n1(Y(gy0))}" x2="${n1(X(i))}" y2="${n1(Y(gy1))}" stroke="#e5e7eb" stroke-width="1"/>`;
+ for(let j=Math.ceil(gy0);j<=gy1;j++)s+=`<line x1="${n1(X(gx0))}" y1="${n1(Y(j))}" x2="${n1(X(gx1))}" y2="${n1(Y(j))}" stroke="#e5e7eb" stroke-width="1"/>`;
+ s+=`<line x1="${n1(X(gx0))}" y1="${n1(Y(0))}" x2="${n1(X(gx1))}" y2="${n1(Y(0))}" stroke="#9ca3af" stroke-width="1.2"/><line x1="${n1(X(0))}" y1="${n1(Y(gy0))}" x2="${n1(X(0))}" y2="${n1(Y(gy1))}" stroke="#9ca3af" stroke-width="1.2"/>`;
+ const COL=['#fde68a','#bfdbfe','#bbf7d0'],NUM=['①','②','③'],lab=[];
+ const side=(p,a,b)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
+ [[0,1,2],[1,2,0],[2,0,1]].forEach(([i,j,k],t)=>{const p=P[i],q=P[j],r=P[k];let R=[p[0],q[1]];if(side(R,p,q)*side(r,p,q)>0)R=[q[0],p[1]];
+  s+=`<polygon points="${[p,q,R].map(z=>n1(X(z[0]))+','+n1(Y(z[1]))).join(' ')}" fill="${COL[t]}" fill-opacity=".85" stroke="none"/>`;
+  const g=[(p[0]+q[0]+R[0])/3,(p[1]+q[1]+R[1])/3];lab.push(`<text x="${n1(X(g[0]))}" y="${n1(Y(g[1])+5)}" text-anchor="middle" font-size="14" font-weight="700">${NUM[t]}</text>`);
+  /* 直角をはさむ2辺の長さ（辺のまん中・長方形の外がわ） */
+  [[p,R],[q,R]].forEach(([a,b])=>{const L=Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]);if(L<1e-9)return;const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],hz=Math.abs(a[1]-b[1])<1e-9;
+   const kk=L<1.5?1.7:1,out=hz?(Math.abs(m[1]-y1)<1e-9?[0,.45]:[0,-.6]):(Math.abs(m[0]-x1)<1e-9?[.42*kk,0]:[-.42*kk,0]);
+   lab.push(`<text x="${n1(X(m[0]+out[0]))}" y="${n1(Y(m[1]+out[1])+4)}" text-anchor="middle" font-size="12" font-weight="700" fill="#374151" ${SH}>${n1(L)}</text>`);});});
+ s+=`<polygon points="${[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(z=>n1(X(z[0]))+','+n1(Y(z[1]))).join(' ')}" fill="none" stroke="#6b7280" stroke-width="1.3" stroke-dasharray="5 4"/>`;
+ s+=`<polygon points="${P.map(z=>n1(X(z[0]))+','+n1(Y(z[1]))).join(' ')}" fill="none" stroke="#111" stroke-width="2.1"/>`;
+ P.forEach((p,i)=>{s+=`<circle cx="${n1(X(p[0]))}" cy="${n1(Y(p[1]))}" r="3" fill="#111"/>`;const c=[(xs[0]+xs[1]+xs[2])/3,(ys[0]+ys[1]+ys[2])/3],d=unit([p[0]-c[0],p[1]-c[1]]);
+  lab.push(`<text x="${n1(X(p[0])+d[0]*19)}" y="${n1(Y(p[1])-d[1]*19+5)}" text-anchor="middle" font-size="14" font-weight="700" ${SH}>${N[i]}</text>`);});
+ return s+lab.join('')+'</svg>';}
+return {SAKU,NOTE,AREA3};})();
+return {"M1U6P1_ZU_ANG":(...a)=>M1U6P1_ZU.ANG(...a),"M1U6P1_SK_SAKU":(...a)=>M1U6P1_SK.SAKU(...a),"M1U6P1_ZU_BISECT":(...a)=>M1U6P1_ZU.BISECT(...a)};
+})();
+NS["gg_m1u6p3"]=(function(){
+const M1U6P1_ZU=(()=>{
+const FS='font-size="13"',RD='#FF4B00',GR='#6b7280';
+const nr=v=>Math.round(v*100)/100;
+const SVG=(W,H,b,lab)=>`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-label="${lab}">${b}</svg>`;
+const ln=(x1,y1,x2,y2,st)=>`<line x1="${nr(x1)}" y1="${nr(y1)}" x2="${nr(x2)}" y2="${nr(y2)}" ${st||'stroke="#111" stroke-width="1.6"'}/>`;
+const tx=(x,y,t,an,ex)=>`<text x="${nr(x)}" y="${nr(y)}" ${FS} text-anchor="${an||'middle'}" font-weight="700" ${ex||''}>${t}</text>`;
+const dot=(x,y)=>`<circle cx="${nr(x)}" cy="${nr(y)}" r="3" fill="#111"/>`;
+const sq=(x,y,ux,uy,s)=>{s=s||9;const vx=-uy,vy=ux;return `<polyline points="${nr(x+ux*s)},${nr(y+uy*s)} ${nr(x+ux*s+vx*s)},${nr(y+uy*s+vy*s)} ${nr(x+vx*s)},${nr(y+vy*s)}" fill="none" stroke="#111" stroke-width="1.2"/>`;};
+const tick=(x1,y1,x2,y2,n)=>{const mx=(x1+x2)/2,my=(y1+y2)/2,L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L,vx=-uy,vy=ux;let s='';for(let i=0;i<n;i++){const o=(i-(n-1)/2)*4;s+=ln(mx+ux*o-vx*5,my+uy*o-vy*5,mx+ux*o+vx*5,my+uy*o+vy*5,`stroke="${RD}" stroke-width="1.6"`);}return s;};
+const arc=(cx,cy,r,a1,a2,st)=>{const p=a=>[cx+r*Math.cos(a*Math.PI/180),cy-r*Math.sin(a*Math.PI/180)];const [x1,y1]=p(a1),[x2,y2]=p(a2);return `<path d="M${nr(x1)},${nr(y1)} A${r},${r} 0 ${a2-a1>180?1:0} 0 ${nr(x2)},${nr(y2)}" fill="none" ${st||'stroke="#111" stroke-width="1.3"'}/>`;};
+/* 一直線の角：secs＝右から順の [角度, 字]。90 は直角の印 */
+/* o.q＝問題の図（下の「180°（一直線）」を出さない・x を黒）。字が 'x' のときは斜体。'?' と解説の 'x' は朱（2026-11-09 系統K8） */
+function ANG(secs,o){o=o||{};const fu=!!o.full,cx=130,cy=fu?104:96,R=78;let s=fu?ln(cx,cy,cx+R,cy):ln(14,cy,246,cy),a=0;/* 2026-12-05 m1u6p3 o.full＝一回りの角（0° の半直線も引き、下の字は 360°（一回り）） */const hl=t=>t==='?'||(t==='x'&&!o.q);
+ secs.forEach(([d,t],i)=>{const b=a+d;if(i<secs.length-1){const e=b*Math.PI/180;s+=ln(cx,cy,cx+R*Math.cos(e),cy-R*Math.sin(e));}
+  const m=(a+b)/2*Math.PI/180,r=d===90?0:24+i*4;
+  if(d===90)s+=`<polyline points="${nr(cx+12*Math.cos(a*Math.PI/180))},${nr(cy-12*Math.sin(a*Math.PI/180))} ${nr(cx+17*Math.cos(m))},${nr(cy-17*Math.sin(m))} ${nr(cx+12*Math.cos(b*Math.PI/180))},${nr(cy-12*Math.sin(b*Math.PI/180))}" fill="none" stroke="#111" stroke-width="1.2"/>`;
+  else s+=arc(cx,cy,r,a,b,hl(t)?`stroke="${RD}" stroke-width="2"`:undefined);
+  const lr=d===90?32:r+(d<40?30:16);s+=tx(cx+lr*Math.cos(m),cy-lr*Math.sin(m)+5,t,'middle',(hl(t)?`fill="${RD}"`:'')+(t==='x'?' font-style="italic" font-family="serif"':''));a=b;});
+ s+=dot(cx,cy);if(!o.q)s+=fu?tx(cx,cy+R+22,'360°（一回り）'):tx(cx,cy+18,'180°（一直線）');return fu?SVG(260,o.q?196:216,s,'一回りの角の図'):SVG(260,o.q?108:120,s,'一直線の角の図');}
+/* 直線・線分・半直線 */
+function LINES3(){let s='';const row=(y,k,lab)=>{const ax=70,bx=150;let t='';const x1=k==='seg'||k==='ray'?ax:30,x2=k==='seg'?bx:200;t+=ln(x1,y,x2,y,'stroke="#111" stroke-width="2"');
+  if(k!=='seg')t+=`<polygon points="${x2},${y-4} ${x2+8},${y} ${x2},${y+4}" fill="#111"/>`;if(k==='line')t+=`<polygon points="${x1},${y-4} ${x1-8},${y} ${x1},${y+4}" fill="#111"/>`;
+  t+=dot(ax,y)+dot(bx,y)+tx(ax,y-8,'A')+tx(bx,y-8,'B')+tx(214,y+5,lab,'start');return t;};
+ s+=row(24,'line','直線 AB')+row(58,'seg','線分 AB')+row(92,'ray','半直線 AB');return SVG(290,104,s,'直線・線分・半直線の図');}
+/* 平行と垂直 */
+function PARPERP(){let s=ln(14,24,124,24)+ln(14,54,124,54)+tx(18,18,'A','start')+tx(120,18,'B','end')+tx(18,72,'C','start')+tx(120,72,'D','end')+tx(70,94,'AB∥CD');
+ s+=ln(150,60,250,60)+ln(200,12,200,78)+sq(200,60,1,0)+tx(154,54,'A','start')+tx(246,54,'B','end')+tx(208,22,'C','start')+tx(208,80,'D','start')+tx(200,102,'AB⊥CD');return SVG(270,110,s,'平行と垂直の図');}
+/* 点と直線の距離 */
+function DIST(){let s=ln(14,84,250,84)+tx(244,78,'ℓ')+dot(100,22)+tx(92,20,'P','end')+ln(100,22,100,84,`stroke="${RD}" stroke-width="2.6"`)+sq(100,84,1,0)+dot(100,84)+tx(100,102,'H');
+ s+=ln(100,22,196,84,'stroke="#9ca3af" stroke-width="1.4" stroke-dasharray="5 4"')+dot(196,84)+tx(196,102,'Q');return SVG(260,110,s,'点と直線の距離の図');}
+/* 垂直二等分線 */
+function BISECT(a,b){a=a||'A';b=b||'B';const y=92,ax=40,bx=200,mx=120;let s=ln(ax,y,bx,y,'stroke="#111" stroke-width="2"')+ln(mx,8,mx,116,`stroke="${RD}" stroke-width="2"`)+sq(mx,y,1,0)+tick(ax,y,mx,y,1)+tick(mx,y,bx,y,1);
+ s+=ln(mx,30,ax,y,'stroke="#6b7280" stroke-width="1.3" stroke-dasharray="5 4"')+ln(mx,30,bx,y,'stroke="#6b7280" stroke-width="1.3" stroke-dasharray="5 4"')+tick(mx,30,ax,y,2)+tick(mx,30,bx,y,2);
+ s+=dot(ax,y)+dot(bx,y)+dot(mx,30)+tx(ax-4,y+18,a)+tx(bx+4,y+18,b)+tx(mx+16,y+18,'M')+tx(mx+10,30,'P','start');return SVG(240,124,s,'垂直二等分線の図');}
+/* 垂線（on＝直線上の点を通る） */
+function PERP(on,pt,lab){pt=pt||'P';lab=lab||'ℓ';const y=84;let s=ln(14,y,226,y)+tx(222,y-6,lab,'end')+ln(110,10,110,104,`stroke="${RD}" stroke-width="2"`)+sq(110,y,1,0);
+ s+=on?dot(110,y)+tx(98,y+18,pt):dot(110,30)+tx(120,32,pt,'start');return SVG(240,110,s,on?'直線上の点を通る垂線の図':'直線上にない点を通る垂線の図');}
+/* 鈍角三角形の高さ */
+function HEIGHT(ob){if(!ob){const B=[24,96],C=[214,96],A=[90,22],H=[90,96];let s=`<polygon points="${B} ${C} ${A}" fill="none" stroke="#111" stroke-width="1.8"/>`+ln(A[0],A[1],H[0],H[1],`stroke="${RD}" stroke-width="2.4"`)+sq(H[0],96,1,0);
+  return SVG(240,122,s+tx(B[0],114,'B')+tx(C[0],114,'C')+tx(A[0],16,'A')+tx(H[0],114,'H')+tx(H[0]+20,64,'高さ','start',`fill="${RD}"`),'三角形の高さの図');}
+ const B=[24,96],C=[130,96],A=[196,24],H=[196,96];let s=`<polygon points="${B} ${C} ${A}" fill="none" stroke="#111" stroke-width="1.8"/>`+ln(C[0],96,H[0]+14,96,'stroke="#6b7280" stroke-width="1.4" stroke-dasharray="5 4"');
+ s+=ln(A[0],A[1],H[0],H[1],`stroke="${RD}" stroke-width="2.4"`)+sq(H[0],96,-1,0)+tx(B[0],114,'B')+tx(C[0],114,'C')+tx(A[0],16,'A')+tx(H[0]+2,114,'H')+tx(H[0]+8,64,'高さ','start',`fill="${RD}"`);
+ return SVG(250,122,s,'三角形の高さの図');}
+/* 60° の作図（正三角形） */
+function TRI60(){const c=Math.cos(Math.PI/3),sn=Math.sin(Math.PI/3),O=[30,110],U=[122,110],X=[30+92*c,110-92*sn],RL=124;let s=ln(20,110,236,110)+ln(O[0],O[1],O[0]+RL*c,110-RL*sn,`stroke="${RD}" stroke-width="2"`);
+ s+=`<polygon points="${O} ${U} ${nr(X[0])},${nr(X[1])}" fill="none" stroke="#6b7280" stroke-width="1.3" stroke-dasharray="5 4"/>`+tick(O[0],O[1],U[0],U[1],1)+tick(O[0],O[1],X[0],X[1],1)+tick(U[0],U[1],X[0],X[1],1);
+ s+=arc(O[0],O[1],22,0,60)+tx(O[0]+30,O[1]-8,'60°','start')+dot(...O)+dot(...U)+dot(X[0],X[1])+tx(O[0],128,'O')+tx(U[0],128,'U')+tx(X[0]-10,X[1]+4,'X','end')+tx(230,128,'B')+tx(O[0]+RL*c+8,110-RL*sn+10,'A','start');
+ return SVG(250,134,s,'正三角形で 60° をつくる図');}
+/* 線分の上の点：pts＝[[字, 0〜1]]、dims＝[[i, j, 字, 段]]（段 1・2…＝上、−1＝下）、tk＝[[i, j, 本数]] */
+function SEG(pts,dims,tk){const L=24,W=220,X=p=>L+p*W,mx=Math.max(0,...(dims||[]).map(d=>d[3])),Y=22+mx*20;let s=ln(X(0),Y,X(1),Y,'stroke="#111" stroke-width="2"');
+ (tk||[]).forEach(([i,j,n])=>{s+=tick(X(pts[i][1]),Y,X(pts[j][1]),Y,n);});
+ (dims||[]).forEach(([i,j,t,lv])=>{const y=Y-12-(lv-1)*20,x1=X(pts[i][1]),x2=X(pts[j][1]);s+=ln(x1,y,x2,y,`stroke="${GR}" stroke-width="1.2"`)+ln(x1,y-4,x1,y+4,`stroke="${GR}" stroke-width="1.2"`)+ln(x2,y-4,x2,y+4,`stroke="${GR}" stroke-width="1.2"`)+`<text x="${nr((x1+x2)/2)}" y="${nr(y-4)}" ${FS} text-anchor="middle" font-weight="700" stroke="#f5f6f8" stroke-width="4" paint-order="stroke">${t}</text>`;});
+ pts.forEach(([t,p])=>{s+=dot(X(p),Y)+tx(X(p),Y+18,t);});return SVG(L*2+W,Y+26,s,'線分の図');}
+/* 表（x と y の値） */
+function TBL(rows){return `<table class="tb inc">${rows.map(r=>`<tr>${r.map((c,j)=>j===0?`<th style="min-width:24px;padding:1px 6px">${c}</th>`:`<td style="min-width:24px;padding:1px 6px">${c}</td>`).join('')}</tr>`).join('')}</table>`;}
+return {ANG,LINES3,PARPERP,DIST,BISECT,PERP,HEIGHT,TRI60,SEG,TBL};})();
+const M1U6P1_SK=(()=>{
+const RED='#c2410c',SH='stroke="#fff" stroke-width="4" paint-order="stroke"',WD={g:2.1,r:2.1,c:1.1};
+const n1=v=>String(Math.round(v*10)/10);
+const add=(p,q,k)=>[p[0]+q[0]*(k===undefined?1:k),p[1]+q[1]*(k===undefined?1:k)],sub=(p,q)=>[p[0]-q[0],p[1]-q[1]],dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+const unit=v=>{const L=Math.hypot(v[0],v[1]);return [v[0]/L,v[1]/L];},mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2],deg=v=>Math.atan2(v[1],v[0])*180/Math.PI;
+function cc(c1,r1,c2,r2){const d=dist(c1,c2);if(d>r1+r2-1e-9||d<Math.abs(r1-r2)+1e-9)return [];const a=(r1*r1-r2*r2+d*d)/(2*d),h=Math.sqrt(Math.max(r1*r1-a*a,0)),ux=(c2[0]-c1[0])/d,uy=(c2[1]-c1[1])/d,m=[c1[0]+ux*a,c1[1]+uy*a];return [[m[0]-uy*h,m[1]+ux*h],[m[0]+uy*h,m[1]-ux*h]];}
+function lc(p,q,c,r){const d=unit(sub(q,p)),f=sub(p,c),b=2*(f[0]*d[0]+f[1]*d[1]),k=f[0]*f[0]+f[1]*f[1]-r*r,D=b*b-4*k;if(D<0)return [];const s=Math.sqrt(D);return [add(p,d,(-b-s)/2),add(p,d,(-b+s)/2)];}
+function foot(p,a,b){const d=unit(sub(b,a)),t=(p[0]-a[0])*d[0]+(p[1]-a[1])*d[1];return add(a,d,t);}
+function side(p,a,b){return (b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);}
+const nd=d=>((d%360)+540)%360-180;/* -180〜180 */
+function Fig(){this.pt={};this.ref={};this.order=[];this.it=[];this.fitp=[];}
+const FP=Fig.prototype;
+FP.P=function(nm,xy,o){o=o||{};this.pt[nm]={xy,dot:o.dot!==false,lab:o.lab===undefined?nm:o.lab,ld:o.ld,red:!!o.red};this.order.push(nm);return xy;};
+FP.R=function(nm,xy){if(this.sfx&&nm[0]==='_')this.ref[nm+this.sfx]=xy;this.ref[nm]=xy;return xy;};
+FP.xy=function(a){if(typeof a!=='string')return a;if(this.pt[a])return this.pt[a].xy;if(this.ref[a])return this.ref[a];throw new Error('点が無い '+a);};
+FP.fit=function(...ps){ps.forEach(p=>this.fitp.push(this.xy(p)));};
+FP.seg=function(a,b,o){this.it.push({k:'seg',a:this.xy(a),b:this.xy(b),o:o||{}});this.fit(a,b);};
+FP.line=function(a,b,o){this.it.push({k:'line',a:this.xy(a),b:this.xy(b),o:o||{}});};
+FP.ray=function(a,b,o){this.it.push({k:'ray',a:this.xy(a),b:this.xy(b),o:o||{}});this.fit(a);};
+FP.arc=function(c,r,t0,t1,o){c=this.xy(c);this.it.push({k:'arc',c,r,t0,t1,o:o||{}});const n=Math.max(4,Math.floor(Math.abs(t1-t0)/6));for(let i=0;i<=n;i++){const t=(t0+(t1-t0)*i/n)*Math.PI/180;this.fitp.push([c[0]+r*Math.cos(t),c[1]+r*Math.sin(t)]);}};
+/* 中心 c の弧を、点 at の所に短くかく（コンパスの印）。span は図の大きさに合わせた長さ */
+FP.arcat=function(c,at,span,r){c=this.xy(c);at=this.xy(at);r=r||dist(c,at);const t=deg(sub(at,c)),sp=(span||20)*2.6/Math.max(r,1.2);this.arc(c,r,t-sp,t+sp);};
+/* 2点 p・q を両方通る弧（中心 c・半径は c から p まで）。ext 度ずつ外へのばす。短い向きでつなぐ */
+FP.arc2=function(c,p,q,ext){c=this.xy(c);const r=dist(c,p),tp=deg(sub(p,c)),d=nd(deg(sub(q,c))-tp);const a=d>=0?tp:tp+d,b=d>=0?tp+d:tp;this.arc(c,r,a-ext,b+ext);};
+FP.ra=function(v,a,b){this.it.push({k:'ra',v:this.xy(v),a:this.xy(a),b:this.xy(b)});};
+FP.tick=function(a,b,n,red){this.it.push({k:'tick',a:this.xy(a),b:this.xy(b),n:n||1,red:!!red});};
+FP.dim=function(a,b,t,col){this.it.push({k:'dim',a:this.xy(a),b:this.xy(b),t,col});};
+FP.lab=function(at,t,red){this.it.push({k:'lab',at:this.xy(at),t,red:red!==false});};
+FP.svg=function(size,cls,pad,H,fs){size=size||120;cls=cls||'gch';pad=pad===undefined?10:pad;const Ht=H||size;
+ const ps=Object.values(this.pt).map(v=>v.xy).concat(this.fitp);const xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]);
+ const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const sc=Math.min((size-2*pad)/Math.max(x1-x0,1e-9),(Ht-2*pad)/Math.max(y1-y0,1e-9)),ox=(size-(x1-x0)*sc)/2,oy=(Ht-(y1-y0)*sc)/2;
+ const X=p=>[ox+(p[0]-x0)*sc,oy+(y1-p[1])*sc];fs=fs||(size<=140?13:14);
+ const o=[`<svg class="${cls}" viewBox="0 0 ${size} ${n1(Ht)}" width="${size}" height="${n1(Ht)}">`],smp=[],m=2;
+ const clip=(p,d,both)=>{const ts=[];[[0,[m,size-m]],[1,[m,Ht-m]]].forEach(([i,lim])=>{if(Math.abs(d[i])>1e-9)lim.forEach(L=>ts.push((L-p[i])/d[i]));});
+  const pts=[];ts.forEach(t=>{const q=[p[0]+d[0]*t,p[1]+d[1]*t];if(q[0]>=m-.01&&q[0]<=size-m+.01&&q[1]>=m-.01&&q[1]<=Ht-m+.01)pts.push([t,q]);});pts.sort((a,b)=>a[0]-b[0]);
+  if(both)return [pts[0][1],pts[pts.length-1][1]];return [p,pts.filter(z=>z[0]>0).pop()[1]];};
+ const ln=(a,b,op)=>{const w=typeof op.w==='number'?op.w:WD[op.w||'g'];o.push(`<line x1="${n1(a[0])}" y1="${n1(a[1])}" x2="${n1(b[0])}" y2="${n1(b[1])}" stroke="${op.col||'#111'}" stroke-width="${w}" stroke-linecap="round"${op.dash?' stroke-dasharray="5 4"':''}/>`);
+  const L=Math.hypot(b[0]-a[0],b[1]-a[1]),k=Math.max(2,Math.floor(L/4));for(let i=0;i<=k;i++)smp.push([a[0]+(b[0]-a[0])*i/k,a[1]+(b[1]-a[1])*i/k]);};
+ const later=[],xl=[];/* 2026-12-05 m1u6p2：xl＝新しい部品（cang・arw）の字の場所 */
+ /* 2026-12-05 m1u6p3：矢じり（o.arrow）。u＝向き */const AH=(b,u,col)=>{const nv=[-u[1],u[0]],h=add(b,u,-8);o.push(`<polygon points="${n1(b[0])},${n1(b[1])} ${n1(h[0]+nv[0]*4)},${n1(h[1]+nv[1]*4)} ${n1(h[0]-nv[0]*4)},${n1(h[1]-nv[1]*4)}" fill="${col||'#111'}"/>`);};
+ this.it.forEach(t=>{
+  /* 2026-12-05 m1u6p3：grid＝方眼（字の置き場所の計算には入れない）・poly＝多角形（fill でうすくぬる） */
+  if(t.k==='grid'){const [x0,y0,x1,y1]=t.g;for(let i=Math.ceil(x0);i<=x1+1e-9;i++){const p=X([i,y0]),q=X([i,y1]);o.push(`<line x1="${n1(p[0])}" y1="${n1(p[1])}" x2="${n1(q[0])}" y2="${n1(q[1])}" stroke="#c7ccd4" stroke-width="0.8"/>`);}for(let j=Math.ceil(y0);j<=y1+1e-9;j++){const p=X([x0,j]),q=X([x1,j]);o.push(`<line x1="${n1(p[0])}" y1="${n1(p[1])}" x2="${n1(q[0])}" y2="${n1(q[1])}" stroke="#c7ccd4" stroke-width="0.8"/>`);}}
+  else if(t.k==='poly'){const P=t.P.map(X),op=t.o||{},w=typeof op.w==='number'?op.w:WD[op.w||'g'];o.push(`<polygon points="${P.map(p=>n1(p[0])+','+n1(p[1])).join(' ')}" fill="${op.fill||'none'}"${op.fill?` fill-opacity="${op.fo||.22}"`:''} stroke="${op.col||'#111'}" stroke-width="${w}" stroke-linejoin="round"${op.dash?' stroke-dasharray="5 4"':''}/>`);P.forEach((a,i)=>{const b=P[(i+1)%P.length],k=Math.max(2,Math.floor(Math.hypot(b[0]-a[0],b[1]-a[1])/4));for(let j=0;j<=k;j++)smp.push([a[0]+(b[0]-a[0])*j/k,a[1]+(b[1]-a[1])*j/k]);});}
+  else if(t.k==='seg'||t.k==='line'||t.k==='ray'){const a=X(t.a),b=X(t.b);if(t.k==='seg'){ln(a,b,t.o);if(t.o.arrow)AH(b,unit(sub(b,a)),t.o.col);}else{const [p,q]=clip(a,[b[0]-a[0],b[1]-a[1]],t.k==='line');ln(p,q,t.o);}}
+  else if(t.k==='arc'){const [cx,cy]=X(t.c),R=t.r*sc,n=Math.max(6,Math.floor(Math.abs(t.t1-t.t0)/4)),pts=[];
+   for(let i=0;i<=n;i++){const a=(t.t0+(t.t1-t.t0)*i/n)*Math.PI/180;pts.push([cx+R*Math.cos(a),cy-R*Math.sin(a)]);}smp.push(...pts);
+   const lg=Math.abs(t.t1-t.t0)>180?1:0,sw=t.t1>t.t0?0:1,w=typeof t.o.w==='number'?t.o.w:WD[t.o.w||'c'];
+   o.push(`<path d="M${n1(pts[0][0])} ${n1(pts[0][1])} A${n1(R)} ${n1(R)} 0 ${lg} ${sw} ${n1(pts[n][0])} ${n1(pts[n][1])}" fill="none" stroke="${t.o.col||'#111'}" stroke-width="${w}"${t.o.dash?' stroke-dasharray="4 3"':''}/>`);if(t.o.arrow)AH(pts[n],unit(sub(pts[n],pts[n-1])),t.o.col);}
+  else if(t.k==='ra'){const V=X(t.v),u1=unit(sub(X(t.a),V)),u2=unit(sub(X(t.b),V)),k=7,p1=add(V,u1,k),p3=add(V,u2,k),p2=add(p1,u2,k);
+   o.push(`<polyline points="${n1(p1[0])},${n1(p1[1])} ${n1(p2[0])},${n1(p2[1])} ${n1(p3[0])},${n1(p3[1])}" fill="none" stroke="#111" stroke-width="1.4"/>`);smp.push(p1,p2,p3);}
+  else if(t.k==='tick'){const A=X(t.a),B=X(t.b),M=mid(A,B),u=unit(sub(B,A)),nx=-u[1],ny=u[0],col=t.red?RED:'#111';
+   for(let i=0;i<t.n;i++){const off=(i-(t.n-1)/2)*4,cx=M[0]+u[0]*off,cy=M[1]+u[1]*off;o.push(`<line x1="${n1(cx+nx*5)}" y1="${n1(cy+ny*5)}" x2="${n1(cx-nx*5)}" y2="${n1(cy-ny*5)}" stroke="${col}" stroke-width="1.8"/>`);}}
+  /* 2026-12-05 m1u6p2：新しい部品。fan＝おうぎ形のぬり／cang＝角の弧と字（字は両方の辺から 11px 以上はなす）／arw＝矢印と札（用語を指す） */
+  else if(t.k==='fan'){const C=X(t.c),R=t.r*sc,pp=a=>[C[0]+R*Math.cos(a*Math.PI/180),C[1]-R*Math.sin(a*Math.PI/180)],P0=pp(t.t0),P1=pp(t.t1);o.push(`<path d="M${n1(C[0])} ${n1(C[1])} L${n1(P0[0])} ${n1(P0[1])} A${n1(R)} ${n1(R)} 0 ${t.t1-t.t0>180?1:0} 0 ${n1(P1[0])} ${n1(P1[1])} Z" fill="${t.col||'#fde68a'}" fill-opacity=".85" stroke="none"/>`);}
+  else if(t.k==='cang'){const V=X(t.v),sa=q=>{const P=X(q);return Math.atan2(-(P[1]-V[1]),P[0]-V[0])*180/Math.PI;};let a1=sa(t.a),d=nd(sa(t.b)-a1);if(d<0){a1=a1+d;d=-d;}
+   const rr=t.r||14,col=t.col||'#111',n=Math.max(6,Math.ceil(d/5)),pts=[];for(let i=0;i<=n;i++){const a=(a1+d*i/n)*Math.PI/180;pts.push([V[0]+rr*Math.cos(a),V[1]-rr*Math.sin(a)]);}smp.push(...pts);
+   o.push(`<path d="M${n1(pts[0][0])} ${n1(pts[0][1])} A${rr} ${rr} 0 0 0 ${n1(pts[n][0])} ${n1(pts[n][1])}" fill="none" stroke="${col}" stroke-width="${t.w||1.5}"/>`);
+   if(t.t){const h=d/2*Math.PI/180,mid=(a1+d/2)*Math.PI/180,Ln=String(t.t).length,dd=Math.max(rr+fs*.5+6,Math.min(90,(11+fs*.5)/Math.max(Math.sin(h),.05)))+Math.max(0,Ln-1)*fs*.18,P=[V[0]+dd*Math.cos(mid),V[1]-dd*Math.sin(mid)];xl.push(P);
+    o.push(`<text x="${n1(P[0])}" y="${n1(P[1]+fs*.36)}" text-anchor="middle" font-size="${fs}" font-weight="bold"${t.it?' font-style="italic" font-family="serif"':''} fill="${col}" ${SH}>${t.t}</text>`);}}
+  else if(t.k==='arw'){const A=X(t.a),B=X(t.b),u=unit(sub(B,A)),E=add(B,u,-2),hd=add(E,u,-8),nv=[-u[1],u[0]],col=t.col||'#111';
+   o.push(`<line x1="${n1(A[0])}" y1="${n1(A[1])}" x2="${n1(hd[0])}" y2="${n1(hd[1])}" stroke="${col}" stroke-width="1.5"/><polygon points="${n1(E[0])},${n1(E[1])} ${n1(hd[0]+nv[0]*4)},${n1(hd[1]+nv[1]*4)} ${n1(hd[0]-nv[0]*4)},${n1(hd[1]-nv[1]*4)}" fill="${col}"/>`);
+   const k=Math.max(2,Math.floor(dist(A,B)/4));for(let i=0;i<=k;i++)smp.push(add(A,sub(B,A),i/k));
+   if(t.t){const w=String(t.t).length*fs*.95,P=add(A,u,-(fs*.55+Math.abs(u[0])*w/2));xl.push(P);o.push(`<text x="${n1(P[0])}" y="${n1(P[1]+fs*.36)}" text-anchor="middle" font-size="${fs}" font-weight="bold" fill="${col}" ${SH}>${t.t}</text>`);}}
+  else later.push(t);});
+ const dots=[];this.order.forEach(k=>{const v=this.pt[k];if(!v.dot)return;const P=X(v.xy);o.push(`<circle cx="${n1(P[0])}" cy="${n1(P[1])}" r="2.8" fill="#111"/>`);dots.push(P);});
+ const labs=[];labs.push(...xl);
+ /* 辺の長さの字：辺のまん中から、図の外側へ */
+ const cen=(()=>{const q=Object.values(this.pt).filter(v=>v.dot).map(v=>X(v.xy));return q.length?[q.reduce((s,p)=>s+p[0],0)/q.length,q.reduce((s,p)=>s+p[1],0)/q.length]:[size/2,Ht/2];})();
+ later.filter(t=>t.k==='dim').forEach(t=>{const A=X(t.a),B=X(t.b),M=mid(A,B),u=unit(sub(B,A));let nv=[-u[1],u[0]];if((M[0]-cen[0])*nv[0]+(M[1]-cen[1])*nv[1]<0)nv=[-nv[0],-nv[1]];
+  const w=String(t.t).length*fs*.32+6,P=[M[0]+nv[0]*(Math.abs(nv[0])*w+fs*.7),M[1]+nv[1]*(fs*.85)];o.push(`<text x="${n1(P[0])}" y="${n1(P[1]+fs*.36)}" text-anchor="middle" font-size="${fs-1}" font-weight="700"${t.col?` fill="${t.col}"`:''} ${SH}>${t.t}</text>`);labs.push(P);});
+ const place=(P,cands,r,len,nb)=>{let best=-1e9,bp=null;cands.forEach(a=>{const ar=a*Math.PI/180,c=[P[0]+Math.cos(ar)*r,P[1]-Math.sin(ar)*r];
+   let dmin=99;smp.forEach(q=>{dmin=Math.min(dmin,Math.hypot(c[0]-q[0],c[1]-q[1]));});dots.forEach(q=>{if(q!==P)dmin=Math.min(dmin,Math.hypot(c[0]-q[0],c[1]-q[1])*.8);});let hit=0;labs.forEach(q=>{const dd=Math.hypot(c[0]-q[0],c[1]-q[1]);dmin=Math.min(dmin,dd*.6);if(dd<fs*1.15)hit=1;});/* 2026-11-21 番号どうしが重ならないように（C の型で ❹❺ が重なった） */
+   const hw=fs*.45*(len||1),edge=Math.min(c[0]-hw,size-c[0]-hw,c[1]-fs*.55,Ht-c[1]-fs*.45);let s=dmin+(edge>=0?0:edge*3);if([60,120,240,300,45,135,225,315].includes(a))s+=.2;if(hit&&nb)s-=100;if(s>best){best=s;bp=c;}});return bp;};
+ const ALL=[];for(let a=0;a<360;a+=15)ALL.push(a);
+ later.filter(t=>t.k==='txt').forEach(t=>{const P=X(t.at);labs.push(P);o.push(`<text x="${n1(P[0])}" y="${n1(P[1]+fs*.36)}" text-anchor="middle" font-size="${fs}" font-weight="700"${t.col?` fill="${t.col}"`:''} ${SH}>${t.t}</text>`);});
+ later.filter(t=>t.k==='lab').forEach(t=>{const fz=this.one?fs*1.35:fs,P=X(t.at),bp=place(P,ALL,fz*.95,String(t.t).length,1);labs.push(bp);o.push(`<text x="${n1(bp[0])}" y="${n1(bp[1]+fz*.36)}" text-anchor="middle" font-size="${fz}" font-weight="700"${t.red?` fill="${t.col||RED}"`:''} ${SH}>${t.t}</text>`);});
+ this.order.forEach(k=>{const v=this.pt[k];if(!v.lab)return;const P=X(v.xy),bp=place(P,v.ld!==undefined?[v.ld]:ALL,fs*.78,1);labs.push(bp);
+  const it=(v.lab==='ℓ'||v.lab==='m')?' font-style="italic"':'';o.push(`<text x="${n1(bp[0])}" y="${n1(bp[1]+fs*.36)}" text-anchor="middle" font-size="${fs}" font-weight="700"${it}${v.red?` fill="${RED}"`:''} ${SH}>${v.lab}</text>`);});
+ return o.join('')+'</svg>';};
+/* ---- 作図の手順 ---- */
+function bis(F,s,num,ord){const a=F.xy(s.a),b=F.xy(s.b),ca=s.ca?F.xy(s.ca):a,cb=s.cb?F.xy(s.cb):b,r=s.r||dist(a,b)*.72,rb=s.rb||r,ext=s.ext===undefined?14:s.ext;
+ F.R('_M',mid(a,b));const I=cc(ca,r,cb,rb);
+ if(I.length){const [X,Y]=I;F.R('_X',X);F.R('_Y',Y);F.arc2(ca,X,Y,ext);F.arc2(cb,X,Y,ext);
+  if(s.draw===undefined||s.draw==='XY')F.line(X,Y,{w:'c'});else if(s.draw==='XA')F.line(X,a,{w:'c'});
+  /* 2026-11-21 フォレスタ中1 5-8 と同じ：❶＝A・B を中心にした2本の弧の両方・❷＝直線の先 */
+  if(ord&&!num){if(!s.lo)lab2(F,F.one&&s.draw!=='XA'?Y:X,[ca,cb],[r,rb],NB(s,0));const e=s.draw==='XA'?unit(sub(X,a)):unit(sub(X,Y)),E=add(X,e,dist(X,Y)*.22);F.fitp.push(add(X,e,dist(X,Y)*.3));if(s.draw!=='none')F.lab(E,NB(s,s.lo?0:1));}
+  if(num){const t=deg(sub(X,ca));F.lab(add(ca,[Math.cos((t+ext*.6)*Math.PI/180),Math.sin((t+ext*.6)*Math.PI/180)],r),'❶');F.lab(add(Y,unit(sub(Y,X)),dist(X,Y)*.18),'❷');}
+  return;}
+ /* 弧が交わらない（半径が短い）：相手の中心の向きに ±50° の弧 */
+ [[ca,cb,r],[cb,ca,rb]].forEach(([c,c2,rr])=>{const t=deg(sub(c2,c));F.arc(c,rr,t-50,t+50);if(ord&&!num&&!s.lo&&!(F.one&&c===cb))F.lab(add(c,dirv(t+40),rr),NB(s,0));});}
+/* 2026-11-21 作図の番号をフォレスタ（中1 5-10）の形に：❶＝大きな弧1本・❷＝×印の2本の弧の両方・❸＝直線の先。lab2＝×印の弧（中心 cs・半径 rs）の、×から少し外がわに ❷ を付ける */
+/* 2026-11-21 C の型（作図を2つ使う問題）：s.n0＝この手順の番号を何番から始めるか（0＝❶）。7番＝垂直二等分線 ❶❷ のあと垂線を n0:2 で ❸〜 */
+const NB=(s,i)=>'❶❷❸❹❺❻❼❽'[s&&s.nmap?s.nmap[i]:(s&&s.n0||0)+i];
+const dirv=t=>[Math.cos(t*Math.PI/180),Math.sin(t*Math.PI/180)];
+function lab2(F,X,cs,rs,t){if(F.one){if(t)F.lab(X,t);return;}cs.forEach((c,i)=>{const r=rs[i]||rs[0],a=deg(sub(X,c)),o=cs[1-i];const P1=add(c,dirv(a+24),r),P2=add(c,dirv(a-24),r);F.lab(o&&dist(P1,o)<dist(P2,o)?P2:P1,t);});}
+/* P を中心にして、ℓ と U・V で交わり n の側を通る大きな弧（half＝U の側から n まで） */
+function semi(F,p,U,V,n,half){const r=dist(p,U),tu=deg(sub(U,p)),tn=deg(n);let du=nd(tn-tu);const a0=tu-8*Math.sign(du),a1=half?tn+10*Math.sign(du):tu+2*du+8*Math.sign(du);F.arc(p,r,Math.min(a0,a1),Math.max(a0,a1));return add(p,dirv(tu+du*.55),r);}
+function pon(F,s,num,ord){const p=F.xy(s.p),l1=F.xy(s.l[0]),l2=F.xy(s.l[1]),r1=s.r1||dist(l1,l2)*.2;const [U,V]=lc(l1,l2,p,r1);F.R('_U',U);F.R('_V',V);
+ const r2=Math.max(s.r2||r1*1.5,(num||ord)?r1*2.3:0),X0=cc(U,r2,V,r2);let n=X0.length?unit(sub(X0[0],p)):[0,-1];if(s.sgn<0)n=[-n[0],-n[1]];const A1=semi(F,p,U,V,n,false);bis(F,{a:U,b:V,r:r2,draw:s.draw},false);if(num||ord){const X=F.xy('_X');if(s.lo){F.lab(add(X,unit(sub(X,p)),r1*1.05),NB(s,0));}else{F.lab(A1,NB(s,0));lab2(F,X,[U,V],[r2],NB(s,1));if(!s.noln){if(F.one){const E2=add(p,unit(sub(p,X)),r1*1.15);F.fitp.push(add(p,unit(sub(p,X)),r1*1.4));F.lab(E2,NB(s,2));}else F.lab(add(X,unit(sub(X,p)),r1*1.05),NB(s,2));}}F.fitp.push(add(X,unit(sub(X,p)),r1*1.3));}}
+function pext(F,s,num,ord){if(ord)num=true;const p=F.xy(s.p),l1=F.xy(s.l[0]),l2=F.xy(s.l[1]),c=s.c1?F.xy(s.c1):p,H=foot(p,l1,l2);F.R('_H',H);
+ let r1=s.r1||dist(p,H)*1.45;{/* 2026-11-21 川上さん「1つ目の弧で点 B を通るのはたまたま。誤解を生む」：❶ の弧が三角形の頂点（直線の2点）をちょうど通らないように、近いときは半径を頂点の手前にする */const h0=dist(c,H),dm=Math.min(dist(c,l1),dist(c,l2));if(Math.abs(r1-dist(c,l1))<.45||Math.abs(r1-dist(c,l2))<.45)r1=(dm-h0)>1.2?h0+(dm-h0)*.45:h0*1.08;}const I=lc(l1,l2,c,r1);if(I.length<2)return;let [U,V]=I;
+ /* ❶ の弧：中心から見て直線の側を通り、U・V の外へ少しのばす */
+ const tu=deg(sub(U,c)),dd=nd(deg(sub(V,c))-tu);let a0=tu,a1=tu+dd;if(Math.abs(side(c,l1,l2))<1e-6*dist(l1,l2)){/* 中心が直線上：P と反対側の半円 */let nv=unit([-(l2[1]-l1[1]),l2[0]-l1[0]]);if(side(add(c,nv),l1,l2)*side(p,l1,l2)>0)nv=[-nv[0],-nv[1]];const md=deg(nv);a0=md-90;a1=md+90;}
+ if(a1<a0){const z=a0;a0=a1;a1=z;}F.arc(c,s.r1d||r1,a0-12,a1+12);
+ if(s.dv)V=add(V,sub(V,U),s.dv);F.R('_U',U);F.R('_V',V);
+ const cs=(s.c2||['_U','_V']).map(z=>F.xy(z)),r2=s.r2||dist(U,V)*.75,r2b=s.r2b||r2,sp=side(p,l1,l2);
+ const Xs=cc(cs[0],r2,cs[1],r2b).filter(q=>side(q,l1,l2)*sp<0);
+ if(Xs.length){const X=Xs[0];F.R('_X',X);F.arcat(cs[0],X,s.span||22,r2);F.arcat(cs[1],X,s.span||22,r2b);if(s.draw==='PX'){F.line(p,X,{w:'c'});/* H は、ひいた直線 PX と ℓ の交点（まちがいの図でも H が線の上に来る） */const d1=sub(X,p),d2=sub(l2,l1),den=d1[0]*d2[1]-d1[1]*d2[0];if(Math.abs(den)>1e-12){const t=((l1[0]-p[0])*d2[1]-(l1[1]-p[1])*d2[0])/den;F.R('_H',add(p,d1,t));}}}
+ else{/* 交わらない：それぞれ、相手の中心とのまん中の向こう側に向けて短い弧 */const M=mid(cs[0],cs[1]),nv=unit([-(l2[1]-l1[1]),l2[0]-l1[0]]),k=side(add(M,nv),l1,l2)*sp<0?1:-1,T=add(M,nv,k*dist(cs[0],cs[1])*.6);
+  [[cs[0],r2],[cs[1],r2b]].forEach(([cc_,rr])=>{const t=deg(sub(T,cc_)),spn=(s.span||22)*2.6/Math.max(rr,1.2);F.arc(cc_,rr,t-spn,t+spn);});F.R('_X',T);}
+ if(s.draw===undefined||s.draw==='perp')F.line(p,H,{w:'c'});
+ if(num){const X=F.xy('_X');if(s.lo){F.lab(add(X,unit(sub(X,p)),dist(p,H)*.4),NB(s,0));}else{F.lab(add(c,dirv(a0+(a1-a0)*.18),s.r1d||r1),'❶');lab2(F,X,cs,[r2,r2b],'❷');F.lab(add(X,unit(sub(X,p)),dist(p,H)*.4),'❸');}}}
+function abis(F,s,num,ord){const o=F.xy(s.o),a=F.xy(s.a),b=F.xy(s.b),r1=s.r1||Math.min(dist(o,a),dist(o,b))*.55,U=add(o,unit(sub(a,o)),r1),V=add(o,unit(sub(b,o)),r1);F.R('_U',U);F.R('_V',V);
+ const m=s.mode||'ok',sp=s.span||22;/* 2026-12-05 m1u6p2：s.mode＝手順がちがう形（'noarc' ❶ の弧なし・'rev' ×印の弧が先・'lnfirst' 半直線が先・'one' ×印の弧が1つ・'cO' ×印の弧の1つを O を中心にかいた）。mode なしは今までどおり */
+ if(m!=='noarc')F.arc2(o,U,V,10);const r2=s.r2||dist(U,V)*.8,r2b=s.r2b||r2,Xs=cc(U,r2,V,r2b).filter(q=>dist(q,o)>r1);if(!Xs.length)return;const X=Xs[0];F.R('_X',X);
+ if(m==='one')F.arcat(U,X,sp*1.4,r2);else if(m==='cO'){F.arcat(o,X,sp);F.arcat(U,X,sp,r2);}else{F.arcat(U,X,sp,r2);F.arcat(V,X,sp,r2b);}
+ if(s.draw===undefined||s.draw==='OX')F.ray(o,X,{w:'c'});if(num){F.lab(U,'❶');F.lab(X,'❷');}
+ /* 2026-12-05 m1u6p2：選択肢の図（sp.ord）にかいた順の番号。フォレスタ中1 5-9＝❶ O を中心にした弧・❷ ×印の2本の弧・❸ 半直線の先。s.lo＝作図1つに番号1つ（作図を2つ以上使う問題） */
+ else if(ord){const e=unit(sub(X,o)),D=dist(o,X),RE=add(o,e,D*1.45);F.fitp.push(add(o,e,D*1.6));
+  if(s.lo)F.lab(RE,NB(s,0));
+  else{const tu=deg(sub(U,o)),A1=add(o,dirv(tu+nd(deg(sub(V,o))-tu)*.25),r1),L2=(cs,t)=>lab2(F,X,cs,cs.map(q=>dist(q,X)),t);
+   if(m==='noarc'){L2([U,V],NB(s,0));F.lab(RE,NB(s,1));}
+   else if(m==='rev'){L2([U,V],NB(s,0));F.lab(A1,NB(s,1));F.lab(RE,NB(s,2));}
+   else if(m==='lnfirst'){F.lab(A1,NB(s,0));L2([U,V],NB(s,2));F.lab(RE,NB(s,1));}
+   else if(m==='one'){F.lab(A1,NB(s,0));L2([U],NB(s,1));F.lab(RE,NB(s,2));}
+   else if(m==='cO'){F.lab(A1,NB(s,0));L2([o,U],NB(s,1));F.lab(RE,NB(s,2));}
+   else{F.lab(A1,NB(s,0));L2([U,V],NB(s,1));F.lab(RE,NB(s,2));}}}
+ if(s.lab)F.P(s.lab,add(o,unit(sub(X,o)),dist(o,X)*1.75),{dot:false});}
+function a60(F,s,num,ord){const o=F.xy(s.o),b=F.xy(s.b),d=unit(sub(b,o)),r=s.r||dist(o,b)*.5,sg=s.sgn||1,U=add(o,d,r),t0=deg(d);F.R('_U',U);
+ if(sg>0)F.arc(o,r,t0-10,t0+80);else F.arc(o,r,t0-80,t0+10);const r2=s.r2||r,Xs=cc(o,r,U,r2).filter(q=>side(q,o,b)*sg>0);if(!Xs.length)return;const X=Xs[0];F.R('_X',X);F.arcat(U,X,22,r2);
+ if(s.draw===undefined||s.draw==='OX')F.ray(o,X,{w:'c'});if(num){F.lab(add(o,[Math.cos((t0+70*sg)*Math.PI/180),Math.sin((t0+70*sg)*Math.PI/180)],r),'❶');F.lab(X,'❷');}
+ /* 2026-12-05 m1u6p2：選択肢の図（sp.ord）の番号（❶ O を中心にした弧・❷ U を中心にした弧・❸ 半直線の先。s.lo＝作図1つに番号1つ）と s.lab（半直線の名前） */
+ else if(ord){const e=unit(sub(X,o)),RE=add(o,e,r*1.55);F.fitp.push(add(o,e,r*1.7));if(s.lo)F.lab(RE,NB(s,0));else{F.lab(add(o,dirv(t0+40*sg),r),NB(s,0));F.lab(add(U,dirv(deg(sub(X,U))+24*sg),r2),NB(s,1));F.lab(RE,NB(s,2));}}
+ if(s.lab)F.P(s.lab,add(o,unit(sub(X,o)),r*1.75),{dot:false});}
+/* 解説の図に書きこみを足す（2026-11-09 系統K1）。svg＝問題の図そのまま（zukei の図）。図の中の点（circle）と字（text）を読んで、字の名前で場所を決める
+   notes＝[{k:'end', p:'A', t:'端'}（点のそばに朱の字）, {k:'go', a:'A', b:'B', t:'のびる'}（A→B の線の B の先に朱の矢印と字）,
+           {k:'ang', v:'A', t:'∠BAD'}（頂点 v の角の印を朱にして、そばに字）, {k:'t', x, y, t, an}（場所を決めて字）] */
+function NOTE(svg,notes){const num=v=>parseFloat(v),P={},L=[],T=[];let m;
+ const C=[];const rc=/<circle cx="([\d.\-]+)" cy="([\d.\-]+)"/g;while((m=rc.exec(svg)))C.push([num(m[1]),num(m[2])]);
+ const rt=/<text x="([\d.\-]+)" y="([\d.\-]+)"[^>]*>([^<]*)<\/text>/g;while((m=rt.exec(svg))){const q=[num(m[1]),num(m[2])-4.5];T.push(q);if(/^[A-Z]$/.test(m[3])&&C.length){let b=C[0];C.forEach(c=>{if(dist(c,q)<dist(b,q))b=c;});P[m[3]]=b;}}
+ const rl=/<line x1="([\d.\-]+)" y1="([\d.\-]+)" x2="([\d.\-]+)" y2="([\d.\-]+)"/g;while((m=rl.exec(svg)))L.push([[num(m[1]),num(m[2])],[num(m[3]),num(m[4])]]);
+ const vb=(svg.match(/viewBox="([\d.\-]+) ([\d.\-]+) ([\d.\-]+) ([\d.\-]+)"/)||[0,0,0,200,200]).slice(1).map(num);
+ const smp=[];L.forEach(([a,b])=>{for(let i=0;i<=40;i++)smp.push([a[0]+(b[0]-a[0])*i/40,a[1]+(b[1]-a[1])*i/40]);});
+ const onL=(p,[a,b])=>{const d=sub(b,a),t=((p[0]-a[0])*d[0]+(p[1]-a[1])*d[1])/(d[0]*d[0]+d[1]*d[1]),q=add(a,d,t);return t>-.02&&t<1.02&&dist(p,q)<2.5;};
+ const box=[];let o='';const fs=13;
+ const put=(c0,t,cands,r)=>{let best=-1e9,bp=null;const w=t.length*fs*.95;cands.forEach(a=>{for(const rr of r){const ar=a*Math.PI/180,c=[c0[0]+Math.cos(ar)*rr,c0[1]-Math.sin(ar)*rr];
+   let dmin=99;const xs=[-w/2,-w/4,0,w/4,w/2];smp.forEach(q=>xs.forEach(dx=>{dmin=Math.min(dmin,Math.hypot(c[0]+dx-q[0],(c[1]-q[1])*1.3));}));T.concat(box).forEach(q=>xs.forEach(dx=>{dmin=Math.min(dmin,Math.hypot(c[0]+dx-q[0],c[1]-q[1])*.9);}));
+   const edge=Math.min(c[0]-w/2-vb[0]-1,vb[0]+vb[2]-c[0]-w/2-1,c[1]-fs*.6-vb[1],vb[1]+vb[3]-c[1]-fs*.5);const s=dmin+(edge>=0?0:edge*4)-rr*.02;if(s>best){best=s;bp=c;}}});
+  box.push(bp);o+=`<text x="${n1(bp[0])}" y="${n1(bp[1]+fs*.36)}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${RED}" ${SH}>${t}</text>`;};
+ const ALL=[];for(let a=0;a<360;a+=15)ALL.push(a);
+ (notes||[]).forEach(n=>{
+  if(n.k==='end')put(P[n.p],n.t,n.an||[195,210,225,240,255,270,180,165],[18,22,26]);
+  else if(n.k==='go'){const a=P[n.a],b=P[n.b],ln=L.find(l=>onL(a,l)&&onL(b,l));if(!ln)return;const u=unit(sub(b,a));const E=[ln[0],ln[1]].sort((p,q)=>((q[0]-a[0])*u[0]+(q[1]-a[1])*u[1])-((p[0]-a[0])*u[0]+(p[1]-a[1])*u[1]))[0];
+   const Lb=(E[0]-b[0])*u[0]+(E[1]-b[1])*u[1];if(Lb<12)return;const s0=add(b,u,Math.max(8,Lb*.3)),e0=add(E,u,-2),h=add(e0,u,-9),nv=[-u[1],u[0]];
+   o+=`<line x1="${n1(s0[0])}" y1="${n1(s0[1])}" x2="${n1(h[0])}" y2="${n1(h[1])}" stroke="${RED}" stroke-width="3" stroke-linecap="round"/><polygon points="${n1(e0[0])},${n1(e0[1])} ${n1(h[0]+nv[0]*5)},${n1(h[1]+nv[1]*5)} ${n1(h[0]-nv[0]*5)},${n1(h[1]-nv[1]*5)}" fill="${RED}"/>`;
+   const M=mid(s0,e0),an=deg([nv[0],-nv[1]]);put(M,n.t,[an,an+180,an+20,an-20,an+160,an+200],[14,18,22]);}
+  else if(n.k==='ang'){const v=P[n.v],rp=/<path d="M([\d.\-]+) ([\d.\-]+) A([\d.\-]+) [\d.\-]+ 0 0 [01] ([\d.\-]+) ([\d.\-]+)"([^>]*)\/>/g;let best=null,mm;
+   while((mm=rp.exec(svg))){const s0=[num(mm[1]),num(mm[2])],e0=[num(mm[4]),num(mm[5])],R=num(mm[3]);if(Math.abs(dist(s0,v)-R)<2&&Math.abs(dist(e0,v)-R)<2)best={s0,e0,R,src:mm[0]};}
+   if(!best)return;svg=svg.replace(best.src,best.src.replace('stroke="#111"',`stroke="${RED}"`).replace(/stroke-width="[\d.]+"/,'stroke-width="2.4"'));
+   const md=unit(sub(mid(best.s0,best.e0),v)),an=deg([md[0],-md[1]]);put(v,n.t,[an,an-8,an+8,an-16,an+16],[best.R+22,best.R+28,best.R+34,best.R+42]);}
+  else if(n.k==='t'){o+=`<text x="${n.x}" y="${n.y}" text-anchor="${n.an||'middle'}" font-size="${fs}" font-weight="700" fill="${RED}" ${SH}>${n.t}</text>`;}});
+ return svg.replace(/<\/svg>$/,o+'</svg>');}
+/* 直線上にない点 P を通る垂線の「手順がちがう」作図（2026-11-09 15:10 川上さん「もっと手順を間違えているやり方に」）。
+   どの形も、最後の直線は P を通り ℓ に垂直（線の向きでは見分けられない。作図の跡＝弧で見分ける）。mode：
+   'noarc'＝❶ の弧をかかずに、×印だけ／'c2P'＝❷ の弧の1つを P を中心にかいた／'tan'＝❶ の弧が ℓ に1点でふれるだけ／
+   'bis'＝P と関係ない ℓ 上の2点で垂直二等分線の作図（大きな弧）／'one'＝❷ の弧が1つだけで×印が無い */
+function pextw(F,s,num,ord){const p=F.xy(s.p),l1=F.xy(s.l[0]),l2=F.xy(s.l[1]),H=foot(p,l1,l2);F.R('_H',H);const h=dist(p,H),d=unit(sub(l2,l1)),n=unit(sub(H,p));
+ let w=s.w||1.45;{const near=ww=>{const r=h*Math.hypot(1,ww*.73);return Math.abs(r-dist(p,l1))<.45||Math.abs(r-dist(p,l2))<.45;};for(let g=0;g<12&&near(w);g++)w-=.06;}const U=add(H,d,-w*h*.73),V=add(H,d,w*h*.73),X=add(H,n,(s.xd||1.1)*h),sp=s.span||22;
+ const arc1=(r)=>{const tu=deg(sub(U,p)),dd=nd(deg(sub(V,p))-tu);let a0=tu,a1=tu+dd;if(a1<a0){const z=a0;a0=a1;a1=z;}F.arc(p,r,a0-12,a1+12);};
+ if(s.mode==='noarc'){F.arcat(U,X,sp);F.arcat(V,X,sp);}
+ else if(s.mode==='c2P'){arc1(dist(p,U));F.arcat(p,X,sp);F.arcat(U,X,sp);}
+ else if(s.mode==='tan'){const t=deg(n);const ts=s.tspan||50;F.arc(p,h,t-ts,t+ts);F.arcat(U,X,sp);F.arcat(V,X,sp);}
+ else if(s.mode==='bis'){const a=add(H,d,-h*1.05),b=add(H,d,h*1.05),r=dist(a,X);const I=cc(a,r,b,r);if(I.length){F.arc2(a,I[0],I[1],14);F.arc2(b,I[0],I[1],14);}}
+ else if(s.mode==='one'){arc1(dist(p,U));F.arcat(U,X,sp*1.3);}
+ else if(s.mode==='rev'||s.mode==='lnfirst'){arc1(dist(p,U));F.arcat(U,X,sp);F.arcat(V,X,sp);}
+ F.line(p,X,{w:'c'});
+ /* 2026-11-21 川上さん「×のつけ方とその順番で、まちがいの選択肢は十分作れる」：選択肢の図（sp.ord）は、弧と線にかいた順の番号 ❶❷❸ を付ける。
+    'rev'＝弧は正しい形と同じで、×印の弧が ❶・P を中心にした弧が ❷（×印の弧の中心 U・V は ❶ でできる点なので、この順ではかけない） */
+ if(ord){const r=dist(p,U),tu=deg(sub(U,p)),tv=deg(sub(V,p)),A1=add(p,dirv(tu+nd(tv-tu)*.2),r),LE=add(X,n,h*.8),m=(F.fitp.push(add(X,n,h*1.0)),s.mode),XX=c=>lab2(F,X,c,c.map(q=>dist(q,X)),'');
+  const L2=(cs,t)=>lab2(F,X,cs,cs.map(q=>dist(q,X)),t);
+  if(m==='noarc'){L2([U,V],'❶');F.lab(LE,'❷');}
+  else if(m==='bis'){F.lab(add(H,d,-h*1.05),'❶');F.lab(LE,'❷');}
+  else if(m==='tan'){const t=deg(n),ts=s.tspan||50;F.lab(add(p,dirv(t-ts*.6),h),'❶');L2([U,V],'❷');F.lab(LE,'❸');}
+  else if(m==='rev'){L2([U,V],'❶');F.lab(A1,'❷');F.lab(LE,'❸');}
+  else if(m==='lnfirst'){F.lab(A1,'❶');L2([U,V],'❸');F.lab(LE,'❷');}   /* 'lnfirst'＝直線を ❷ でひいてから×印の弧を ❸（直線は×印の交点を通るので、この順ではひけない） */
+  else if(m==='one'){F.lab(A1,'❶');L2([U],'❷');F.lab(LE,'❸');}
+  else if(m==='c2P'){F.lab(A1,'❶');L2([p,U],'❷');F.lab(LE,'❸');}
+  else{F.lab(A1,'❶');L2([U,V],'❷');F.lab(LE,'❸');}}}
+/* 直線上の点 P を通る垂線の作図（正しい形と、手順がちがう形）。どれも最後の直線は P を通り ℓ に垂直（2026-11-09 系統K2）
+   mode：'ok'／'noarc'＝❶ の印が無く×印だけ／'c2P'＝×印の弧の1つを P を中心にかいた／'one'＝❷ の弧が1つだけ／'same'＝❷ の半径を ❶ と同じにして弧が P でふれるだけ／'half'＝❶ の印が片側だけで、×印の弧の1つを P を中心にかいた */
+const m0=s=>s.mode||'ok';
+function ponw(F,s,num,ord){const p=F.xy(s.p),l1=F.xy(s.l[0]),l2=F.xy(s.l[1]),d=unit(sub(l2,l1));let n=[-d[1],d[0]];if(s.sgn<0)n=[-n[0],-n[1]];
+ const r1=s.r1||dist(l1,l2)*.2,U=add(p,d,-r1),V=add(p,d,r1),r2=r1*(ord&&m0(s)!=='same'?Math.max(s.k2||1.6,2.3):(s.k2||1.6)),X=add(p,n,Math.sqrt(r2*r2-r1*r1)),sp=s.span||22,m=s.mode||'ok';F.R('_U',U);F.R('_V',V);F.R('_X',X);
+ let A1=null;if(m!=='noarc')A1=semi(F,p,U,V,n,m==='half');   /* 2026-11-21 ❶ はフォレスタと同じく P を中心にした大きな弧1本（前は ℓ との交点のそばの小さな弧2つ） */
+ if(m==='ok'||m==='noarc'||m==='rev'||m==='lnfirst'){F.arcat(U,X,sp,r2);F.arcat(V,X,sp,r2);}
+ else if(m==='c2P'||m==='half'){F.arcat(p,X,sp);F.arcat(U,X,sp,r2);}
+ else if(m==='one'){F.arcat(U,X,sp*1.4,r2);}
+ else if(m==='same'){const ss=s.sgn<0?-1:1,tU=deg(sub(p,U)),tV=deg(sub(p,V));if(ss>0){F.arc(U,r1,tU-8,tU+60);F.arc(V,r1,tV-60,tV+8);}else{F.arc(U,r1,tU-60,tU+8);F.arc(V,r1,tV-8,tV+60);}}
+ F.line(p,X,{w:'c'});
+ if(ord){const LE=add(X,n,r1*1.05),L2=(cs,t)=>lab2(F,X,cs,cs.map(q=>dist(q,X)),t);F.fitp.push(add(X,n,r1*1.3));
+  if(m==='noarc'){L2([U,V],NB(s,0));F.lab(LE,NB(s,1));}
+  else if(m==='rev'){L2([U,V],NB(s,0));F.lab(A1,NB(s,1));F.lab(LE,NB(s,2));}
+  else if(m==='lnfirst'){F.lab(A1,NB(s,0));L2([U,V],NB(s,2));F.lab(LE,NB(s,1));}
+  else if(m==='same'){F.lab(A1,NB(s,0));F.lab(add(p,n,r1*.45),NB(s,1));F.lab(LE,NB(s,2));}
+  else if(m==='one'){F.lab(A1,NB(s,0));L2([U],NB(s,1));F.lab(LE,NB(s,2));}
+  else if(m==='c2P'||m==='half'){F.lab(A1,NB(s,0));L2([p,U],NB(s,1));F.lab(LE,NB(s,2));}
+  else{F.lab(A1,NB(s,0));L2([U,V],NB(s,1));F.lab(LE,NB(s,2));}}}
+/* 60° の作図（正しい形と、手順がちがう形）。どれも半直線 OX は OB と 60° をつくる
+   mode：'ok'／'noarc'＝❶ の弧が無く×印だけ／'one'＝❷ の弧が無い／'only2'＝❶ の弧が無く ❷ の弧だけ／'nomeet'＝❶ の弧が OB と交わっていない／'cB'＝❷ の弧の中心が U ではなく B */
+function a60w(F,s,num,ord){const o=F.xy(s.o),b=F.xy(s.b),d=unit(sub(b,o)),r=s.r||dist(o,b)*.5,U=add(o,d,r),t0=deg(d),m=s.mode||'ok',sp=s.span||22;F.R('_U',U);
+ const X=add(o,[Math.cos((t0+60)*Math.PI/180),Math.sin((t0+60)*Math.PI/180)],r);F.R('_X',X);const pa=t=>add(o,[Math.cos(t*Math.PI/180),Math.sin(t*Math.PI/180)],r);F.R('_N1',pa(t0+28));{const tx=deg(sub(X,U))+22;F.R('_N2',add(U,[Math.cos(tx*Math.PI/180),Math.sin(tx*Math.PI/180)],r));}
+ if(m==='ok'||m==='one'||m==='cB')F.arc(o,r,t0-10,t0+80);
+ if(m==='nomeet')F.arc(o,r,t0+28,t0+85);
+ if(m==='ok'||m==='nomeet')F.arcat(U,X,sp,r);
+ if(m==='noarc'){F.arcat(o,X,sp,r);F.arcat(U,X,sp,r);}
+ if(m==='only2')F.arcat(U,X,sp*1.6,r);
+ if(m==='cB')F.arcat(b,X,sp,dist(b,X));
+ if(m==='rev'){F.arc(o,r,t0-10,t0+80);F.arcat(U,X,sp,r);}
+ F.ray(o,X,{w:'c'});if(s.lab)F.P(s.lab,add(o,unit(sub(X,o)),r*1.75),{dot:false});
+ /* 2026-11-21 フォレスタ中1 の作図と同じ番号：❶＝O を中心にした弧・❷＝U を中心にした弧・❸＝半直線の先。'rev'＝弧は正しい形と同じで、U を中心にした弧が ❶（U は ❶ の弧でできる点なので、この順ではかけない） */
+ if(ord){const RE=add(o,unit(sub(X,o)),r*1.55);F.fitp.push(add(o,unit(sub(X,o)),r*1.7));const A1=pa(t0+40),A2=add(U,dirv(deg(sub(X,U))+24),r);
+  if(m==='ok'){F.lab(A1,'❶');F.lab(A2,'❷');F.lab(RE,'❸');}
+  else if(m==='rev'){F.lab(A2,'❶');F.lab(A1,'❷');F.lab(RE,'❸');}
+  else if(m==='one'){F.lab(A1,'❶');F.lab(RE,'❷');}
+  else if(m==='only2'){F.lab(A2,'❶');F.lab(RE,'❷');}
+  else if(m==='nomeet'){F.lab(pa(t0+60),'❶');F.lab(A2,'❷');F.lab(RE,'❸');}
+  else if(m==='noarc'){lab2(F,X,[o,U],[r,r],'❶');F.lab(RE,'❷');}
+  else if(m==='cB'){F.lab(A1,'❶');F.lab(add(b,dirv(deg(sub(X,b))+12),dist(b,X)),'❷');F.lab(RE,'❸');}}}
+/* 2本の直線の交点に点をおく：{k:'meet', a:[点,点], b:[点,点], nm:'P', lab} */
+function meet(F,s){const p1=F.xy(s.a[0]),p2=F.xy(s.a[1]),q1=F.xy(s.b[0]),q2=F.xy(s.b[1]),d1=sub(p2,p1),d2=sub(q2,q1),den=d1[0]*d2[1]-d1[1]*d2[0];if(Math.abs(den)<1e-12)return;
+ const t=((q1[0]-p1[0])*d2[1]-(q1[1]-p1[1])*d2[0])/den,P=add(p1,d1,t);F.R(s.nm,P);if(s.show!==false)F.P(s.nm.replace(/^_/,''),P,{lab:s.lab===undefined?s.nm.replace(/^_/,''):s.lab,red:!!s.red});}
+/* 作った点に点をおく／線をひく：{k:'pt', at:'_M1', nm:'P'}・{k:'ln', a, b, o} */
+function ptk(F,s){F.P(s.nm,F.xy(s.at),{lab:s.lab===undefined?s.nm:s.lab});}
+function lnk(F,s){(s.seg?F.seg:F.line).call(F,s.a,s.b,s.o||{w:'c'});}
+const STEP={bis,pon,pext,pextw,ponw,a60w,meet,pt:ptk,ln:lnk,abis,a60};
+function SAKU(sp){const F=new Fig();
+ /* rot＝図全体を原点のまわりに回す角度（度）。ℓ の向きを選択肢ごとに変えるため（2026-11-09 系統K2） */
+ if(sp.rot){const a=sp.rot*Math.PI/180,R=q=>[q[0]*Math.cos(a)-q[1]*Math.sin(a),q[0]*Math.sin(a)+q[1]*Math.cos(a)],isP=v=>Array.isArray(v)&&v.length===2&&typeof v[0]==='number';
+  sp=JSON.parse(JSON.stringify(sp));(sp.pts||[]).forEach(q=>{const r=R([q[1],q[2]]);q[1]=r[0];q[2]=r[1];});
+  (sp.steps||[]).forEach(s=>Object.keys(s).forEach(k=>{if(isP(s[k]))s[k]=R(s[k]);}));(sp.txts||[]).forEach(q=>{const r=R([q[0],q[1]]);q[0]=r[0];q[1]=r[1];});}
+ (sp.pts||[]).forEach(q=>F.P(q[0],[q[1],q[2]],q[3]));
+ /* 2026-12-05 m1u6p2：fans＝[[中心, 半径, 角0, 角1, 色]] おうぎ形のぬり（いちばん下に描く）。rot では回らない */
+ (sp.fans||[]).forEach(q=>F.it.push({k:'fan',c:F.xy(q[0]),r:q[1],t0:q[2],t1:q[3],col:q[4]}));
+ /* 2026-12-05 m1u6p3（図形の移動）で足した設定。渡さなければ今までどおり（rot はこの設定の座標を回さない）
+    grid:[x0,y0,x1,y1]＝方眼（1マス＝1）／polys:[[[点か座標,…],{col,fill,fo,w,dash}]]＝多角形（先にかくので点や字の下）
+    mcircs:[[中心,半径,{col,w}]]＝円（太さ 1.6・弧を2つ）／marws:[[点,点,{col,w}]]＝矢印の線分／rarcs:[[中心,半径,始めの角,終わりの角,{col,w,dash,arrow}]]＝弧（回転の向き）
+    mangs:[[頂点,点,点,{r,t,col,w,tr}]]＝角の弧（小さいほうの角・半径は図の座標）と字 t（弧から tr はなす）
+    2026-12-05 まとめ：案1（m1u6p2）の circs・arws・angs と名前が同じで描き方がちがうので、案2の分は mcircs・marws・mangs にした（m1u6p3 のデータも直した） */
+ if(sp.grid){F.it.push({k:'grid',g:sp.grid});F.fitp.push([sp.grid[0],sp.grid[1]],[sp.grid[2],sp.grid[3]]);}
+ (sp.polys||[]).forEach(q=>{const P=q[0].map(z=>F.xy(z));F.it.push({k:'poly',P,o:q[1]||{}});P.forEach(p=>F.fitp.push(p));});
+ (sp.segs||[]).forEach(q=>F.seg(q[0],q[1],q[2]));(sp.lines||[]).forEach(q=>F.line(q[0],q[1],q[2]));(sp.rays||[]).forEach(q=>F.ray(q[0],q[1],q[2]));
+ /* 2026-12-05 m1u6p2：circs＝[[中心, 半径か円周上の点, {w,col,dash}]] 円・arcs＝[[中心, 半径, 角0, 角1, {…}]] 円の一部（もとの図の太さ）。rot では回らない */
+ (sp.circs||[]).forEach(q=>{const c=F.xy(q[0]),r=typeof q[1]==='number'?q[1]:dist(c,F.xy(q[1]));F.arc(c,r,0,359.6,Object.assign({w:'g'},q[2]||{}));});
+ (sp.arcs||[]).forEach(q=>F.arc(q[0],q[1],q[2],q[3],Object.assign({w:'g'},q[4]||{})));
+ F.one=!!sp.one;/* 2026-11-21 11:59 川上さん「番号がぐちゃぐちゃ」：sp.one＝1つの手順に番号1つ */
+ (sp.steps||[]).forEach(s=>{F.sfx=s.id||'';const i0=F.it.length;STEP[s.k](F,s,!!sp.num,!!sp.ord);F.sfx='';
+  /* 2026-11-21 s.col＝この手順の弧と線の色・s.acol＝弧だけの色・s.lw＝線の太さ（作図を2つ使う問題で、どの線がどの作図かを色で分ける） */
+  if(s.col||s.acol||s.lw||s.dash)F.it.slice(i0).forEach(t=>{if(t.k==='arc'){const c=s.acol||s.col;if(c)t.o=Object.assign({},t.o,{col:c});}else if(t.k==='line'||t.k==='ray'||t.k==='seg'){t.o=Object.assign({},t.o,s.col?{col:s.col}:{},s.lw?{w:s.lw}:{},s.dash?{dash:1}:{});}/* s.dash＝白黒で刷っても見分けられるように、後にかく作図の直線を点線に */else if(t.k==='lab'&&s.col&&s.lo)t.col=s.col;});});
+ (sp.mcircs||[]).forEach(q=>{const o=Object.assign({w:1.6},q[2]||{});F.arc(q[0],q[1],0,180,o);F.arc(q[0],q[1],180,360,o);});
+ (sp.marws||[]).forEach(q=>F.seg(q[0],q[1],Object.assign({w:1.6},q[2]||{},{arrow:1})));
+ (sp.rarcs||[]).forEach(q=>F.arc(q[0],q[1],q[2],q[3],Object.assign({w:1.4},q[4]||{})));
+ (sp.mangs||[]).forEach(q=>{const v=F.xy(q[0]),o=q[3]||{},t1=Math.atan2(F.xy(q[1])[1]-v[1],F.xy(q[1])[0]-v[0])*180/Math.PI;let d=Math.atan2(F.xy(q[2])[1]-v[1],F.xy(q[2])[0]-v[0])*180/Math.PI-t1;d=((d%360)+540)%360-180;const a0=d>=0?t1:t1+d,a1=d>=0?t1+d:t1,r=o.r||.6;
+  F.arc(v,r,a0,a1,{col:o.col,w:o.w||1.6});if(o.t){const m=(a0+a1)/2*Math.PI/180,rr=r+(o.tr||.45);F.it.push({k:'txt',at:[v[0]+rr*Math.cos(m),v[1]+rr*Math.sin(m)],t:o.t,col:o.col});}});
+ (sp.show||[]).forEach(q=>F.P(q[1],F.xy(q[0]),q[2]));
+ /* 2026-12-05 m1u6p2：angs＝[[頂点, 点, 点, 字, 弧の半径(px), 色, 斜体]] 角の弧と字・arws＝[[もと, 先, 札, 色]] 用語を指す矢印 */
+ (sp.angs||[]).forEach(q=>F.it.push({k:'cang',v:F.xy(q[0]),a:F.xy(q[1]),b:F.xy(q[2]),t:q[3],r:q[4],col:q[5],it:q[6]}));
+ (sp.arws||[]).forEach(q=>{const a=F.xy(q[0]),b=F.xy(q[1]),u=unit(sub(a,b));F.it.push({k:'arw',a,b,t:q[2],col:q[3]});F.fit(q[0],q[1]);F.fitp.push(add(a,u,.3+.1*String(q[2]||'').length),add(a,[0,1],.25),add(a,[0,-1],.25));});
+ (sp.ra||[]).forEach(q=>F.ra(q[0],q[1],q[2]));(sp.tick||[]).forEach(q=>F.tick(q[0],q[1],q[2],q[3]));(sp.dims||[]).forEach(q=>F.dim(q[0],q[1],q[2],q[3]));
+ (sp.labs||[]).forEach(q=>F.lab(q[0],q[1],q[2]));
+ (sp.txts||[]).forEach(q=>F.it.push({k:'txt',at:[q[0],q[1]],t:q[2],col:q[3]}));
+ return F.svg(sp.size||120,sp.cls||'gch',sp.pad,sp.H,sp.fs);}
+/* 座標平面の三角形の面積：長方形で囲み、まわりの3つの直角三角形を ①②③ でぬり分け、直角をはさむ2辺の長さを書く（2026-11-09 系統K1）
+   o＝{A:[x,y],B:[x,y],C:[x,y], w:220}。①＝辺 AB のそば・②＝辺 BC のそば・③＝辺 CA のそば */
+function AREA3(o){const P=[o.A,o.B,o.C],N=['A','B','C'],xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const gx0=Math.min(x0,0)-1,gx1=Math.max(x1,0)+1,gy0=Math.min(y0,0)-1,gy1=Math.max(y1,0)+1,W=o.w||230,U=Math.min((W-20)/(gx1-gx0),(W-20)/(gy1-gy0)),Hh=(gy1-gy0)*U+20,Ww=(gx1-gx0)*U+20;
+ const X=x=>10+(x-gx0)*U,Y=y=>10+(gy1-y)*U;let s=`<svg class="gr" viewBox="0 0 ${n1(Ww)} ${n1(Hh)}" width="${n1(Ww)}" height="${n1(Hh)}">`;
+ for(let i=Math.ceil(gx0);i<=gx1;i++)s+=`<line x1="${n1(X(i))}" y1="${n1(Y(gy0))}" x2="${n1(X(i))}" y2="${n1(Y(gy1))}" stroke="#e5e7eb" stroke-width="1"/>`;
+ for(let j=Math.ceil(gy0);j<=gy1;j++)s+=`<line x1="${n1(X(gx0))}" y1="${n1(Y(j))}" x2="${n1(X(gx1))}" y2="${n1(Y(j))}" stroke="#e5e7eb" stroke-width="1"/>`;
+ s+=`<line x1="${n1(X(gx0))}" y1="${n1(Y(0))}" x2="${n1(X(gx1))}" y2="${n1(Y(0))}" stroke="#9ca3af" stroke-width="1.2"/><line x1="${n1(X(0))}" y1="${n1(Y(gy0))}" x2="${n1(X(0))}" y2="${n1(Y(gy1))}" stroke="#9ca3af" stroke-width="1.2"/>`;
+ const COL=['#fde68a','#bfdbfe','#bbf7d0'],NUM=['①','②','③'],lab=[];
+ const side=(p,a,b)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
+ [[0,1,2],[1,2,0],[2,0,1]].forEach(([i,j,k],t)=>{const p=P[i],q=P[j],r=P[k];let R=[p[0],q[1]];if(side(R,p,q)*side(r,p,q)>0)R=[q[0],p[1]];
+  s+=`<polygon points="${[p,q,R].map(z=>n1(X(z[0]))+','+n1(Y(z[1]))).join(' ')}" fill="${COL[t]}" fill-opacity=".85" stroke="none"/>`;
+  const g=[(p[0]+q[0]+R[0])/3,(p[1]+q[1]+R[1])/3];lab.push(`<text x="${n1(X(g[0]))}" y="${n1(Y(g[1])+5)}" text-anchor="middle" font-size="14" font-weight="700">${NUM[t]}</text>`);
+  /* 直角をはさむ2辺の長さ（辺のまん中・長方形の外がわ） */
+  [[p,R],[q,R]].forEach(([a,b])=>{const L=Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]);if(L<1e-9)return;const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],hz=Math.abs(a[1]-b[1])<1e-9;
+   const kk=L<1.5?1.7:1,out=hz?(Math.abs(m[1]-y1)<1e-9?[0,.45]:[0,-.6]):(Math.abs(m[0]-x1)<1e-9?[.42*kk,0]:[-.42*kk,0]);
+   lab.push(`<text x="${n1(X(m[0]+out[0]))}" y="${n1(Y(m[1]+out[1])+4)}" text-anchor="middle" font-size="12" font-weight="700" fill="#374151" ${SH}>${n1(L)}</text>`);});});
+ s+=`<polygon points="${[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(z=>n1(X(z[0]))+','+n1(Y(z[1]))).join(' ')}" fill="none" stroke="#6b7280" stroke-width="1.3" stroke-dasharray="5 4"/>`;
+ s+=`<polygon points="${P.map(z=>n1(X(z[0]))+','+n1(Y(z[1]))).join(' ')}" fill="none" stroke="#111" stroke-width="2.1"/>`;
+ P.forEach((p,i)=>{s+=`<circle cx="${n1(X(p[0]))}" cy="${n1(Y(p[1]))}" r="3" fill="#111"/>`;const c=[(xs[0]+xs[1]+xs[2])/3,(ys[0]+ys[1]+ys[2])/3],d=unit([p[0]-c[0],p[1]-c[1]]);
+  lab.push(`<text x="${n1(X(p[0])+d[0]*19)}" y="${n1(Y(p[1])-d[1]*19+5)}" text-anchor="middle" font-size="14" font-weight="700" ${SH}>${N[i]}</text>`);});
+ return s+lab.join('')+'</svg>';}
+return {SAKU,NOTE,AREA3};})();
+return {"M1U6P1_ZU_ANG":(...a)=>M1U6P1_ZU.ANG(...a),"M1U6P1_SK_SAKU":(...a)=>M1U6P1_SK.SAKU(...a),"M1U6P1_ZU_BISECT":(...a)=>M1U6P1_ZU.BISECT(...a)};
 })();
 NS["gg_m2n08"]=(function(){
 function M2N08_SEN2(o){const FS=12,K='#111',CI='#c2410c',CD='#005AFF',lw=s=>[...s].reduce((a,c)=>a+(c.charCodeAt(0)>255?FS:FS*0.6),0);
