@@ -18,7 +18,7 @@ body{margin:0;background:#f3f4f6;color:#111827;font-family:"Noto Sans JP","Hirag
 .tabs button.on{background:#111827;color:#fff;border-color:#111827}
 .card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:14px}
 .q{font-weight:700;font-size:17px;margin-bottom:8px}
-.steps{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;min-height:3.6em;align-content:flex-start}
+.steps{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;min-height:5.4em;align-content:flex-start}
 .steps span{font-size:12px;border:1px solid #d1d5db;border-radius:999px;padding:2px 10px;color:#6b7280;background:#fff}
 .steps span.now{border-color:#005AFF;color:#005AFF;font-weight:700}
 .steps span.ok{border-color:#03AF7A;color:#03AF7A}
@@ -27,7 +27,8 @@ body{margin:0;background:#f3f4f6;color:#111827;font-family:"Noto Sans JP","Hirag
 .msg{min-height:3.2em;font-size:14px;color:#c2410c;margin-bottom:6px}
 .msg.good{color:#047857}
 .cvw{position:relative;width:100%;aspect-ratio:340/300;border:1px solid #e5e7eb;border-radius:10px;background:#fff;touch-action:none;overflow:hidden}
-.cvw canvas{position:absolute;inset:0;width:100%;height:100%}
+.cvw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .row{display:flex;gap:8px;margin-top:10px}
 .row button{flex:1;padding:10px;border:1px solid #d1d5db;background:#fff;border-radius:10px;font:inherit;cursor:pointer}
 .res{margin-top:10px;padding:10px 12px;border-radius:10px;background:#f9fafb;border:1px solid #e5e7eb;font-size:14px;display:none}
@@ -37,7 +38,7 @@ body{margin:0;background:#f3f4f6;color:#111827;font-family:"Noto Sans JP","Hirag
 </head>
 <body>
 <div class="wrap">
-<p class="note">モック（見本）です。選択肢はありません。図の上を指（マウス）で押す・動かすで作図します。記録はしません。</p>
+<p class="note">モック（見本）です。選択肢はありません。針を置く点は押す、弧と直線は指（マウス）でかきます。記録はしません。</p>
 <div class="tabs"><button type="button" data-p="0" class="on">垂直二等分線</button><button type="button" data-p="1">角の二等分線</button></div>
 <div class="card">
   <div class="q" id="q"></div>
@@ -45,108 +46,146 @@ body{margin:0;background:#f3f4f6;color:#111827;font-family:"Noto Sans JP","Hirag
   <div class="do" id="do"></div>
   <div class="msg" id="msg"></div>
   <div class="cvw"><canvas id="cv"></canvas></div>
-  <div class="row"><button type="button" id="redo">最初からやり直す</button></div>
+  <div class="row"><button type="button" id="undo">この手順の線を消す</button><button type="button" id="redo">最初からやり直す</button></div>
   <div class="res" id="res"></div>
 </div>
 </div>
 <script>
 (function(){
 'use strict';
+/* 2026-12-15 01:41 川上さん：①手順をはしょらない（2つ目の弧も、針を置く→弧をかく）②弧も手でかく（自動で出さない）③iPad で最後の直線が通らないことがある
+   弧の判定＝かいた線の点が、針の点からほぼ同じ距離にあるか（まん中の値から 2 割以内の点が 8 割以上）と、通らないといけない向きを通っているか。通ったら同じ中心・同じ半径のきれいな弧に置きかえる（次の手順の交点を正しく出すため）。
+   直線の判定＝交点と交点のあいだの 65% 以上を近くで通る・線からはなれた点が 4 割未満。長く引きすぎても通す。 */
 var W=340,H=300,cv=document.getElementById('cv'),g=cv.getContext('2d'),sc=1;
 var INK='#005AFF',RED='#FF4B00',GRAY='#6b7280';
 function fit(){var r=cv.parentNode.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;sc=r.width/W;g.setTransform(d*sc,0,0,d*sc,0,0);draw();}
 function dist(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1]);}
 function ang(a,b){return Math.atan2(b[1]-a[1],b[0]-a[0]);}
+function nd(a){while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a;}
 function cc(c1,r1,c2,r2){var d=dist(c1,c2);if(d>r1+r2||d<Math.abs(r1-r2)||!d)return [];var a=(r1*r1-r2*r2+d*d)/(2*d),h=Math.sqrt(Math.max(0,r1*r1-a*a)),x=c1[0]+a*(c2[0]-c1[0])/d,y=c1[1]+a*(c2[1]-c1[1])/d,ux=-(c2[1]-c1[1])/d,uy=(c2[0]-c1[0])/d;return [[x+h*ux,y+h*uy],[x-h*ux,y-h*uy]];}
-/* 線の判定（単語タブのなぞりと同じ考え方） */
-function Judge(p,q){var n=Math.max(1,Math.ceil(dist(p,q)/4)),smp=[],k;for(k=0;k<=n;k++)smp.push([p[0]+(q[0]-p[0])*k/n,p[1]+(q[1]-p[1])*k/n]);
-  return {gLen:dist(p,q),cover:function(ink){var tol=14,c=0;smp.forEach(function(s){for(var i=0;i<ink.length;i++){if(dist(s,ink[i])<tol){c++;break;}}});return c/smp.length;},
-    off:function(ink){var tol=22,o=0;ink.forEach(function(t){var best=1e9;for(var i=0;i<smp.length;i++){var d=dist(smp[i],t);if(d<best)best=d;}if(best>tol)o++;});return ink.length?o/ink.length:0;}};}
 function inkLen(ink){var L=0;for(var k=1;k<ink.length;k++)L+=dist(ink[k],ink[k-1]);return L;}
+/* 直線：p〜q のあいだを通ったか */
+function lineJudge(ink,p,q){var n=Math.max(1,Math.ceil(dist(p,q)/4)),c=0,k,i,d=dist(p,q),ux=(q[0]-p[0])/d,uy=(q[1]-p[1])/d,off=0;
+  for(k=0;k<=n;k++){var s=[p[0]+(q[0]-p[0])*k/n,p[1]+(q[1]-p[1])*k/n];for(i=0;i<ink.length;i++){if(dist(s,ink[i])<16){c++;break;}}}
+  ink.forEach(function(t){var px=t[0]-p[0],py=t[1]-p[1];if(Math.abs(px*uy-py*ux)>20)off++;});
+  return {cover:c/(n+1),off:ink.length?off/ink.length:0};}
+/* 弧：中心 c のまわりの弧になっているか。返す＝{ok, r, a0, a1（かいた向きのはじめと終わり）, has(向き)} */
+function arcJudge(ink,c){var rs=ink.map(function(p){return dist(p,c);}),s=rs.slice().sort(function(a,b){return a-b;}),rm=s[Math.floor(s.length/2)],good=0;
+  rs.forEach(function(r){if(Math.abs(r-rm)<=rm*0.2)good++;});
+  var a=ang(c,ink[0]),lo=a,hi=a,cur=a;for(var k=1;k<ink.length;k++){cur+=nd(ang(c,ink[k])-ang(c,ink[k-1]));if(cur<lo)lo=cur;if(cur>hi)hi=cur;}
+  return {ok:good/rs.length>=0.8&&rm>12,r:rm,a0:lo,a1:hi,sweep:hi-lo};}
+function arcHas(arcs,th,tol){return arcs.some(function(A){var d=nd(th-A.a0);if(d<0)d+=2*Math.PI;return d<=(A.a1-A.a0)+tol||d>=2*Math.PI-tol;});}
 
 /* ---- 問題 ---- */
+function bisArc(first){return {kind:'arc',
+  text:function(S){return first?'点 '+S.c1+' を中心にして、弧を指でかく（線分 AB の上と下の両方に）。':'開きを変えずに、点 '+S.c2+' を中心にして弧を指でかく（上と下の両方に）。';},
+  center:function(S){return S.pts[first?S.c1:S.c2];},
+  rOk:function(S,r){var d=dist(S.pts.A,S.pts.B);if(first){if(r<=d*0.56)return '開きがせまい。AB の半分より長くしないと、2つの弧が交わらない。';if(r>d*1.15)return '開きが広すぎる。図の中に収まる弧にする。';return '';}
+    return Math.abs(r-S.r)<=S.r*0.18?'':'開きが変わっている。❶ の弧と同じ開きでかく。';},
+  snap:function(S,r){return first?r:S.r;},
+  need:function(S,r){var c=S.pts[first?S.c1:S.c2],o=S.pts[first?S.c2:S.c1],d=dist(c,o),th=ang(c,o),x=Math.acos(Math.min(1,(d/2)/r));return [th-x,th+x];},
+  more:'弧が足りない。線分 AB の上と下の両方で、2つの弧が交わるようにかく。',
+  done:function(S,r){if(first)S.r=r;else{var X=cc(S.pts.A,S.r,S.pts.B,S.r);X.sort(function(a,b){return a[1]-b[1];});S.X=X;S.marks=X;}},num:'❶'};}
+function abisArc(first){return {kind:'arc',
+  text:function(S){return first?'点 '+S.c1+' を中心にして、角の内側に弧を指でかく。':'開きを変えずに、点 '+S.c2+' を中心にして、角の内側に弧を指でかく。';},
+  center:function(S){return S.pts[first?S.c1:S.c2];},
+  rOk:function(S,r){var d=dist(S.pts.C,S.pts.D);if(first){if(r<=d*0.56)return '開きがせまい。CD の半分より長くしないと、2つの弧が交わらない。';if(r>d*1.5)return '開きが広すぎる。';return '';}
+    return Math.abs(r-S.r2)<=S.r2*0.18?'':'開きが変わっている。1つ前の弧と同じ開きでかく。';},
+  snap:function(S,r){return first?r:S.r2;},
+  need:function(S,r){var X=cc(S.pts.C,r,S.pts.D,r),O=S.pts.O;X.sort(function(a,b){return dist(b,O)-dist(a,O);});return [ang(S.pts[first?S.c1:S.c2],X[0])];},
+  more:'弧の場所がちがう。角の内側で、もう1つの弧と交わる所にかく。',
+  done:function(S,r){if(first)S.r2=r;else{var X=cc(S.pts.C,S.r2,S.pts.D,S.r2),O=S.pts.O;X.sort(function(a,b){return dist(b,O)-dist(a,O);});S.P=X[0];S.marks=[X[0]];}},num:'❷'};}
 var PROBS=[
- {q:'線分 AB の垂直二等分線を作図しなさい。',names:['針を置く','弧をかく','もう1つの弧','直線を引く'],
+ {q:'線分 AB の垂直二等分線を作図しなさい。',names:['針を置く','弧をかく','針を置く','弧をかく','直線を引く'],
   init:function(S){S.pts={A:[80,150],B:[260,150]};S.segs=[['A','B']];},
   steps:[
-   {kind:'tap',text:'コンパスの針を置く点を押す。',ok:function(S,n){return n==='A'||n==='B';},done:function(S,n){S.c1=n;S.c2=n==='A'?'B':'A';},bad:function(){return '針を置くのは、線分の両はしの点 A か B。';},far:'図の点の上を押す。'},
-   {kind:'drag',text:function(S){return '点 '+S.c1+' から指を動かして、コンパスの開きを決める。';},center:function(S){return S.pts[S.c1];},
-    ok:function(S,r){var d=dist(S.pts.A,S.pts.B);return r>d*0.56&&r<d*1.15;},
-    bad:function(S,r){var d=dist(S.pts.A,S.pts.B);return r<=d*0.56?'開きがせまい。AB の半分より長くしないと、2つの弧が交わらない。':'開きが広すぎて、弧が図からはみ出す。';},
-    done:function(S,r){S.r=r;var c=S.pts[S.c1],th=ang(c,S.pts[S.c2]);S.arcs.push({c:c,r:r,a0:th-1.2,a1:th+1.2,n:'❶'});}},
-   {kind:'tap',text:'コンパスの開きを変えずに、次に針を置く点を押す。',ok:function(S,n){return n===S.c2;},bad:function(S,n){return n===S.c1?'点 '+S.c1+' にはもう弧をかいた。もう一方の点に針を置く。':'針を置くのは点 '+S.c2+'。';},far:'図の点の上を押す。',
-    done:function(S){var c=S.pts[S.c2],th=ang(c,S.pts[S.c1]);S.arcs.push({c:c,r:S.r,a0:th-1.2,a1:th+1.2,n:'❶'});var X=cc(S.pts.A,S.r,S.pts.B,S.r);X.sort(function(a,b){return a[1]-b[1];});S.X=X;S.marks=X;}},
-   {kind:'line',text:'2つの弧の交点を通る直線を、指で引く。',seg:function(S){var a=S.X[0],b=S.X[1];return [a,b];},
-    bad:'引く場所がちがう。2つの弧が交わった2点を通る直線を引く。',short:'もう少し長く引く。交点から交点まで。',done:function(S){var a=S.X[0],b=S.X[1],u=[(b[0]-a[0])/dist(a,b),(b[1]-a[1])/dist(a,b)];S.ans=[[a[0]-u[0]*18,a[1]-u[1]*18],[b[0]+u[0]*18,b[1]+u[1]*18]];}}],
+   {kind:'tap',text:'コンパスの針を置く点を押す。',ok:function(S,n){return n==='A'||n==='B';},done:function(S,n){S.c1=n;S.c2=n==='A'?'B':'A';},bad:function(){return '針を置くのは、線分の両はしの点 A か B。';}},
+   bisArc(true),
+   {kind:'tap',text:'次にコンパスの針を置く点を押す。',ok:function(S,n){return n===S.c2;},bad:function(S,n){return n===S.c1?'点 '+S.c1+' にはもう弧をかいた。もう一方の点に針を置く。':'針を置くのは点 '+S.c2+'。';},done:function(){}},
+   bisArc(false),
+   {kind:'line',text:'2つの弧の交点を通る直線を、指で引く。',seg:function(S){return [S.X[0],S.X[1]];},bad:'引く場所がちがう。2つの弧が交わった2点を通る直線を引く。',short:'線が短い。上の交点から下の交点まで引く。',
+    done:function(S){var a=S.X[0],b=S.X[1],d=dist(a,b),u=[(b[0]-a[0])/d,(b[1]-a[1])/d];S.ans=[[a[0]-u[0]*18,a[1]-u[1]*18],[b[0]+u[0]*18,b[1]+u[1]*18]];}}],
   kai:['点 A、B を中心として、同じ半径の円をかく（半径は AB の半分より長く）','2つの円の交点を通る直線を引く']},
- {q:'∠AOB の二等分線を作図しなさい。',names:['針を置く','弧をかく','針を置く（2か所）','半直線を引く'],
+ {q:'∠AOB の二等分線を作図しなさい。',names:['針を置く','弧をかく','針を置く','弧をかく','針を置く','弧をかく','半直線を引く'],
   init:function(S){var O=[55,245];S.pts={O:O,A:[O[0]+215*Math.cos(-1.02),O[1]+215*Math.sin(-1.02)],B:[O[0]+250,O[1]]};S.segs=[['O','A'],['O','B']];},
   steps:[
-   {kind:'tap',text:'最初にコンパスの針を置く点を押す。',ok:function(S,n){return n==='O';},bad:function(){return '最初に針を置くのは、角の頂点 O。';},far:'図の点の上を押す。',done:function(){}},
-   {kind:'drag',text:'点 O から指を動かして、コンパスの開きを決める。',center:function(S){return S.pts.O;},
-    ok:function(S,r){return r>55&&r<185;},bad:function(S,r){return r<=55?'開きがせまい。もう少し広げる。':'開きが広すぎる。弧が辺 OA、OB の両方と交わるようにする。';},
-    done:function(S,r){var O=S.pts.O;S.arcs.push({c:O,r:r,a0:-1.02-0.16,a1:0.16,n:'❶'});S.pts.C=[O[0]+r*Math.cos(-1.02),O[1]+r*Math.sin(-1.02)];S.pts.D=[O[0]+r,O[1]];S.need={C:1,D:1};}},
-   {kind:'tap',multi:2,text:function(S){return Object.keys(S.need).length===2?'次に針を置く点を押す（2か所）。':'もう1か所、針を置く点を押す。';},ok:function(S,n){return !!S.need[n];},
-    bad:function(S,n){return n==='O'?'O にはもう針を置いた。次は、弧と辺が交わった点。':(n==='C'||n==='D')?'その点にはもう弧をかいた。':'針を置くのは、❶ の弧と辺 OA、OB が交わった点 C、D。';},far:'図の点の上を押す。',
-    done:function(S,n){delete S.need[n];var C=S.pts.C,D=S.pts.D,r2=dist(C,D)*0.78,X=cc(C,r2,D,r2),O=S.pts.O;X.sort(function(a,b){return dist(b,O)-dist(a,O);});var P=X[0],c=S.pts[n],th=ang(c,P);S.arcs.push({c:c,r:r2,a0:th-0.42,a1:th+0.42,n:'❷'});if(!Object.keys(S.need).length){S.P=P;S.marks=[P];}}},
-   {kind:'line',text:'点 O から、2つの弧の交点を通る半直線を指で引く。',seg:function(S){return [S.pts.O,S.P];},bad:'引く場所がちがう。O から、❷ の2つの弧が交わった点へ向かって引く。',short:'もう少し長く引く。O から交点まで。',
+   {kind:'tap',text:'最初にコンパスの針を置く点を押す。',ok:function(S,n){return n==='O';},bad:function(){return '最初に針を置くのは、角の頂点 O。';},done:function(){}},
+   {kind:'arc',text:'点 O を中心にして、辺 OA と辺 OB の両方に交わる弧を指でかく。',center:function(S){return S.pts.O;},
+    rOk:function(S,r){return r<=55?'開きがせまい。もう少し広げる。':r>=185?'開きが広すぎる。弧が辺 OA、OB の両方と交わるようにする。':'';},snap:function(S,r){return r;},need:function(){return [-1.02,0];},
+    more:'弧が足りない。辺 OA から辺 OB まで、両方の辺に交わるようにかく。',
+    done:function(S,r){var O=S.pts.O;S.pts.C=[O[0]+r*Math.cos(-1.02),O[1]+r*Math.sin(-1.02)];S.pts.D=[O[0]+r,O[1]];},num:'❶'},
+   {kind:'tap',text:'次にコンパスの針を置く点を押す。',ok:function(S,n){return n==='C'||n==='D';},bad:function(S,n){return n==='O'?'O にはもう針を置いた。次は、弧と辺が交わった点。':'針を置くのは、❶ の弧と辺が交わった点 C か D。';},done:function(S,n){S.c1=n;S.c2=n==='C'?'D':'C';}},
+   abisArc(true),
+   {kind:'tap',text:'次にコンパスの針を置く点を押す。',ok:function(S,n){return n===S.c2;},bad:function(S,n){return n===S.c1?'点 '+S.c1+' にはもう弧をかいた。もう一方の点に針を置く。':'針を置くのは点 '+S.c2+'。';},done:function(){}},
+   abisArc(false),
+   {kind:'line',text:'点 O から、2つの弧の交点を通る半直線を指で引く。',seg:function(S){return [S.pts.O,S.P];},bad:'引く場所がちがう。O から、❷ の2つの弧が交わった点へ向かって引く。',short:'線が短い。O から交点まで引く。',
     done:function(S){var O=S.pts.O,P=S.P,d=dist(O,P);S.ans=[O,[P[0]+(P[0]-O[0])/d*45,P[1]+(P[1]-O[1])/d*45]];}}],
   kai:['点 O を中心として円をかき、辺 OA、OB との交点を C、D とする','点 C、D を中心として、同じ半径の円をかく','その交点と点 O を通る半直線を引く']}];
 
 var pi=0,S=null;
-function start(){var P=PROBS[pi];S={k:0,miss:[],arcs:[],ink:[],marks:null,ans:null,done:false,preview:null,cnt:0};P.steps.forEach(function(){S.miss.push(0);});P.init(S);
+function start(){var P=PROBS[pi];S={k:0,miss:[],arcs:[],ink:[],tmp:[],marks:null,ans:null,done:false};P.steps.forEach(function(){S.miss.push(0);});P.init(S);
   document.getElementById('q').textContent=P.q;document.getElementById('res').style.display='none';say('');ui();draw();}
 function say(t,good){var m=document.getElementById('msg');m.textContent=t||'';m.className='msg'+(good?' good':'');}
 function ui(){var P=PROBS[pi],h='';P.names.forEach(function(n,i){h+='<span class="'+(S.done||i<S.k?(S.miss[i]?'ng':'ok'):i===S.k?'now':'')+'">'+(i+1)+' '+n+'</span>';});document.getElementById('steps').innerHTML=h;
   var st=P.steps[S.k];document.getElementById('do').textContent=S.done?'できあがり。':(typeof st.text==='function'?st.text(S):st.text);}
-function next(){var P=PROBS[pi];S.k++;S.ink=[];S.cnt=0;if(S.k>=P.steps.length){S.done=true;finish();}ui();draw();}
-function finish(){var P=PROBS[pi],n=S.miss.filter(function(m){return !m;}).length,r=document.getElementById('res');
-  var bad=[];S.miss.forEach(function(m,i){if(m)bad.push((i+1)+' '+P.names[i]+'（'+m+'回やり直し）');});
+function next(){var P=PROBS[pi];S.k++;S.ink=[];S.tmp=[];if(S.k>=P.steps.length){S.done=true;finish();}ui();draw();}
+function finish(){var P=PROBS[pi],n=S.miss.filter(function(m){return !m;}).length,r=document.getElementById('res'),bad=[];
+  S.miss.forEach(function(m,i){if(m)bad.push((i+1)+' '+P.names[i]+'（'+m+'回やり直し）');});
   r.innerHTML='<b>'+(n===P.steps.length?'全部の手順を1回でできた。':'1回でできた手順 '+n+' / '+P.steps.length)+'</b>'+(bad.length?'<div>やり直した手順：'+bad.join('・')+'</div>':'')+'<div style="margin-top:6px;font-weight:700">作図の手順</div><ol>'+P.kai.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol>';r.style.display='block';say('');}
-function draw(){if(!S)return;g.clearRect(0,0,W,H);var k,n;
-  g.lineCap='round';g.lineJoin='round';
+function drawArc(a,col,w){g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.arc(a.c[0],a.c[1],a.r,a.a0,a.a1);g.stroke();}
+function draw(){if(!S)return;g.clearRect(0,0,W,H);var n;g.lineCap='round';g.lineJoin='round';
   S.segs.forEach(function(s){g.strokeStyle='#111';g.lineWidth=2;g.beginPath();g.moveTo(S.pts[s[0]][0],S.pts[s[0]][1]);g.lineTo(S.pts[s[1]][0],S.pts[s[1]][1]);g.stroke();});
-  S.arcs.forEach(function(a){g.strokeStyle=GRAY;g.lineWidth=1.4;g.beginPath();g.arc(a.c[0],a.c[1],a.r,a.a0,a.a1);g.stroke();
-    var m=(a.a0+a.a1)/2+ (a.a1-a.a0)*0.36,x=a.c[0]+(a.r+11)*Math.cos(m),y=a.c[1]+(a.r+11)*Math.sin(m);g.fillStyle='#c2410c';g.font='bold 13px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(a.n,x,y);});
-  if(S.preview){g.strokeStyle='#93c5fd';g.setLineDash([5,5]);g.lineWidth=1.4;g.beginPath();g.arc(S.preview.c[0],S.preview.c[1],S.preview.r,0,Math.PI*2);g.stroke();g.setLineDash([]);
-    g.strokeStyle='#93c5fd';g.beginPath();g.moveTo(S.preview.c[0],S.preview.c[1]);g.lineTo(S.preview.p[0],S.preview.p[1]);g.stroke();}
+  S.arcs.forEach(function(a){drawArc(a,GRAY,1.6);if(a.n){var m=a.a0+(a.a1-a.a0)*0.5,x=a.c[0]+(a.r+11)*Math.cos(m),y=a.c[1]+(a.r+11)*Math.sin(m);g.fillStyle='#c2410c';g.font='bold 13px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(a.n,x,y);}});
+  S.tmp.forEach(function(a){drawArc(a,INK,2.4);});
   if(S.ans){g.strokeStyle=RED;g.lineWidth=2.6;g.beginPath();g.moveTo(S.ans[0][0],S.ans[0][1]);g.lineTo(S.ans[1][0],S.ans[1][1]);g.stroke();}
-  else if(S.ink.length){g.strokeStyle=INK;g.lineWidth=4;g.beginPath();S.ink.forEach(function(q,i){if(i)g.lineTo(q[0],q[1]);else g.moveTo(q[0],q[1]);});g.stroke();}
+  if(S.ink.length){g.strokeStyle=INK;g.lineWidth=4;g.beginPath();S.ink.forEach(function(q,i){if(i)g.lineTo(q[0],q[1]);else g.moveTo(q[0],q[1]);});if(S.ink.length===1)g.lineTo(S.ink[0][0]+.1,S.ink[0][1]);g.stroke();}
+  var st=!S.done&&PROBS[pi].steps[S.k];if(st&&st.kind==='arc'){var c=st.center(S);g.strokeStyle=INK;g.lineWidth=2;g.beginPath();g.arc(c[0],c[1],8,0,Math.PI*2);g.stroke();}   /* いま針を置いている点 */
   for(n in S.pts){var p=S.pts[n];g.fillStyle='#111';g.beginPath();g.arc(p[0],p[1],3.6,0,Math.PI*2);g.fill();
     g.font='bold 15px sans-serif';g.textAlign='center';g.textBaseline='middle';var off={A:[-12,-10],B:[12,-10],O:[-12,10],C:[-13,-6],D:[4,15]}[n]||[10,-10];
     if(PROBS[pi].q.indexOf('∠')<0&&n==='A')off=[-14,0];if(PROBS[pi].q.indexOf('∠')<0&&n==='B')off=[14,0];
     g.lineWidth=4;g.strokeStyle='#fff';g.strokeText(n,p[0]+off[0],p[1]+off[1]);g.fillText(n,p[0]+off[0],p[1]+off[1]);}
   if(S.marks)S.marks.forEach(function(p){g.fillStyle='#111';g.beginPath();g.arc(p[0],p[1],2.6,0,Math.PI*2);g.fill();});}
 function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)/sc,(e.clientY-r.top)/sc];}
-function near(p){var best=null,bd=26,n;for(n in S.pts){var d=dist(S.pts[n],p);if(d<bd){bd=d;best=n;}}return best;}
-var down=null;
-cv.addEventListener('pointerdown',function(e){if(!S||S.done)return;var st=PROBS[pi].steps[S.k];down=pos(e);try{cv.setPointerCapture(e.pointerId);}catch(x){}
-  if(st.kind==='line'){S.ink=[down];draw();}
-  if(st.kind==='drag'){var c=st.center(S);S.preview={c:c,r:dist(c,down),p:down};draw();}});
-cv.addEventListener('pointermove',function(e){if(!down||!S||S.done)return;var st=PROBS[pi].steps[S.k],p=pos(e);
-  if(st.kind==='line'){S.ink.push(p);draw();}
-  if(st.kind==='drag'){var c=st.center(S);S.preview={c:c,r:dist(c,p),p:p};draw();}});
-function up(e){if(!down||!S||S.done){down=null;return;}var P=PROBS[pi],st=P.steps[S.k],p=pos(e);down=null;
-  if(st.kind==='tap'){var n=near(p);if(!n){say(st.far);return;}
-    if(st.ok(S,n)){st.done(S,n);S.cnt++;say('');if(st.multi&&S.cnt<st.multi){ui();draw();}else next();}
-    else{S.miss[S.k]++;say(st.bad(S,n));}
+function near(p){var best=null,bd=28,n;for(n in S.pts){var d=dist(S.pts[n],p);if(d<bd){bd=d;best=n;}}return best;}
+var down=null,pid=null;
+function onDown(e){if(!S||S.done||down)return;var st=PROBS[pi].steps[S.k];down=pos(e);pid=e.pointerId;try{cv.setPointerCapture(e.pointerId);}catch(x){}if(e.cancelable)e.preventDefault();
+  if(st.kind!=='tap'){S.ink=[down];draw();}}
+function onMove(e){if(!down||!S||S.done||e.pointerId!==pid)return;if(e.cancelable)e.preventDefault();var st=PROBS[pi].steps[S.k];if(st.kind==='tap')return;
+  var L=e.getCoalescedEvents?e.getCoalescedEvents():null;if(L&&L.length)L.forEach(function(x){S.ink.push(pos(x));});else S.ink.push(pos(e));draw();}
+function onUp(e){if(!down||!S||S.done){down=null;return;}if(e&&e.pointerId!==undefined&&e.pointerId!==pid)return;var P=PROBS[pi],st=P.steps[S.k],p=(e&&e.clientX!==undefined&&e.type!=='pointercancel')?pos(e):down;down=null;pid=null;
+  if(st.kind==='tap'){var n=near(p);if(!n){say('図の点の上を押す。');return;}
+    if(st.ok(S,n)){st.done(S,n);say('');next();}else{S.miss[S.k]++;say(st.bad(S,n));}
     return;}
-  if(st.kind==='drag'){var r=S.preview?S.preview.r:0;S.preview=null;
-    if(r<12){say('針の点から指を動かして、開きを決める。');draw();return;}
-    if(st.ok(S,r)){st.done(S,r);say('');next();}else{S.miss[S.k]++;say(st.bad(S,r));draw();}
+  var ink=S.ink;S.ink=[];
+  if(st.kind==='arc'){var c=st.center(S);
+    if(ink.length<4||inkLen(ink)<24){say('弧が短い。針の点を中心にして、もっと長くかく。');draw();return;}
+    var J=arcJudge(ink,c);
+    if(!J.ok){S.miss[S.k]++;say('弧になっていない。針を置いた点（青い丸）から同じ距離を保ってかく。');draw();return;}
+    var r0=S.tmp.length?S.tmp[0].r:null;
+    if(r0!==null&&Math.abs(J.r-r0)>r0*0.2){say('1本目の弧と開きがちがう。同じ開きでかく。');draw();return;}
+    var why=r0===null?st.rOk(S,J.r):'';
+    if(why){S.miss[S.k]++;say(why);draw();return;}
+    var r=r0!==null?r0:st.snap(S,J.r);S.tmp.push({c:c,r:r,a0:J.a0,a1:J.a1});
+    var need=st.need(S,r),okAll=need.every(function(th){return arcHas(S.tmp,th,0.14);});
+    if(okAll){S.tmp.forEach(function(a,i){a.n=i?'':st.num;S.arcs.push(a);});st.done(S,r);say('');next();}
+    else{say(st.more);draw();}
     return;}
-  if(st.kind==='line'){var sg=st.seg(S),J=Judge(sg[0],sg[1]),L=inkLen(S.ink),c=J.cover(S.ink),o=J.off(S.ink);
-    if(L<18){S.ink=[];draw();return;}
-    if(c>=0.7&&o<0.35&&L<=J.gLen*2.2+60){st.done(S);say('');next();}
-    else if(o>=0.35||L>J.gLen*2.2+60){S.miss[S.k]++;S.ink=[];say(st.bad);draw();}
-    else{S.ink=[];say(st.short);draw();}}
+  if(st.kind==='line'){var sg=st.seg(S);
+    if(ink.length<3||inkLen(ink)<20){say('線が短い。指を画面から離さずに、最後まで引く。');draw();return;}
+    var R=lineJudge(ink,sg[0],sg[1]);
+    if(R.off>=0.4){S.miss[S.k]++;say(st.bad);draw();}
+    else if(R.cover>=0.65){st.done(S);say('');next();}
+    else{say(st.short);draw();}}
 }
-cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',function(){down=null;if(S){S.preview=null;S.ink=[];draw();}});
+cv.addEventListener('pointerdown',onDown);cv.addEventListener('pointermove',onMove);cv.addEventListener('pointerup',onUp);
+cv.addEventListener('pointercancel',onUp);   /* iPad：指を動かしている途中で止められても、そこまでの線で判定する（捨てない） */
+['touchstart','touchmove','touchend'].forEach(function(t){cv.addEventListener(t,function(e){if(e.cancelable)e.preventDefault();},{passive:false});});   /* iPad：なぞっている間に画面が動く・字の選択が出るのを止める */
+cv.addEventListener('contextmenu',function(e){e.preventDefault();});
 document.getElementById('redo').onclick=start;
+document.getElementById('undo').onclick=function(){if(!S||S.done)return;S.tmp=[];S.ink=[];say('');draw();};
 [].forEach.call(document.querySelectorAll('.tabs button'),function(b){b.onclick=function(){pi=+b.getAttribute('data-p');[].forEach.call(document.querySelectorAll('.tabs button'),function(x){x.classList.toggle('on',x===b);});start();};});
 window.addEventListener('resize',fit);start();fit();
-/* 見本の確かめ用（画面には出ない）：手順を機械で進める */
-window.__mock={S:function(){return S;},P:function(){return PROBS[pi];},start:start,sc:function(){return sc;}};
+window.__mock={S:function(){return S;},P:function(){return PROBS[pi];},start:start};
 })();
 </script>
 </body>
