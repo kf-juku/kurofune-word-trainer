@@ -80,10 +80,19 @@ ktKzZ.chuten=R=>{const t=ktKzTx(R);let A='A',Bv='B',Cv='C',M='M',N='N';
  s+=ktKzTick(PA,PM,1)+ktKzTick(PM,PB,1)+ktKzTick(PA,PN,2)+ktKzTick(PN,PC,2)+ktKzPar(PM,PN,1,{c:ktKzR})+ktKzPar(PB,PC,1,{c:ktKzB});
  s+=ktKzLab(PA,g,A)+ktKzLab(PB,g,Bv)+ktKzLab(PC,g,Cv)+ktKzT(PM[0]-12,PM[1],M)+ktKzT(PN[0]+12,PN[1],N);
  return {fig:ktKzSvg(200,142,'中点連結定理の図',s),cap:ktKzCap(`${ktKzC(M+N,ktKzR)}（朱の線）と ${ktKzC(Bv+Cv,ktKzB)}（青の線）は平行。${M+N} の長さは ${Bv+Cv} の半分`),cap0:ktKzCap(`2辺の中点を結ぶ線（${ktKzC('朱の線',ktKzR)}）と残りの辺（${ktKzC('青の線',ktKzB)}）は平行。長さは半分`),L:[A,Bv,Cv,M,N]};};
+/* 文の中の「比に出てくる大文字2つ」（後ろに ：＝ がある、または前に ：＝ がある）を頭から順に拾う。
+   2026-12-14 川上さん 12:06・12:14 OK：前は正規表現の「後ろ読み」で拾っていた。Safari 16.3 までの iPad は後ろ読みが文法エラーになり、toku_app.js が丸ごと動かなかった（知らせ No.1098）。
+   拾う物と順は前の正規表現と同じ（ジョブス用/テスト/20261214_後ろ読みなしの拾い方/kurabe.js で 31 万件を比べてちがい 0）。
+   ★このファイルにも、ほかの js・html にも、正規表現の後ろ読み（かっこ・はてな・小なり で始まる形）を書かない。コメントにも記号のまま書かない（点検の grep に当たる） */
+const ktKzHi2=t=>{t=String(t==null?'':t);const o=[],cap=/[A-Z]/,sep=/[：:＝]/,sp=/\s/;let i=0;
+ while(i<t.length-1){if(cap.test(t[i])&&cap.test(t[i+1])){let j=i+2;while(j<t.length&&sp.test(t[j]))j++;let k=i-1;while(k>=0&&sp.test(t[k]))k--;
+   if((j<t.length&&sep.test(t[j]))||(k>=0&&sep.test(t[k]))){o.push(t[i]+t[i+1]);i+=2;continue;}}
+  i++;}
+ return o;};
 /* 平行線と線分の比：DE∥BC → AD：AB＝AE：AC＝DE：BC */
 ktKzZ.senbunHi=R=>{const t=ktKzTx(R);let A='A',Bv='B',Cv='C',D='D',E='E';
  const p=/([A-Z])([A-Z])\s*∥\s*([A-Z])([A-Z])/.exec(t);
- if(p){const sm=[p[1],p[2]],bg=[p[3],p[4]];const cnt={};(t.match(/[A-Z]{2}(?=\s*[：:＝])|(?<=[：:＝]\s*)[A-Z]{2}/g)||[]).forEach(x=>[...x].forEach(c=>cnt[c]=(cnt[c]||0)+1));
+ if(p){const sm=[p[1],p[2]],bg=[p[3],p[4]];const cnt={};ktKzHi2(t).forEach(x=>[...x].forEach(c=>cnt[c]=(cnt[c]||0)+1));
   const tri=/△([A-Z]{3})/.exec(t);let ap=null;if(tri)ap=[...tri[1]].find(c=>!sm.includes(c)&&!bg.includes(c));
   if(!ap){const ks=Object.keys(cnt).filter(c=>!sm.includes(c)&&!bg.includes(c)).sort((a,b)=>cnt[b]-cnt[a]);ap=ks[0];}
   if(ap){A=ap;let d1=sm[0],d2=sm[1],b1=bg[0],b2=bg[1];
