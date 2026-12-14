@@ -256,6 +256,7 @@ var CSS_V27='.lsj{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margi
  +'.nqpr .nqp{background:var(--cfff);min-height:46px}.nqpr .nqp.cd{background:var(--tk-1faa6b-a11);border-color:transparent}.nqpr .nqp.cf{border:1.5px solid var(--accent)}.nqpr .nqp.cn{background:var(--accent);border-color:var(--accent);color:var(--tk-surface)}.nqp.cn .nqp-nm .rn{background:var(--tk-surface);color:var(--accent);box-shadow:none}.nqp.cn .utag,.nqp.cn .utag.warn{color:var(--tk-surface)}.nqp.cn.on{background:var(--accent)}'
  +'.nqp-nm{display:flex;align-items:center;gap:6px}.nwl{font-size:11.5px;font-weight:700;margin-left:auto;white-space:nowrap}'
  +'.gtodo{display:block;width:100%;margin-top:8px;min-height:44px;border:1px dashed var(--line);border-radius:10px;background:transparent;font:inherit;font-size:13.5px;font-weight:700;color:var(--ink);cursor:pointer}';
+CSS_V27+=window.ktFuda.css;   /* 2026-12-14 川上さん 02:58「Bア」・03:10「Cア」：できたマスの枠と札の字は kyotsu/fuda.js が正（ホームの一覧と同じ形）。この行は .nqpr .nqp.cd の決まりより後ろに置く */
 /* ggMount（gg_app.js）の影に足す：表紙の題（.gcvs）・開始画面の名前（.tsn）・帯（.prog・.ghl）・完了の見出し（ぐるぐるの回＝.wr-top の札の左・章まとめテスト＝.wr-sub のテストの名前の左）。
    host の data-imp＝part（ぐるぐるの回）｜ct（章まとめテスト） */
 var CSS_APP_IMP=(function(){const B='content:"\u25c6";content:"\u25c6"/"重要マーク";color:var(--tk-c2410c);font-size:.85em;',
@@ -352,7 +353,7 @@ const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト
  /* 2026-11-18 川上さん「A-1 と A-2 を2列に」（要件定義書_先生画面の再編 B・C）：回の一覧を A・B・C の1行ずつにし、-1 と -2 を横に2マス並べる。章まとめテストも同じ */
  const PAIRS=(RS,row)=>{const g=[];RS.forEach((R,i)=>{const L=String(R).charAt(0);let x=g.find(y=>y.L===L);if(!x){x={L:L,h:''};g.push(x);}x.h+=row(R,i);});return g.map(x=>`<div class="nqpr">${x.h}</div>`).join('');};
  function guruTag(st,id){if(st.k==='mada')return '';   /* 2026-11-27 「まだ」と書かない（UI標準 18-3） */const pt=Math.round((st.S.got||0)/GPTof(id))+'/'+GNof(id)+'問';
-  if(st.k==='fx')return `<span class="utag warn">${IC.pen}<span>${pt}<small>解き直しの途中</small></span></span>`;   /* 2026-11-18 回の一覧を2マスにした＝マスに入るよう2段に */return `<span class="utag done">${IC.ck}できた ${pt}</span>`;}
+  if(st.k==='fx')return `<span class="utag warn">${IC.pen}<span>${pt}<small>解き直しの途中</small></span></span>`;   /* 2026-11-18 回の一覧を2マスにした＝マスに入るよう2段に */return window.ktFuda.done('できた '+pt,IC.ck);}
  const DOTS=(on,cl,lb)=>`<div class="dprog-dots ${cl||''}${lb?' lb':''}" aria-label="${on.length}回のうち できた回 ${on.filter(Boolean).length}">${on.map((o,i)=>`<i class="${o?'on':''}">${lb?RD(lb[i]):''}</i>`).join('')}</div>`;   /* lb＝回の名前（2026-11-15） */
  const hasR=(id,R)=>{const p=P_(id);return !p||!p.rs||p.rs.includes(R);};   /* 2026-11-03 ぐるぐる英語：表紙の行の rs に無い回はまだ無い */
  /* 2026-11-19 川上さん Nア：採点画面の「次」＝同じ列で次の行（A-1→B-1→C-1→次のパートの A-1／A-2→B-2→C-2→なし）。A-2 は宿題（英検の「A-1 は教室・A-2 は家で」と同じ使い方）。
@@ -513,7 +514,7 @@ const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト
   const w=a.map((x,j)=>(S.ans||[])[j]!==x?j:-1).filter(j=>j>=0);const dn=w.every(j=>(S.seen||{})[j])&&(!w.length||((S.v===2?!!S.note:true)&&(!S.nq||S.redo)));
   return {k:dn?'done':'fx',S};}
  function ctLeftRow(c,oc,nop){   /* nop＝絞り込み「章まとめテスト」の中＝全部が章まとめなので札は出さない（色の帯だけ）2026-11-15 */const rs=CT_RS.filter(R=>c.rounds[R]);const sts=rs.map(R=>ctState(c,R));const ps=rs.find((R,i)=>sts[i].k==='pass');const T0=c.rounds[rs[0]]||{};
-  const tag=st=>st.k==='mada'?'':st.k==='pass'?`<span class="utag done">${IC.ck}できた ${st.S.got}点</span>`:st.k==='fx'?`<span class="utag warn">${IC.pen}<span>${st.S.got}点<small>解き直しの途中</small></span></span>`:`<span class="utag">${IC.pen}<span>${st.S.got}点<small>直し済み</small></span></span>`;
+  const tag=st=>st.k==='mada'?'':st.k==='pass'?window.ktFuda.done('できた '+st.S.got+'点',IC.ck):st.k==='fx'?`<span class="utag warn">${IC.pen}<span>${st.S.got}点<small>解き直しの途中</small></span></span>`:`<span class="utag">${IC.pen}<span>${st.S.got}点<small>直し済み</small></span></span>`;
   const nx=rs[sts.findIndex(x=>x.k==='fx'||x.k==='mada')]||rs[sts.findIndex(x=>x.k!=='pass')]||rs[0];
   const row=(R,i)=>`<div class="nqp ${sts[i].k==='pass'?'cd':sts[i].k==='fx'?'cf':''} ${!ps&&R===nx?'cn':''} ${VIEW==='ct'&&SEL===c.id&&CUR_R===R?'on':''}" data-ct="${c.id}" data-cr="${R}"><div class="nqp-nm"><span class="rn ${/2$/.test(R)?'r2':'r1'}">${RD(R)}</span>${!ps&&R===nx?`<small class="nwl">${sts[i].k==='fx'?'続きから':'つぎ'} →</small>`:''}</div>${tag(sts[i])}</div>`;   /* 2026-11-27 マスの矢印をなくし、青く塗るのは次の1マスだけ */
   const nm=String(c.name).replace(/^(章まとめテスト|単元テスト)\s*/,'')||c.unit;
