@@ -26,11 +26,14 @@ body{margin:0;background:#f3f4f6;color:#111827;font-family:"Noto Sans JP","Hirag
 .do{font-weight:700;margin:4px 0 2px;min-height:3.2em}   /* 字が2行になっても図の位置が動かないよう、2行ぶんの高さを先に取る */
 .msg{min-height:3.2em;font-size:14px;color:#c2410c;margin-bottom:6px}
 .msg.good{color:#047857}
-.cvw{position:relative;width:100%;aspect-ratio:340/300;border:1px solid #e5e7eb;border-radius:10px;background:#fff;touch-action:none;overflow:hidden}
-.cvw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cvw{position:relative;width:100%;aspect-ratio:340/300;border:1px solid #e5e7eb;border-radius:10px;background:#fff;touch-action:pinch-zoom;overflow:hidden}
+.cvw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* 2026-12-15 01:49 川上さん：ボタンを続けて2回押すと Safari が勝手に拡大する・図の上では縮められない → 続けて2回押しの拡大だけ止める。01:52 川上さん「2本指の拡大と戻すのは意図的にやるからいい」＝2本指の拡大は残し、図の上でも2本指で拡大・縮小できるようにする（1本指はかく） */
+html,body{touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+button{touch-action:manipulation}
 .row{display:flex;gap:8px;margin-top:10px}
-.row button{flex:1;padding:10px;border:1px solid #d1d5db;background:#fff;border-radius:10px;font:inherit;cursor:pointer}
+
+.row button{flex:1;padding:10px 4px;font-size:14px;border:1px solid #d1d5db;background:#fff;border-radius:10px;font:inherit;cursor:pointer}
 .res{margin-top:10px;padding:10px 12px;border-radius:10px;background:#f9fafb;border:1px solid #e5e7eb;font-size:14px;display:none}
 .res b{font-size:16px}
 .res ol{margin:6px 0 0;padding-left:1.4em}
@@ -46,7 +49,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   <div class="do" id="do"></div>
   <div class="msg" id="msg"></div>
   <div class="cvw"><canvas id="cv"></canvas></div>
-  <div class="row"><button type="button" id="undo">この手順の線を消す</button><button type="button" id="redo">最初からやり直す</button></div>
+  <div class="row"><button type="button" id="back">← 1つ前の手順</button><button type="button" id="undo">この手順の線を消す</button><button type="button" id="redo">最初から</button></div>
   <div class="res" id="res"></div>
 </div>
 </div>
@@ -123,12 +126,15 @@ var PROBS=[
   kai:['点 O を中心として円をかき、辺 OA、OB との交点を C、D とする','点 C、D を中心として、同じ半径の円をかく','その交点と点 O を通る半直線を引く']}];
 
 var pi=0,S=null;
-function start(){var P=PROBS[pi];S={k:0,miss:[],arcs:[],ink:[],tmp:[],marks:null,ans:null,done:false};P.steps.forEach(function(){S.miss.push(0);});P.init(S);
+var hist=[];function snap(){return JSON.stringify(S);}
+function start(){var P=PROBS[pi];S={k:0,miss:[],arcs:[],ink:[],tmp:[],marks:null,ans:null,done:false};P.steps.forEach(function(){S.miss.push(0);});P.init(S);hist=[snap()];
   document.getElementById('q').textContent=P.q;document.getElementById('res').style.display='none';say('');ui();draw();}
 function say(t,good){var m=document.getElementById('msg');m.textContent=t||'';m.className='msg'+(good?' good':'');}
 function ui(){var P=PROBS[pi],h='';P.names.forEach(function(n,i){h+='<span class="'+(S.done||i<S.k?(S.miss[i]?'ng':'ok'):i===S.k?'now':'')+'">'+(i+1)+' '+n+'</span>';});document.getElementById('steps').innerHTML=h;
   var st=P.steps[S.k];document.getElementById('do').textContent=S.done?'できあがり。':(typeof st.text==='function'?st.text(S):st.text);}
-function next(){var P=PROBS[pi];S.k++;S.ink=[];S.tmp=[];if(S.k>=P.steps.length){S.done=true;finish();}ui();draw();}
+function next(){var P=PROBS[pi];S.k++;S.ink=[];S.tmp=[];if(S.k>=P.steps.length){S.done=true;finish();}hist.push(snap());ui();draw();}
+/* 1つ前の手順に戻る：その手順を始めたときの図に戻す（やり直した回数はそのまま） */
+function back(){if(!S||hist.length<2)return;hist.pop();var m=S.miss;S=JSON.parse(hist[hist.length-1]);S.miss=m;S.done=false;S.ink=[];S.tmp=[];document.getElementById('res').style.display='none';say('');ui();draw();}
 function finish(){var P=PROBS[pi],n=S.miss.filter(function(m){return !m;}).length,r=document.getElementById('res'),bad=[];
   S.miss.forEach(function(m,i){if(m)bad.push((i+1)+' '+P.names[i]+'（'+m+'回やり直し）');});
   r.innerHTML='<b>'+(n===P.steps.length?'全部の手順を1回でできた。':'1回でできた手順 '+n+' / '+P.steps.length)+'</b>'+(bad.length?'<div>やり直した手順：'+bad.join('・')+'</div>':'')+'<div style="margin-top:6px;font-weight:700">作図の手順</div><ol>'+P.kai.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol>';r.style.display='block';say('');}
@@ -179,9 +185,13 @@ function onUp(e){if(!down||!S||S.done){down=null;return;}if(e&&e.pointerId!==und
 }
 cv.addEventListener('pointerdown',onDown);cv.addEventListener('pointermove',onMove);cv.addEventListener('pointerup',onUp);
 cv.addEventListener('pointercancel',onUp);   /* iPad：指を動かしている途中で止められても、そこまでの線で判定する（捨てない） */
-['touchstart','touchmove','touchend'].forEach(function(t){cv.addEventListener(t,function(e){if(e.cancelable)e.preventDefault();},{passive:false});});   /* iPad：なぞっている間に画面が動く・字の選択が出るのを止める */
+['touchstart','touchmove','touchend'].forEach(function(t){cv.addEventListener(t,function(e){if(e.cancelable&&(!e.touches||e.touches.length<2))e.preventDefault();},{passive:false});});   /* 指1本のときだけ止める（2本指の拡大・縮小は通す） */   /* iPad：なぞっている間に画面が動く・字の選択が出るのを止める */
 cv.addEventListener('contextmenu',function(e){e.preventDefault();});
-document.getElementById('redo').onclick=start;
+/* 続けて2回押しの拡大だけ止める（iPad の Safari）。2本指の拡大・縮小は止めない */
+var _lt=0;document.addEventListener('touchend',function(e){var n=Date.now();if(n-_lt<350&&e.cancelable&&e.target!==cv)e.preventDefault();_lt=n;},{passive:false});
+/* 図の上に2本目の指が来たら（＝拡大・縮小の動き）、1本目の指でかきかけた線は捨てる（線として残さない・判定しない） */
+cv.addEventListener('touchstart',function(e){if(e.touches&&e.touches.length>1&&S){down=null;pid=null;S.ink=[];draw();}},{passive:false});
+document.getElementById('redo').onclick=start;document.getElementById('back').onclick=back;
 document.getElementById('undo').onclick=function(){if(!S||S.done)return;S.tmp=[];S.ink=[];say('');draw();};
 [].forEach.call(document.querySelectorAll('.tabs button'),function(b){b.onclick=function(){pi=+b.getAttribute('data-p');[].forEach.call(document.querySelectorAll('.tabs button'),function(x){x.classList.toggle('on',x===b);});start();};});
 window.addEventListener('resize',fit);start();fit();
