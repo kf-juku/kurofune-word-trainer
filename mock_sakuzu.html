@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>モック：作図を指でかく（垂直二等分線・角の二等分線）</title>
 <style>
-/* 2026-12-15 モック 8版（本番の部品ではない・記録しない）。
+/* 2026-12-15 モック 9版（本番の部品ではない・記録しない）。
    川上さん 02:09「コンパスの開きを決める手順を入れるべきかも。開きを決めるっぽいアイコンを画面内に作って、押すと変更できる。補助なしの見本も見たい。今ある見本と並べてほしい」
    ・道具＝コンパス（針を置く点を押す／開きを決める／弧をかく）と定規（直線を引く）。開きは変えるまで同じ＝本物のコンパスと同じ。弧は指の向きに合わせて、決めた開きでかける。
    ・補助あり＝手順ごとに判定して理由を出す。補助なし＝何も言わず、［できた］で丸バツ。どちらも同じ道具・同じ判定の式。 */
@@ -19,10 +19,11 @@ button{touch-action:manipulation;font:inherit;cursor:pointer}
 .tabs{display:flex;gap:8px;margin-bottom:8px}
 .tabs button{flex:1;padding:9px 6px;border:1px solid #d1d5db;background:#fff;border-radius:10px;font-weight:700}
 .tabs button.on{background:#111827;color:#fff;border-color:#111827}
+#tp button{font-size:14px;padding:9px 2px}
 .tabs.md button.on{background:#005AFF;border-color:#005AFF}
 .card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:14px}
 .q{font-weight:700;font-size:17px;margin-bottom:8px}
-.steps{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap;min-height:5.4em;align-content:flex-start}
+.steps{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap;min-height:6.4em;align-content:flex-start}
 .steps span{flex:none;white-space:nowrap;font-size:12px;border:1px solid #d1d5db;border-radius:999px;padding:2px 9px;color:#6b7280;background:#fff}
 .steps span.now{border-color:#005AFF;color:#005AFF;font-weight:700}
 .steps span.ok{border-color:#03AF7A;color:#03AF7A}
@@ -57,7 +58,7 @@ button{touch-action:manipulation;font:inherit;cursor:pointer}
 <body>
 <div class="wrap">
 <p class="note">モック（見本）です。記録はしません。</p>
-<div class="tabs" id="tp"><button type="button" data-p="0" class="on">垂直二等分線</button><button type="button" data-p="1">角の二等分線</button></div>
+<div class="tabs" id="tp"><button type="button" data-p="0" class="on">垂直二等分線</button><button type="button" data-p="1">角の二等分線</button><button type="button" data-p="2">3点から等しい点</button></div>
 <div class="tabs md" id="tm"><button type="button" data-m="guide" class="on">補助あり（手順ごと）</button><button type="button" data-m="free">補助なし（最後に丸バツ）</button></div>
 <div class="card" id="card">
   <div class="q" id="q"></div>
@@ -98,22 +99,24 @@ function spots(S){var o=[],n,A=S.acts.filter(function(a){return a.t==='arc';});f
   return o;}
 function nearSpot(S,p,lim){var best=null,bd=lim;spots(S).forEach(function(s){var d=dist(s.p,p);if(d<bd){bd=d;best=s;}});return best;}
 function onLine(L,x,tol){var d=dist(L.p,L.q);if(d<1)return false;var ux=(L.q[0]-L.p[0])/d,uy=(L.q[1]-L.p[1])/d,px=x[0]-L.p[0],py=x[1]-L.p[1],t=px*ux+py*uy;return Math.abs(px*uy-py*ux)<tol&&t>=-10&&t<=d+10;}
+function inf(L,x){var d=dist(L.p,L.q);if(d<30)return false;return Math.abs((x[0]-L.p[0])*(L.q[1]-L.p[1])-(x[1]-L.p[1])*(L.q[0]-L.p[0]))/d<11;}
+/* 2点 A・B の垂直二等分線がかけているか：同じ開きの弧が2か所で交わり、その2点を通る直線がある */
+function bis(S,A,B){var d=dist(A,B),ok=null;arcsOf(S,A).forEach(function(a){if(ok||a.r<=d/2)return;var LA=arcsOf(S,A,a.r),LB=arcsOf(S,B,a.r);if(!LB.length)return;var X=cc(A,a.r,B,a.r);if(X.length<2)return;
+  if(X.every(function(x){return covers(LA,A,ang(A,x),0.02)&&covers(LB,B,ang(B,x),0.02);})&&S.acts.some(function(l){return l.t==='line'&&inf(l,X[0])&&inf(l,X[1]);}))ok=X;});return ok;}
 function lineThru(S,x1,x2){return S.acts.some(function(a){return a.t==='line'&&onLine(a,x1,11)&&onLine(a,x2,11);});}
 
 /* ---- 問題：答え合わせ（補助なしの丸バツ）と、補助ありの手順 ---- */
 var PROBS=[
  {q:'線分 AB の垂直二等分線を作図しなさい。',
   init:function(S){S.pts={A:[80,150],B:[260,150]};S.segs=[['A','B']];},
+  off:{A:[-14,0],B:[14,0]},
   names:['針を置く','開きを決める','弧をかく','針を置く','弧をかく','直線を引く'],
   /* できあがりの判定：A・B を中心にした同じ開きの弧が上下で交わり、その2点を通る直線がある */
-  judge:function(S){var A=S.pts.A,B=S.pts.B,d=dist(A,B),ok=null;
-    arcsOf(S,A).forEach(function(a){if(ok||a.r<=d/2)return;var LA=arcsOf(S,A,a.r),LB=arcsOf(S,B,a.r);if(!LB.length)return;var X=cc(A,a.r,B,a.r);if(X.length<2)return;
-      if(X.every(function(x){return covers(LA,A,ang(A,x),0.02)&&covers(LB,B,ang(B,x),0.02);})&&lineThru(S,X[0],X[1]))ok=X;});
-    return ok;},
+  judge:function(S){return bis(S,S.pts.A,S.pts.B);},
   ans:function(S,X){X=X.slice().sort(function(a,b){return a[1]-b[1];});return [[X[0][0],X[0][1]-18],[X[1][0],X[1][1]+18]];},
   coach:function(S,k,a){var A=S.pts.A,B=S.pts.B,d=dist(A,B),o,c,x,L;
     if(k===0){if(a.t!=='needle')return no('最初は、コンパスで針を置く点を押す。');if(a.n!=='A'&&a.n!=='B')return no('針を置くのは、線分の両はしの点 A か B。');return yes();}
-    if(k===1){if(a.t!=='open')return no('先に、コンパスの開きを決める（針の点から指を動かす）。');if(a.r<=d*0.56)return no('開きがせまい。AB の半分より長くしないと、2つの弧が交わらない。');if(a.r>d*1.15)return no('開きが広すぎる。図の中に収まる開きにする。');return yes();}
+    if(k===1){if(a.t==='needle'&&(a.n==='A'||a.n==='B'))return {ok:true,adv:0};if(a.t!=='open')return no('先に、コンパスの開きを決める（針の点から指を動かす）。');if(a.r<=d*0.56)return no('開きがせまい。AB の半分より長くしないと、2つの弧が交わらない。');if(a.r>d*1.15)return no('開きが広すぎる。図の中に収まる開きにする。');return yes();}
     if(k===2||k===4){if(a.t==='open')return no('開きは変えない。同じ開きのまま弧をかく。');if(a.t!=='arc')return no('ここは、コンパスで弧をかく。');c=S.needle;o=same(c,A)?B:A;x=Math.acos(Math.min(1,(d/2)/a.r));L=arcsOf(S,c,a.r).concat([a]);
       return [ang(c,o)-x,ang(c,o)+x].every(function(th){return covers(L,c,th,0.04);})?yes():wait('弧が足りない。線分 AB の上と下の両方で、2つの弧がはっきり交わる所までのばす。');}
     if(k===3){if(a.t==='open')return no('開きは変えない。そのまま、次に針を置く点を押す。');if(a.t!=='needle')return no('次は、針を置く点を押す。');o=arcsOf(S,A).length?B:A;if(!same(a.p,o))return no('その点ではない。まだ弧をかいていないほうの、線分のはしの点に針を置く。');return yes();}
@@ -121,6 +124,7 @@ var PROBS=[
   kai:['点 A、B を中心として、同じ半径の円をかく（半径は AB の半分より長く）','2つの円の交点を通る直線を引く']},
  {q:'∠AOB の二等分線を作図しなさい。',
   init:function(S){var O=[55,245];S.pts={O:O,A:[O[0]+215*Math.cos(-1.02),O[1]+215*Math.sin(-1.02)],B:[O[0]+250,O[1]]};S.segs=[['O','A'],['O','B']];},
+  off:{A:[-12,-10],B:[12,-10],O:[-12,10]},
   names:['針を置く','開きを決める','弧をかく','針を置く','開き','弧をかく','針を置く','弧をかく','半直線を引く'],
   cd:function(S,r){var O=S.pts.O;return [[O[0]+r*Math.cos(-1.02),O[1]+r*Math.sin(-1.02)],[O[0]+r,O[1]]];},
   far:function(S,C,D,r){var X=cc(C,r,D,r),O=S.pts.O;if(X.length<2)return null;X.sort(function(a,b){return dist(b,O)-dist(a,O);});return X[0];},
@@ -143,14 +147,41 @@ var PROBS=[
       return covers(L,c,ang(c,X),0.04)?yes():wait('弧が足りない。角の内側で、もう1つの弧とはっきり交わる所までのばす。');}
     if(k===6){if(a.t==='open')return no('開きは変えない。そのまま、次に針を置く点を押す。');if(a.t!=='needle')return no('次は、針を置く点を押す。');c=arcsOf(S,C).length?D:C;return same(a.p,c)?yes():no('その点ではない。まだ弧をかいていないほうの、弧と辺が交わった点に針を置く。');}
     if(a.t!=='line')return no('最後は、定規で半直線を引く。');X=P.far(S,C,D,S.r);return (onLine(a,O,11)&&onLine(a,X,11))?yes():no('引く場所がちがう。O から、2つの弧が交わった点を通る半直線を引く。');},
-  kai:['点 O を中心として円をかき、辺 OA、OB との交点を C、D とする','点 C、D を中心として、同じ半径の円をかく','その交点と点 O を通る半直線を引く']}];
-function yes(n){return {ok:true,adv:n||1};}function wait(m){return {ok:true,adv:0,msg:m};}function skip(m){return {ok:true,adv:1,msg:m};}function no(m){return {ok:false,msg:m};}
+  kai:['点 O を中心として円をかき、辺 OA、OB との交点を C、D とする','点 C、D を中心として、同じ半径の円をかく','その交点と点 O を通る半直線を引く']}
+ ,{q:'△ABC の3つの頂点 A、B、C から等しい距離にある点 P を作図しなさい。',
+  init:function(S){S.pts={A:[120,60],B:[70,220],C:[270,200]};S.segs=[['A','B'],['B','C'],['C','A']];},
+  off:{A:[-4,-14],B:[-14,6],C:[14,6]},
+  names:['針を置く','開きを決める','弧をかく','針を置く','弧をかく','直線を引く','針を置く','開き','弧をかく','針を置く','弧をかく','直線を引く'],
+  cen:function(S){var a=S.pts.A,b=S.pts.B,c=S.pts.C,d=2*(a[0]*(b[1]-c[1])+b[0]*(c[1]-a[1])+c[0]*(a[1]-b[1])),A=a[0]*a[0]+a[1]*a[1],B=b[0]*b[0]+b[1]*b[1],C=c[0]*c[0]+c[1]*c[1];return [(A*(b[1]-c[1])+B*(c[1]-a[1])+C*(a[1]-b[1]))/d,(A*(c[0]-b[0])+B*(a[0]-c[0])+C*(b[0]-a[0]))/d];},
+  /* できあがりの判定：3つの辺のうち2つ以上で、垂直二等分線がかけている */
+  judge:function(S){var V=S.pts,n=0;[['A','B'],['B','C'],['C','A']].forEach(function(e){if(bis(S,V[e[0]],V[e[1]]))n++;});return n>=2?[this.cen(S)]:null;},
+  ans:function(S){return {pt:this.cen(S)};},
+  coach:function(S,k,a){var V=S.pts,m=S.m||{},rd=k<6?0:1,j=k%6,U=m.U,W=m.V,N=['A','B','C'],X,cand;
+    function isDone(u,w){return !!m.done&&m.done.indexOf(u)>=0&&m.done.indexOf(w)>=0;}
+    function okPair(u,w,r){var d=dist(V[u],V[w]);return r>d*0.56&&r<d*0.85&&!isDone(u,w);}
+    function cov(u,w,r,ex){var d=dist(V[u],V[w]),x=Math.acos(Math.min(1,(d/2)/r)),L=arcsOf(S,V[u],r).concat(ex||[]),t=ang(V[u],V[w]);return covers(L,V[u],t-x,0.04)&&covers(L,V[u],t+x,0.04);}
+    function oth(u){return N.filter(function(n){return n!==u;});}
+    function badOpen(r){return oth(U).some(function(w){return !isDone(U,w)&&r>dist(V[U],V[w])*0.56;})?'開きが広すぎる。弧の交点が図の外に出てしまう。':'開きがせまい。となりの頂点までの半分より長くしないと、2つの弧が交わらない。';}
+    if(j===0){if(a.t!=='needle')return no(rd?'2本目にうつる。コンパスで、針を置く頂点を押す。':'最初は、コンパスで針を置く点を押す。');if(N.indexOf(a.n)<0)return no('針を置くのは、頂点 A、B、C のどれか。');return yes(1,{U:a.n,V:null});}
+    if(j===1){if(a.t==='needle'&&N.indexOf(a.n)>=0)return {ok:true,adv:0,set:{U:a.n}};if(a.t==='open')return oth(U).some(function(w){return okPair(U,w,a.r);})?yes():no(badOpen(a.r));
+      if(rd&&a.t==='arc'){if(!oth(U).some(function(w){return okPair(U,w,a.r);}))return no('今の開きでは、うまく交わらない。［開きを決める］を押して決め直す。');return oth(U).some(function(w){return okPair(U,w,a.r)&&cov(U,w,a.r,[a]);})?yes(2):skip('弧が足りない。まだ垂直二等分線をかいていない辺の両側に出る所までのばす。');}
+      return no(rd?'ここは、開きを決め直すか、今の開きのまま弧をかく。':'先に、コンパスの開きを決める（針の点から指を動かす）。');}
+    if(j===2){if(a.t==='open')return no('開きは変えない。同じ開きのまま弧をかく。');if(a.t!=='arc')return no('ここは、コンパスで弧をかく。');
+      return oth(U).some(function(w){return okPair(U,w,a.r)&&cov(U,w,a.r,[a]);})?yes():wait(rd?'弧が足りない。まだ垂直二等分線をかいていない辺の両側に出る所までのばす。':'弧が足りない。辺の両側に、はっきり出る所までのばす。');}
+    if(j===3){if(a.t==='open')return no('開きは変えない。そのまま、次に針を置く点を押す。');if(a.t!=='needle')return no('次は、針を置く点を押す。');X=a.n;
+      if(N.indexOf(X)<0||X===U)return no('その点ではない。弧をかいた点とはちがう頂点に針を置く。');if(isDone(U,X))return no('その2点の垂直二等分線は、もうかいた。もう1つの頂点に針を置く。');
+      if(!okPair(U,X,S.r))return no('その頂点とでは、今の開きで弧がうまく交わらない。もう1つの頂点に針を置く。');if(!cov(U,X,S.r))return no('その頂点の側には、さっきの弧がとどいていない。もう1つの頂点に針を置く。');return yes(1,{V:X});}
+    if(j===4){if(a.t==='open')return no('開きは変えない。同じ開きのまま弧をかく。');if(a.t!=='arc')return no('ここは、コンパスで弧をかく。');return cov(W,U,a.r,[a])?yes():wait('弧が足りない。辺の両側で、2つの弧がはっきり交わる所までのばす。');}
+    if(a.t!=='line')return no('ここは、定規で直線を引く。');X=cc(V[U],S.r,V[W],S.r);return (onLine(a,X[0],11)&&onLine(a,X[1],11))?yes(1,{done:[U,W]}):no('引く場所がちがう。今かいた2つの弧が交わった2点を通る直線を引く。');},
+  kai:['2つの頂点（たとえば A、B）を中心として同じ半径の円をかき、交点を通る直線を引く（線分 AB の垂直二等分線）','別の2つの頂点（たとえば B、C）でも同じようにして、垂直二等分線を引く','2本の垂直二等分線の交点が P']}];
+function yes(n,set){return {ok:true,adv:n||1,set:set};}function wait(m){return {ok:true,adv:0,msg:m};}function skip(m){return {ok:true,adv:1,msg:m};}function no(m){return {ok:false,msg:m};}
 var DO=[['コンパスの針を置く点を押す。','針の点から指を動かして、開きを決める。','指を動かして、弧をかく（線分 AB の上と下の両方に）。','次に針を置く点を押す。','開きを変えずに、弧をかく（上と下の両方に）。','定規にかえて、2つの弧の交点を通る直線を引く。'],
- ['最初にコンパスの針を置く点を押す。','針の点から指を動かして、開きを決める。','指を動かして、辺 OA と辺 OB の両方に交わる弧をかく。','次に針を置く点を押す。','開きを変えるなら［開きを決める］を押して決め直す。今のままでよければ、弧をかく。','角の内側に弧をかく。','次に針を置く点を押す。','開きを変えずに、角の内側に弧をかく。','定規にかえて、O から2つの弧の交点を通る半直線を引く。']];
+ ['最初にコンパスの針を置く点を押す。','針の点から指を動かして、開きを決める。','指を動かして、辺 OA と辺 OB の両方に交わる弧をかく。','次に針を置く点を押す。','開きを変えるなら［開きを決める］を押して決め直す。今のままでよければ、弧をかく。','角の内側に弧をかく。','次に針を置く点を押す。','開きを変えずに、角の内側に弧をかく。','定規にかえて、O から2つの弧の交点を通る半直線を引く。'],
+ ['△ABC の頂点のどれかに、コンパスの針を置く。','針の点から指を動かして、開きを決める。','指を動かして、弧をかく（辺の両側に出るように）。','その辺のもう一方の頂点に針を置く。','開きを変えずに、弧をかく（辺の両側に）。','定規にかえて、2つの弧の交点を通る直線を引く。','2本目にうつる。頂点に針を置く。','開きを変えるなら［開きを決める］を押して決め直す。今のままでよければ、弧をかく。','弧をかく（1本目とはちがう辺の両側に）。','その辺のもう一方の頂点に針を置く。','開きを変えずに、弧をかく。','定規にかえて、2つの弧の交点を通る直線を引く。']];
 
 var pi=0,mode='guide',S=null,hist=[];
 function snap(){return JSON.stringify(S);}
-function start(){var P=PROBS[pi];S={k:0,miss:[],acts:[],needle:null,r:null,cm:'n',la:-0.8,tool:'c',done:false,ans:null,bad:null};P.names.forEach(function(){S.miss.push(0);});P.init(S);hist=[];
+function start(){var P=PROBS[pi];S={k:0,miss:[],acts:[],needle:null,r:null,cm:'n',la:-0.8,m:{},tool:'c',done:false,ans:null,bad:null};P.names.forEach(function(){S.miss.push(0);});P.init(S);hist=[];
   $('q').textContent=P.q;$('res').style.display='none';$('card').className='card'+(mode==='free'?' free':'');$('fin').style.display=mode==='free'?'':'none';say('');ui();draw();}
 function say(t){$('msg').textContent=t||'';}
 function ui(){var P=PROBS[pi],h='';if(mode==='guide'){P.names.forEach(function(n,i){h+='<span class="'+(S.done||i<S.k?(S.miss[i]?'ng':'ok'):i===S.k?'now':'')+'">'+(i+1)+' '+n+'</span>';});$('steps').innerHTML=h;$('do').textContent=S.done?'できあがり。':DO[pi][S.k];}
@@ -163,7 +194,7 @@ function act(a){if(S.done)return;var P=PROBS[pi];
   if(mode==='free'){commit(a);say('');ui();draw();return;}
   var v=P.coach(S,S.k,a);
   if(!v.ok){S.miss[S.k]++;S.bad=a;if(a.t==='open'&&S.r!=null&&/^開きは変えない/.test(v.msg))S.cm='a';say(v.msg);ui();draw();return;}
-  commit(a);S.k+=v.adv;say(v.msg||'');
+  commit(a);if(v.set){for(var z in v.set)S.m[z]=v.set[z];}S.k+=v.adv;say(v.msg||'');if(a.t==='line'&&S.k<P.names.length){S.tool='c';S.cm='n';}
   if(S.k>=P.names.length){S.done=true;S.ans=P.ans(S,P.judge(S)||fallback());finish();}
   ui();draw();}
 function fallback(){var L=S.acts.filter(function(a){return a.t==='line';}).pop();return PROBS[pi].q.indexOf('∠')<0?[L.p,L.q]:[L.p,L.q];}
@@ -186,11 +217,11 @@ function draw(){if(!S)return;g.clearRect(0,0,W,H);g.lineCap='round';g.lineJoin='
   S.acts.forEach(function(a){if(a.t==='arc')pa(a,GRAY,1.7);else pl(a.p,a.q,'#1f2937',2);});
   if(S.bad){if(S.bad.t==='arc')pa(S.bad,RED,2,[6,6]);else if(S.bad.t==='line')pl(S.bad.p,S.bad.q,RED,2,[6,6]);else if(S.bad.t==='open'&&S.needle)pa({c:S.needle,r:S.bad.r,a0:0,a1:Math.PI*2},RED,1.2,[4,6]);}
   if(pv){if(pv.t==='arc')pa(pv,INK,3);else if(pv.t==='line')pl(pv.p,pv.q,INK,3);else if(pv.t==='open'){pl(pv.c,pv.p,INK,2,[5,5]);g.fillStyle=INK;g.beginPath();g.arc(pv.p[0],pv.p[1],4,0,7);g.fill();}}
-  if(S.ans)pl(S.ans[0],S.ans[1],RED,2.8);
+  if(S.ans&&S.ans.pt){g.fillStyle=RED;g.beginPath();g.arc(S.ans.pt[0],S.ans.pt[1],5.5,0,7);g.fill();g.font='bold 16px sans-serif';g.lineWidth=4;g.strokeStyle='#fff';g.strokeText('P',S.ans.pt[0]+13,S.ans.pt[1]-11);g.fillText('P',S.ans.pt[0]+13,S.ans.pt[1]-11);}else if(S.ans)pl(S.ans[0],S.ans[1],RED,2.8);
   if(S.needle&&S.r!=null&&!S.done&&S.tool==='c'&&S.cm!=='o'&&!(pv&&pv.t==='open')){var la=(pv&&pv.t==='arc')?pv.cur:S.la,q=[S.needle[0]+S.r*Math.cos(la),S.needle[1]+S.r*Math.sin(la)];pl(S.needle,q,'rgba(0,90,255,.45)',1.4,[3,5]);g.fillStyle=INK;g.beginPath();g.arc(q[0],q[1],3.2,0,7);g.fill();}
   if(S.needle&&!S.done){g.strokeStyle=INK;g.lineWidth=2;g.beginPath();g.arc(S.needle[0],S.needle[1],8,0,7);g.stroke();}
   for(n in S.pts){var p=S.pts[n];g.fillStyle='#111';g.beginPath();g.arc(p[0],p[1],3.6,0,7);g.fill();g.font='bold 15px sans-serif';g.textAlign='center';g.textBaseline='middle';
-    var off={A:pi?[-12,-10]:[-14,0],B:pi?[12,-10]:[14,0],O:[-12,10]}[n]||[10,-10];g.lineWidth=4;g.strokeStyle='#fff';g.strokeText(n,p[0]+off[0],p[1]+off[1]);g.fillText(n,p[0]+off[0],p[1]+off[1]);}}
+    var off=(PROBS[pi].off||{})[n]||[10,-10];g.lineWidth=4;g.strokeStyle='#fff';g.strokeText(n,p[0]+off[0],p[1]+off[1]);g.fillText(n,p[0]+off[0],p[1]+off[1]);}}
 
 /* ---- 指 ---- */
 function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)/sc,(e.clientY-r.top)/sc];}
