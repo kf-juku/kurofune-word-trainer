@@ -217,7 +217,7 @@ function diag(P,S){var V=P.pts,R={ok:false,used:[],wrong:[],ans:[],why:[],pt:nul
     if(!R.ok){R.why=[okD.length?'垂直二等分線が1本しかかけていない。'+P.ptn+' を決めるには、別の2点でもう1本かく。':P.ptn+' は、2本の垂直二等分線が交わる点。垂直二等分線が、まだ1本もかけていない。'];
       ng=Ds.filter(function(d){return !d.ok&&d.stage>=2;}).sort(function(a,b){return b.stage-a.stage;})[0];if(!ng&&!okD.length)ng=Ds.filter(function(d){return d.stage===1;})[0];
       if(ng){R.why.push(ng.e.join('')+'：'+ng.why.join(' '));ng.used.forEach(function(i){add(R.used,i);});ng.wrong.forEach(function(i){if(R.used.indexOf(i)<0)add(R.wrong,i);});}}}
-  else{Ds=[];P.goals.forEach(function(g){Ds.push(dGoal(P,S,g,Ds));});
+  else{Ds=[];var prevU={};P.goals.forEach(function(g,gi){var d=dGoal(P,S,g,Ds);/* 2026-12-15 10:29 川上さん「75と書くやつの直しは推奨で」：前の作図でかいた弧しか見つからない作図は、まだ手をつけていない（75° で垂線だけかいた所で、垂線の弧を 60° の弧と読んで「開きがちがう」と出ていた） */if(gi>0&&!d.ok&&d.stage>0){var mine=d.used.concat(d.wrong).filter(function(q){return S.acts[q]&&S.acts[q].t==='arc';});if(mine.length&&mine.every(function(q){return prevU[q];})){d.stage=0;d.used=[];d.wrong=[];d.why=['まだかけていない。'];d.lw=d.why[0];}}d.used.forEach(function(q){prevU[q]=1;});Ds.push(d);});
     /* 組み合わせた角：できた角の大きさを見る（前の作図と反対の側に二等分線をかくと、ちがう角になる） */
     if(P.combo){var dl=Ds[Ds.length-1],gl=P.goals[P.goals.length-1];if(dl.ok){var O4=V[gl.o],a4=Math.round(Math.abs(nd(ang(O4,dl.X[1])-ang(O4,P.angRef)))*180/Math.PI);if(Math.abs(a4-P.angT)>3){dl.ok=false;dl.stage=dl.ls;dl.wrong=[dl.ans];dl.ans=null;dl.why=['できた角が '+P.angT+'° になっていない（いまは約 '+a4+'°）。前の作図でできた半直線と、もとの半直線 '+gl.o+'B のつくる角を二等分する。'];dl.lw=dl.why[0];}}}
     Ds.forEach(function(d){d.used.forEach(function(i){add(R.used,i);});if(d.ans!=null){add(R.ans,d.ans);taken[d.ans]=1;}});
@@ -459,7 +459,7 @@ function svg(sk,o){o=o||{};var P=prob(sk);if(!P)return '';var r=function(x){retu
   for(n in P.pts){var p=P.pts[n],L=P.lab[n];if(L.dot)h+='<circle cx="'+r(p[0])+'" cy="'+r(p[1])+'" r="3.4" fill="#111"/>';
     if(L.t)h+='<text x="'+r(Math.max(12,Math.min(W-12,p[0]+L.off[0])))+'" y="'+r(Math.max(12,Math.min(H-12,p[1]+L.off[1]))+5)+'" text-anchor="middle" font-size="15" font-weight="700" fill="#111">'+esc(L.t)+'</text>';}
   return '<svg class="'+(o.cls||'skzp')+'" viewBox="0 0 '+W+' '+H+'" width="'+(o.w||W)+'" height="'+r((o.w||W)*H/W)+'" role="img" aria-label="作図する図">'+h+'</svg>';}
-var API={V:'20261215b',svg:svg,can:function(sk){return !!prob(sk);},mount:mount,judge:judge,result:result,model:model,
+var API={V:'20261215c',svg:svg,can:function(sk){return !!prob(sk);},mount:mount,judge:judge,result:result,model:model,
   _t:{prob:prob,diag:diag,step:step,newState:newState,ser:ser,parse:parse,modelOf:modelOf,cc:cc,ang:ang,dist:dist,arcAt:arcAt,abisGeo:abisGeo,perpCD:perpCD,nearSpot:nearSpot,inBox:inBox,unit2:unit2,rot:rotv,gpt:gpt}};
 root.ktSakuzu=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);
