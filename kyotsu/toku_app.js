@@ -873,6 +873,35 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
  const UNIT_TITLE=D.UNIT_TITLE, PATS=D.PATS||[], REVIEW=D.REVIEW||undefined, TEST=D.TEST, POOL=D.POOL||{};
  /* ===== ぐるぐる英語（2026-11-03）：並び替え・答えの出し方・配点。数学の問題（st.ord なし・TEST.wpt なし）では今までと同じ値を返す ===== */
  const __EN=!!opt.en;
+ /* ===== 作図を指でかく（2026-12-15。川上さん 04:44「解くときは補助なし・解き直しは補助あり・類題は補助なし」04:57「Aア Bア Cア」）=====
+    問題（小問）に sk（作図の図の設定）があり、部品 kyotsu/sakuzu.js（ktSakuzu）がかける型のときだけ、選択肢のかわりにかく画面を出す。部品は作図のある回を開いたときだけ読む（toku_app.js には入れない）。
+    答えの持ち方：かいた線が正しい＝tans[j] に正解の番号（st.a）・ちがう＝-1・何もかいていない＝未回答。かいた線の文字列は tans.__sk[j]（下書きと TSTATE.sk）・類題は __gR.sk。
+    描き直しの道がいくつもある（ぐるぐるの類題・解き直しは drawPhone の外側で描く）ので、影（sh）の中が変わったら入れる。
+    部品が読めなかったとき（__skFail）と、かけない型は、今までどおり6択を出す。 */
+ let __skFail=false,__skLd=false,__skPU=null;
+ const __skHas=st=>!!(st&&st.sk);
+ const __skUse=st=>__skHas(st)&&!__skFail&&(!window.ktSakuzu||window.ktSakuzu.can(st.sk));
+ const __skH=(m,key)=>`<div class="skzh" data-sk${m}="${key}">${window.ktSakuzu?'':'<div class="tsd">作図の画面を読み込み中…</div>'}</div>`;
+ function __skLoad(){if(window.ktSakuzu||__skLd||__skFail)return;__skLd=true;const sc=__realDoc.createElement('script');sc.src=(opt.skSrc||'kyotsu/sakuzu.js')+'?v='+(window.KYOTSU_V||'');
+  sc.onload=()=>{__skLd=false;try{drawPhone();}catch(e){}};sc.onerror=()=>{__skLd=false;__skFail=true;try{console.error('kyotsu/sakuzu.js が読めない');}catch(e){}try{drawPhone();}catch(e){}};__realDoc.head.appendChild(sc);}
+ function __skOf(key){const c=key.charAt(0);
+  if(c==='t'||c==='n'){const j=+key.slice(1),x=TFL[j];if(!x)return null;return {st:x.st,get:()=>(tans.__sk&&tans.__sk[j])||'',got:()=>(tans.__sk&&tans.__sk[j])||(TSTATE&&TSTATE.sk&&TSTATE.sk[j])||'',
+    set:v=>{(tans.__sk=tans.__sk||{})[j]=v;tans[j]=!v?undefined:(window.ktSakuzu.judge(x.st.sk,v).ok?x.st.a:-1);tDraftSave();const ph=document.getElementById('ph'),s=ph&&ph.querySelector('.tstrip');if(s){s.outerHTML=tStrip();bindStrip(ph);}}};}
+  if(c==='p'){const j=+key.slice(1),x=TFL[j];if(!x||!__PA)return null;return {st:x.st,get:()=>(__PA.__sk&&__PA.__sk[j])||'',got:()=>(__PA.__sk&&__PA.__sk[j])||'',
+    set:v=>{(__PA.__sk=__PA.__sk||{})[j]=v;__PA[j]=!v?undefined:(window.ktSakuzu.judge(x.st.sk,v).ok?x.st.a:-1);__PLAST=j;__pdSave();try{__skPU&&__skPU();}catch(e){}}};}
+  if(c==='r'){const g=__gR,m=/^r(\d)_(\d+)$/.exec(key);if(!g||!m)return null;const two=m[1]==='2',L=__gFlat(two?g.list2:g.list),A=two?g.ans2:g.ans,i=+m[2],x=L[i];if(!x)return null;g.sk=g.sk||{};
+   return {st:x,get:()=>g.sk[key]||'',got:()=>g.sk[key]||'',set:v=>{g.sk[key]=v;A[i]=!v?null:(window.ktSakuzu.judge(x.sk,v).ok?x.a:-1);__gRSave();}};}
+  return null;}
+ function __skFill(){const ph=document.getElementById('ph');if(!ph||!ph.querySelector('[data-skz],[data-skg],[data-skr],[data-skm],[data-skx]'))return;const KS=window.ktSakuzu;if(!KS){__skLoad();return;}
+  const each=(a,f)=>ph.querySelectorAll('['+a+']').forEach(el=>{if(el.__sk)return;el.__sk=1;const o=__skOf(el.getAttribute(a));if(!o||!KS.can(o.st.sk)){el.innerHTML='';return;}el.__skSpec=o.st.sk;try{f(el,o);}catch(e){try{console.error(e);}catch(_){}}});
+  each('data-skz',(el,o)=>{el.__skM=KS.mount(el,o.st.sk,{mode:'free',value:o.get(),onChange:v=>o.set(v)});});
+  each('data-skg',(el,o)=>{el.__skM=KS.mount(el,o.st.sk,{mode:'guide'});});
+  each('data-skr',(el,o)=>{const v=o.got();if(v)KS.result(el,o.st.sk,v,{kai:false,mk:false});else el.innerHTML='';});
+  each('data-skm',(el,o)=>KS.model(el,o.st.sk));
+  ph.querySelectorAll('[data-skx]').forEach(el=>{if(el.__sk)return;el.__sk=1;const st=__skReg[+el.getAttribute('data-skx')];try{if(st&&KS.can(st.sk))KS.model(el,st.sk);}catch(e){}});}
+ const __skReg=[];const __skHx=st=>{__skReg.push(st);return `<div class="skzh" data-skx="${__skReg.length-1}"></div>`;};
+ let __skQ=false;const __skLater=()=>{if(__skQ)return;__skQ=true;Promise.resolve().then(()=>{__skQ=false;__skFill();});};
+ try{new MutationObserver(()=>{if(sh.querySelector('.skzh'))__skLater();}).observe(sh,{childList:true,subtree:true});}catch(e){}
  const __eO=st=>!!(st&&st.ord);
  const __eE=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  function __eK(st,v){return __eO(st)?(v==null||v===-1?'':__eE(v)):__eM(st)?(v==null?'':String(v).split(',').map(i=>+i<0?'□':KANA[+i]).join(st.op?'→':'・')):KANA[v];}
@@ -892,7 +921,7 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
   const un=st.c.map((c,i)=>i).filter(i=>!U.has(i));
   return `<div class="ero"><div class="erow">${R.map((x,n)=>{const q=ask.includes(n+1);return `<span class="erw${q?' ask':''}"><span class="erk">${K[x.k]}</span><span class="ere">${es(x.t)}</span><span class="erp">${q?(n+1)+'番目':''}</span></span>`;}).join('')}</div>${un.length?`<div class="eru">使わない語：${un.map(i=>`<b>${K[i]} ${es(st.c[i])}</b><i>×</i>`).join(' ')}</div>`:''}</div>`;}catch(x){return '';}}
  function __eRW(st,k){return __eROK(st)+WTXT(st&&st.w,k);}
- function __eAV(st,v,cv){if(__eO(st))return v==null?'未回答':__eE(v);if(__eM(st))return v==null?'未回答':String(v).split(',').map((i,n)=>(st.op?st.op[n]+'番目 ':'')+(+i<0?'—':__gCK(cv?cv(st.c[+i]):st.c[+i],+i))).join('<br>');return __gCK(cv?cv(st.c[v]):st.c[v],v);}
+ function __eAV(st,v,cv){if(__skUse(st))return v==null?'未回答':'作図をかいた';if(__eO(st))return v==null?'未回答':__eE(v);if(__eM(st))return v==null?'未回答':String(v).split(',').map((i,n)=>(st.op?st.op[n]+'番目 ':'')+(+i<0?'—':__gCK(cv?cv(st.c[+i]):st.c[+i],+i))).join('<br>');return __gCK(cv?cv(st.c[v]):st.c[v],v);}
  const __eN=x=>String(x).replace(/\s+/g,' ').trim();
  const __eNeed=o=>o.tok.length-(+o.ex||0);
  function __eS(o,ids){let w=ids.map(i=>o.tok[i]).join(' ');w=w.charAt(0).toUpperCase()+w.slice(1);const p=o.post||'';return !p?w:/^[A-Za-z]/.test(p)?w+' '+p:w+p;}
@@ -1050,7 +1079,7 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
  function __gNoteCard(R){const wr=R.wr,G=[],PB=!GURU&&!!TSR().paper;wr.forEach(j=>{const b=TFL[j].b;let g=G.find(x=>x.b===b);if(!g){g={b,js:[]};G.push(g);}g.js.push(j);});
   const body=G.map(g=>{const b=TEST.blocks[g.b],x0=TFL[g.js[0]];const q=`<div class="q">${DN(b.num)}${b.grp?b.head:x0.it.q}</div>`;
    const subs=g.js.map(j=>{const x=TFL[j],st=x.st;const sq=b.ren?`${SN(x.k)}${STRIP(st.s)}`:b.grp?`${SNB(b,x.k)}${x.it.q}`:(x.it.ins||TEST.ins||'');
-    return `<div class="tsq">${sq?`<div class="stepq">${sq}</div>`:''}${__eO(st)?__eUI(st,'n'+j,undefined,'note'):`<div class="gnchh">選択肢：自分の答えがあるか確かめる</div><div class="gnch">${st.c.map((c,k)=>`<span>${__gCK(c,k)}</span>`).join('')}</div>`}</div>`;}).join('');
+    return `<div class="tsq">${sq?`<div class="stepq">${sq}</div>`:''}${__skUse(st)?`<div class="gnchh">手順を確かめながら、もう一度かこう</div>${__skH('g','n'+j)}`:__eO(st)?__eUI(st,'n'+j,undefined,'note'):`<div class="gnchh">選択肢：自分の答えがあるか確かめる</div><div class="gnch">${st.c.map((c,k)=>`<span>${__gCK(c,k)}</span>`).join('')}</div>`}</div>`;}).join('');
    return `<div class="gnb">${q}${subs}</div>`;}).join('');
   return `<div class="gnote-h kg-host">${window.ktGyo.kaku()}<b>解き直し</b><small>まちがえた ${wr.length}問を、${PB?'解答用紙の裏':'ノート'}にもう一度解こう。解説は閉じて、自分の力で。</small>${PB?'<div class="gnfx"><b>解答用紙の<span class="gnR">裏</span>に解き直す</b></div>':''}${GURU&&GURU.noteSvg?`<div class="gnfx"><b>始める前にあけておいた、ノートの<span class="gnR">右側</span>に解き直す</b><span>左の自分の式は消さない。どこでまちがえたか、ポイントを赤で書く。</span><div class="gnfs" role="img" aria-label="見本：左の×の問題を、右側に解き直したノート">${GURU.noteSvg.fix}</div></div>`:""}</div><div class="gnote">${body}</div><button class="next tsgo" data-go="note">${PB?'解答用紙の裏に解き直した':'ノートに解き直した'}</button>`;}
  /* 見直しのしかた（11:14。ぐるぐる・章まとめ・類題の見直しの画面） */
@@ -1107,7 +1136,7 @@ function ktHsEx(c,L){if(!ktHsNY(c)){const e=(c||[])[0];return e?`<div class="gcx
   const key=ty+'|'+k;if(__gRuiMT[key])return __gRuiMT[key];const it=POOLOF(ty).find(x=>H32(x.q)===k);if(!it)return null;
   const o=it.steps.length>1?{ren:true,q:it.q,steps:it.steps.map(st=>Object.assign({},st,{s:STRIP(st.s)})),_it:it}:Object.assign({},it.steps[0],{q:it.q,s:STRIP(it.steps[0].s),_it:it});return (__gRuiMT[key]=o);};
  function __gPlan(){return TFL.map((x,j)=>tans[j]===x.st.a?-1:j).filter(j=>j>=0).map(j=>({id:__gTyOf(j),it:{q:'',steps:[0]}}));}
- function __gFlat(list){const o=[];list.forEach(x=>{const it=__gRui(x.ty,x.k);if(!it)return;if(it.ren)it.steps.forEach((st,si)=>o.push({ty:x.ty,k:x.k,si,q:it.q,s:st.s,c:st.c,a:st.a,w:st.w,gh:it.gh,ord:st.ord,m2:st.m2,op:st.op,full:st.full,_it:it._it}));else o.push({ty:x.ty,k:x.k,si:0,q:it.q,s:GURU?'':(it.s||''),c:it.c,a:it.a,w:it.w,gh:it.gh,ord:it.ord,m2:it.m2,op:it.op,full:it.full,_it:it._it});});return o;}
+ function __gFlat(list){const o=[];list.forEach(x=>{const it=__gRui(x.ty,x.k);if(!it)return;if(it.ren)it.steps.forEach((st,si)=>o.push({ty:x.ty,k:x.k,si,q:it.q,s:st.s,c:st.c,a:st.a,w:st.w,gh:it.gh,ord:st.ord,m2:st.m2,op:st.op,full:st.full,_it:it._it,sk:st.sk}));else o.push({ty:x.ty,k:x.k,si:0,q:it.q,s:GURU?'':(it.s||''),c:it.c,a:it.a,w:it.w,gh:it.gh,ord:it.ord,m2:it.m2,op:it.op,full:it.full,_it:it._it,sk:it.sk});});return o;}
  function __gRedoStart(){const S=TSR();let g=__gRLoad();
   if(!g||g.at!==S.at){const k0=/2$/.test(TEST.ver||'')?1:0;g={at:S.at,round:1,ph:'solve',i:0,list:REDO_PLAN.map(x=>({ty:x.id,k:GURU?k0:H32(x.it.q)})),ans:[],res:[],list2:null,ans2:[],res2:[]};}
   __gR=g;__gRSave();drawPhone();}
@@ -1125,7 +1154,7 @@ function ktHsEx(c,L){if(!ktHsNY(c)){const e=(c||[])[0];return e?`<div class="gcx
    if(g.i===n){const un=L.map((x,i)=>A[i]==null?i:-1).filter(i=>i>=0);
     ph.innerHTML=`<div class="phone">${head}${__gRBar(n,n,two)}${strip}<div class="tvh">見直し${un.length?`<span class="tvu">未回答 ${un.length}問</span>`:'<span class="tvok">全部答えた</span>'}</div>${__gMinao}<div class="tvl">${L.map((x,i)=>`<button type="button" class="tvr ${A[i]==null?'un':''}" data-g="${i}"><span class="dn">${i+1}</span><span class="tva">${A[i]==null?'未回答':__eAV(x,A[i])}</span></button>`).join('')}</div><button class="next gsub" ${un.length?'disabled':''}>採点する</button>${un.length?'<div class="tsneed">全部答えると採点できる</div>':''}</div>`;}
    else{const x=L[g.i];
-    ph.innerHTML=`<div class="phone">${head}${__gRBar(g.i+1,n,two)}${strip}<div class="q"><div class="gqh"><span class="dn">${g.i+1}</span><span class="gqht">${x.gh||''}</span></div>${x.q}${x.s?`<div class="stepq">${x.s}</div>`:''}</div><div class="tsd">${__gTn(x.ty)}</div>${__eO(x)?__eUI(x,'r'+g.round+'_'+g.i,A[g.i],''):ktCh.html(x.c,{cls:k=>__eIs(x,__eM(x)&&__eMS['r'+g.round+'_'+g.i]?__eMS['r'+g.round+'_'+g.i].join(','):A[g.i],k)?'sel':'',attr:k=>__eOpA(x,__eM(x)&&__eMS['r'+g.round+'_'+g.i]?__eMS['r'+g.round+'_'+g.i].join(','):A[g.i],k),label:__gCK})}<button class="next gnx2">${g.i<n-1?'次の問題 ▶':'見直しへ ▶'}</button></div>`;
+    ph.innerHTML=`<div class="phone">${head}${__gRBar(g.i+1,n,two)}${strip}<div class="q"><div class="gqh"><span class="dn">${g.i+1}</span><span class="gqht">${x.gh||''}</span></div>${x.q}${x.s?`<div class="stepq">${x.s}</div>`:''}</div><div class="tsd">${__gTn(x.ty)}</div>${__skUse(x)?__skH('z','r'+g.round+'_'+g.i):__eO(x)?__eUI(x,'r'+g.round+'_'+g.i,A[g.i],''):ktCh.html(x.c,{cls:k=>__eIs(x,__eM(x)&&__eMS['r'+g.round+'_'+g.i]?__eMS['r'+g.round+'_'+g.i].join(','):A[g.i],k)?'sel':'',attr:k=>__eOpA(x,__eM(x)&&__eMS['r'+g.round+'_'+g.i]?__eMS['r'+g.round+'_'+g.i].join(','):A[g.i],k),label:__gCK})}<button class="next gnx2">${g.i<n-1?'次の問題 ▶':'見直しへ ▶'}</button></div>`;
     ph.querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{if(__eM(x)){const v=__eMTap(x,'r'+g.round+'_'+g.i,A[g.i],+b.dataset.k);A[g.i]=v===undefined?null:v;__gRSave();const __a=__eMS['r'+g.round+'_'+g.i]||[];ph.querySelectorAll('.ch button').forEach(z=>{z.classList.toggle('sel',__a.includes(+z.dataset.k));const n=__a.indexOf(+z.dataset.k);if(x.op&&n>=0)z.dataset.op=x.op[n]+'番目';else delete z.dataset.op;});return;}A[g.i]=+b.dataset.k;__gRSave();ph.querySelectorAll('.ch button').forEach(z=>z.classList.toggle('sel',z===b));});
     if(__EN)__eBind(ph,()=>x,(k,v)=>{A[g.i]=v===undefined?null:v;__gRSave();});
     ph.querySelector('.gnx2').onclick=()=>{g.i++;__gRSave();drawPhone();};}
@@ -1147,7 +1176,7 @@ function ktHsEx(c,L){if(!ktHsNY(c)){const e=(c||[])[0];return e?`<div class="gcx
    if(more){g.round=2;g.ph='solve';g.i=0;g.list2=LM;g.ans2=[];__gRSave();drawPhone();return;}
    const S=TSR();S.redo_res=__gRRec(g.res.concat(g.res2||[]));S.redo=true;if(LIVE()&&TSTATE)tSave();g.done=true;__gRSave();__gR=null;TSTEP=null;drawPhone();};}
  /* 類題の一覧（wr- の形）。×＝問題・選択肢の中の自分の答え（赤い枠と「あなた」）・シールの下に正解と解説。○＝たたむ（答えもシール・［全部はがす］） */
- function __gRWrRow(L,A,R,SN_,i,okm){const x=L[i];return ktGyo.row({ok:okm,no:i+1,attr:`${okm?'data-ro':'data-r'}="${i}"`,you:A[i]==null?'未回答':null,peel:!okm&&SN_[i],body:`${R[i].r===2?'<div class="gwty">もう1問</div>':''}${x.gh?`<div>${x.gh}</div>`:''}<div>${x.q}</div>${x.s?`<div class="wr-sq">${x.s}</div>`:''}<div class="wr-chs${(!x.op&&!__eO(x)&&ktGyo.long(x.c))?' col':''}">${x.op?`<div class="wr-opl" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px">${x.c.map((c,k)=>`<span>${__gCK(c,k)}</span>`).join('')}</div>`:''}${__eO(x)||(__eM(x)&&x.op)?(A[i]==null?'':`<span class="me">${__eAV(x,A[i])}</span>`):x.c.map((c,k)=>`<span${__eIs(x,A[i],k)?(' class="me'+(!okm&&__eM(x)&&__eIs(x,x.a,k)?' hit':'')+'"'):''}>${__gCK(__wrTCV(c),k)}</span>`).join('')}</div>`,ans:`<div class="wr-a"><small>正解</small>${__eAV(x,x.a,__wrTCV)}</div>${GURU?'':__aaBtn(x._it||{})}<div class="wr-x trw">${__gKiso(x.ty)}${__eRW(x,__gPk(A[i]))}</div><div class="wr-seen"${SN_[i]?'':' hidden'}>見た</div>`,stk:okm?__WR_STK:__gSTK()});}   /* 2026-11-19 Pア */
+ function __gRWrRow(L,A,R,SN_,i,okm){const x=L[i];if(__skUse(x)){const kk='r'+(R[i].r===2?2:1)+'_'+i;return ktGyo.row({ok:okm,no:i+1,attr:`${okm?'data-ro':'data-r'}="${i}"`,you:A[i]==null?'未回答':null,peel:!okm&&SN_[i],body:`${R[i].r===2?'<div class="gwty">もう1問</div>':''}${x.gh?`<div>${x.gh}</div>`:''}<div>${x.q}</div>${x.s?`<div class="wr-sq">${x.s}</div>`:''}${__skH('r',kk)}`,ans:`<div class="wr-a"><small>正解</small></div>${__skH('m',kk)}<div class="wr-x trw">${__gKiso(x.ty)}${__eRW(x,-1)}</div><div class="wr-seen"${SN_[i]?'':' hidden'}>見た</div>`,stk:okm?__WR_STK:__gSTK()});}return ktGyo.row({ok:okm,no:i+1,attr:`${okm?'data-ro':'data-r'}="${i}"`,you:A[i]==null?'未回答':null,peel:!okm&&SN_[i],body:`${R[i].r===2?'<div class="gwty">もう1問</div>':''}${x.gh?`<div>${x.gh}</div>`:''}<div>${x.q}</div>${x.s?`<div class="wr-sq">${x.s}</div>`:''}<div class="wr-chs${(!x.op&&!__eO(x)&&ktGyo.long(x.c))?' col':''}">${x.op?`<div class="wr-opl" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px">${x.c.map((c,k)=>`<span>${__gCK(c,k)}</span>`).join('')}</div>`:''}${__eO(x)||(__eM(x)&&x.op)?(A[i]==null?'':`<span class="me">${__eAV(x,A[i])}</span>`):x.c.map((c,k)=>`<span${__eIs(x,A[i],k)?(' class="me'+(!okm&&__eM(x)&&__eIs(x,x.a,k)?' hit':'')+'"'):''}>${__gCK(__wrTCV(c),k)}</span>`).join('')}</div>`,ans:`<div class="wr-a"><small>正解</small>${__eAV(x,x.a,__wrTCV)}</div>${GURU?'':__aaBtn(x._it||{})}<div class="wr-x trw">${__gKiso(x.ty)}${__eRW(x,__gPk(A[i]))}</div><div class="wr-seen"${SN_[i]?'':' hidden'}>見た</div>`,stk:okm?__WR_STK:__gSTK()});}   /* 2026-11-19 Pア */
  function __gRWrList(L,A,R,SN_){const ng=[],okk=[];L.forEach((x,i)=>(R[i].o?okk:ng).push(i));let h='<div class="wres wr-in">';
   if(ng.length)h+='<div class="wr-sec">'+ng.map(i=>__gRWrRow(L,A,R,SN_,i,false)).join('')+'</div>';
   else h+='<div class="wr-sec"><div class="wr-allok">まちがえた問題はありません</div></div>';
@@ -1159,7 +1188,7 @@ function ktHsEx(c,L){if(!ktHsNY(c)){const e=(c||[])[0];return e?`<div class="gcx
    if(mt){ty=r.id;const raw=POOLOF(r.id).find(x=>H32(x.q)===r.h);if(!raw||!raw.steps[r.k])return `<details class="rdr ${r.o?'o':'x'}"><summary><span class="rdm">${r.o?'○':'×'}</span><span class="rdb"><span class="rdp">${i+1}．${__gTn(ty)}</span></span><span class="rdv tgl">解説</span></summary><div class="rdd"><div class="tsd">この問題は読み込めなかった。</div></div></details>`;
     ren=raw.steps.length>1;it={q:raw.q,ren};st=raw.steps[r.k];st=Object.assign({},st,{s:(ren?SN(r.k):'')+STRIP(st.s)});}
    else{ty=r.ty;it=__gRui(r.ty,r.k);if(!it)return '';st=it.ren?it.steps[0]:it;ren=it.ren;}
-   return `<details class="rdr ${r.o?'o':'x'}"${(!mt&&it.wid&&!it.ren&&__mzHk('rates'))?` data-mw="${it.wid}" data-mo="${r.o?1:0}"`:''}><summary><span class="rdm">${r.o?'○':'×'}</span><span class="rdb"><span class="rdp">${i+1}．${__gTn(ty)}${r.r===2?'（もう1問）':''}</span><span class="rdq">${it.q}${(ren||mt)&&st.s?`<div class="stepq">${st.s}</div>`:''}</span></span><span class="rdv tgl">解説</span></summary><div class="rdd">${__gKiso(ty)}<div class="rda">正解 ${__eAV(st,st.a)}${r.o?'':`<span class="rdy">あなたは ${r.p==null?'未回答':__eK(st,r.p)}</span>`}</div>${__eRW(st,r.o?-1:__gPk(r.p))}</div></details>`;}).join('');
+   return `<details class="rdr ${r.o?'o':'x'}"${(!mt&&it.wid&&!it.ren&&__mzHk('rates'))?` data-mw="${it.wid}" data-mo="${r.o?1:0}"`:''}><summary><span class="rdm">${r.o?'○':'×'}</span><span class="rdb"><span class="rdp">${i+1}．${__gTn(ty)}${r.r===2?'（もう1問）':''}</span><span class="rdq">${it.q}${(ren||mt)&&st.s?`<div class="stepq">${st.s}</div>`:''}</span></span><span class="rdv tgl">解説</span></summary><div class="rdd">${__gKiso(ty)}${__skUse(st)?`<div class="rda">正解</div>${__skHx(st)}`:`<div class="rda">正解 ${__eAV(st,st.a)}${r.o?'':`<span class="rdy">あなたは ${r.p==null?'未回答':__eK(st,r.p)}</span>`}</div>`}${__eRW(st,(r.o||__skUse(st))?-1:__gPk(r.p))}</div></details>`;}).join('');
   return `<div class="rdl">${open?'':`<div class="rdh">類題の結果　<b>${n}</b> / ${res.length}問 正解</div>`}${rows}</div>`;}
  
 const HAJIKI=`<svg viewBox="0 0 160 120" width="150" aria-label="はじきの図"><circle cx="80" cy="60" r="56" fill="#fff" stroke="#6b21a8" stroke-width="2.5"/><line x1="24" y1="60" x2="136" y2="60" stroke="#6b21a8" stroke-width="2.5"/><line x1="80" y1="60" x2="80" y2="116" stroke="#6b21a8" stroke-width="2.5"/><text x="72" y="46" text-anchor="middle" font-size="26" font-weight="700" fill="#1a1a1a">み</text><text x="100" y="45" text-anchor="middle" font-size="13" fill="#555">(き)</text><text x="54" y="96" text-anchor="middle" font-size="26" font-weight="700" fill="#1a1a1a">は</text><text x="106" y="96" text-anchor="middle" font-size="26" font-weight="700" fill="#1a1a1a">じ</text></svg>`;
@@ -2094,6 +2123,7 @@ const __wrTGrp=b=>!!((b.grp&&b.items.length>1)||b.ren);
 function __wrTBlk(j){const x=TFL[j],b=TEST.blocks[x.b];if(!__wrTGrp(b)||__wrSeenB[x.b])return '';__wrSeenB[x.b]=1;return `<div class="wr-bh${b.ren?' r':''}">${DN(b.num)}<div class="wr-bhq">${b.grp?b.head:x.it.q}</div></div>`;}
 function __wrTRows(js,okm){__wrSeenB={};return js.map(j=>__wrTBlk(j)+__wrTRow(j,okm)).join('');}
 function __wrTRow(j,okm){const x=TFL[j],b=TEST.blocks[x.b],st=x.st,G=__wrTGrp(b);const q=G?(b.ren?'':x.it.q):(b.grp?`${b.head}<div class="wr-gq">${x.it.q}</div>`:x.it.q);const sq=b.ren?STRIP(st.s):'';
+  if(__skUse(st))return ktGyo.row({ok:okm,no:G?`(${x.k+1})`:__wrTNo(j),attr:`${okm?'data-jo':'data-j'}="${j}"`,you:tans[j]===undefined?'未回答':null,peel:!okm&&GURU&&TSEEN[j],body:`${q?`<div>${q}</div>`:''}${sq?`<div class="wr-sq"${q?'':' style="margin-top:0"'}>${sq}</div>`:''}${__skH('r','t'+j)}`,ans:`<div class="wr-a"><small>正解</small></div>${__skH('m','t'+j)}<div class="wr-x trw">${__eRW(st,-1)}</div><div class="wr-seen"${TSEEN[j]?'':' hidden'}>見た</div>`,stk:GURU&&!okm?__gSTK():__WR_STK});
   return ktGyo.row({ok:okm,no:G?`(${x.k+1})`:__wrTNo(j),attr:`${okm?'data-jo':'data-j'}="${j}"`,you:tans[j]===undefined?'未回答':null,peel:!okm&&GURU&&TSEEN[j],body:`${q?`<div>${q}</div>`:''}${sq?`<div class="wr-sq"${q?'':' style="margin-top:0"'}>${sq}</div>`:''}<div class="wr-chs${(!st.op&&!__eO(st)&&ktGyo.long(st.c))?' col':''}">${st.op?`<div class="wr-opl" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px">${st.c.map((c,k)=>`<span>${__gCK(c,k)}</span>`).join('')}</div>`:''}${__eO(st)||(__eM(st)&&st.op)?(tans[j]===undefined?'':`<span class="me">${__eAV(st,tans[j])}</span>`):st.c.map((c,k)=>`<span${__eIs(st,tans[j],k)?(' class="me'+(!okm&&__eM(st)&&__eIs(st,st.a,k)?' hit':'')+'"'):''}>${__gCK(__wrTCV(c),k)}</span>`).join('')}</div>`,ans:`<div class="wr-a"><small>正解</small>${__eAV(st,st.a,__wrTCV)}</div>${__aaBtn(x.it)}<div class="wr-x trw">${__eRW(st,__gPk(tans[j]))}</div><div class="wr-seen"${TSEEN[j]?'':' hidden'}>見た</div>`,stk:GURU&&!okm?__gSTK():__WR_STK});}   /* 2026-11-19 Pア まちがえた問題と正解した問題で同じ形 */
 function __wrTList(){const ng=[],ok=[];TFL.forEach((x,j)=>(tans[j]===x.st.a?ok:ng).push(j));
  let h='<div class="wres wr-in">';
@@ -2473,7 +2503,7 @@ function drawTest(ph){if(__PAPER)return __drawPaper(ph);if(__entNeed())return __
  if(cur.i===0&&cur.s===0&&!tans.length&&!TFRESH&&LIVE()&&TSTATE){__tPerm(TSTATE.perm||null);__tMarkFix();tans=TSTATE.ans.map(a=>a===null?undefined:a);TSEEN=Object.assign({},TSTATE.seen);cur.i=TFL.length;cur.loaded=true;}
  if(cur.i>=TFL.length){const ok=TFL.filter((x,j)=>tans[j]===x.st.a).length;const ov=cur.loaded&&TSTATE?(TSTATE.over||0):(window._ggTOver||0);
   if(!cur.loaded){TSUM();TSTEP=null;TLOC={v:2,note:false,mark:false,paper:''};}
-  if(!cur.loaded&&LIVE()){__tNew=true;__mzFresh=true;TSTATE={prev:(TSTATE&&TSTATE.got!=null?TSTATE.got:null),got:__eGot(ok,T),ans:tans.slice(),seen:{},redo:false,nq:REDO_PLAN.length,over:window._ggTOver||0,el:TEL||0,perm:__TP,paper:__tPaperMode||'',at:new Date().toLocaleString('ja-JP'),v:2,note:false,mark:false};TFRESH=false;cur.loaded=true;tSave();}
+  if(!cur.loaded&&LIVE()){__tNew=true;__mzFresh=true;TSTATE={prev:(TSTATE&&TSTATE.got!=null?TSTATE.got:null),got:__eGot(ok,T),ans:tans.slice(),sk:(tans.__sk&&Object.keys(tans.__sk).length)?Object.assign({},tans.__sk):undefined,seen:{},redo:false,nq:REDO_PLAN.length,over:window._ggTOver||0,el:TEL||0,perm:__TP,paper:__tPaperMode||'',at:new Date().toLocaleString('ja-JP'),v:2,note:false,mark:false};TFRESH=false;cur.loaded=true;tSave();}
   cur.loaded=true;drawTRes(ph,ok,ov);return}
  return drawTestTaking(ph);
 }
@@ -2481,7 +2511,7 @@ function drawTest(ph){if(__PAPER)return __drawPaper(ph);if(__entNeed())return __
 const TDKEY=()=>TKEY+'_draft';
 let TEL=0,TDRAFT=null;
 function tDraftLoad(){try{return JSON.parse(localStorage.getItem(TDKEY())||'null');}catch(e){return null;}}
-function tDraftSave(){if(!LIVE())return;try{localStorage.setItem(TDKEY(),JSON.stringify({ans:tans.slice(),el:TEL,perm:__TP}));}catch(e){}__tProg();}
+function tDraftSave(){if(!LIVE())return;try{localStorage.setItem(TDKEY(),JSON.stringify({ans:tans.slice(),el:TEL,perm:__TP,sk:tans.__sk||undefined}));}catch(e){}__tProg();}
 function tDraftClear(){try{localStorage.removeItem(TDKEY());}catch(e){}}
 const tJs=bi=>TFL.map((x,j)=>x.b===bi?j:-1).filter(j=>j>=0);
 const tUnans=()=>TFL.map((x,j)=>tans[j]===undefined?j:-1).filter(j=>j>=0);
@@ -2498,7 +2528,7 @@ function drawTestTaking(ph){const T=TEST,B=T.blocks,show=!LIVE();
   <table class="tsinfo"><tr><th>問題</th><td>${GURU&&__EN?TFL.length+'問':GURU?TFL.length+(GURU.hd&&GURU.hd.aft?'問（基礎 5問・入試の形 '+(TFL.length-5)+'問）':'問（'+__gKb()+'）'):(T.diag?TFL.length+'問':B.length+'題（小問 '+TFL.length+'問）')}</td></tr>${(GURU||T.diag)?'':`<tr><th>配点</th><td>${T.wpt?T.wpt:'各'+T.pt+'点'}（100点満点）</td></tr>`}<tr><th>制限時間</th><td>${T.min||20}分</td></tr></table>
   ${__EN?'<ul class="tsl"><li>リスニングがあります。</li><li>ノートと鉛筆を用意しよう。</li></ul>':'<ul class="tsl"><li>ノートと鉛筆を用意しよう。</li><li>計算はノートに書いてから答えを選ぼう。</li></ul>'}${GURU&&GURU.noteSvg?`<div class="gnr"><div class="gnrh">ノートの書き方</div><div class="gnri"><div class="gnrs" role="img" aria-label="ノートの例：左で解き、右側はあけておく">${GURU.noteSvg.start}</div><ol class="gnrl"><li>＝は縦にそろえる</li><li>途中式は1行ずつ書く</li><li>分数は2行で書く</li><li><b>右側は少しあけておく</b><span>たて線を1本引く。まちがえた問題を、あとでここに解き直す</span></li></ol></div></div>`:""}
   ${d?`<div class="tsd">前の続きがあります（答えた問題 ${d.ans.filter(a=>a!==undefined&&a!==null).length} / ${TFL.length}・${mmss(d.el)} 経過）</div><button class="next" data-a="cont">続きから</button> <button class="next sub" data-a="new">はじめから</button>`:`<button class="next tsgo" data-a="new">準備ができたらスタート</button>`}</div></div>`;
-  ph.querySelectorAll('[data-a]').forEach(bt=>bt.onclick=()=>{if(bt.dataset.a==='cont'){tans=d.ans.map(a=>a===null?undefined:a);TEL=d.el;__tPerm(d.perm||null);}else{tans=[];TEL=0;tDraftClear();__tPerm('new');}cur.s=1;if(opt.live&&opt.onTestStart){try{opt.onTestStart(TEST.part_id);}catch(e){}}drawPhone();});K(ph);return;}
+  ph.querySelectorAll('[data-a]').forEach(bt=>bt.onclick=()=>{if(bt.dataset.a==='cont'){tans=d.ans.map(a=>a===null?undefined:a);if(d.sk)tans.__sk=d.sk;TEL=d.el;__tPerm(d.perm||null);}else{tans=[];TEL=0;tDraftClear();__tPerm('new');}cur.s=1;if(opt.live&&opt.onTestStart){try{opt.onTestStart(TEST.part_id);}catch(e){}}drawPhone();});K(ph);return;}
  /* 見直し */
  if(cur.s===B.length+1){const un=tUnans();
   const rows=TFL.map((x,j)=>{const b=B[x.b];const lab=b.ren?`${DN(b.num)}${SN(x.k)}`:b.grp?`${DN(b.num)}${SNB(b,x.k)}`:DN(b.num);const a=tans[j];
@@ -2513,7 +2543,7 @@ function drawTestTaking(ph){const T=TEST,B=T.blocks,show=!LIVE();
  const bi=cur.s-1,b=B[bi],js=tJs(bi),it0=TFL[js[0]].it;
  const __gqr=DN(b.num);const __sp=__tSp(b,js);if(!__sp)__TK=0;else if(__TK>=js.length)__TK=js.length-1;const q=b.ren?`<div class="q${__sp?' tpsg':''}">${__gqr}${it0.q}</div>`:b.grp?`<div class="q">${DN(b.num)}${b.head}</div>`:`<div class="q">${__gqr}${it0.q}</div>`;
  const subs=(__sp?'<div class="tpsgh">本文は枠の中でスクロールできます</div>':'')+(__sp?[js[__TK]]:js).map(j=>{const x=TFL[j],st=x.st;const sq=b.ren?`${SN(x.k)}${STRIP(st.s)}`:b.grp?`${SNB(b,x.k)}${x.it.q}`:(x.it.ins||T.ins||'');
-  return `<div class="tsq" data-j="${j}"><div class="stepq">${sq}</div>${needCalc(st.w)?(GURU?'':CALC):''}${__eO(st)?__eUI(st,'t'+j,tans[j],show?'show':''):ktCh.html(st.c,{cls:k=>(__eIs(st,__eM(st)&&__eMS['t'+j]?__eMS['t'+j].join(','):tans[j],k)?'sel':'')+(show&&__eIs(st,st.a,k)?' ok':''),attr:k=>__eOpA(st,__eM(st)&&__eMS['t'+j]?__eMS['t'+j].join(','):tans[j],k),label:__gCK})}</div>`;}).join('');
+  return `<div class="tsq" data-j="${j}"><div class="stepq">${sq}</div>${needCalc(st.w)?(GURU?'':CALC):''}${__skUse(st)?__skH('z','t'+j):__eO(st)?__eUI(st,'t'+j,tans[j],show?'show':''):ktCh.html(st.c,{cls:k=>(__eIs(st,__eM(st)&&__eMS['t'+j]?__eMS['t'+j].join(','):tans[j],k)?'sel':'')+(show&&__eIs(st,st.a,k)?' ok':''),attr:k=>__eOpA(st,__eM(st)&&__eMS['t'+j]?__eMS['t'+j].join(','):tans[j],k),label:__gCK})}</div>`;}).join('');
  const last=bi===B.length-1;
  ph.innerHTML=`<div class="phone">${head}${GURU?GBAR('guru',{k:tans.filter(a=>a!==undefined&&a!==null).length,n:TFL.length}):''}${tStrip()}${q}${subs}<div class="tnav">${__sp&&__TK>0?'<button class="next sub" data-a="prev">◀ 前の小問</button>':bi>0?'<button class="next sub" data-a="prev">◀ 前の大問</button>':''}<button class="next" data-a="next">${__sp&&__TK<js.length-1?'次の小問 ▶':last?'見直しへ':'次の大問 ▶'}</button></div></div>`;
  K(ph);bindStrip(ph);
@@ -2539,7 +2569,7 @@ const UT=()=>typeof UNIT_TITLE!=='undefined'?UNIT_TITLE:'単元1'+' 文章を式
 /* 小問（連問の (1)(2)・まとめた (1)(2)）の答え欄 */
 function subPaper(st,P,ans,lab){
  if(st.fill)return ans?`<div class="row">${lab}${blHtml(st.t,'ans')}</div><div class="exp">${__eRW(st)}</div>`:`<div class="row">${lab}${blHtml(st.t,'paper')}</div>`;
- if(st.pc){const opts=st.c.map((c,k)=>`${KANA[k]} ${c}`).join('　');return ans?`<div class="row">${lab}<span class="ans">${__eO(st)?__eE(st.a):__eM(st)?__eK(st,st.a):KANA[st.a]+' '+st.c[st.a]}</span></div><div class="exp">${__eRW(st)}</div>`:`<div class="row">${lab}<span class="opts">${opts}</span>　記号 <span class="blank s"></span></div>`;}
+ if(st.pc){const opts=st.c.map((c,k)=>`${KANA[k]} ${c}`).join('　');return ans?`<div class="row">${lab}<span class="ans">${__eO(st)?__eE(st.a):__eM(st)?__eK(st,st.a):(st.sk?st.c[st.a]:KANA[st.a]+' '+st.c[st.a])}</span></div><div class="exp">${__eRW(st)}</div>`:`<div class="row">${lab}<span class="opts">${opts}</span>　記号 <span class="blank s"></span></div>`;}
  const isY=/^\\\(y=/.test(st.c[st.a]);
  return ans?`<div class="row">${lab}<span class="ans">${st.c[st.a]}</span></div><div class="exp">${__eRW(st)}</div>`:`<div class="row">${lab}${isY?'\\(y=\\) <span class="blank"></span>':'<span class="blank w"></span>'}</div>`;
 }
@@ -2588,7 +2618,7 @@ function paper(ans){
  h+=`<div class="sheet" data-sel="test" style="page:${kk}t">${TT}${ans?'<div class="acol">':`<div style="font-size:13px;margin-bottom:4px">正しいものを、ア〜カから1つずつ選び、解答用紙に記号で答えなさい。</div>`}`;
  /* 作図を選ぶ問題（選択肢が図で、問題文に「作図」）は計算の枠を出さない＝ぐるぐるの通常回の紙（guru/gg_paper.js の zuOf）と同じ決まり（ぐるぐる_作り方の決まり §0c 2026-11-01 18:41・§5）。2026-12-04 */
  const ZU=(st,q)=>(st.c||[]).some(c=>/<svg/.test(c))&&/作図/.test(String(q||'')+String(st.s||''));
- const tsub=(st,lab,bk,nc,q)=>ans?`<div class="row">${lab}<span class="ans">${__eO(st)?__eE(st.a):__eM(st)?__eK(st,st.a):KANA[st.a]+' '+st.c[st.a]}</span>${TEST.gr?'':'　（'+(st.pt||TEST.pt||5)+'点）'}</div><div class="exp">${__eRW(st)}</div>${BACK(bk)?`<div class="bk">戻る所：${BACK(bk).name}</div>`:''}`:`<div class="row">${lab}</div><div class="opt6${OPTLEN(st.c)<=14?' c3':''}">${st.c.map((c,k)=>`<div>${__gCK(c,k)}</div>`).join('')}</div>${!nc&&needCalc(st.w)&&!ZU(st,q)?`<div class="tcalc"><div class="memo tm">計算</div></div>`:''}`;
+ const tsub=(st,lab,bk,nc,q)=>ans?`<div class="row">${lab}<span class="ans">${__eO(st)?__eE(st.a):__eM(st)?__eK(st,st.a):(st.sk?st.c[st.a]:KANA[st.a]+' '+st.c[st.a])}</span>${TEST.gr?'':'　（'+(st.pt||TEST.pt||5)+'点）'}</div><div class="exp">${__eRW(st)}</div>${BACK(bk)?`<div class="bk">戻る所：${BACK(bk).name}</div>`:''}`:`<div class="row">${lab}</div><div class="opt6${OPTLEN(st.c)<=14?' c3':''}">${st.c.map((c,k)=>`<div>${__gCK(c,k)}</div>`).join('')}</div>${!nc&&needCalc(st.w)&&!ZU(st,q)?`<div class="tcalc"><div class="memo tm">計算</div></div>`:''}`;
  TEST.blocks.forEach(b=>{const its=b.items.map(i=>TEST.items[i]);
   if(b.ren){const it=its[0];const __F=ans?{fig:false}:QFIG(DN(b.num),it.q,' dq',it.steps.every(st=>ZU(st,it.q)));h+=ans?`<div class="ah">${DN(b.num)}<span class="st">${SHORT(it.q)}</span></div>`:__F.h;it.steps.forEach((st,k)=>{h+=`<div class="qi">${ans?`<div class="ah sqp">${SN(k)}<span class="st">${SHORT(STRIP(st.s))}</span></div>`:`<div class="sqp">${SN(k)}${STRIP(st.s)}</div>`}${tsub(st,'',st.back||it.back,__F.fig,it.q)}</div>`;});return;}
   if(b.grp){h+=`<div class="qq gh">${DN(b.num)}${ans?`<span class="st">${b.head}</span>`:b.head}</div>`;its.forEach((it,k)=>{h+=`<div class="qi">${ans?`<div class="ah sqp">${SNB(b,k)}<span class="st">${SHORT(it.q)}</span></div>`:QFIG(SNB(b,k),it.q,' sqp',ZU(it,it.q)).h}${tsub(it,'',it.back,!ans&&QFIG(SNB(b,k),it.q,' sqp').fig,it.q)}</div>`;});return;}
@@ -2773,7 +2803,7 @@ let __PAPER=null,__PA=null,__tPaperMode='';
    押すと青いマスに入って次のマスへ進む。直すときはマスを押す。ボタンは画面の下に固定し、表と重ならないように下に空きを取り、入れるマスはボタンより上に見える位置まで動かす */
 let __PCUR=0,__PLAST=-1;   /* __PLAST＝紙の答えを最後に入れた（押した）マス。［知らせる］の番号に使う（2026-12-11 修正メモ箱 flj5・川上さん 20:04「知らせるOK」）。○×を押すと __PCUR は次のマスへ進むので、今のマスでなくこちらを送る */
 function __psub(x){const b=TEST.blocks[x.b];return b.ren?SN(x.k):b.grp?SNB(b,x.k):'';}
-function __pval(j){const v=__PA[j];return v===undefined?'':(__PAPER==='ox'?(v==='o'?'○':'×'):(__eM(TFL[j].st)?__eK(TFL[j].st,v):typeof v==='string'?'✓':KANA[v]));}
+function __pval(j){const v=__PA[j];return v===undefined?'':(__PAPER!=='ox'&&__skUse(TFL[j].st))?'作図':(__PAPER==='ox'?(v==='o'?'○':'×'):(__eM(TFL[j].st)?__eK(TFL[j].st,v):typeof v==='string'?'✓':KANA[v]));}
 function __pnext(j){let n=j+1;while(n<TFL.length&&__PA[n]!==undefined)n++;if(n>=TFL.length){n=__PA.findIndex(v=>v===undefined);}return n;}
 /* 入れるマスが下のボタンに隠れないように、外側のスクロールを動かす（Shadow DOM の外の箱も見る） */
 function __pscroller(el,any){let n=el;while(n){n=n.parentElement||(n.getRootNode&&n.getRootNode().host)||null;if(!n||n===__realDoc.body||n===__realDoc.documentElement)break;const s=getComputedStyle(n);if(/(auto|scroll)/.test(s.overflowY)&&(any||n.scrollHeight>n.clientHeight))return n;}return null;}
@@ -2793,7 +2823,8 @@ function __drawPaper(ph){const T=TEST,ox=__PAPER==='ox',B=T.blocks;__tPerm(null)
   ph.querySelectorAll('.pcx').forEach(c=>{const j=+c.dataset.j;c.classList.toggle('un',__PA[j]===undefined);c.classList.toggle('cur',j===__PCUR);c.querySelector('b').textContent=__pval(j)||'　';});
   const x=TFL[__PCUR];const h=ph.querySelector('.pph');
   h.innerHTML=x?`いま入れる所：<b>${DN(TEST.blocks[x.b].num)} ${__psub(x)}</b>${!ox&&__eM(x.st)?`　<span class="pm2">${x.st.op?`${x.st.op[0]}番目→${x.st.op[1]}番目の順に押す${(__eMS['p'+__PCUR]||[]).filter(v=>v>=0).length===1?'（あと1つ）':''}`:`2つ選ぶ${(__eMS['p'+__PCUR]||[]).length===1?'（あと1つ）':''}`}</span>`:''}`:'全部のマスに入った。解答用紙と見比べてから採点しよう';K(h);
-  if(!keepO){const po=ph.querySelector('.ppo'),pk=ph.querySelector('.ppk');if(po&&pk){if(!ox&&x&&x.st.ord){po.style.display='';pk.style.display='none';
+  if(!keepO){const po=ph.querySelector('.ppo'),pk=ph.querySelector('.ppk');if(po&&pk){if(!ox&&x&&__skUse(x.st)){po.style.display='';pk.style.display='none';__skPU=()=>upd(false,true);po.innerHTML='<div class="tsd">解答用紙にかいた作図を、同じようにかこう</div>'+__skH('z','p'+__PCUR);}
+   else if(!ox&&x&&x.st.ord){po.style.display='';pk.style.display='none';
    po.innerHTML=__eUI(x.st,'p'+__PCUR,typeof __PA[__PCUR]==='string'?__PA[__PCUR]:undefined,'');
    __eBind(po,k=>TFL[+k.slice(1)].st,(k,v)=>{const j=+k.slice(1);__PA[j]=v;__PLAST=j;__pdSave();if(v!==undefined&&j===__PCUR){__PCUR=__pnext(__PCUR);setTimeout(()=>upd(true),0);}else upd(true,true);});}
    else{po.style.display='none';po.innerHTML='';pk.style.display='';}}}
@@ -2817,19 +2848,19 @@ function __drawPaper(ph){const T=TEST,ox=__PAPER==='ox',B=T.blocks;__tPerm(null)
  upd(false);__ptip(ph);}
 /* 初めて開いたときだけ、使い方の吹き出しを2つ（青いマス＝ここに入る／下のボタン＝ここで選ぶ）。吹き出しは生徒アプリの「ヒント」（_gdTip_）と同じ見た目で出す＝opt.tip に任せる（2026-10-18 03:56・04:01 川上さん） */
 function __ptip(ph){if(!opt.live||!opt.tip)return;try{opt.tip([ph.querySelector('.pcx.cur'),ph.querySelector('.ppk')],__PAPER);}catch(e){}}
-function __paperDone(){const ox=__PAPER==='ox';__pdClear();__pdN=0;tans=__PA.map((v,j)=>ox?(v==='o'?TFL[j].st.a:-1):v);__tPaperMode=__PAPER;__PAPER=null;__PA=null;
+function __paperDone(){const ox=__PAPER==='ox';__pdClear();__pdN=0;tans=__PA.map((v,j)=>ox?(v==='o'?TFL[j].st.a:-1):v);if(!ox&&__PA.__sk)tans.__sk=Object.assign({},__PA.__sk);__tPaperMode=__PAPER;__PAPER=null;__PA=null;
  window._ggTOver=0;TFRESH=false;cur.i=TFL.length;cur.s=0;cur.loaded=false;tDraftClear();drawPhone();try{root.scrollIntoView&&window.scrollTo(0,0);}catch(e){}}
 
 /* ===== 紙の答えの入力の途中を、この端末に残す（2026-10-20 川上さん「閉じたら戻ってこれない」）=====
    置き場＝TKEY（生徒・テストごと）＋自動採点／○×入力ごと。送ったら消す。別の端末には残らない */
 let __pdN=0;
 const __pdKey=()=>TKEY+'_pd_'+(__PAPER||'');
-function __pdSave(){if(!opt.live||!LIVE()||!__PAPER)return;try{localStorage.setItem(__pdKey(),JSON.stringify({a:__PA.map(v=>v===undefined?null:v),n:TFL.length}));}catch(e){}}
+function __pdSave(){if(!opt.live||!LIVE()||!__PAPER)return;try{localStorage.setItem(__pdKey(),JSON.stringify({a:__PA.map(v=>v===undefined?null:v),n:TFL.length,sk:__PA.__sk||undefined}));}catch(e){}}
 function __pdClear(){try{localStorage.removeItem(__pdKey());}catch(e){}}
 function __pdLoad(){__pdN=0;if(!opt.live||!LIVE()||!__PAPER)return;let d=null;try{d=JSON.parse(localStorage.getItem(__pdKey())||'null');}catch(e){d=null;}
  if(!d||!Array.isArray(d.a)||d.n!==TFL.length||d.a.length!==TFL.length)return;
  const a=d.a.map(v=>v===null?undefined:v),n=a.filter(v=>v!==undefined).length;if(!n)return;
- __PA=a;__pdN=n;const f=a.findIndex(v=>v===undefined);__PCUR=f<0?0:f;}
+ if(d.sk)a.__sk=d.sk;__PA=a;__pdN=n;const f=a.findIndex(v=>v===undefined);__PCUR=f<0?0:f;}
 
 /* ===== テストの入口（2026-10-20 川上さん 02:53〜03:10）=====
    ワークシートのタブ・章まとめの行・解答用紙の QR・アプリの中の一覧、どこから開いても、テストに入るときはこの画面。
