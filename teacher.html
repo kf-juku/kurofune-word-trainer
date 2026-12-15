@@ -1950,7 +1950,7 @@ table.pt-tb{border-collapse:collapse;width:100%;table-layout:fixed;font-size:12p
     <div style="margin-bottom:12px;display:flex;gap:10px;">
       <button class="btn-primary" style="width:auto;" onclick="openTargetModal('assign')">📚 まとめて割り当てる</button>
       <button class="btn-primary btn-outlineK" style="width:auto;" onclick="openTargetModal('remove')" title="生徒を複数×教材を複数をまとめて外す。単元別対策は確認テストも一緒に外れます（記録は残る）">🗑 まとめて外す</button>
-      <button class="btn-primary btn-outlineK" style="width:auto;" onclick="ggAgOpen_()" title="ぐるぐるの本を、生徒の学年どおりに割り当てる（中3 は中1〜中3 の全部）。まだ割り当てていない本だけ足す">🔄 ぐるぐるを学年どおりに割り当てる</button>
+      <button class="btn-primary btn-outlineK" style="width:auto;" onclick="ggAgOpen_()" title="設定の「教材の自動割り当て」で ON にした本を、まだ割り当てていない生徒に足す">🔄 教材を自動割り当ての設定どおりに入れる</button>
     </div>
     <!-- 印刷の帯（2026-12-02 番号9 の 9-2・正＝仕様書 KWT_紙と印刷.md の末尾「印刷の入口を用途別に1か所へ」）。紙はここから刷る。教材タブのぐるぐる印刷・まとめテストを印刷はここへ移した -->
     <div class="prband"><span class="prband-l">🖨 印刷</span>
@@ -2109,6 +2109,21 @@ table.pt-tb{border-collapse:collapse;width:100%;table-layout:fixed;font-size:12p
           <span class="cheer-state off" id="cheerS5">OFF</span>
           <label class="cheer-sw"><input type="checkbox" id="cheerT5" onchange="saveCheerConfig()"><span class="cheer-track"></span></label>
         </div>
+      </div>
+
+      <!-- 教材の自動割り当て（2026-12-15 川上さん 13:23〜14:14・見本＝20261215_見本_教材の自動割り当て.png）。設定＝GAS auto_assign_conf（Script Property kwt_auto_assign）。毎朝7時の点検が足す -->
+      <div class="cheer-setK" id="aaSetBox" style="margin-top:12px;">
+        <div class="cheer-title">📚 教材の自動割り当て</div>
+        <div class="cheer-lead">毎朝7時に、まだ持っていない本だけ足します。外した本は戻しません。学年は生徒の登録の「学年」を見ます。英検は入れません。</div>
+        <div class="cheer-shead" style="font-size:12px;font-weight:800;margin:10px 0 2px;">生徒</div>
+        <div class="cheer-trow"><div class="cheer-tmain"><div class="cheer-tlbl">⑦ ぐるぐる</div><div class="cheer-tdesc">中学生＝中学のぐるぐる全部（数学・英語）／小学生＝小学生のぐるぐる全部。</div></div><span class="cheer-state off" id="aaS_gg">OFF</span><label class="cheer-sw"><input type="checkbox" id="aaT_gg" onchange="aaSave_()"><span class="cheer-track"></span></label></div>
+        <div class="cheer-trow"><div class="cheer-tmain"><div class="cheer-tlbl">⑧ 国語の語彙　<select id="aaGoiCh" onchange="aaSave_()" style="font:inherit;font-size:12px;padding:2px 4px;border:1px solid var(--border-strong);border-radius:5px;background:var(--surface-soft);"></select></div><div class="cheer-tdesc">中学生だけ。国語の毎日学習をまだ持っていない子に1冊。</div></div><span class="cheer-state off" id="aaS_goi">OFF</span><label class="cheer-sw"><input type="checkbox" id="aaT_goi" onchange="aaSave_()"><span class="cheer-track"></span></label></div>
+        <div class="cheer-trow"><div class="cheer-tmain"><div class="cheer-tlbl">⑨ 英単語キソ300</div><div class="cheer-tdesc">中学生だけ。英語の毎日学習をまだ持っていない子に。</div></div><span class="cheer-state off" id="aaS_kiso">OFF</span><label class="cheer-sw"><input type="checkbox" id="aaT_kiso" onchange="aaSave_()"><span class="cheer-track"></span></label></div>
+        <div class="cheer-trow"><div class="cheer-tmain"><div class="cheer-tlbl">⑩ 教科書英単語 New Horizon</div><div class="cheer-tdesc">自分の学年の分。</div></div><span class="cheer-state off" id="aaS_nh">OFF</span><label class="cheer-sw"><input type="checkbox" id="aaT_nh" onchange="aaSave_()"><span class="cheer-track"></span></label></div>
+        <div class="cheer-trow"><div class="cheer-tmain"><div class="cheer-tlbl">⑪ FD 中学地理</div><div class="cheer-tdesc">自分の学年の分。</div></div><span class="cheer-state off" id="aaS_fd">OFF</span><label class="cheer-sw"><input type="checkbox" id="aaT_fd" onchange="aaSave_()"><span class="cheer-track"></span></label></div>
+        <div class="cheer-shead" style="font-size:12px;font-weight:800;margin:10px 0 2px;">先生アカウント</div>
+        <div class="cheer-trow"><div class="cheer-tmain"><div class="cheer-tlbl">⑫ 全部の教材を入れる</div><div class="cheer-tdesc">ぐるぐる全部・語彙力アップ 全部の章・英単語キソ300・教科書英単語 全学年・FD 中学地理 全学年。新しく作った先生アカウントにも次の朝に入ります。</div></div><span class="cheer-state off" id="aaS_tc">OFF</span><label class="cheer-sw"><input type="checkbox" id="aaT_tc" onchange="aaSave_()"><span class="cheer-track"></span></label></div>
+        <div class="cheer-trow"><div class="cheer-tmain"><span class="cheer-tdesc" id="aaLast">前に入れた日時：—</span></div><button class="btn-primary btn-outlineK" style="width:auto;" onclick="ggAgOpen_()">今すぐ入れる</button></div>
       </div>
 
       <!-- みんなの正答率（2026-10-31・要件定義書_みんなの正答率） -->
@@ -7192,6 +7207,14 @@ function saveCheerConfig(){
     _cheerCfg=d.data;renderCheerPanel();renderAlertsK();try{if(typeof rpRender==='function'&&$('rpRows'))rpRender();}catch(e){}toast('先生応援の設定を保存しました');
   });
 }
+/* --- 教材の自動割り当ての設定（2026-12-15 川上さん 13:23〜14:14）。GAS auto_assign_conf で読む・p.conf で保存 --- */
+var _aaCfg=null,_aaKeys=['gg','goi','kiso','nh','fd','tc'];
+function aaLoad_(){ if(!$('aaSetBox'))return; call({action:'auto_assign_conf'}).then(function(d){ if(d&&d.ok)aaPaint_(d.data); }); }
+function aaPaint_(D){ _aaCfg=D.conf||{}; _aaKeys.forEach(function(k){var on=!!_aaCfg[k];$('aaT_'+k).checked=on;_cheerState('aaS_'+k,on);});
+  var sel=$('aaGoiCh'); sel.innerHTML=(D.goi||[]).map(function(g){return '<option value="'+esc(g.id)+'"'+(g.id===_aaCfg.goi_ch?' selected':'')+'>'+esc(String(g.title||g.id).replace(/\s.*$/,'')+' '+(String(g.id).match(/ch(\d+)$/)||['',''])[1]+'章')+'</option>';}).join('');
+  var L=_aaCfg.last; $('aaLast').textContent='前に入れた日時：'+(L?(L.at+'（足した '+(L.added||0)+' 件）'):'—'); }
+function aaSave_(){ var c={goi_ch:$('aaGoiCh').value}; _aaKeys.forEach(function(k){c[k]=$('aaT_'+k).checked;}); toast('⏳ 保存中…');
+  call({action:'auto_assign_conf',conf:JSON.stringify(c)}).then(function(d){ if(!d||!d.ok){toast('⚠ '+((d&&d.error)||'保存に失敗しました'));try{aaLoad_();}catch(e){}return;} aaPaint_(d.data); toast('自動割り当ての設定を保存しました'); }); }
 /* 印刷モーダルの候補プール（exclude_print ON時は先生アカウントを候補から外す）2026-07-07 */
 function tmPool(){
   var arr=(_students||[]);
@@ -7475,6 +7498,7 @@ function switchTab(t){
   if(t==='notice') renderNoticeTab(); // 開いたら最新を取り直す（原則6）2026-08-28
   if(t==='settings'){ try{loadRateConfig();}catch(eRc){} }
   if(t==='settings') renderCheerPanel(); // 設定タブを開いたら最新状態で描画（loadCheerConfigは起動時に実行済み）
+  if(t==='settings'){ try{aaLoad_();}catch(eAa){} }   // 2026-12-15 教材の自動割り当ての設定
 }
 
 /* ===== 教材ごとタブ（閲覧＋名簿編集）2026-07-09 ===== */
@@ -9285,8 +9309,8 @@ function idcResolve_(btn,id,choice){
 var _ggAg={plan:null,busy:false};
 function ggAgOpen_(){var m=$('ggAgModal');
   if(!m){document.body.insertAdjacentHTML('beforeend','<div class="modal-back" id="ggAgModal"><div class="modal" style="max-width:none;width:min(96vw,640px);position:relative;">'
-    +'<button type="button" class="ggpr-x" onclick="closeModal(\'ggAgModal\')" aria-label="閉じる">×</button><h3 style="margin-bottom:6px;">🔄 ぐるぐるを学年どおりに割り当てる</h3>'
-    +'<div style="color:var(--text-muted);line-height:1.7;margin-bottom:10px">まだ割り当てていない本だけ足します。外してある割り当ては戻しません。<br>中3 は中1〜中3 の全部、ほかの学年はその学年の本です。</div>'
+    +'<button type="button" class="ggpr-x" onclick="closeModal(\'ggAgModal\')" aria-label="閉じる">×</button><h3 style="margin-bottom:6px;">🔄 教材を自動割り当ての設定どおりに入れる</h3>'
+    +'<div style="color:var(--text-muted);line-height:1.7;margin-bottom:10px">まだ割り当てていない本だけ足します。外してある割り当ては戻しません。<br>足す本は、設定の「教材の自動割り当て」で ON にしたものです（毎朝7時にも同じものを足します）。</div>'
     +'<div class="err" id="ggAgErr"></div><div id="ggAgBody"></div><div id="ggAgDone"></div>'
     +'<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px"><button class="btn-primary btn-outlineK" style="width:auto" onclick="closeModal(\'ggAgModal\')">やめる</button><button class="btn-primary" style="width:auto" id="ggAgGo" onclick="ggAgGo_()" disabled>割り当てる</button></div></div></div>');m=$('ggAgModal');}
   $('ggAgErr').textContent='';$('ggAgDone').innerHTML='';_ggAg.plan=null;$('ggAgGo').disabled=true;$('ggAgGo').textContent='割り当てる';
@@ -9295,8 +9319,11 @@ function ggAgOpen_(){var m=$('ggAgModal');
     if(!d||!d.ok){$('ggAgBody').innerHTML='';$('ggAgErr').textContent='数えられませんでした：'+((d&&d.error)||'');return;}
     _ggAg.plan=d.data;_ggAgDraw_();});}
 function _ggAgDraw_(){var P=_ggAg.plan||{rows:[],total:0},B=P.books||{};
-  var gs=Object.keys(B).filter(function(g){return /^[小中][1-6]$/.test(g)&&(B[g]||[]).length;}).sort(function(a,b){var f=function(x){return (x.charAt(0)==='小'?0:10)+Number(x.charAt(1));};return f(a)-f(b);});
   var byG={};(P.rows||[]).forEach(function(R){byG[R.grade]=R;});
+  /* 2026-12-15 自動割り当てを広げた：ぐるぐる以外の本・先生アカウント（grade＝'先生'）の行も出す。足す本の欄は、その学年の生徒に足す本の名前から作る */
+  var gs=Object.keys(B).filter(function(g){return /^[小中][1-6]$/.test(g)&&(B[g]||[]).length;});Object.keys(byG).forEach(function(g){if(gs.indexOf(g)<0)gs.push(g);});
+  gs.sort(function(a,b){var f=function(x){var m=/^([小中])(\d)$/.exec(x);return m?(m[1]==='小'?0:10)+Number(m[2]):99;};return f(a)-f(b);});
+  gs.forEach(function(g){var R=byG[g];if(!R)return;var u={},t=[];R.students.forEach(function(s){s.add.forEach(function(a){if(!u[a.title]){u[a.title]=1;t.push(a.title);}});});B[g]=t;});
   var h='<table style="border-collapse:collapse;width:100%;font-size:13px"><tr style="background:var(--bg-soft,#f9fafb)"><th style="text-align:left;padding:6px 8px">学年</th><th style="text-align:left;padding:6px 8px">足す本</th><th style="text-align:right;padding:6px 8px">足す人数</th><th style="text-align:right;padding:6px 8px">足す数</th></tr>';
   gs.forEach(function(g){var R=byG[g]||{students:[]},n=0;R.students.forEach(function(s){n+=s.add.length;});
     h+='<tr style="border-top:1px solid var(--border);'+(R.students.length?'cursor:pointer':'')+'" onclick="var x=this.nextSibling;if(x&&x.dataset.d)x.style.display=x.style.display===\'none\'?\'\':\'none\'"><td style="padding:6px 8px;vertical-align:top">'+esc(g)+'</td><td style="padding:6px 8px">'+esc(_ggAgBooks_(B[g]))+'</td><td style="padding:6px 8px;text-align:right">'+R.students.length+'人</td><td style="padding:6px 8px;text-align:right">'+n+'</td></tr>';
