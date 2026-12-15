@@ -788,9 +788,183 @@ function gHow(el){css(el);var s=HOW_G,X=gxf(s),P=[1,1],E=[5,4],a=X.T(P),m=X.T([E
   ops.push({cap:'まちがえたら［1つ戻す］。全部かけたら、移した点が線で結ばれる。',d:900,f:function(g,K){gArrow(K,g,X,P,E,INK,gCnt([4,3]),1);K.d(b,5,INK);}});
   return player(el,{plan:null,ops:ops,end:['','まちがえたら［1つ戻す］。'],base:base,done:function(g,K,i){if(i>=ops.length){gArrow(K,g,X,P,E,INK,gCnt([4,3]),1);K.d(b,5,INK);}}},{start:0,auto:true});}
 
-var API={V:'20261215e',kaiPlay:kaiPlay,howto:howto,gridMount:gMount,gridPlay:gridPlay,
+/* ---- 面積の等しい三角形の作図（等積変形・中2 5-15）：定規と［平行］（三角定規をすべらせる）と［平行の印］（2026-12-15 川上さん 13:12「フォレスタのやり方に合わせて」13:15「ア」）
+   フォレスタ中2 p184 の手順：❶ 辺 BC を延長 → ❷ 対角線 AC → ❸ D を通り AC に平行な直線をひき、平行の印をつける（印がないと減点）→ ❹ 交点に E と書き、直線 AE をひく
+   設定 s＝{tk:'quad'|'pent'|'ore', pts:[[名前,x,y],...]（図の座標・下向きが y）, segs:[[a,b],...]（もとの図の線）}
+     quad＝四角形 ABCD → △ABE（E は BC の延長上）／pent＝五角形 ABCDE → △AFG（F・G は直線 CD 上）／ore＝折れ線 PQR → 直線 PS（S は BC 上）
+   かいた線の記録＝直線 'l'+[x1,y1,x2,y2]・平行の印 'a'+[x,y]（かく画面の 340×300 の座標）を ; でつなぐ ---- */
+function tkIs(s){return !!(s&&/^(quad|pent|ore)$/.test(s.tk||'')&&Array.isArray(s.pts)&&Array.isArray(s.segs));}
+function tkLine(P,a,b){return [P.pts[a],P.pts[b]];}
+function tkPlan(kind){
+  if(kind==='quad')return [{t:'ln',a:'B',b:'C',ext:1,name:'BC を延長',doing:'定規で、辺 BC を C の方へのばす。',why:'辺 BC を C の方へのばした直線がない。'},
+    {t:'ln',a:'A',b:'C',name:'対角線 AC',doing:'定規で、対角線 AC をひく。',why:'対角線 AC がない。'},
+    {t:'par',p:'D',r:['A','C'],nm:'E',on:['B','C'],name:'D を通り AC に平行',doing:'［平行］で AC を押し、定規を D までずらして直線をひく。',why:'D を通り AC に平行な直線がない。'},
+    {t:'mk',of:2,name:'平行の印',doing:'［平行の印］で、AC と、いまひいた直線を押して印をつける。',why:'平行の印がない（AC と、D を通る直線の両方につける）。'},
+    {t:'ln',a:'A',b:'E',ans:1,name:'直線 AE',doing:'定規で、A と E を通る直線をひく。',why:'直線 AE がない。'}];
+  if(kind==='pent')return [{t:'ln',a:'C',b:'D',ext:1,name:'CD を延長',doing:'定規で、辺 CD を両側にのばす。',why:'辺 CD を両側にのばした直線がない。'},
+    {t:'ln',a:'A',b:'C',name:'対角線 AC',doing:'定規で、対角線 AC をひく。',why:'対角線 AC がない。'},
+    {t:'par',p:'B',r:['A','C'],nm:'F',on:['C','D'],name:'B を通り AC に平行',doing:'［平行］で AC を押し、定規を B までずらして直線をひく。',why:'B を通り AC に平行な直線がない。'},
+    {t:'mk',of:2,name:'平行の印',doing:'［平行の印］で、AC と、いまひいた直線を押して印をつける。',why:'平行の印がない（AC と、B を通る直線の両方につける）。'},
+    {t:'ln',a:'A',b:'D',name:'対角線 AD',doing:'定規で、対角線 AD をひく。',why:'対角線 AD がない。'},
+    {t:'par',p:'E',r:['A','D'],nm:'G',on:['C','D'],name:'E を通り AD に平行',doing:'［平行］で AD を押し、定規を E までずらして直線をひく。',why:'E を通り AD に平行な直線がない。'},
+    {t:'mk',of:5,name:'平行の印',doing:'［平行の印］で、AD と、いまひいた直線を押して印をつける。平行の印は、AC の組と形を変える。',why:'平行の印がない（AD と、E を通る直線の両方につける）。'},
+    {t:'ln',a:'A',b:'F',ans:1,name:'直線 AF',doing:'定規で、A と F を通る直線をひく。',why:'直線 AF がない。'},
+    {t:'ln',a:'A',b:'G',ans:1,name:'直線 AG',doing:'定規で、A と G を通る直線をひく。',why:'直線 AG がない。'}];
+  return [{t:'ln',a:'P',b:'R',name:'線分 PR',doing:'定規で、P と R を結ぶ。',why:'線分 PR がない。'},
+    {t:'par',p:'Q',r:['P','R'],nm:'S',on:['B','C'],name:'Q を通り PR に平行',doing:'［平行］で PR を押し、定規を Q までずらして直線をひく。',why:'Q を通り PR に平行な直線がない。'},
+    {t:'mk',of:1,name:'平行の印',doing:'［平行の印］で、PR と、いまひいた直線を押して印をつける。',why:'平行の印がない（PR と、Q を通る直線の両方につける）。'},
+    {t:'ln',a:'P',b:'S',ans:1,name:'直線 PS',doing:'定規で、P と S を通る直線をひく。',why:'直線 PS がない。'}];}
+var TKC={};
+function tkProb(s){if(!tkIs(s))return null;var id=JSON.stringify(s);if(TKC[id])return TKC[id];
+  var raw={},names=[];s.pts.forEach(function(q){raw[q[0]]=[q[1],q[2]];names.push(q[0]);});
+  var steps=tkPlan(s.tk),need=['A','B','C','D'].concat(s.tk==='pent'?['E']:[]).concat(s.tk==='ore'?['P','Q','R']:[]);if(need.some(function(n){return !raw[n];}))return null;
+  /* 答えの点（E・F・G・S）をもとの座標で出してから、全部が入るように 340×300 に置く */
+  var T0={};steps.forEach(function(st){if(st.t!=='par')return;var R0=raw[st.r[0]],R1=raw[st.r[1]],p=raw[st.p],d=[R1[0]-R0[0],R1[1]-R0[1]],x=isect([p,[p[0]+d[0],p[1]+d[1]]],[raw[st.on[0]],raw[st.on[1]]]);if(x)T0[st.nm]=x;});
+  if(steps.some(function(st){return st.t==='par'&&!T0[st.nm];}))return null;
+  var all=names.map(function(n){return raw[n];}).concat(Object.keys(T0).map(function(n){return T0[n];})),x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;all.forEach(function(p){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);});
+  var k=Math.min(280/((x1-x0)||1),230/((y1-y0)||1)),cx=(x0+x1)/2,cy=(y0+y1)/2,TT=function(p){return [W/2+(p[0]-cx)*k,H/2+(p[1]-cy)*k];};
+  var P={s:s,kind:s.tk,pts:{},tg:{},names:names,steps:steps,segs:[]};names.forEach(function(n){P.pts[n]=TT(raw[n]);});Object.keys(T0).forEach(function(n){P.tg[n]=TT(T0[n]);P.pts[n]=P.tg[n];});
+  s.segs.forEach(function(q){if(raw[q[0]]&&raw[q[1]])P.segs.push([TT(raw[q[0]]),TT(raw[q[1]])]);});
+  var gx=0,gy=0;names.forEach(function(n){gx+=P.pts[n][0];gy+=P.pts[n][1];});gx/=names.length;gy/=names.length;P.c=[gx,gy];
+  TKC[id]=P;return P;}
+function tkSer(A){return A.map(function(a){return a.t==='mk'?'a'+[f1(a.p[0]),f1(a.p[1])].join(','):'l'+[f1(a.p[0]),f1(a.p[1]),f1(a.q[0]),f1(a.q[1])].join(',');}).join(';');}
+function tkParse(v){var o=[];String(v||'').split(';').forEach(function(z){var t=z.charAt(0),n=z.slice(1).split(',').map(Number);if(n.some(function(x){return !isFinite(x);}))return;if(t==='l'&&n.length===4)o.push({t:'line',p:[n[0],n[1]],q:[n[2],n[3]]});else if(t==='a'&&n.length===2)o.push({t:'mk',p:[n[0],n[1]]});});return o.slice(0,60);}
+function tkAngOk(L,r){var a=Math.atan2(L[1][1]-L[0][1],L[1][0]-L[0][0]),b=Math.atan2(r[1][1]-r[0][1],r[1][0]-r[0][0]),d=Math.abs(nd(a-b));d=Math.min(d,Math.PI-d);return d<0.045;}
+function tkThru(L,p,t){return lnD(p,L)<(t||5);}
+/* 1つの手順が、かいた線の中で満たされているか。返り＝使った線の番号（無ければ null） */
+function tkFind(P,A,st,used){var i,L;
+  if(st.t==='ln'){var pa=P.pts[st.a],pb=P.pts[st.b];for(i=0;i<A.length;i++){L=A[i];if(L.t!=='line')continue;if(tkThru([L.p,L.q],pa,st.ans?6:5)&&tkThru([L.p,L.q],pb,st.ans?6:5))return [i];}return null;}
+  if(st.t==='par'){var r=tkLine(P,st.r[0],st.r[1]),p=P.pts[st.p];for(i=0;i<A.length;i++){L=A[i];if(L.t!=='line')continue;if(tkThru([L.p,L.q],p,5)&&tkAngOk([L.p,L.q],r))return [i];}return null;}
+  var ps=P.steps[st.of],pu=used[st.of];if(!pu)return null;var pl=A[pu[0]],r2=tkLine(P,ps.r[0],ps.r[1]),m1=-1,m2=-1;
+  for(i=0;i<A.length;i++){if(A[i].t!=='mk')continue;var onP=lnD(A[i].p,[pl.p,pl.q])<8;if(m1<0&&!onP&&lnD(A[i].p,r2)<8)m1=i;else if(m2<0&&onP)m2=i;}
+  return m1>=0&&m2>=0?[m1,m2]:null;}
+function tkJudge(s,v){var P=tkProb(s);if(!P)return {ok:false,why:[],mark:null,bad:true};var A=tkParse(v),used={},why=[],use={};
+  P.steps.forEach(function(st,k){var u=tkFind(P,A,st,used);used[k]=u;if(u)u.forEach(function(i){use[i]=1;});else why.push(st.why);});
+  return {ok:why.length===0,why:why,mark:{use:use,used:used},n:A.length};}
+/* 平行の印＝線の向きにそった「＞」。向きは右（まっすぐ縦なら下）にそろえる。2つ目の組は「≫」 */
+function tkMark(g,p,L,col,two){var u=unit2(L[0],L[1]);if(u[0]<-1e-6||(Math.abs(u[0])<1e-6&&u[1]<0))u=[-u[0],-u[1]];var n=[-u[1],u[0]];g.save();g.strokeStyle=col;g.lineWidth=2.2;g.setLineDash([]);
+  (two?[-3.5,3.5]:[0]).forEach(function(o){var c=[p[0]+u[0]*o,p[1]+u[1]*o];g.beginPath();g.moveTo(c[0]-u[0]*5+n[0]*5,c[1]-u[1]*5+n[1]*5);g.lineTo(c[0]+u[0]*2,c[1]+u[1]*2);g.lineTo(c[0]-u[0]*5-n[0]*5,c[1]-u[1]*5-n[1]*5);g.stroke();});g.restore();}
+function tkLinesAll(P,A){var o=P.segs.map(function(q){return {L:q,seg:true};});A.forEach(function(a,i){if(a.t==='line')o.push({L:[a.p,a.q],i:i});});return o;}
+function tkNearLine(P,A,p,lim){var best=null,bd=lim;tkLinesAll(P,A).forEach(function(x){var d=x.seg?dSeg(p,x.L[0],x.L[1]):lnD(p,x.L);if(d<bd){bd=d;best=x;}});return best;}
+function tkBase(g,K,P){P.segs.forEach(function(q){K.l(q[0],q[1],'#111',2);});P.names.forEach(function(n){var p=P.pts[n],d=dist(p,P.c)||1;K.d(p,3.4,'#111');K.t(n,p[0]+(p[0]-P.c[0])/d*14,p[1]+(p[1]-P.c[1])/d*14,14);});}
+/* かいた線（col＝i ごとの色）・印・答えの点の名前（E などは、平行な直線とのばした直線の交点に、かいたときだけ出す） */
+function tkDraw(g,K,P,A,o){o=o||{};var mkGrp={};
+  A.forEach(function(a,i){if(a.t!=='line')return;var col=o.col?o.col(i):INK,e=ext(a.p,a.q,o.long?400:0);K.l(e[0],e[1],col,o.ans&&o.ans[i]?2.8:2,o.dash&&o.dash(i)?[6,5]:null);});
+  A.forEach(function(a,i){if(a.t!=='mk')return;var x=tkNearLine(P,A,a.p,12),L=x?x.L:[a.p,[a.p[0]+1,a.p[1]]],two=false;P.steps.forEach(function(st){if(st.t==='par'&&st.r&&P.steps.indexOf(st)>2){var r=tkLine(P,st.r[0],st.r[1]);if(tkAngOk(L,r))two=true;}});tkMark(g,a.p,L,o.col?o.col(i):INK,two);});
+  P.steps.forEach(function(st){if(st.t!=='par')return;var on=tkLine(P,st.on[0],st.on[1]),r=tkLine(P,st.r[0],st.r[1]),p=P.pts[st.p];
+    var has=A.some(function(a){return a.t==='line'&&tkThru([a.p,a.q],p,5)&&tkAngOk([a.p,a.q],r);}),hasOn=A.some(function(a){return a.t==='line'&&tkThru([a.p,a.q],on[0],5)&&tkThru([a.p,a.q],on[1],5);})||st.nm==='S';
+    if(has&&hasOn){var q=P.tg[st.nm];K.d(q,4,o.tgc||INK);K.t(st.nm,q[0]+(q[0]-P.c[0]>=0?12:-12),q[1]+12,14,o.tgc||INK);}});}
+function tkSpots(P,A){var o=[],L=tkLinesAll(P,A),i,j;P.names.forEach(function(n){o.push({p:P.pts[n],n:n});});
+  for(i=0;i<L.length;i++)for(j=i+1;j<L.length;j++){if(L[i].seg&&L[j].seg)continue;var x=isect(L[i].L,L[j].L);if(!x||!inBox(x,4))continue;if(L[i].seg&&dSeg(x,L[i].L[0],L[i].L[1])>2)continue;if(L[j].seg&&dSeg(x,L[j].L[0],L[j].L[1])>2)continue;o.push({p:x});}
+  return o;}
+function tkSnap(P,A,p,lim){var best=null,bd=lim;tkSpots(P,A).forEach(function(s){var d=dist(s.p,p);if(d<bd){bd=d;best=s;}});return best?best.p.slice():p;}
+/* 補助ありで、いまの手順をくらべる（1手ずつ）。返り＝{ok,msg} */
+function tkCoach(P,A,k,a){var st=P.steps[k];
+  if(st.t==='ln'){if(a.t!=='line'||a.v==='p')return {ok:false,msg:'ここは、［定規］で直線をひく。'};var ok=tkThru([a.p,a.q],P.pts[st.a],st.ans?6:5)&&tkThru([a.p,a.q],P.pts[st.b],st.ans?6:5);
+    if(!ok)return {ok:false,msg:st.ext?'点 '+st.a+' と点 '+st.b+' を通る直線をひいて、'+(st.a==='C'?'両側':st.b+' の先')+'までのばす。':'点 '+st.a+' と点 '+st.b+' を通る直線をひく。'};
+    if(st.ext){var L=[a.p,a.q],far=st.a==='C'?[P.tg.F,P.tg.G]:[P.tg.E];if(far.some(function(q){return q&&dSeg(q,L[0],L[1])>8;}))return {ok:false,msg:'のばし方が足りない。'+(st.a==='C'?'両側':st.b+' の先')+'まで、図のはしまでのばす。'};}
+    return {ok:true};}
+  if(st.t==='par'){if(a.t!=='line')return {ok:false,msg:'ここは、［平行］で、定規をすべらせて直線をひく。'};if(a.v!=='p')return {ok:false,msg:'平行な直線は、［平行］でひく（定規を '+st.r.join('')+' にあててから、すべらせる）。'};
+    var r=tkLine(P,st.r[0],st.r[1]);if(!tkAngOk([a.p,a.q],r))return {ok:false,msg:st.r.join('')+' に平行にする。［平行］で、まず '+st.r.join('')+' を押す。'};if(!tkThru([a.p,a.q],P.pts[st.p],5))return {ok:false,msg:'定規を、点 '+st.p+' を通るところまでずらす。'};return {ok:true};}
+  if(st.t==='mk'){if(a.t!=='mk')return {ok:false,msg:'ここは、［平行の印］で、平行な2本の直線に印をつける。'};var ps=P.steps[st.of],r2=tkLine(P,ps.r[0],ps.r[1]),pl=A.filter(function(z){return z.t==='line'&&z.v==='p'&&tkThru([z.p,z.q],P.pts[ps.p],5);}).pop();
+    var onR=lnD(a.p,r2)<8,onP=pl&&lnD(a.p,[pl.p,pl.q])<8;if(!onR&&!onP)return {ok:false,msg:'平行の印は、'+ps.r.join('')+' と、点 '+ps.p+' を通る直線につける。'};return {ok:true,side:onR?'r':'p'};}
+  return {ok:false,msg:''};}
+function tkHint(P,A,k,done){var st=P.steps[k];if(st.t==='ln')return [P.pts[st.a],P.pts[st.b]];if(st.t==='par'){var r=tkLine(P,st.r[0],st.r[1]);return [P.pts[st.p],[(r[0][0]+r[1][0])/2,(r[0][1]+r[1][1])/2]];}
+  var ps=P.steps[st.of],r2=tkLine(P,ps.r[0],ps.r[1]),o=[];if(!done.r)o.push([(r2[0][0]+r2[1][0])/2,(r2[0][1]+r2[1][1])/2]);if(!done.p){var pp=P.pts[ps.p],tg=P.tg[ps.nm];o.push([(pp[0]+tg[0])/2,(pp[1]+tg[1])/2]);}return o;}
+function tkMount(el,s,opt){css(el);opt=opt||{};var P=tkProb(s);if(!P){el.innerHTML='';return null;}var mode=opt.mode==='guide'?'guide':'free',A=[],hist=[],k=0,mkd={},miss={},tool='r',ref=null,dn=null,pv=null,bad=null,msg='',done=false,mark=null,hint=null,raf=null,g,K,sc=1;
+  el.innerHTML='<div class="skz lay skt '+mode+'"><div class="skz-hw"></div><div class="skz-steps"></div><div class="skz-do"></div><div class="skz-msg"></div>'
+   +'<div class="skz-tools"><button type="button" class="tkr">'+IC_R+'定規</button><button type="button" class="tkp">'+IC_R+'平行</button><button type="button" class="tkm"><b style="font-size:18px">＞</b>平行の印</button></div>'
+   +'<div class="skz-now"></div><div class="skz-cvw"><canvas></canvas>'+(opt.how===false?'':'<button type="button" class="skz-howb">？ 使い方</button>')+'</div>'
+   +'<div class="skz-row"><button type="button" class="skz-undo">← 1つ戻す</button><button type="button" class="skz-redo">最初から</button>'+(opt.fin&&mode==='free'?'<button type="button" class="skz-fin go">できた</button>':'')+'</div><div class="skz-out"></div></div>';
+  var $=function(q){return el.querySelector(q);},cv=$('canvas');
+  function fit(){var r=cv.parentNode.getBoundingClientRect();if(!r.width)return;sc=r.width/W;g=cvFit(cv,r.width);K=pen(g);draw();}
+  function out(){if(opt.onChange)try{opt.onChange(tkSer(A));}catch(e){}}
+  function ui(){var t=tool==='r'?['定規','点から点へ指を動かして、直線をひく。点の近くでは点にぴったり合う。']:tool==='p'?(ref?['平行','指を動かすと、定規が平行のまま動く。通したい点まで動かして、はなす。']:['平行','先に、もとになる直線を押す（定規をあてる）。']):['平行の印','印をつける直線を押す。'];
+    if(done)t=[mode==='guide'?'できあがり':'できた',mode==='guide'?'正しく作図できた。':'下の結果を見る。'];
+    $('.skz-now').innerHTML='<b>今：'+esc(t[0])+'</b><span>'+esc(t[1])+'</span>';$('.skz-msg').textContent=msg;
+    $('.tkr').className='tkr'+(tool==='r'?' on':'');$('.tkp').className='tkp'+(tool==='p'?' on':'');$('.tkm').className='tkm'+(tool==='m'?' on':'');
+    if(mode==='guide'){var h='';P.steps.forEach(function(st,j){h+='<span class="'+(done||j<k?(miss[j]?'ng':'ok'):j===k?'now':'')+'">'+(j+1)+' '+esc(st.name)+'</span>';});$('.skz-steps').innerHTML=h;$('.skz-do').textContent=done?'できあがり。':P.steps[k].doing;}}
+  function colOf(i){if(mark)return mark.use[i]?GREEN:'#9ca3af';if(mode==='guide')return GREEN;return INK;}
+  function draw(){if(!g)return;g.clearRect(0,0,W,H);tkBase(g,K,P);tkDraw(g,K,P,A,{col:colOf,dash:function(i){return mark&&!mark.use[i];},tgc:mode==='guide'?GREEN:INK});
+    if(ref&&tool==='p'&&!pv){K.l(ref.L[0],ref.L[1],'#f59e0b',3);var m=[(ref.L[0][0]+ref.L[1][0])/2,(ref.L[0][1]+ref.L[1][1])/2],u=unit2(ref.L[0],ref.L[1]);drawRuler(g,[m[0]-u[0]*90,m[1]-u[1]*90],[m[0]+u[0]*90,m[1]+u[1]*90]);}
+    if(pv){if(pv.t==='line'){if(pv.v==='p'){var u2=unit2(pv.p,pv.q);drawRuler(g,[pv.c[0]-u2[0]*90,pv.c[1]-u2[1]*90],[pv.c[0]+u2[0]*90,pv.c[1]+u2[1]*90]);var e2=ext(pv.p,pv.q,400);K.l(e2[0],e2[1],INK,1.6,[4,4]);}else{drawRuler(g,pv.p,pv.q);K.l(pv.p,pv.q,INK,2.4);}}}
+    if(bad){if(bad.t==='line'){var e3=ext(bad.p,bad.q,bad.v==='p'?400:0);K.l(e3[0],e3[1],NGC,2,[6,5]);}else{var x=tkNearLine(P,A,bad.p,12);tkMark(g,bad.p,x?x.L:[bad.p,[bad.p[0]+1,bad.p[1]]],NGC);}}
+    if(hint&&!done){blink(g,K,hint);if(!raf&&root.requestAnimationFrame)raf=root.requestAnimationFrame(function(){raf=null;if(cv.isConnected&&hint)draw();});}}
+  function finish(){done=true;msg='';hint=null;var cl=0;Object.keys(miss).forEach(function(j){if(miss[j])cl++;});if(opt.onDone)try{opt.onDone({ok:true,value:tkSer(A),clean:P.steps.length-cl,steps:P.steps.length,miss:miss});}catch(e){}}
+  function act(a){bad=null;hint=null;
+    if(mode==='guide'){var v=tkCoach(P,A,k,a);if(!v.ok){miss[k]=(miss[k]||0)+1;bad=a;msg=v.msg;if(miss[k]>=2){hint=tkHint(P,A,k,mkd[k]||{});msg+=' 光っている所を見る。';}ui();draw();return;}
+      hist.push(JSON.stringify({A:A,k:k,mkd:mkd}));A.push(a);msg='';
+      if(P.steps[k].t==='mk'){mkd[k]=mkd[k]||{};if(mkd[k][v.side]){A.pop();hist.pop();msg='その直線には、もう印がある。もう1本の直線に印をつける。';ui();draw();return;}mkd[k][v.side]=1;if(!(mkd[k].r&&mkd[k].p)){out();ui();draw();return;}}
+      k++;if(k>=P.steps.length)finish();else{var nt=P.steps[k].t;tool=nt==='ln'?'r':nt==='par'?'p':'m';ref=null;}out();ui();draw();return;}
+    hist.push(JSON.stringify({A:A,k:k,mkd:mkd}));A.push(a);msg='';out();ui();draw();}
+  function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)/sc,(e.clientY-r.top)/sc];}
+  cv.addEventListener('pointerdown',function(e){if(done)return;var p=pos(e);bad=null;try{cv.setPointerCapture(e.pointerId);}catch(x){}if(e.cancelable)e.preventDefault();
+    if(tool==='r'){dn=tkSnap(P,A,p,14);pv={t:'line',p:dn,q:dn};}
+    else if(tool==='p'){if(!ref){var x=tkNearLine(P,A,p,16);if(!x){msg='もとになる直線を押す（線の上を押す）。';ui();draw();return;}ref=x;msg='';ui();draw();return;}dn=p;var u=unit2(ref.L[0],ref.L[1]);pv={t:'line',v:'p',c:p,p:p,q:[p[0]+u[0],p[1]+u[1]]};}
+    else{var y=tkNearLine(P,A,p,14);if(!y){msg='印をつける直線の上を押す。';ui();draw();return;}var f=y.seg?(function(){var t=foot(p,y.L[0],y.L[1]);return t;})():foot(p,y.L[0],y.L[1]);act({t:'mk',p:[Math.round(f[0]*10)/10,Math.round(f[1]*10)/10]});return;}
+    draw();});
+  cv.addEventListener('pointermove',function(e){if(!dn||!pv)return;if(e.cancelable)e.preventDefault();var p=pos(e);
+    if(pv.v==='p'){var u=unit2(ref.L[0],ref.L[1]),n=[-u[1],u[0]],o=(p[0]-ref.L[0][0])*n[0]+(p[1]-ref.L[0][1])*n[1],best=null,bd=9;tkSpots(P,A).forEach(function(s){var oo=(s.p[0]-ref.L[0][0])*n[0]+(s.p[1]-ref.L[0][1])*n[1];if(Math.abs(oo-o)<bd){bd=Math.abs(oo-o);best=s;}});
+      var c=best?best.p.slice():[p[0],p[1]];pv={t:'line',v:'p',c:c,p:c,q:[c[0]+u[0]*10,c[1]+u[1]*10],snap:!!best};}
+    else pv={t:'line',p:pv.p,q:tkSnap(P,A,p,14)};draw();});
+  function up(){if(!dn||!pv){dn=null;return;}var v=pv;dn=null;pv=null;
+    if(v.v==='p'){var e=ext(v.p,v.q,500);act({t:'line',v:'p',p:[Math.round(e[0][0]*10)/10,Math.round(e[0][1]*10)/10],q:[Math.round(e[1][0]*10)/10,Math.round(e[1][1]*10)/10]});ref=null;ui();return;}
+    if(dist(v.p,v.q)<20){msg='線が短い。点から点へ指を動かす。';ui();draw();return;}act({t:'line',p:v.p,q:v.q});}
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',function(){dn=null;pv=null;draw();});
+  ['touchstart','touchmove','touchend'].forEach(function(t){cv.addEventListener(t,function(e){if(e.cancelable&&(!e.touches||e.touches.length<2))e.preventDefault();},{passive:false});});
+  $('.tkr').onclick=function(){tool='r';ref=null;msg='';ui();draw();};$('.tkp').onclick=function(){tool='p';ref=null;msg='';ui();draw();};$('.tkm').onclick=function(){tool='m';ref=null;msg='';ui();draw();};
+  $('.skz-undo').onclick=function(){if(done){done=false;mark=null;$('.skz-out').innerHTML='';}var h=hist.pop();if(h){var o=JSON.parse(h);A=o.A;k=o.k;mkd=o.mkd;}bad=null;hint=null;msg='';out();ui();draw();};
+  $('.skz-redo').onclick=function(){done=false;mark=null;A=[];hist=[];k=0;mkd={};miss={};bad=null;hint=null;ref=null;tool='r';msg='';$('.skz-out').innerHTML='';out();ui();draw();};
+  var fb=$('.skz-fin');if(fb)fb.onclick=function(){if(done)return;done=true;var J=tkResult($('.skz-out'),s,tkSer(A),{w:opt.w});mark=J.mark;if(opt.onDone)try{opt.onDone({ok:J.ok,value:tkSer(A),why:J.why});}catch(e){}ui();draw();};
+  var hb=$('.skz-howb');function howOpen(){var w=$('.skz-hw');w.innerHTML='<div class="skz-howbox"><div class="hh"><span>平行な直線のひき方</span><button type="button">とじる</button></div><div class="hwp"></div></div>';w.querySelector('.hh button').onclick=function(){w.innerHTML='';};tkHow(w.querySelector('.hwp'));try{root.localStorage.setItem('ktSkzHowT1','1');}catch(e){}}
+  if(hb){hb.onclick=howOpen;var seen='1';try{seen=root.localStorage.getItem('ktSkzHowT1');}catch(e){}if(!seen&&opt.howAuto!==false)howOpen();}
+  if(mode==='free'&&opt.value)A=tkParse(opt.value);
+  var onRs=function(){if(!cv.isConnected){root.removeEventListener('resize',onRs);return;}fit();};root.addEventListener('resize',onRs);ui();fit();if(root.requestAnimationFrame)root.requestAnimationFrame(fit);
+  return {value:function(){return tkSer(A);},judge:function(){return tkJudge(s,tkSer(A));},reset:function(){$('.skz-redo').onclick();},fit:fit};}
+function tkResult(el,s,v,o){css(el);o=o||{};var P=tkProb(s),J=tkJudge(s,v),A=tkParse(v);if(!P){el.innerHTML='';return J;}
+  el.innerHTML='<div class="skz-res">'+(o.mk===false?'':'<div class="mk '+(J.ok?'o':'x')+'">'+(J.ok?'◯ 正解':'✕ 不正解')+'</div>')+(J.ok?'':'<div class="h">ちがう所</div><ul class="why">'+J.why.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>')
+    +(A.length?'<canvas class="skz-mc"></canvas><div class="skz-leg"><div><i style="border-color:'+GREEN+'"></i>正しくかけている</div><div><i style="border-color:#9ca3af;border-top-style:dashed"></i>関係のない線</div></div>':'')
+    +(o.kai===false?'':'<div class="skz-kz"><div class="h" style="margin-top:0">解説：正しい作図</div><div class="gk"></div></div>')+'</div>';
+  var paint=function(){var c=el.querySelector('.skz-mc');if(!c)return;var w=c.getBoundingClientRect().width||300,g=cvFit(c,w),K=pen(g);g.clearRect(0,0,W,H);tkBase(g,K,P);tkDraw(g,K,P,A,{col:function(i){return J.mark.use[i]?GREEN:'#9ca3af';},dash:function(i){return !J.mark.use[i];},tgc:GREEN});};
+  paint();var gk=el.querySelector('.gk');if(gk)tkPlay(gk,s);if(root.requestAnimationFrame)root.requestAnimationFrame(paint);return J;}
+function tkModel(el,s){css(el);el.innerHTML='<div class="skz-res"><div class="skz-kz"><div class="h" style="margin-top:0">解説：正しい作図</div><div class="gk"></div></div></div>';tkPlay(el.querySelector('.gk'),s);}
+function tkSvg(s){var P=tkProb(s);if(!P)return '';var r=function(x){return Math.round(x*10)/10;},h='';P.segs.forEach(function(q){h+='<line x1="'+r(q[0][0])+'" y1="'+r(q[0][1])+'" x2="'+r(q[1][0])+'" y2="'+r(q[1][1])+'" stroke="#111" stroke-width="2" stroke-linecap="round"/>';});
+  P.names.forEach(function(n){var p=P.pts[n],d=dist(p,P.c)||1;h+='<circle cx="'+r(p[0])+'" cy="'+r(p[1])+'" r="2.6" fill="#111"/><text x="'+r(p[0]+(p[0]-P.c[0])/d*14)+'" y="'+r(p[1]+(p[1]-P.c[1])/d*14+5)+'" font-size="14" font-weight="700" text-anchor="middle" fill="#111">'+esc(n)+'</text>';});
+  return '<svg class="skzp" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">'+h+'</svg>';}
+/* 解説の［再生］：フォレスタ中2 p184 の手順の文。定規・三角定規をすべらせる動き・平行の印・交点の名前・答えの直線（朱） */
+function tkItems(kind){if(kind==='quad')return ['❶ 辺 BC を右側に延長する。','❷ 対角線 AC をひく。','❸ 頂点 D を通り、対角線 AC に平行な直線をひき、平行の印をつける。','❹ ❶との交点に E と書き、直線 AE をひく。'];
+  if(kind==='pent')return ['❶ 辺 CD を両側に延長する。','❷ 対角線 AC をひく。頂点 B を通り、AC に平行な直線をひき、平行の印をつける。','❸ ❶との交点に F と書く。','❹ 対角線 AD をひく。頂点 E を通り、AD に平行な直線をひき、平行の印をつける。','❺ ❶との交点に G と書き、直線 AF、AG をひく。'];
+  return ['❶ 線分 PR をひく。','❷ 点 Q を通り PR と平行な直線をひき、平行の印をつける。','❸ BC との交点に S と書き、直線 PS をひく。'];}
+function tkPi(kind,j){if(kind==='quad')return [0,1,2,2,3][j];if(kind==='pent')return [0,1,1,1,3,3,3,4,4][j];return [0,1,1,2][j];}
+function tkOps(s){var P=tkProb(s),ops=[],DONE=[],A=[];
+  P.steps.forEach(function(st,j){var pi=tkPi(P.kind,j);
+    if(st.t==='ln'){var a=P.pts[st.a],b=P.pts[st.b],e=st.ext?(st.a==='C'?[P.tg.F,P.tg.G]:[a,P.tg.E]):[a,b];if(st.ext&&st.a!=='C'){var E2=ext(e[0],e[1],14);e=[a,E2[1]];}else if(st.ext){var E3=ext(e[0],e[1],14);e=E3;}if(st.ans)e=[a,P.tg[st.b]];
+      var col=st.ans?SHU:GRAY,L={t:'line',p:e[0],q:e[1]};
+      ops.push({pi:pi,at:[(e[0][0]+e[1][0])/2,(e[0][1]+e[1][1])/2],cap:st.ans?'定規で、答えの直線 '+st.a+st.b+' をひく。':(st.ext?'定規で、'+st.a+st.b+' を延長する。':'定規で、'+st.name+'をひく。'),d:1100,f:function(g,K,t){drawRuler(g,e[0],e[1],{alpha:Math.min(1,t*3)*0.85});var q=[e[0][0]+(e[1][0]-e[0][0])*t,e[0][1]+(e[1][1]-e[0][1])*t];K.l(e[0],q,col,st.ans?3:2);}});
+      DONE.push({k:ops.length,f:function(g,K){K.l(e[0],e[1],col,st.ans?3:2);}});}
+    else if(st.t==='par'){var r=tkLine(P,st.r[0],st.r[1]),p=P.pts[st.p],u=unit2(r[0],r[1]),m=[(r[0][0]+r[1][0])/2,(r[0][1]+r[1][1])/2],n=[-u[1],u[0]],off=(p[0]-m[0])*n[0]+(p[1]-m[1])*n[1],pp=[m[0]+n[0]*off,m[1]+n[1]*off],tg=P.tg[st.nm],L2=[p,tg],E4=ext(L2[0],L2[1],20);
+      ops.push({pi:pi,at:m,cap:'［平行］で、定規を '+st.r.join('')+' にあてる。',d:900,f:function(g,K,t){K.l(r[0],r[1],'#f59e0b',3);drawRuler(g,[m[0]-u[0]*90,m[1]-u[1]*90],[m[0]+u[0]*90,m[1]+u[1]*90],{alpha:Math.min(1,t*2)*0.85});}});
+      ops.push({pi:pi,at:p,cap:'定規を平行のまま、点 '+st.p+' までずらして、直線をひく。',d:1600,f:function(g,K,t){var e=Math.min(1,t*1.6),c=[m[0]+(pp[0]-m[0])*e,m[1]+(pp[1]-m[1])*e];drawRuler(g,[c[0]-u[0]*90,c[1]-u[1]*90],[c[0]+u[0]*90,c[1]+u[1]*90]);if(t>0.62){var f=(t-0.62)/0.38;K.l(E4[0],[E4[0][0]+(E4[1][0]-E4[0][0])*f,E4[0][1]+(E4[1][1]-E4[0][1])*f],GRAY,2);}}});
+      DONE.push({k:ops.length,f:function(g,K){K.l(E4[0],E4[1],GRAY,2);}});}
+    else{var ps=P.steps[st.of],r2=tkLine(P,ps.r[0],ps.r[1]),pl=[P.pts[ps.p],P.tg[ps.nm]],m1=[(r2[0][0]+r2[1][0])/2,(r2[0][1]+r2[1][1])/2],m2=[(pl[0][0]+pl[1][0])/2,(pl[0][1]+pl[1][1])/2],two=st.of>2,tg2=P.tg[ps.nm],lb=function(g,K){K.d(tg2,4,SHU);K.t(ps.nm,tg2[0]+(tg2[0]-P.c[0]>=0?12:-12),tg2[1]+12,14,SHU);};
+      ops.push({pi:pi,at:m2,cap:'平行の印をつける（つけないと減点）。交点に '+ps.nm+' と書く。',d:1000,f:function(g,K,t){if(t>0.2)tkMark(g,m1,r2,SHU,two);if(t>0.5)tkMark(g,m2,pl,SHU,two);if(t>0.8)lb(g,K);}});
+      DONE.push({k:ops.length,f:function(g,K){tkMark(g,m1,r2,SHU,two);tkMark(g,m2,pl,SHU,two);lb(g,K);}});}});
+  var items=tkItems(P.kind);
+  return {plan:{head:'',items:items,mark:true},ops:ops,end:['できあがり',P.kind==='ore'?'それぞれの部分の面積は変わらない。':'もとの図形と面積が等しい三角形ができた。'],base:function(g,K){tkBase(g,K,P);},done:function(g,K,i){DONE.forEach(function(x){if(x.k<=i)x.f(g,K);});}};}
+function tkPlay(el,s,o){return player(el,tkOps(s),o);}
+/* 平行な直線のひき方（使い方）：問題とは別の直線 XY と点 P で、指の動きを見せる */
+function tkHow(el){css(el);var X=[60,200],Y=[280,230],Pp=[150,110],u=unit2(X,Y),m=[(X[0]+Y[0])/2,(X[1]+Y[1])/2],n=[-u[1],u[0]],off=(Pp[0]-m[0])*n[0]+(Pp[1]-m[1])*n[1],pp=[m[0]+n[0]*off,m[1]+n[1]*off],E=ext([Pp,[Pp[0]+u[0],Pp[1]+u[1]]][0],[Pp[0]+u[0],Pp[1]+u[1]],400),ops=[];
+  var base=function(g,K){K.l(X,Y,'#111',2);K.d(X,3,'#111');K.d(Y,3,'#111');K.t('X',X[0]-10,X[1]+12,14);K.t('Y',Y[0]+10,Y[1]+12,14);K.d(Pp,3.4,'#111');K.t('P',Pp[0]-12,Pp[1]-10,14);};
+  ops.push({at:m,fp:function(){return {p:m,down:true};},cap:'［平行］を押してから、もとになる直線 XY を押す。',d:1200,f:function(g,K){K.l(X,Y,'#f59e0b',3);drawRuler(g,[m[0]-u[0]*90,m[1]-u[1]*90],[m[0]+u[0]*90,m[1]+u[1]*90]);drawFinger(g,m,true);}});
+  ops.push({at:pp,fp:function(t){return {p:[m[0]+(pp[0]-m[0])*t,m[1]+(pp[1]-m[1])*t],down:true};},cap:'指を動かすと、定規が XY と平行のまま動く。P まで動かす。',d:2000,f:function(g,K,t){var c=[m[0]+(pp[0]-m[0])*t,m[1]+(pp[1]-m[1])*t];drawRuler(g,[c[0]-u[0]*90,c[1]-u[1]*90],[c[0]+u[0]*90,c[1]+u[1]*90]);drawFinger(g,c,true);}});
+  ops.push({at:pp,cap:'指をはなすと、P を通り XY に平行な直線がひける。',d:1000,f:function(g,K){K.l(E[0],E[1],INK,2);}});
+  ops.push({at:pp,cap:'［平行の印］で、XY と、いまの直線を押して印をつける。',d:1000,f:function(g,K){K.l(E[0],E[1],INK,2);tkMark(g,m,[X,Y],INK);tkMark(g,Pp,[X,Y],INK);}});
+  return player(el,{plan:null,ops:ops,end:['','まちがえたら［1つ戻す］。'],base:base,done:function(g,K,i){if(i>=ops.length){K.l(E[0],E[1],INK,2);tkMark(g,m,[X,Y],INK);tkMark(g,Pp,[X,Y],INK);}}},{start:0,auto:true});}
+
+var API={V:'20261215f',kaiPlay:kaiPlay,howto:howto,gridMount:gMount,gridPlay:gridPlay,
   /* 2026-12-15 方眼の図形の移動（sk.grid）は gMount・gJudge・gResult・gModel・gSvg。ほかはコンパスと定規の作図 */
-  svg:function(sk,o){return gIs(sk)?gSvg(sk):svg(sk,o);},can:function(sk){return gIs(sk)||!!prob(sk);},mount:function(el,sk,opt){return gIs(sk)?gMount(el,sk,opt):mount(el,sk,opt);},judge:function(sk,v){return gIs(sk)?gJudge(sk,v):judge(sk,v);},result:function(el,sk,v,o){return gIs(sk)?gResult(el,sk,v,o):result(el,sk,v,o);},model:function(el,sk,o){return gIs(sk)?gModel(el,sk,o):model(el,sk,o);},
-  _g:{gxf:gxf,gAns:gAns,gFoot:gFoot,gJudge:gJudge,gParse:gParse,gSer:gSer,gTarget:gTarget,gStart:gStart,gNs:gNs,gOnL:gOnL},_t:{prob:prob,hintOf:hintOf,coach:coach,spots:spots,diag:diag,step:step,newState:newState,ser:ser,parse:parse,modelOf:modelOf,cc:cc,ang:ang,dist:dist,arcAt:arcAt,abisGeo:abisGeo,perpCD:perpCD,nearSpot:nearSpot,inBox:inBox,unit2:unit2,rot:rotv,gpt:gpt}};
+  /* 2026-12-15 13:1x 面積の等しい三角形の作図（sk.tk）は tkMount・tkJudge・tkResult・tkModel・tkSvg */
+  svg:function(sk,o){return gIs(sk)?gSvg(sk):tkIs(sk)?tkSvg(sk):svg(sk,o);},can:function(sk){return gIs(sk)||(tkIs(sk)&&!!tkProb(sk))||!!prob(sk);},mount:function(el,sk,opt){return gIs(sk)?gMount(el,sk,opt):tkIs(sk)?tkMount(el,sk,opt):mount(el,sk,opt);},judge:function(sk,v){return gIs(sk)?gJudge(sk,v):tkIs(sk)?tkJudge(sk,v):judge(sk,v);},result:function(el,sk,v,o){return gIs(sk)?gResult(el,sk,v,o):tkIs(sk)?tkResult(el,sk,v,o):result(el,sk,v,o);},model:function(el,sk,o){return gIs(sk)?gModel(el,sk,o):tkIs(sk)?tkModel(el,sk,o):model(el,sk,o);},
+  _k:{tkProb:tkProb,tkSer:tkSer,tkParse:tkParse,tkJudge:tkJudge},_g:{gxf:gxf,gAns:gAns,gFoot:gFoot,gJudge:gJudge,gParse:gParse,gSer:gSer,gTarget:gTarget,gStart:gStart,gNs:gNs,gOnL:gOnL},_t:{prob:prob,hintOf:hintOf,coach:coach,spots:spots,diag:diag,step:step,newState:newState,ser:ser,parse:parse,modelOf:modelOf,cc:cc,ang:ang,dist:dist,arcAt:arcAt,abisGeo:abisGeo,perpCD:perpCD,nearSpot:nearSpot,inBox:inBox,unit2:unit2,rot:rotv,gpt:gpt}};
 root.ktSakuzu=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);
