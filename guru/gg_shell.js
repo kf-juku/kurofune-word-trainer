@@ -458,7 +458,7 @@ const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト
  /* 類題の結果 {ty,k,o,p,r} に、その類題の words の id（w）を足して送る（2026-11-02 段3・gg_rui_log の word_id） */
  const ruiW=(id,L)=>{const p=P_(id);return (L||[]).map(r=>{const a=p&&p.rui&&p.rui[r.ty];const q=a&&a.length?a[(+r.k||0)%a.length]:null;return q&&q.wid?Object.assign({},r,{w:q.wid}):r;});};
  function onRec(kind,id,R,rowId,key,S,submit,res){if(PV)return;raw.set(key,JSON.stringify(S));if(opt.onRecord){try{const S2=(kind==='round'&&S&&S.redo_res&&S.redo_res.length)?Object.assign({},S,{redo_res:ruiW(id,S.redo_res)}):S;opt.onRecord({kind,rowId,pid:id,r:R,state:S2,submit:!!submit,res:res||null});}catch(e){}}}
- function wsHead(extra){return `<div class="wshead noprint"><button class="back" style="margin:0" id="wsb">← 一覧</button>${extra||''}</div><div id="host"></div>`;}
+ function wsHead(extra){return `${extra?`<div class="wshead noprint">${extra}</div>`:''}<div id="host"></div>`;}   /* 2026-12-15 川上さん Z（「一覧はこれだけで1行占有してて無駄」）：［← 一覧］は解く画面の教材名の行に入れる（opt.backList＝toList を tokuMount に渡す。NOL のときは渡さない＝Mア のまま出さない） */
  /* 2026-11-03 ぐるぐる：先生のプレビューの上の帯の［確かめる］（PVB・bindPv）は外した（決まり §0c 解説の決まり 24） */
  /* 問題をあとで読む：開く前に、まだ読んでいない行を opt.loadParts で読む。読んでいるあいだに別の所を押したら、読み終わっても開かない（LDTOK） */
  const esc_=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -488,11 +488,11 @@ const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト
   const cards=((p.point&&p.point.sections)||[]).flatMap(s=>s.cards).map(c=>({h:c.h,rows:c.rows}));
   /* 2026-11-03 ぐるぐる：入試パターンは単元の番号が 0＝アプリの小見出し（BOOK＋丸数字＋名前）が「入試パターン undefined…」になっていた（段3 から）。入試パターンは UNIT_TITLE に「単元」を付けず、本の名前（book）にパターンの名前を入れる */
   const D={UNIT_TITLE:H.ny?H.main:'単元'+H.k+' '+H.main,PATS:[{no:p.no,name:H.main,point:{title:'ポイント',cards},parts:[{k:'W',wu:true,name:'ポイント',part_id:'gp_'+p.id,items:[{q:'',steps:[{s:'',c:['ア','イ'],a:0,w:[]}]}]}]}],TEST:T,POOL:{}};
-  M.innerHTML=wsHead();$id('wsb').onclick=toList;
+  M.innerHTML=wsHead();if($id('wsb'))$id('wsb').onclick=toList;   /* 2026-12-15 川上さん「Mア」：ホームの中で開く形（NOL）では［← 一覧］を出さない＝上の［戻る］［ホーム］と同じ所へ行くボタンが2つあった */
   const host=$id('host');host.classList.toggle('dkhost',isDark());
   const key=tkey(id,R);
   const SN=p.sjn||SJN[SJ_(p)]||'数学';
-  const o={katexCss:KCSS,dark:isDark(),book:H.ny?p.grade+SN+' 入試パターン '+H.main:p.grade+SN+' '+p.unit,shuffle:false,innerBack:false,tkey:key,startPid:T.part_id,
+  const o={backList:NOL?null:toList,katexCss:KCSS,dark:isDark(),book:H.ny?p.grade+SN+' 入試パターン '+H.main:p.grade+SN+' '+p.unit,shuffle:false,innerBack:false,tkey:key,startPid:T.part_id,
    guru:{id,no:p.no,name:p.name,hd:H,unit:p.grade+SN+'　'+p.unit,catch:p.catch,cover:false,pointDone:true,examples:p.cover,onEntry:()=>openRound(id,R),kiso:p.kiso||{},kubun:p.kubun||null,noteSvg:EN?null:noteSvg(id),types:p.types,rui:p.rui,onNext:r=>{const t=String(r||''),k=t.indexOf('|');if(k>0)openRound(t.slice(0,k),t.slice(k+1));else openRound(id,t);},nextOf:x=>GNX_(id,x)}};   /* 2026-11-19 Nア nextOf＝採点画面の次の回 */
   if(EN){o.en=true;o.guru.en={meta:p.meta||''};if(opt.audioBase)o.audioBase=opt.audioBase;}   /* 2026-11-03 ぐるぐる英語 */
   if(PV)Object.assign(o,{preview:true});
@@ -537,7 +537,7 @@ const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト
   if(S&&S.pass&&!was&&opt.ctFx){try{opt.ctFx(S.got>=100?'perfect':'mid',{t:S.got>=100?'全問正解':'合格',score:S.got});}catch(e){}}}
  function ctMount(host,c,R){const T=ctTest(c,R),pool=T.__pool,nm=T.__nm;delete T.__pool;delete T.__nm;
   host.classList.toggle('dkhost',isDark());
-  const o={katexCss:KCSS,dark:isDark(),book:c.grade+ctSN(c)+' '+c.unit,shuffle:false,innerBack:false,tkey:ctKey(c.id,R),startPid:T.part_id,en:SJ_(c)==='en',audioBase:opt.audioBase,
+  const o={backList:NOL?null:toList,katexCss:KCSS,dark:isDark(),book:c.grade+ctSN(c)+' '+c.unit,shuffle:false,innerBack:false,tkey:ctKey(c.id,R),startPid:T.part_id,en:SJ_(c)==='en',audioBase:opt.audioBase,
    rangePass:()=>{const r=CT_RS.find(x=>{const S=ctGet(c.id,x);return S&&S.pass;});return r?RD(r):null;}};
   if(PV)o.preview=true;else Object.assign(o,{live:true,tstate:ctGet(c.id,R),onTestSubmit:(pid,S,res)=>ctOnState(c,R,S,true,res),onTestState:(pid,S)=>ctOnState(c,R,S,false)});
   return ggMount(host,{UNIT_TITLE:c.ut,PATS:[],TEST:T,POOL:pool,BACKN:nm},o);}
@@ -545,7 +545,7 @@ const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト
  function openCt_(id,R){const c=CT_(id);if(!c)return;R=c.rounds[R]?R:CT_RS.find(x=>c.rounds[x]);if(c.grade)GR=c.grade;VIEW='ct';SEL=id;CUR_R=R;
   {const o=OPEN.get('ch')||DEF_CH();if(!o.includes(id)){o.push(id);OPEN.set('ch',o);}const ob=OPEN.get('bk')||DEF_BK();if(!ob.includes(c.ukey)){ob.push(c.ukey);OPEN.set('bk',ob);}}
   drawLeft();inpart(true);
-  M.innerHTML=wsHead();$id('wsb').onclick=toList;
+  M.innerHTML=wsHead();if($id('wsb'))$id('wsb').onclick=toList;   /* 2026-12-15 川上さん「Mア」：ホームの中で開く形（NOL）では［← 一覧］を出さない＝上の［戻る］［ホーム］と同じ所へ行くボタンが2つあった */
   const host=$id('host');API=ctMount(host,c,R);appImp(host,!!c.imp,'ct');   /* 2026-11-03 ぐるぐる 重要マーク ◆ */
   host.addEventListener('click',()=>setTimeout(()=>{if(VIEW==='ct'&&SEL===id)drawLeft();},400));}
  /* 2026-11-03 ぐるぐる：確かめる画面（rvW の形・openReview・drawReview・rvEntries・RVP・rvW・rvRow）は外した（決まり §0c 解説の決まり 24。モックの叩き台の点検用だった） */

@@ -123,8 +123,8 @@
   function wait(btn,ms){if(!btn||!(ms>0))return;btn.disabled=true;btn.classList.add('waiting');setTimeout(function(){btn.disabled=false;btn.classList.remove('waiting');},ms);}
   var USER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/></svg>';
   var PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"/><path d="M13.5 6.5l4 4"/></svg>';
-  /* teach(o)：先生に見せよう。o.tt 見出し（ふりがな入りを渡してよい）／o.ts 下の説明／o.cnt 「この下に…」の HTML（無ければ出さない）／o.extra 中の下に足す HTML */
-  function teach(o){o=o||{};return '<div class="wr-teach"><div class="wr-ic">'+USER+'</div><div><div class="wr-tt">'+(o.tt||'先生に見せよう')+'</div><div class="wr-ts">'+(o.ts||'先生を呼んで、この画面で一緒に確かめよう。')+'</div>'+(o.cnt?'<div class="wr-cnt">'+o.cnt+'</div>':'')+(o.extra||'')+'</div></div>';}
+  /* teach(o)：先生に見せよう。o.tt 見出し（ふりがな入りを渡してよい）／o.ts 下の説明（2026-12-15 川上さん Z：'' を渡したら説明の行を出さない）／o.cnt 「この下に…」の HTML（無ければ出さない）／o.extra 中の下に足す HTML */
+  function teach(o){o=o||{};return '<div class="wr-teach"><div class="wr-ic">'+USER+'</div><div><div class="wr-tt">'+(o.tt||'先生に見せよう')+'</div>'+(o.ts===''?'':'<div class="wr-ts">'+(o.ts||'先生を呼んで、この画面で一緒に確かめよう。')+'</div>')+(o.cnt?'<div class="wr-cnt">'+o.cnt+'</div>':'')+(o.extra||'')+'</div></div>';}
   /* kaku(lab)：［書く］の印。kakuw(list)：書く語を並べる（list＝HTML の配列） */
   function kaku(lab){return '<span class="kt-kaku">'+PEN+(lab||'書く')+'</span>';}
   function kakuw(list){return (list&&list.length)?'<div class="kt-kakuw">'+list.map(function(x){return '<span>'+x+'</span>';}).join('')+'</div>':'';}
