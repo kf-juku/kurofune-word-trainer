@@ -897,8 +897,8 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
   each('data-skz',(el,o)=>{el.__skM=KS.mount(el,o.st.sk,{mode:'free',value:o.get(),onChange:v=>o.set(v)});});
   each('data-skg',(el,o)=>{el.__skM=KS.mount(el,o.st.sk,{mode:'guide'});});
   each('data-skr',(el,o)=>{const v=o.got();if(v)KS.result(el,o.st.sk,v,{kai:false,mk:false});else el.innerHTML='';});
-  each('data-skm',(el,o)=>KS.model(el,o.st.sk));
-  ph.querySelectorAll('[data-skx]').forEach(el=>{if(el.__sk)return;el.__sk=1;const st=__skReg[+el.getAttribute('data-skx')];try{if(st&&KS.can(st.sk))KS.model(el,st.sk);}catch(e){}});}
+  each('data-skm',(el,o)=>KS.model(el,o.st.sk,{w:o.st.w}));
+  ph.querySelectorAll('[data-skx]').forEach(el=>{if(el.__sk)return;el.__sk=1;const st=__skReg[+el.getAttribute('data-skx')];try{if(st&&KS.can(st.sk))KS.model(el,st.sk,{w:st.w});}catch(e){}});}
  const __skReg=[];const __skHx=st=>{__skReg.push(st);return `<div class="skzh" data-skx="${__skReg.length-1}"></div>`;};
  let __skQ=false;const __skLater=()=>{if(__skQ)return;__skQ=true;Promise.resolve().then(()=>{__skQ=false;__skFill();});};
  try{new MutationObserver(()=>{if(sh.querySelector('.skzh'))__skLater();}).observe(sh,{childList:true,subtree:true});}catch(e){}
