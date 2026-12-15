@@ -356,6 +356,7 @@ var CSS='.skz{touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select
 +'.skz-steps span.gk{flex-basis:100%;border:0;padding:0;color:var(--ink,#111827);font-weight:700;font-size:13px}.skz-steps span.now{border-color:var(--accent,#005AFF);color:var(--accent,#005AFF);font-weight:700}.skz-steps span.ok{border-color:var(--ok,#178050);color:var(--ok,#178050)}.skz-steps span.ng{border-color:var(--ng,#d13a22);color:var(--ng,#d13a22)}'
 +'.skz-do{font-weight:700;margin:2px 0;min-height:3.2em}.skz-msg{min-height:1.6em;font-size:14px;color:var(--ng,#d13a22);margin-bottom:4px}.skz.guide .skz-msg{min-height:4.8em}'
 +'.skz.free .skz-steps,.skz.free .skz-do{display:none}'
++'.skz.skg .skz-do{display:none}.skz.skg.guide .skz-msg{min-height:3.2em}'
 +'.skz-tools{display:flex;gap:8px;margin-bottom:6px}.skz-tools button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 6px;border:2px solid var(--dash,#d1d5db);background:var(--surface,#fff);border-radius:12px;font-weight:700;font-size:16px;color:var(--sub,#6b7280)}'
 +'.skz-tools button svg{flex:none}.skz-tools button.on{border-color:var(--accent,#005AFF);background:var(--accent-soft,#eff6ff);color:var(--ink,#111827)}'
 +'.skz-sub{display:flex;gap:6px;align-items:center;margin-bottom:6px;min-height:40px}.skz-sub button{flex:1;padding:7px 2px;border:1px solid var(--dash,#d1d5db);background:var(--surface,#fff);border-radius:999px;font-size:13px;color:var(--sub,#6b7280)}'
@@ -407,7 +408,14 @@ function step(P,S,mode,a,hist){if(S.done)return null;
   commit();if(v.set)for(z in v.set)S.m[z]=v.set[z];S.k+=v.adv;if(a.t==='line'&&S.k<P.steps.length){S.tool='c';S.cm='n';}
   if(S.k>=P.steps.length){S.done=true;var D=diag(P,S);S.mark={used:D.used,wrong:D.wrong,ans:D.ans};S.pt=D.pt;}
   return v;}
-function mount(el,sk,opt){css(el);opt=opt||{};var P=prob(sk);if(!P){el.innerHTML='';return null;}var d=root.document,mode=opt.mode==='guide'?'guide':'free',S,hist,pv=null,sc=1,g,K,drop=0;
+/* 補助ありで同じ手順を2回まちがえたら、その手順でかく場所を光らせる（川上さん 12-15 12:24「Bア」）。正しくなる手を、図の点・交点・開き・弧で試して探す（試すだけで、かいた線は変えない） */
+function hintOf(P,S){if(S.done)return null;var sp=spots(P,S),i,j,v,o=[],r;
+  sp.forEach(function(q){v=coach(P,S,{t:'needle',p:q.p.slice(),n:q.n||''});if(v&&v.ok&&v.adv!==0)o.push(q.p);});if(o.length)return {pts:o};
+  for(i=0;i<sp.length;i++)for(j=i+1;j<sp.length;j++){v=coach(P,S,{t:'line',p:sp[i].p,q:sp[j].p});if(v&&v.ok)return {pts:[sp[i].p,sp[j].p]};}
+  if(S.needle){var ok=[];for(r=12;r<=330;r+=3){v=coach(P,S,{t:'open',r:r});if(v&&v.ok&&v.adv!==0)ok.push(r);}if(ok.length)return {pts:[S.needle],circ:{c:S.needle,r:ok[Math.floor(ok.length/2)]}};
+    if(S.r!=null){v=coach(P,S,{t:'arc',c:S.needle,r:S.r,a0:-Math.PI,a1:Math.PI,cur:Math.PI});if(v&&v.ok)return {pts:[S.needle],circ:{c:S.needle,r:S.r}};}}
+  return null;}
+function mount(el,sk,opt){css(el);opt=opt||{};var P=prob(sk);if(!P){el.innerHTML='';return null;}var d=root.document,mode=opt.mode==='guide'?'guide':'free',S,hist,pv=null,sc=1,g,K,drop=0,hint=null,hraf=null;
   el.innerHTML='<div class="skz lay '+mode+'"><div class="skz-hw"></div><div class="skz-steps"></div><div class="skz-do"></div><div class="skz-msg"></div>'
    +'<div class="skz-tools"><button type="button" class="skz-tc">'+IC_C+'コンパス</button><button type="button" class="skz-tr">'+IC_R+'定規</button></div>'
    +'<div class="skz-sub"><button type="button" data-c="n">針を置く</button><span class="ar">▶</span><button type="button" data-c="o">開きを決める</button><span class="ar">▶</span><button type="button" data-c="a">弧をかく</button></div>'
@@ -433,12 +441,13 @@ function mount(el,sk,opt){css(el);opt=opt||{};var P=prob(sk);if(!P){el.innerHTML
     /* 2026-12-15 モック：コンパスの絵（針を刺した所・開き・弧をかく鉛筆の先）。針を置いた直後は、刺さる動きを 0.35 秒 */
     if(S.needle&&!S.done&&S.tool==='c'){var cQ=pv&&pv.t==='open'?pv.p:(pv&&pv.t==='arc')?[S.needle[0]+S.r*Math.cos(pv.cur),S.needle[1]+S.r*Math.sin(pv.cur)]:S.r!=null?[S.needle[0]+S.r*Math.cos(S.la),S.needle[1]+S.r*Math.sin(S.la)]:[S.needle[0]+12,S.needle[1]],dt=drop?(root.performance.now()-drop)/350:2;
       drawCompass(g,S.needle,cQ,{drop:dt<1?dt:0,alpha:S.cm==='n'&&S.r!=null?0.55:0.9});if(dt<1)root.requestAnimationFrame(draw);}
-    drawLabels(P,K,S.pt,GREEN);}
-  function start(v){S=newState(P,v);hist=[];$('.skz-out').innerHTML='';say('');ui();draw();}
-  function act(a){var v=step(P,S,mode,a,hist);if(!v)return;say(v.msg||'');if(v.ok)out();if(v.ok&&a.t==='needle')drop=root.performance.now();
+    drawLabels(P,K,S.pt,GREEN);
+    if(hint&&!S.done){blink(g,K,hint.pts,hint.circ);if(!hraf&&root.requestAnimationFrame)hraf=root.requestAnimationFrame(function(){hraf=null;if(cv.isConnected&&hint)draw();});}}
+  function start(v){hint=null;S=newState(P,v);hist=[];$('.skz-out').innerHTML='';say('');ui();draw();}
+  function act(a){var v=step(P,S,mode,a,hist);if(!v)return;hint=null;if(mode==='guide'&&!v.ok&&S.miss[S.k]>=2){hint=hintOf(P,S);if(hint)v={ok:false,msg:(v.msg||'')+' 光っている所を見る。'};}say(v.msg||'');if(v.ok)out();if(v.ok&&a.t==='needle')drop=root.performance.now();
     if(S.done&&mode==='guide'){var n=S.miss.filter(function(m){return !m;}).length;if(opt.onDone)try{opt.onDone({ok:true,value:ser(S.acts),clean:n,steps:P.steps.length,miss:S.miss.slice()});}catch(e){}}
     ui();draw();}
-  function undo(){if(!hist.length){say('');return;}var m=S.miss;S=JSON.parse(hist.pop());S.miss=m;S.done=false;S.bad=null;S.mark=null;S.pt=null;$('.skz-out').innerHTML='';say('');out();ui();draw();}
+  function undo(){hint=null;if(!hist.length){say('');return;}var m=S.miss;S=JSON.parse(hist.pop());S.miss=m;S.done=false;S.bad=null;S.mark=null;S.pt=null;$('.skz-out').innerHTML='';say('');out();ui();draw();}
   function check(){if(S.done)return;hist.push(JSON.stringify(S));S.done=true;var J=result($('.skz-out'),sk,ser(S.acts),{w:opt.w});S.mark=J.mark;S.pt=J.pt;if(opt.onDone)try{opt.onDone({ok:J.ok,value:ser(S.acts),why:J.why});}catch(e){}ui();draw();}
   /* 指 */
   function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)/sc,(e.clientY-r.top)/sc];}
@@ -601,99 +610,187 @@ function howto(el,qsk){css(el);var HP=howPick(qsk),P=prob(HP.sk),K0=kaiOps(P),op
   var spec={plan:K0.plan,ops:ops,end:['','まちがえたら［1つ戻す］。かけたら［できた］。'],base:K0.base,done:function(g,K,i){K0.done(g,K,Math.max(0,i-1));ui(i);}};
   return player($('.skz-howp'),spec,{start:0,auto:true});}
 
-/* ---- 方眼に点を打つ（図形の移動：移した先の頂点を押す） ---- */
-/* spec＝{grid:[x0,y0,x1,y1], src:[['A',x,y],...], kind:'pt'(点対称・中心 O)|'tr'(平行移動 v)|'sym'(直線 ℓ で対称)|'r90'(時計回り 90°・中心 O), O:[x,y], v:[dx,dy], l:[[x,y],[x,y]]} */
+/* ---- 方眼の図形の移動：目盛りに沿って矢印をかく（2026-12-15 12:35 本体に入れた。川上さん 12:35「見本作んなくても実装しちゃって」）
+   決まったこと（川上さん 12-15）：11:37「ア」目盛りに沿って矢印をかく（フォレスタ中1 p142 5-3・p145 5-4・p147 5-5）／11:48「ア」回した矢印が引けたら O→頂点 の矢印はうすく／
+     11:53 札は、いま引いている矢印だけ／11:56 90° 回すと矢印の進む順も回す（横→縦 が 縦→横）／12:22「すべて入れる」＝補助あり（1本ずつ判定）・対称移動を2段（軸まで → 同じ数だけさらに）・使い方の実演・矢印の記録と紙の自動採点／
+     12:24「Bア」補助ありで同じ手順を2回まちがえたら、その場所を点滅
+   問題の設定 s＝{grid:[x0,y0,x1,y1], src:[['A',x,y],...], kind:'tr'(平行移動 v・矢印の始まり va)|'sym'(直線 l で対称移動)|'pt'(点対称移動・中心 O)|'r90'(90° 回転・中心 O・ccw で反時計回り), O, v, va, l:[[x,y],[x,y]], ccw}
+   1つの頂点の手順：tr＝頂点から1本。sym＝頂点 → 軸まで（0）→ 軸から同じ数だけ（1）。pt・r90＝O → 頂点（0）→ O から回した矢印（1）
+   かいた矢印の記録＝'l'+[始まりx,始まりy,終わりx,終わりy,手順(0|1),頂点の番号] を ; でつなぐ（記録の欄の字＝数字と a l , ; . - だけ） ---- */
+function gIs(s){return !!(s&&Array.isArray(s.grid)&&Array.isArray(s.src)&&/^(tr|sym|pt|r90)$/.test(s.kind||''));}
 function gxf(s){var G=s.grid,c=Math.min(300/(G[2]-G[0]),260/(G[3]-G[1])),ox=(W-c*(G[2]-G[0]))/2,oy=(H-c*(G[3]-G[1]))/2;return {c:c,T:function(p){return [ox+(p[0]-G[0])*c,H-oy-(p[1]-G[1])*c];},I:function(q){return [Math.round((q[0]-ox)/c+G[0]),Math.round((H-oy-q[1])/c+G[1])];}};}
+function gR(x){return Math.round(x*1000)/1000;}
+function gFoot(s,p){var a=s.l[0],b=s.l[1],u=unit2(a,b),t=(p[0]-a[0])*u[0]+(p[1]-a[1])*u[1];return [gR(a[0]+u[0]*t),gR(a[1]+u[1]*t)];}
 function gAns(s,p){if(s.kind==='pt')return [2*s.O[0]-p[0],2*s.O[1]-p[1]];if(s.kind==='tr')return [p[0]+s.v[0],p[1]+s.v[1]];if(s.kind==='r90'){var d=gRot(s,[p[0]-s.O[0],p[1]-s.O[1]]);return [s.O[0]+d[0],s.O[1]+d[1]];}
-  var a=s.l[0],b=s.l[1],u=unit2(a,b),t=(p[0]-a[0])*u[0]+(p[1]-a[1])*u[1],f=[a[0]+u[0]*t,a[1]+u[1]*t];return [2*f[0]-p[0],2*f[1]-p[1]];}
+  var f=gFoot(s,p);return [gR(2*f[0]-p[0]),gR(2*f[1]-p[1])];}
+function gEq(p,q){return !!p&&!!q&&Math.abs(p[0]-q[0])<1e-6&&Math.abs(p[1]-q[1])<1e-6;}
+function gOnL(s,p){return lnD(p,s.l)<1e-6;}
+function gOc(s){return s.kind==='pt'||s.kind==='r90';}           /* O から矢印をかく形 */
+function gNs(s){return s.kind==='tr'?1:2;}                        /* 1つの頂点の手順の数 */
+function gVF(s){return s.kind==='r90';}
+function gRot(s,d){if(s.kind==='pt')return [-d[0],-d[1]];return s.ccw?[-d[1],d[0]]:[d[1],-d[0]];}
+function gDeg(s){return s.kind==='pt'?'180°':(s.ccw?'時計の針と反対の向きに 90°':'時計の針と同じ向きに 90°');}
+function gV(s,i){return [s.src[i][1],s.src[i][2]];}
+function gNm(s,i){return s.src[i][0];}
+/* その頂点・その手順の矢印の、始まりと正しい終わり。st＝その頂点の手順 0 で引いた矢印の終わり（sym の 2 本目の始まり） */
+function gStart(s,i,k,st){return gOc(s)?s.O:(k===1&&s.kind==='sym'?(st||gFoot(s,gV(s,i))):gV(s,i));}
+function gTarget(s,i,k){var V=gV(s,i);if(s.kind==='tr'||k===1)return gAns(s,V);return s.kind==='sym'?gFoot(s,V):V;}
 function gBase(s,X,K,g){var G=s.grid,x,y;for(x=G[0];x<=G[2];x++)K.l(X.T([x,G[1]]),X.T([x,G[3]]),'#e5e7eb',1);for(y=G[1];y<=G[3];y++)K.l(X.T([G[0],y]),X.T([G[2],y]),'#e5e7eb',1);
   var S=s.src.map(function(q){return X.T([q[1],q[2]]);});g.fillStyle='rgba(17,24,39,.06)';g.beginPath();S.forEach(function(p,i){if(i)g.lineTo(p[0],p[1]);else g.moveTo(p[0],p[1]);});g.closePath();g.fill();
   S.forEach(function(p,i){K.l(p,S[(i+1)%S.length],'#111',2);K.d(p,3.4,'#111');});
   var cx=S.reduce(function(a,p){return a+p[0];},0)/S.length,cy=S.reduce(function(a,p){return a+p[1];},0)/S.length;S.forEach(function(p,i){var d=dist(p,[cx,cy])||1;K.t(s.src[i][0],p[0]+(p[0]-cx)/d*13,p[1]+(p[1]-cy)/d*13,14);});
-  if(s.O){var o=X.T(s.O);K.d(o,4,'#111');K.t('O',o[0]+11,o[1]+12,14);}if(s.l){var e=ext(X.T(s.l[0]),X.T(s.l[1]),400);K.l(e[0],e[1],'#111',1.6);K.t('ℓ',X.T(s.l[1])[0]+10,X.T(s.l[1])[1]-8,15);}
-  if(s.v){var a=X.T(s.va||[s.grid[0]+1,s.grid[3]-1]),b=X.T([(s.va||[s.grid[0]+1,s.grid[3]-1])[0]+s.v[0],(s.va||[s.grid[0]+1,s.grid[3]-1])[1]+s.v[1]]),u=unit2(a,b);K.l(a,b,'#111',2);g.fillStyle='#111';g.beginPath();g.moveTo(b[0],b[1]);g.lineTo(b[0]-u[0]*10-u[1]*5,b[1]-u[1]*10+u[0]*5);g.lineTo(b[0]-u[0]*10+u[1]*5,b[1]-u[1]*10-u[0]*5);g.fill();}}
-function gPoly(K,g,pts,col,w,ds,labs,nm){pts.forEach(function(p,i){if(i<pts.length-1||pts.length===nm)K.l(p,pts[(i+1)%pts.length],col,w,ds);});pts.forEach(function(p,i){K.d(p,4,col);if(labs)K.t(labs[i],p[0]+12,p[1]-11,14,col);});}
-/* ---- 方眼の図形の移動：目盛りに沿って矢印をかく（川上さん 11:37「ア」。フォレスタ中1 p142 5-3・p145 5-4・p147 5-5 のやり方）
-   平行移動・対称移動＝頂点から1本。回転移動・点対称移動＝O から頂点へ1本 → O から回した矢印を1本 ---- */
+  if(s.O){var o=X.T(s.O);K.d(o,4,'#111');K.t('O',o[0]+11,o[1]+12,14);}if(s.l){var e=ext(X.T(s.l[0]),X.T(s.l[1]),400);K.l(e[0],e[1],'#111',1.6);var lb=X.T(s.l[1]);K.t('ℓ',Math.max(10,Math.min(W-10,lb[0]+10)),Math.max(10,Math.min(H-10,lb[1]-8)),15);}
+  if(s.v){var va=s.va||[s.grid[0]+1,s.grid[3]-1],a=X.T(va),b=X.T([va[0]+s.v[0],va[1]+s.v[1]]),u=unit2(a,b);K.l(a,b,'#111',2);g.fillStyle='#111';g.beginPath();g.moveTo(b[0],b[1]);g.lineTo(b[0]-u[0]*10-u[1]*5,b[1]-u[1]*10+u[0]*5);g.lineTo(b[0]-u[0]*10+u[1]*5,b[1]-u[1]*10-u[0]*5);g.fill();}}
 function gCnt(d,vf){var o=[];if(d[0])o.push((d[0]>0?'右へ':'左へ')+Math.abs(d[0]));if(d[1])o.push((d[1]>0?'上へ':'下へ')+Math.abs(d[1]));if(vf)o.reverse();return o.join('、')||'動かない';}
-/* 90° 回すときは、矢印の進む順も回す（横→縦 の矢印は、回すと 縦→横。川上さん 11:56「回転のときは順番も元のやつに合わせた方がいい」） */
-function gVF(s){return s.kind==='r90';}
-function gTwo(s){return s.kind==='pt'||s.kind==='r90';}
-function gRot(s,d){if(s.kind==='pt')return [-d[0],-d[1]];return s.ccw?[-d[1],d[0]]:[d[1],-d[0]];}
-function gDeg(s){return s.kind==='pt'?'180°':(s.ccw?'時計の針と反対の向きに 90°':'時計の針と同じ向きに 90°');}
-/* 矢印：横に進む → 縦に進む（方眼の線の上）。札「右へ6、上へ1」 */
+/* ちがう所の字：ほしい矢印 w と、かいた矢印 d をくらべる（「上へ6 のところを、上へ5 にしている。」） */
+function gDiff(w,d,vf){var o=[],one=function(k){var a=w[k],b=d[k],ax=k?['上へ','下へ']:['右へ','左へ'];if(a===b)return;var A=a?(a>0?ax[0]:ax[1])+Math.abs(a):(k?'上下には':'左右には')+'進まない',B=b?(b>0?ax[0]:ax[1])+Math.abs(b):(k?'上下に進んでいない':'左右に進んでいない');
+    o.push(a?(A+' のところを、'+(b?B+' にしている':B)+'。'):(A+' のに、'+B+' 進んでいる。'));};if(vf){one(1);one(0);}else{one(0);one(1);}return o.join('');}
+/* 矢印：横に進む → 縦に進む（方眼の線の上）。vf のときは 縦 → 横。札「右へ6／上へ1」 */
 function gArrow(K,g,X,S,E,col,lab,t,vf){t=t==null?1:t;var a=X.T(S),m=X.T(vf?[S[0],E[1]]:[E[0],S[1]]),b=X.T(E),L1=dist(a,m),L2=dist(m,b),Lt=(L1+L2)*t;if(L1+L2<1)return;
   var p1=L1?[a[0]+(m[0]-a[0])*Math.min(1,Lt/L1),a[1]+(m[1]-a[1])*Math.min(1,Lt/L1)]:a;K.l(a,p1,col,2.4,[6,4]);var tip=p1,from=a;
   if(Lt>L1&&L2){var e=Math.min(1,(Lt-L1)/L2);tip=[m[0]+(b[0]-m[0])*e,m[1]+(b[1]-m[1])*e];K.l(m,tip,col,2.4,[6,4]);from=m;}
   var u=unit2(from,tip);if(dist(from,tip)>3){g.fillStyle=col;g.beginPath();g.moveTo(tip[0],tip[1]);g.lineTo(tip[0]-u[0]*9-u[1]*5,tip[1]-u[1]*9+u[0]*5);g.lineTo(tip[0]-u[0]*9+u[1]*5,tip[1]-u[1]*9-u[0]*5);g.closePath();g.fill();}
-  /* 札は縦に2行（フォレスタの「右へ6／上へ1」の札と同じ）。縦の線があれば、その線の横（はじめの点と反対の側）、無ければ横の線の上 */
   if(lab&&t>=1){var ls=lab.split('、');g.font='bold 12px sans-serif';var w=Math.max.apply(null,ls.map(function(z){return g.measureText(z).width;}))+10,h=ls.length*15+4,x,y;
     if(vf){if(L2>1){x=(m[0]+b[0])/2;y=m[1]+(m[1]<a[1]?-(h/2+5):h/2+5);}else{x=a[0]+(w/2+6);y=(a[1]+m[1])/2;}}else if(L2>1){var sd=m[0]>=a[0]?1:-1;if(L1<1)sd=1;x=m[0]+sd*(w/2+6);y=(m[1]+b[1])/2;}else{x=(a[0]+m[0])/2;y=m[1]-h/2-5;}
     x=Math.max(w/2+2,Math.min(W-w/2-2,x));y=Math.max(h/2+2,Math.min(H-h/2-2,y));
     g.fillStyle='#fff';g.strokeStyle=col;g.lineWidth=1.2;g.setLineDash([]);g.fillRect(x-w/2,y-h/2,w,h);g.strokeRect(x-w/2,y-h/2,w,h);g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';ls.forEach(function(z,k){g.fillText(z,x,y-h/2+10+k*15);});}}
-function gridMount(el,s,opt){css(el);opt=opt||{};var X=gxf(s),N=s.src.length,two=gTwo(s),names=s.src.map(function(q){return q[0]+'′';}),A=[],img={},pend=null,done=false,g,K,sc=1,dn=null,pv=null,msg='',mark=null;
-  el.innerHTML='<div class="skz free"><div class="skz-cvw"><canvas></canvas></div><div class="skz-now"></div><div class="skz-msg"></div><div class="skz-row"><button type="button" class="u">← 1つ戻す</button><button type="button" class="z">最初から</button><button type="button" class="go">できた</button></div><div class="skz-out"></div></div>';
+/* 点滅（補助ありで同じ手順を2回まちがえたとき＝12:24「Bア」） */
+function blink(g,K,pts,circ){var t=((root.performance?root.performance.now():Date.now())%1000)/1000,al=0.25+0.75*Math.abs(Math.sin(t*Math.PI));g.save();g.globalAlpha=al;
+  (pts||[]).forEach(function(p){g.strokeStyle='#f59e0b';g.lineWidth=3.2;g.setLineDash([]);g.beginPath();g.arc(p[0],p[1],12,0,7);g.stroke();g.fillStyle='rgba(245,158,11,.25)';g.beginPath();g.arc(p[0],p[1],12,0,7);g.fill();});
+  if(circ){K.a({c:circ.c,r:circ.r,a0:0,a1:Math.PI*2},'#f59e0b',2.4,[7,6]);}g.restore();}
+/* 記録の字 ⇔ 矢印 */
+function gSer(A){return A.map(function(a){return 'l'+[gR(a.s[0]),gR(a.s[1]),gR(a.e[0]),gR(a.e[1]),a.k,a.v].join(',');}).join(';');}
+function gParse(s,v){var o=[];String(v||'').split(';').forEach(function(z){if(z.charAt(0)!=='l')return;var n=z.slice(1).split(',').map(Number);if(n.length!==6||n.some(function(x){return !isFinite(x);}))return;if(n[5]<0||n[5]>=s.src.length||(n[4]!==0&&n[4]!==1))return;o.push({s:[n[0],n[1]],e:[n[2],n[3]],k:n[4],v:n[5]});});return o.slice(0,40);}
+/* 矢印の並びから、頂点ごとの移した点を読む（手順 1 の矢印の終わり） */
+function gImgs(s,A){var img={};A.forEach(function(a){if(a.k===1||gNs(s)===1)img[a.v]=a.e;});return img;}
+function gJudge(s,v){var A=gParse(s,v),img=gImgs(s,A),N=s.src.length,mark=[],why=[],i;
+  for(i=0;i<N;i++){var V=gV(s,i),T=gAns(s,V),P=img[i],nb=gNm(s,i)+'′';if(!P){mark.push(false);why.push('まだ '+nb+' をかいていない。');continue;}var ok=gEq(P,T);mark.push(ok);if(ok)continue;
+    var ar=A.filter(function(a){return a.v===i&&(a.k===1||gNs(s)===1);}).pop(),d=[ar.e[0]-ar.s[0],ar.e[1]-ar.s[1]];
+    if(s.kind==='tr')why.push(nb+'：'+gDiff(s.v,d)+'（矢印は '+gCnt(s.v)+'）');
+    else if(s.kind==='sym'){var F=gFoot(s,V),d0=[F[0]-V[0],F[1]-V[1]],a0=A.filter(function(a){return a.v===i&&a.k===0;}).pop(),dd=a0?[a0.e[0]-a0.s[0],a0.e[1]-a0.s[1]]:null;
+      why.push(nb+'：'+gNm(s,i)+' から ℓ までは '+gCnt(d0)+'。ℓ から同じ数だけ進む。'+(dd&&!gEq(dd,d0)?'ℓ までの矢印は '+gCnt(dd)+'。':'')+'かいた2本目の矢印は '+gCnt(d)+'。');}
+    else{var d0=[V[0]-s.O[0],V[1]-s.O[1]];why.push(nb+'：O→'+gNm(s,i)+' は '+gCnt(d0)+'。'+gDeg(s)+'回すと '+gCnt(gRot(s,d0),gVF(s))+'。かいた矢印は '+gCnt(d,gVF(s))+'。');}}
+  return {ok:mark.length===N&&mark.every(Boolean),why:why,mark:{g:mark},n:A.length};}
+function gDraw(g,K,X,s,A,o){o=o||{};var N=s.src.length,img=gImgs(s,A),cur=o.cur;
+  A.forEach(function(a){var vf=a.k===1&&gVF(s),d=[a.e[0]-a.s[0],a.e[1]-a.s[1]],first=gNs(s)===2&&a.k===0,col,fade=false,lab=null;
+    if(first){col=GRAY;fade=gOc(s)&&!!img[a.v]&&o.mark==null;}else col=o.mark?(o.mark[a.v]?GREEN:NGC):(o.guide?GREEN:INK);
+    if(o.mark)lab=(!o.mark[a.v]&&!first)?gCnt(d,vf):null;else lab=(a.v===cur)?gCnt(d,vf):null;
+    g.save();if(fade)g.globalAlpha=0.25;gArrow(K,g,X,a.s,a.e,col,lab,1,vf);g.restore();});
+  var Q=[],i;for(i=0;i<N;i++)if(img[i]){var q=X.T(img[i]),col=o.mark?(o.mark[i]?GREEN:NGC):(o.guide?GREEN:INK);K.d(q,5,col);K.t(gNm(s,i)+'′',q[0]+12,q[1]-12,14,col);Q.push(q);}
+  if(Q.length===N){var allOk=o.mark?o.mark.every(Boolean):true;Q.forEach(function(p,j){K.l(p,Q[(j+1)%N],o.mark?(allOk?GREEN:'#9ca3af'):(o.guide?GREEN:INK),2.4,o.mark&&!allOk?[6,5]:null);});}}
+/* 手順の字（補助ありの手順の札・今の帯） */
+function gStepNames(s,i){var n=gNm(s,i);return s.kind==='tr'?[n+' から矢印']:s.kind==='sym'?[n+' から ℓ まで','ℓ から同じ数だけ']:['O から '+n+' へ','矢印を '+(s.kind==='pt'?'180°':'90°')+' 回す'];}
+function gDoing(s,i,k){var n=gNm(s,i);if(s.kind==='tr')return n+' から、矢印の向きに矢印の長さだけ、目盛りに沿って指を動かす。';
+  if(s.kind==='sym')return k===0?n+' から、マス目にそって対称の軸 ℓ まで、指を動かす。':'ℓ から、同じ目盛りの数だけ、さらに進む。';
+  return k===0?'O から '+n+' まで、目盛りに沿って指を動かす。':'O から、さっきの矢印を'+gDeg(s)+'回した矢印をひく。';}
+function gMount(el,s,opt){css(el);opt=opt||{};var X=gxf(s),N=s.src.length,mode=opt.mode==='guide'?'guide':'free',A=[],img={},pend=null,pendE=null,done=false,g,K,sc=1,dn=null,pv=null,bad=null,msg='',mark=null,miss={},hint=null,raf=null;
+  el.innerHTML='<div class="skz lay skg '+mode+'"><div class="skz-hw"></div><div class="skz-steps"></div><div class="skz-do"></div><div class="skz-msg"></div>'
+   +'<div class="skz-now"></div><div class="skz-cvw"><canvas></canvas>'+(opt.how===false?'':'<button type="button" class="skz-howb">？ 使い方</button>')+'</div>'
+   +'<div class="skz-row"><button type="button" class="skz-undo">← 1つ戻す</button><button type="button" class="skz-redo">最初から</button>'+(opt.fin&&mode==='free'?'<button type="button" class="skz-fin go">できた</button>':'')+'</div><div class="skz-out"></div></div>';
   var $=function(q){return el.querySelector(q);},cv=$('canvas');
   function nxt(){for(var i=0;i<N;i++)if(!img[i])return i;return -1;}
-  function V(i){return [s.src[i][1],s.src[i][2]];}
+  function stg(){return gNs(s)===1?1:(pend!=null?1:0);}
   function fit(){var r=cv.parentNode.getBoundingClientRect();if(!r.width)return;sc=r.width/W;g=cvFit(cv,r.width);K=pen(g);draw();}
-  function ui(){var i=nxt(),t;if(done)t=['できた','下の結果を見る。'];else if(i<0)t=['ぜんぶかけた','よければ［できた］。直すなら［1つ戻す］。'];
-    else if(!two)t=['今：'+s.src[i][0]+' から矢印',s.kind==='tr'?s.src[i][0]+' から、矢印の向きに矢印の長さだけ、目盛りに沿って指を動かす。':s.src[i][0]+' から、マス目にそって対称の軸まで進み、同じ目盛りの数だけさらに進む。'];
-    else if(pend==null)t=['今：O から '+s.src[i][0]+' へ矢印','O から '+s.src[i][0]+' まで、目盛りに沿って指を動かす。'];
-    else t=['今：矢印を回す','O から、さっきの矢印を'+gDeg(s)+'回した矢印をひく。'];
-    $('.skz-now').innerHTML='<b>'+esc(t[0])+'</b><span>'+esc(t[1])+'</span>';$('.skz-msg').textContent=msg;}
-  function draw(){if(!g)return;g.clearRect(0,0,W,H);gBase(s,X,K,g);
-    /* 回したあとの矢印が引けたら、O→頂点 の矢印と札はうすくする（川上さん 11:48「ア」） */
-    /* 札は、いま引いている頂点の矢印だけに出す（ほかは線だけ。札がいくつも重なって読めない＝川上さん 11:53「重なりすぎ」） */
-    var cur=pend!=null?pend:(A.length?A[A.length-1].v:-1);
-    A.forEach(function(a){var vf=a.r==='i'&&two&&gVF(s),d=[a.e[0]-a.s[0],a.e[1]-a.s[1]],col=a.r==='o'?'#6b7280':(mark?(mark[a.v]?GREEN:NGC):INK),fade=a.r==='o'&&img[a.v];g.save();if(fade)g.globalAlpha=0.25;gArrow(K,g,X,a.s,a.e,col,(mark?(!mark[a.v]&&a.r==='i'):a.v===cur)?gCnt(d,vf):null,1,vf);g.restore();});
-    var Q=[];for(var i=0;i<N;i++)if(img[i]){var q=X.T(img[i]),col=mark?(mark[i]?GREEN:NGC):INK;K.d(q,5,col);K.t(names[i],q[0]+12,q[1]-12,14,col);Q.push(q);}
-    if(Q.length===N)Q.forEach(function(p,j){K.l(p,Q[(j+1)%N],mark?(mark.every(Boolean)?GREEN:'#9ca3af'):INK,2.4,mark&&!mark.every(Boolean)?[6,5]:null);});
-    if(pv){var pvf=two&&pend!=null&&gVF(s);gArrow(K,g,X,pv.s,pv.e,INK,gCnt([pv.e[0]-pv.s[0],pv.e[1]-pv.s[1]],pvf),1,pvf);}}
+  function out(){if(opt.onChange)try{opt.onChange(gSer(A));}catch(e){}}
+  function ui(){var i=nxt(),k=stg(),t;if(done)t=[mode==='guide'?'できあがり':'できた',mode==='guide'?'正しくかけた。':'下の結果を見る。'];else if(i<0)t=['ぜんぶかけた','よければ'+(opt.fin?'［できた］':'次へ')+'。直すなら［1つ戻す］。'];
+    else t=['今：'+gStepNames(s,i)[gNs(s)===1?0:k],gDoing(s,i,k)];
+    $('.skz-now').innerHTML='<b>'+esc(t[0])+'</b><span>'+esc(t[1])+'</span>';$('.skz-msg').textContent=msg;
+    if(mode==='guide'){var h='',gi=i<0?N-1:i;h+='<span class="gk">'+esc(gNm(s,gi)+'′ をかく（'+(gi+1)+'／'+N+'）')+'</span>';
+      gStepNames(s,gi).forEach(function(nm,j){var kk=gNs(s)===1?1:j,key=gi+':'+kk,st=(i<0||gi<i||(gi===i&&kk<k))?(miss[key]?'ng':'ok'):(gi===i&&kk===k?'now':'');h+='<span class="'+st+'">'+(j+1)+' '+esc(nm)+'</span>';});$('.skz-steps').innerHTML=h;}}
+  function draw(){if(!g)return;g.clearRect(0,0,W,H);gBase(s,X,K,g);var cur=pend!=null?pend:nxt();gDraw(g,K,X,s,A,{mark:mark,guide:mode==='guide',cur:cur});
+    if(bad){gArrow(K,g,X,bad.s,bad.e,NGC,gCnt([bad.e[0]-bad.s[0],bad.e[1]-bad.s[1]],bad.vf),1,bad.vf);}
+    if(pv){gArrow(K,g,X,pv.s,pv.e,INK,gCnt([pv.e[0]-pv.s[0],pv.e[1]-pv.s[1]],pv.vf),1,pv.vf);}
+    if(hint&&!done){blink(g,K,[X.T(hint)]);if(!raf&&root.requestAnimationFrame)raf=root.requestAnimationFrame(function(){raf=null;if(cv.isConnected&&hint)draw();});}}
+  function rebuild(list){A=[];img={};pend=null;pendE=null;list.forEach(function(a){if(nxt()!==a.v)return;var k=stg();if(k!==a.k&&gNs(s)===2)return;A.push(a);if(gNs(s)===1||a.k===1){img[a.v]=a.e;pend=null;pendE=null;}else{pend=a.v;pendE=a.e;}});}
+  function finish(){done=true;msg='';hint=null;var cl=0;Object.keys(miss).forEach(function(k){if(miss[k])cl++;});if(opt.onDone)try{opt.onDone({ok:true,value:gSer(A),clean:N*gNs(s)-cl,steps:N*gNs(s),miss:miss});}catch(e){}}
   function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)/sc,(e.clientY-r.top)/sc];}
   function gp(q){var G=s.grid,p=X.I(q);return [Math.max(G[0],Math.min(G[2],p[0])),Math.max(G[1],Math.min(G[3],p[1]))];}
-  function startPt(){var i=nxt();if(i<0)return null;return two?s.O:V(i);}
-  cv.addEventListener('pointerdown',function(e){if(done)return;var S=startPt();if(!S)return;var q=pos(e);if(dist(q,X.T(S))>X.c*0.7){msg=two?'O から指を動かす。':s.src[nxt()][0]+' から指を動かす。';ui();return;}
-    dn=S;pv={s:S,e:S};msg='';try{cv.setPointerCapture(e.pointerId);}catch(x){}if(e.cancelable)e.preventDefault();ui();draw();});
-  cv.addEventListener('pointermove',function(e){if(!dn)return;if(e.cancelable)e.preventDefault();pv={s:dn,e:gp(pos(e))};draw();});
-  cv.addEventListener('pointerup',function(e){if(!dn)return;var S=dn,E=pv?pv.e:S;dn=null;pv=null;var i=nxt();
-    if(E[0]===S[0]&&E[1]===S[1]){draw();return;}
-    if(!two){A.push({s:S,e:E,r:'i',v:i});img[i]=E;}
-    else if(pend==null){var T=V(i);if(E[0]!==T[0]||E[1]!==T[1]){msg='矢印は O から '+s.src[i][0]+' まで。目盛りを数え直す。';ui();draw();return;}A.push({s:S,e:E,r:'o',v:i});pend=i;}
-    else{A.push({s:S,e:E,r:'i',v:i});img[i]=E;pend=null;}
-    msg='';ui();draw();});
+  function startPt(){var i=nxt();if(i<0)return null;return gStart(s,i,stg(),pendE);}
+  cv.addEventListener('pointerdown',function(e){if(done)return;var S=startPt();if(!S)return;var q=pos(e);bad=null;
+    if(dist(q,X.T(S))>X.c*0.75){var i=nxt();msg=(gOc(s)?'O':(stg()===1&&s.kind==='sym'?'ℓ の上の矢印の先':gNm(s,i)))+' から指を動かす。';ui();draw();return;}
+    dn=S;pv={s:S,e:S,vf:stg()===1&&gVF(s)};msg='';try{cv.setPointerCapture(e.pointerId);}catch(x){}if(e.cancelable)e.preventDefault();ui();draw();});
+  cv.addEventListener('pointermove',function(e){if(!dn)return;if(e.cancelable)e.preventDefault();pv={s:dn,e:gp(pos(e)),vf:pv&&pv.vf};draw();});
+  function up(e){if(!dn)return;var S=dn,E=pv?pv.e:S,vf=pv&&pv.vf;dn=null;pv=null;var i=nxt(),k=stg();
+    if(gEq(E,S)){draw();return;}
+    var T=gTarget(s,i,k),okE=gEq(E,T);
+    /* 補助なしでも止める所（形の決まり）：O→頂点 の矢印は頂点まで／対称移動の1本目は軸まで */
+    if(mode==='free'&&k===0){if(gOc(s)&&!okE){msg='矢印は O から '+gNm(s,i)+' まで。目盛りを数え直す。';ui();draw();return;}if(s.kind==='sym'&&!gOnL(s,E)){msg='1本目の矢印は、'+gNm(s,i)+' から対称の軸 ℓ まで。';ui();draw();return;}}
+    if(mode==='guide'&&!okE){var key=i+':'+k,w=[T[0]-S[0],T[1]-S[1]],d=[E[0]-S[0],E[1]-S[1]];miss[key]=(miss[key]||0)+1;bad={s:S,e:E,vf:vf};
+      if(gOc(s)&&k===0)msg='矢印は O から '+gNm(s,i)+' まで。目盛りを数え直す。';
+      else if(s.kind==='sym'&&k===0)msg=gNm(s,i)+' から ℓ まで：'+gDiff(w,d);
+      else if(s.kind==='sym')msg='ℓ までと同じ数だけ進む：'+gDiff(w,d);
+      else if(gOc(s))msg=gDeg(s)+'回す：'+gDiff(w,d,gVF(s));
+      else msg=gDiff(w,d)+'（矢印は '+gCnt(s.v)+'）';
+      if(miss[key]>=2){hint=T;msg+=' 光っている所を見る。';}ui();draw();return;}
+    A.push({s:S,e:E,k:gNs(s)===1?1:k,v:i});hint=null;bad=null;
+    if(gNs(s)===1||k===1){img[i]=E;pend=null;pendE=null;}else{pend=i;pendE=E;}
+    msg='';if(mode==='guide'&&nxt()<0)finish();out();ui();draw();}
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',function(){dn=null;pv=null;draw();});
   cv.addEventListener('touchmove',function(e){if(dn&&e.cancelable)e.preventDefault();},{passive:false});
-  $('.u').onclick=function(){if(done){done=false;mark=null;$('.skz-out').innerHTML='';}var a=A.pop();if(a){if(a.r==='i'){delete img[a.v];if(two)pend=a.v;}else pend=null;}msg='';ui();draw();};
-  $('.z').onclick=function(){done=false;mark=null;A=[];img={};pend=null;msg='';$('.skz-out').innerHTML='';ui();draw();};
-  $('.go').onclick=function(){if(done)return;if(nxt()>=0){msg='まだ '+names[nxt()]+' をかいていない。';ui();return;}done=true;
-    mark=[];var why=[];for(var i=0;i<N;i++){var P0=V(i),ok0=gAns(s,P0),ok=img[i][0]===ok0[0]&&img[i][1]===ok0[1];mark.push(ok);if(ok)continue;
-      var ar=A.filter(function(a){return a.v===i&&a.r==='i';})[0],d=[ar.e[0]-ar.s[0],ar.e[1]-ar.s[1]];
-      if(!two)why.push(names[i]+'：'+gCnt([ok0[0]-P0[0],ok0[1]-P0[1]])+' 進むところを、'+gCnt(d)+' 進んでいる。');
-      else{var d0=[P0[0]-s.O[0],P0[1]-s.O[1]];why.push(names[i]+'：O→'+s.src[i][0]+' は '+gCnt(d0)+'。'+gDeg(s)+'回すと '+gCnt(gRot(s,d0),gVF(s))+'。かいた矢印は '+gCnt(d,gVF(s))+'。');}}
-    var ok=mark.every(Boolean);ui();draw();
-    $('.skz-out').innerHTML='<div class="skz-res"><div class="mk '+(ok?'o':'x')+'">'+(ok?'◯ 正解':'✕ 不正解')+'</div>'+(ok?'':'<div class="h">ちがう所</div><ul class="why">'+why.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>')+'<div class="skz-kz"><div class="h" style="margin-top:0">解説：正しい図のかき方</div><div class="gk"></div></div></div>';
-    gridPlay($('.gk'),s);};
+  $('.skz-undo').onclick=function(){if(done){done=false;mark=null;$('.skz-out').innerHTML='';}var a=A.pop();if(a){if(a.k===1||gNs(s)===1){delete img[a.v];if(gNs(s)===2){pend=a.v;var p0=A.filter(function(z){return z.v===a.v&&z.k===0;}).pop();pendE=p0?p0.e:null;}}else{pend=null;pendE=null;}}bad=null;hint=null;msg='';out();ui();draw();};
+  $('.skz-redo').onclick=function(){done=false;mark=null;A=[];img={};pend=null;pendE=null;bad=null;hint=null;miss={};msg='';$('.skz-out').innerHTML='';out();ui();draw();};
+  var fb=$('.skz-fin');if(fb)fb.onclick=function(){if(done)return;if(nxt()>=0){msg='まだ '+gNm(s,nxt())+'′ をかいていない。';ui();return;}done=true;var J=gResult($('.skz-out'),s,gSer(A),{w:opt.w});mark=J.mark.g;if(opt.onDone)try{opt.onDone({ok:J.ok,value:gSer(A),why:J.why});}catch(e){}ui();draw();};
+  var hb=$('.skz-howb');function howOpen(){var w=$('.skz-hw');w.innerHTML='<div class="skz-howbox"><div class="hh"><span>方眼の使い方</span><button type="button">とじる</button></div><div class="hwp"></div></div>';w.querySelector('.hh button').onclick=function(){w.innerHTML='';};gHow(w.querySelector('.hwp'),s);try{root.localStorage.setItem('ktSkzHowG1','1');}catch(e){}}
+  if(hb){hb.onclick=howOpen;var seen='1';try{seen=root.localStorage.getItem('ktSkzHowG1');}catch(e){}if(!seen&&opt.howAuto!==false)howOpen();}
+  if(mode==='free'&&opt.value)rebuild(gParse(s,opt.value));
   var onRs=function(){if(!cv.isConnected){root.removeEventListener('resize',onRs);return;}fit();};root.addEventListener('resize',onRs);ui();fit();if(root.requestAnimationFrame)root.requestAnimationFrame(fit);
-  return {value:function(){return A.slice();}};}
-function gridOps(s){var X=gxf(s),ops=[],N=s.src.length,two=gTwo(s),DONE=[],nm=function(i){return s.src[i][0];},nb=function(i){return s.src[i][0]+'′';};
-  var items=two?['❶ 点 O から点 '+nm(0)+' へ、目盛りに沿って矢印をひく。','❷ 矢印を'+gDeg(s)+'回転移動させる。','❸ 移動後の矢印がさしている点に '+nb(0)+' と書く。','同様に '+s.src.slice(1).map(function(q){return q[0]+'′';}).join('、')+' をかき、線分で結ぶ。']
-    :s.kind==='tr'?['❶ '+nm(0)+' から矢印の方向に、矢印の長さだけ進んだ点をとり、'+nb(0)+' と書く。（'+gCnt(s.v)+'）','❷ '+s.src.slice(1).map(function(q){return q[0];}).join('、')+' についても❶をくり返す。','❸ '+s.src.map(function(q){return q[0]+'′';}).join('、')+' を線分で結ぶ。']
-    :['❶ '+nm(0)+' からマス目にそって対称の軸まで進み、同じ目盛りの数だけさらに進んだ点をとり、'+nb(0)+' と書く。','❷ '+s.src.slice(1).map(function(q){return q[0];}).join('、')+' についても❶をくり返す。','❸ '+s.src.map(function(q){return q[0]+'′';}).join('、')+' を線分で結ぶ。'];
+  return {value:function(){return gSer(A);},judge:function(){return gJudge(s,gSer(A));},reset:function(){$('.skz-redo').onclick();},fit:fit};}
+/* 結果：丸バツ・ちがう所・生徒の図（緑＝正しい・赤＝ちがう）・解説の正しい図のかき方 */
+function gResult(el,s,v,o){css(el);o=o||{};var J=gJudge(s,v),A=gParse(s,v);
+  el.innerHTML='<div class="skz-res">'+(o.mk===false?'':'<div class="mk '+(J.ok?'o':'x')+'">'+(J.ok?'◯ 正解':'✕ 不正解')+'</div>')+(J.ok?'':'<div class="h">ちがう所</div><ul class="why">'+J.why.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>')
+    +(A.length?'<canvas class="skz-mc"></canvas><div class="skz-leg"><div><i style="border-color:'+GREEN+'"></i>正しくかけている</div>'+(J.ok?'':'<div><i style="border-color:'+NGC+';border-top-style:dashed"></i>ちがっている</div>')+'</div>':'')
+    +(o.kai===false?'':'<div class="skz-kz"><div class="h" style="margin-top:0">解説：正しい図のかき方</div><div class="gk"></div></div>')+'</div>';
+  var paint=function(){var c=el.querySelector('.skz-mc');if(!c)return;var w=c.getBoundingClientRect().width||300,g=cvFit(c,w),K=pen(g),X=gxf(s);g.clearRect(0,0,W,H);gBase(s,X,K,g);gDraw(g,K,X,s,A,{mark:J.mark.g});};
+  paint();var gk=el.querySelector('.gk');if(gk)gridPlay(gk,s);if(root.requestAnimationFrame)root.requestAnimationFrame(paint);return J;}
+function gModel(el,s){css(el);el.innerHTML='<div class="skz-res"><div class="skz-kz"><div class="h" style="margin-top:0">解説：正しい図のかき方</div><div class="gk"></div></div></div>';gridPlay(el.querySelector('.gk'),s);}
+/* 紙に刷る方眼の図（かく画面と同じ置き方 340×300） */
+function gSvg(s){var X=gxf(s),G=s.grid,r=function(x){return Math.round(x*10)/10;},h='',x,y;
+  for(x=G[0];x<=G[2];x++){var a=X.T([x,G[1]]),b=X.T([x,G[3]]);h+='<line x1="'+r(a[0])+'" y1="'+r(a[1])+'" x2="'+r(b[0])+'" y2="'+r(b[1])+'" stroke="#bbb" stroke-width="0.8"/>';}
+  for(y=G[1];y<=G[3];y++){var a2=X.T([G[0],y]),b2=X.T([G[2],y]);h+='<line x1="'+r(a2[0])+'" y1="'+r(a2[1])+'" x2="'+r(b2[0])+'" y2="'+r(b2[1])+'" stroke="#bbb" stroke-width="0.8"/>';}
+  var S=s.src.map(function(q){return X.T([q[1],q[2]]);});h+='<polygon points="'+S.map(function(p){return r(p[0])+','+r(p[1]);}).join(' ')+'" fill="rgba(17,24,39,.06)" stroke="#111" stroke-width="2"/>';
+  var cx=S.reduce(function(a,p){return a+p[0];},0)/S.length,cy=S.reduce(function(a,p){return a+p[1];},0)/S.length;
+  S.forEach(function(p,i){var d=dist(p,[cx,cy])||1;h+='<circle cx="'+r(p[0])+'" cy="'+r(p[1])+'" r="3" fill="#111"/><text x="'+r(p[0]+(p[0]-cx)/d*13)+'" y="'+r(p[1]+(p[1]-cy)/d*13+5)+'" font-size="14" font-weight="700" text-anchor="middle" fill="#111">'+esc(s.src[i][0])+'</text>';});
+  if(s.O){var o=X.T(s.O);h+='<circle cx="'+r(o[0])+'" cy="'+r(o[1])+'" r="3.5" fill="#111"/><text x="'+r(o[0]+11)+'" y="'+r(o[1]+17)+'" font-size="14" font-weight="700" text-anchor="middle" fill="#111">O</text>';}
+  if(s.l){var e=ext(X.T(s.l[0]),X.T(s.l[1]),400),lb=X.T(s.l[1]);h+='<line x1="'+r(e[0][0])+'" y1="'+r(e[0][1])+'" x2="'+r(e[1][0])+'" y2="'+r(e[1][1])+'" stroke="#111" stroke-width="1.6"/><text x="'+r(Math.max(10,Math.min(W-10,lb[0]+10)))+'" y="'+r(Math.max(14,Math.min(H-6,lb[1]-3)))+'" font-size="15" font-weight="700" text-anchor="middle" fill="#111">ℓ</text>';}
+  if(s.v){var va=s.va||[G[0]+1,G[3]-1],a3=X.T(va),b3=X.T([va[0]+s.v[0],va[1]+s.v[1]]),u=unit2(a3,b3);h+='<line x1="'+r(a3[0])+'" y1="'+r(a3[1])+'" x2="'+r(b3[0]-u[0]*6)+'" y2="'+r(b3[1]-u[1]*6)+'" stroke="#111" stroke-width="2"/><polygon points="'+r(b3[0])+','+r(b3[1])+' '+r(b3[0]-u[0]*10-u[1]*5)+','+r(b3[1]-u[1]*10+u[0]*5)+' '+r(b3[0]-u[0]*10+u[1]*5)+','+r(b3[1]-u[1]*10-u[0]*5)+'" fill="#111"/>';}
+  return '<svg class="skzp" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">'+h+'</svg>';}
+/* 解説の［再生］：フォレスタの手順（p142・p145・p147）で、矢印を1本ずつ */
+function gridOps(s){var X=gxf(s),ops=[],N=s.src.length,oc=gOc(s),DONE=[],nm=function(i){return s.src[i][0];},nb=function(i){return s.src[i][0]+'′';},rest=s.src.slice(1).map(function(q){return q[0];}).join('、'),all=s.src.map(function(q){return q[0]+'′';}).join('、');
+  var items=oc?['❶ 点 O から点 '+nm(0)+' へ、目盛りに沿って矢印をひく。','❷ 矢印を'+gDeg(s)+'回転移動させる。','❸ 移動後の矢印がさしている点に '+nb(0)+' と書く。','同様に '+s.src.slice(1).map(function(q){return q[0]+'′';}).join('、')+' をかき、線分で結ぶ。']
+    :s.kind==='tr'?['❶ '+nm(0)+' から矢印の方向に、矢印の長さだけ進んだ点をとり、'+nb(0)+' と書く。（'+gCnt(s.v)+'）','❷ '+rest+' についても❶をくり返す。','❸ '+all+' を線分で結ぶ。']
+    :['❶ '+nm(0)+' からマス目にそって対称の軸まで進み、同じ目盛りの数だけさらに進んだ点をとり、'+nb(0)+' と書く。','❷ '+rest+' についても❶をくり返す。','❸ '+all+' を線分で結ぶ。'];
   s.src.forEach(function(q,i){var P0=[q[1],q[2]],B=gAns(s,P0),b=X.T(B);
-    if(two){var d0=[P0[0]-s.O[0],P0[1]-s.O[1]],d1=gRot(s,d0);
-      ops.push({pi:i?3:0,at:X.T(s.O),cap:'O から '+nm(i)+' へ、目盛りに沿って矢印をひく（'+gCnt(d0)+'）。',d:1300,f:function(g,K,t){gArrow(K,g,X,s.O,P0,'#6b7280',gCnt(d0),t);}});
-      DONE.push({k:ops.length,f:function(g,K,i2){var fd=i2>ops0+1;g.save();if(fd)g.globalAlpha=0.25;gArrow(K,g,X,s.O,P0,'#6b7280',fd?null:gCnt(d0));g.restore();}});var ops0=ops.length-1;
-      var vf=gVF(s);ops.push({pi:i?3:1,at:X.T(s.O),cap:'矢印を'+gDeg(s)+'回す（'+gCnt(d1,vf)+'）。さしている点が '+nb(i)+'。',d:1300,f:function(g,K,t){gArrow(K,g,X,s.O,B,SHU,gCnt(d1,vf),t,vf);if(t>=1){K.d(b,5,SHU);K.t(nb(i),b[0]+12,b[1]-12,14,SHU);}}});
+    if(oc){var d0=[P0[0]-s.O[0],P0[1]-s.O[1]],d1=gRot(s,d0),vf=gVF(s),k0;
+      ops.push({pi:i?3:0,at:X.T(s.O),cap:'O から '+nm(i)+' へ、目盛りに沿って矢印をひく（'+gCnt(d0)+'）。',d:1300,f:function(g,K,t){gArrow(K,g,X,s.O,P0,GRAY,gCnt(d0),t);}});k0=ops.length-1;
+      DONE.push({k:ops.length,f:function(g,K,i2){var fd=i2>k0+1;g.save();if(fd)g.globalAlpha=0.25;gArrow(K,g,X,s.O,P0,GRAY,fd?null:gCnt(d0));g.restore();}});
+      ops.push({pi:i?3:1,at:X.T(s.O),cap:'矢印を'+gDeg(s)+'回す（'+gCnt(d1,vf)+'）。さしている点が '+nb(i)+'。',d:1300,f:function(g,K,t){gArrow(K,g,X,s.O,B,SHU,gCnt(d1,vf),t,vf);if(t>=1){K.d(b,5,SHU);K.t(nb(i),b[0]+12,b[1]-12,14,SHU);}}});
       DONE.push({k:ops.length,f:function(g,K){gArrow(K,g,X,s.O,B,SHU,null,1,vf);K.d(b,5,SHU);K.t(nb(i),b[0]+12,b[1]-12,14,SHU);}});}
+    else if(s.kind==='sym'){var F=gFoot(s,P0),d0s=[F[0]-P0[0],F[1]-P0[1]],d1s=[B[0]-F[0],B[1]-F[1]];
+      ops.push({pi:i?1:0,at:X.T(P0),cap:nm(i)+' から、マス目にそって対称の軸 ℓ まで進む（'+gCnt(d0s)+'）。',d:1100,f:function(g,K,t){gArrow(K,g,X,P0,F,GRAY,gCnt(d0s),t);}});
+      DONE.push({k:ops.length,f:function(g,K){gArrow(K,g,X,P0,F,GRAY,null);}});
+      ops.push({pi:i?1:0,at:X.T(F),cap:'同じ目盛りの数だけ、さらに進む（'+gCnt(d1s)+'）。さしている点が '+nb(i)+'。',d:1100,f:function(g,K,t){gArrow(K,g,X,F,B,SHU,gCnt(d1s),t);if(t>=1){K.d(b,5,SHU);K.t(nb(i),b[0]+12,b[1]-12,14,SHU);}}});
+      DONE.push({k:ops.length,f:function(g,K){gArrow(K,g,X,F,B,SHU,null);K.d(b,5,SHU);K.t(nb(i),b[0]+12,b[1]-12,14,SHU);}});}
     else{var d=[B[0]-P0[0],B[1]-P0[1]];
-      ops.push({pi:i?1:0,at:X.T(P0),cap:nm(i)+' から'+(s.kind==='tr'?'、矢印の向きに矢印の長さだけ進む':'、対称の軸まで進み、同じ目盛りの数だけさらに進む')+'（'+gCnt(d)+'）。',d:1300,f:function(g,K,t){gArrow(K,g,X,P0,B,SHU,gCnt(d),t);if(t>=1){K.d(b,5,SHU);K.t(nb(i),b[0]+12,b[1]-12,14,SHU);}}});
+      ops.push({pi:i?1:0,at:X.T(P0),cap:nm(i)+' から、矢印の向きに矢印の長さだけ進む（'+gCnt(d)+'）。',d:1300,f:function(g,K,t){gArrow(K,g,X,P0,B,SHU,gCnt(d),t);if(t>=1){K.d(b,5,SHU);K.t(nb(i),b[0]+12,b[1]-12,14,SHU);}}});
       DONE.push({k:ops.length,f:function(g,K){gArrow(K,g,X,P0,B,SHU,null);K.d(b,5,SHU);K.t(nb(i),b[0]+12,b[1]-12,14,SHU);}});}});
   var Q=s.src.map(function(q){return X.T(gAns(s,[q[1],q[2]]));});
-  ops.push({pi:two?3:2,cap:s.src.map(function(q){return q[0]+'′';}).join('、')+' を線分で結ぶ。',d:1100,f:function(g,K,t){var n=Math.floor(t*N),e=t*N-n;for(var j=0;j<n;j++)K.l(Q[j],Q[(j+1)%N],SHU,2.6);if(n<N){var p=Q[n],q=Q[(n+1)%N];K.l(p,[p[0]+(q[0]-p[0])*e,p[1]+(q[1]-p[1])*e],SHU,2.6);}}});
+  ops.push({pi:oc?3:2,cap:all+' を線分で結ぶ。',d:1100,f:function(g,K,t){var n=Math.floor(t*N),e=t*N-n;for(var j=0;j<n;j++)K.l(Q[j],Q[(j+1)%N],SHU,2.6);if(n<N){var p=Q[n],q=Q[(n+1)%N];K.l(p,[p[0]+(q[0]-p[0])*e,p[1]+(q[1]-p[1])*e],SHU,2.6);}}});
   return {plan:{head:'',items:items,mark:true},ops:ops,end:['できあがり','もとの図形と、形も大きさも同じ（合同）。'],base:function(g,K){gBase(s,X,K,g);},done:function(g,K,i){DONE.forEach(function(x){if(x.k<=i)x.f(g,K,i);});if(i>=ops.length)Q.forEach(function(p,j){K.l(p,Q[(j+1)%N],SHU,2.6);});}};}
 function gridPlay(el,s,o){return player(el,gridOps(s),o);}
+/* 方眼の使い方：問題とは別の点で、指の動きを見せる（答えの1手目が見えないように＝川上さん 11:12「なるべく被らない」） */
+var HOW_G={grid:[0,0,8,6],src:[['P',1,1]],kind:'tr',v:[4,3]};
+function gHow(el){css(el);var s=HOW_G,X=gxf(s),P=[1,1],E=[5,4],a=X.T(P),m=X.T([E[0],P[1]]),b=X.T(E),L1=dist(a,m),L2=dist(m,b),ops=[];
+  var base=function(g,K){var G=s.grid,x,y;for(x=G[0];x<=G[2];x++)K.l(X.T([x,G[1]]),X.T([x,G[3]]),'#e5e7eb',1);for(y=G[1];y<=G[3];y++)K.l(X.T([G[0],y]),X.T([G[2],y]),'#e5e7eb',1);K.d(a,4,'#111');K.t('P',a[0]-12,a[1]+12,14);};
+  var at=function(t){var Lt=(L1+L2)*t;return Lt<=L1?[a[0]+(m[0]-a[0])*Lt/L1,a[1]]:[m[0],m[1]+(b[1]-m[1])*(Lt-L1)/L2];};
+  ops.push({at:a,fp:function(){return {p:a,down:true};},cap:'例：点 P から矢印をかく。P を押す。',d:900,f:function(g,K){drawFinger(g,a,true);}});
+  ops.push({at:a,fp:function(t){return {p:at(t),down:true};},cap:'指を動かすと、目盛りに沿って矢印がのびる。',d:2200,f:function(g,K,t){var q=at(t),e=s.grid,G=X.I(q);gArrow(K,g,X,P,[Math.max(1,Math.min(5,G[0])),Math.max(1,Math.min(4,G[1]))],INK,null,1);drawFinger(g,q,true);}});
+  ops.push({at:b,fp:function(){return {p:b,down:false};},cap:'指をはなした所が、矢印の先。札の数を確かめる。',d:1300,f:function(g,K){gArrow(K,g,X,P,E,INK,gCnt([4,3]),1);K.d(b,5,INK);drawFinger(g,b,false);}});
+  ops.push({cap:'まちがえたら［1つ戻す］。全部かけたら、移した点が線で結ばれる。',d:900,f:function(g,K){gArrow(K,g,X,P,E,INK,gCnt([4,3]),1);K.d(b,5,INK);}});
+  return player(el,{plan:null,ops:ops,end:['','まちがえたら［1つ戻す］。'],base:base,done:function(g,K,i){if(i>=ops.length){gArrow(K,g,X,P,E,INK,gCnt([4,3]),1);K.d(b,5,INK);}}},{start:0,auto:true});}
 
-var API={V:'20261215d',kaiPlay:kaiPlay,howto:howto,gridMount:gridMount,gridPlay:gridPlay,svg:svg,can:function(sk){return !!prob(sk);},mount:mount,judge:judge,result:result,model:model,
-  _t:{prob:prob,diag:diag,step:step,newState:newState,ser:ser,parse:parse,modelOf:modelOf,cc:cc,ang:ang,dist:dist,arcAt:arcAt,abisGeo:abisGeo,perpCD:perpCD,nearSpot:nearSpot,inBox:inBox,unit2:unit2,rot:rotv,gpt:gpt}};
+var API={V:'20261215e',kaiPlay:kaiPlay,howto:howto,gridMount:gMount,gridPlay:gridPlay,
+  /* 2026-12-15 方眼の図形の移動（sk.grid）は gMount・gJudge・gResult・gModel・gSvg。ほかはコンパスと定規の作図 */
+  svg:function(sk,o){return gIs(sk)?gSvg(sk):svg(sk,o);},can:function(sk){return gIs(sk)||!!prob(sk);},mount:function(el,sk,opt){return gIs(sk)?gMount(el,sk,opt):mount(el,sk,opt);},judge:function(sk,v){return gIs(sk)?gJudge(sk,v):judge(sk,v);},result:function(el,sk,v,o){return gIs(sk)?gResult(el,sk,v,o):result(el,sk,v,o);},model:function(el,sk,o){return gIs(sk)?gModel(el,sk,o):model(el,sk,o);},
+  _g:{gxf:gxf,gAns:gAns,gFoot:gFoot,gJudge:gJudge,gParse:gParse,gSer:gSer,gTarget:gTarget,gStart:gStart,gNs:gNs,gOnL:gOnL},_t:{prob:prob,hintOf:hintOf,coach:coach,spots:spots,diag:diag,step:step,newState:newState,ser:ser,parse:parse,modelOf:modelOf,cc:cc,ang:ang,dist:dist,arcAt:arcAt,abisGeo:abisGeo,perpCD:perpCD,nearSpot:nearSpot,inBox:inBox,unit2:unit2,rot:rotv,gpt:gpt}};
 root.ktSakuzu=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);
