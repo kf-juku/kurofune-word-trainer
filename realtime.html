@@ -1000,8 +1000,33 @@ var TOKEN=(window.opener&&window.opener.token)||((new URLSearchParams(location.s
    ・quiz_live は5秒ごとに取り直すので、ここでは重ねて取り直さない。rt_print（紙）は3回まで取り直す。
    ・通信の失敗（fetch の失敗）はいままでどおり呼び出し元の catch に渡す。 */
 /* _rtBadReply_ は 2026-12-01 に kyotsu/tsushin.js の ktGasBad_ にまとめた */
+/* 【2026-12-16 引っ越し 段1・設計_引っ越し §70】リアルタイムの読み（quiz_live）を、印（ver.json の "d1":"sb"）で Supabase の入口 kwt_quiz_live(p_token, p_body) から読む。
+   ・§70：リアルタイムの読み先は段1 と同じ日に切りかえる（段1 のあと、生徒の解き中の様子は Supabase の kwt_live に書かれ、GAS の一時置き場には書かれない）
+   ・印が無いときは今までどおり GAS。ver.json から d1 を外せば、次に ver.json を読んだとき（開いたとき・画面に戻ったとき・読むとき、5 分に1回まで）から GAS に戻る。読めないときは前に覚えた値（localStorage の kwt_t_be_d1・先生画面と同じ名前）のまま
+   ・Supabase から読めない（通信が切れた・JSON でない・200 でない）ときは GAS に落とさない（段1 のあと GAS の一時置き場は古い）。ok:false を返す＝今と同じく「接続が切れています」を出し、5 秒後にまた読む
+   ・返事は GAS と同じ形 {ok, data:{server_now, accuracy, students}}（係H の入口） */
+var SB_URL_KWT='https://tmcrlprkwxyvyobrzoxy.supabase.co',SB_PUB_KWT='sb_publishable_qUwvHFYpZvda0pV8g_1_uw_0776VI9a';   /* 公開用のキー（生徒アプリ index.html・先生画面 teacher.html と同じ値） */
+var _dan1Be_='',_dan1BeAt_=0;try{_dan1Be_=localStorage.getItem('kwt_t_be_d1')||'';}catch(e){}
+function _dan1Look_(){
+  try{
+    if(location.protocol!=='http:'&&location.protocol!=='https:')return;
+    if(navigator.onLine===false)return;
+    var n=Date.now();if(n-_dan1BeAt_<300000)return;_dan1BeAt_=n;
+    ktJson_('ver.json',String(n)).then(function(j){var v=(j&&j.d1==='sb')?'sb':'';_dan1Be_=v;try{localStorage.setItem('kwt_t_be_d1',v);}catch(e){}},function(){});
+  }catch(e){}
+}
+_dan1Look_();
+try{document.addEventListener('visibilitychange',function(){if(!document.hidden)_dan1Look_();});}catch(e){}
+function _dan1Want_(b){try{if(!(b&&b.action==='quiz_live'))return false;_dan1Look_();return !!(_dan1Be_==='sb'&&TOKEN&&typeof ktSb_==='function');}catch(e){return false;}}
+function _dan1Live_(b){
+  return ktSb_(SB_URL_KWT,SB_PUB_KWT,'kwt_quiz_live',{p_token:TOKEN,p_body:{}},0).then(function(r){
+    var d=(r&&r.st===200&&r.d&&typeof r.d==='object'&&!Array.isArray(r.d)&&typeof r.d.ok==='boolean')?r.d:null;
+    return d||{ok:false,error:'サーバーが混み合っています。少し待ってから、もう一度お試しください。'};
+  },function(){return {ok:false,error:'サーバーが混み合っています。少し待ってから、もう一度お試しください。'};});
+}
 function call(b){
   /* 2026-12-01 共通部品化 3-a：送る・受ける・やり直すは kyotsu/tsushin.js の ktGas_ だけ。決まり＝rt_print（紙）だけ3回までやり直す・通信が切れたら呼び出し元の catch に渡す（netThrow） */
+  if(_dan1Want_(b))return _dan1Live_(b);   /* 2026-12-16 段1：印（ver.json の d1）があるときだけ Supabase の入口へ（上の注） */
   b.token=TOKEN;
   var rp=function(x){return x.action==='rt_print';};
   return ktGas_(GAS_URL,b,{retryBad:rp,retryNet:function(){return false;},netThrow:true,

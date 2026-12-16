@@ -46,13 +46,16 @@ function gpt(P,n){return P.pts[n]||(P.rx&&P.rx[n])||null;}
 
 /* ---- 問題：図の設定 → 画面の座標・かく線の目標 ---- */
 var CACHE={};
+/* 2026-12-16 20:26 川上さん「線分ACとか線分BDが図にない」→エ：手順で使う線分が問題の図に無いときは、解説で先に2点を結ぶ（点線・手順の文にも「結ぶ」） */
+function segHas(sk,a,b){var E=[].concat(sk.segs||[],sk.lines||[]);(sk.polys||[]).forEach(function(q){var v=q[0];if(Array.isArray(v))for(var j=0;j<v.length;j++)E.push([v[j],v[(j+1)%v.length]]);});return E.some(function(q){return (q[0]===a&&q[1]===b)||(q[0]===b&&q[1]===a);});}
 function prob(sk){var id;try{id=JSON.stringify(sk);}catch(e){return null;}if(id in CACHE)return CACHE[id];var P=prob0(sk);CACHE[id]=P;return P;}
 function prob0(sk){if(!sk||!Array.isArray(sk.pts)||!Array.isArray(sk.steps))return null;
   var rot=(sk.rot||0)*Math.PI/180,raw={},lab={},names=[],x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,P={sk:sk,pts:{},lab:lab,base:[],figs:[],goals:[],meet:null,tri:null};
   function inc(x,y){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
   sk.pts.forEach(function(q){var x=q[1]*Math.cos(rot)-q[2]*Math.sin(rot),y=q[1]*Math.sin(rot)+q[2]*Math.cos(rot),o=q[3]||{};raw[q[0]]=[x,y];names.push(q[0]);lab[q[0]]={dot:o.dot!==false,t:o.lab!=null?o.lab:q[0]};inc(x,y);});
   var AR=[];(sk.arcs||[]).forEach(function(q){AR.push([q[0],q[1],q[2],q[3]]);});(sk.circs||[]).forEach(function(q){if(typeof q[1]==='number')AR.push([q[0],q[1],0,360]);});
-  for(var i=0;i<AR.length;i++){var c0=raw[AR[i][0]];if(!c0)return null;inc(c0[0]-AR[i][1],c0[1]-AR[i][1]);inc(c0[0]+AR[i][1],c0[1]+AR[i][1]);}
+  /* 2026-12-16 21:27 川上さん イ：円の一部（arcs）は、かく所（弧の範囲）と中心だけで図の大きさを決める（前は円全体で決めていたので、円の下半分だけの図が下に寄って小さかった）。円全体（circs）は今までどおり */
+  for(var i=0;i<AR.length;i++){var c0=raw[AR[i][0]];if(!c0)return null;var R0=AR[i][1];if(AR[i][3]-AR[i][2]>=359){inc(c0[0]-R0,c0[1]-R0);inc(c0[0]+R0,c0[1]+R0);continue;}inc(c0[0],c0[1]);for(var dg=AR[i][2];dg<=AR[i][3]+0.01;dg+=5){var th=dg*Math.PI/180,ax=R0*Math.cos(th),ay=R0*Math.sin(th);inc(c0[0]+ax*Math.cos(rot)-ay*Math.sin(rot),c0[1]+ax*Math.sin(rot)+ay*Math.cos(rot));}}
   var bw=x1-x0,bh=y1-y0,dg=Math.hypot(bw,bh)||1,k=Math.min(250/(bw||1e-9),190/(bh||1e-9),225/dg),cx=(x0+x1)/2,cy=(y0+y1)/2;
   /* 2026-12-15 図が横1本の線だけ（垂線・60°・角を組み合わせる問題）：作図は線の上側にのびるので、線を下に寄せる */
   var upOnly=bh<=Math.max(bw,1e-9)*0.15&&sk.steps.some(function(z){return z.k==='pon'||z.k==='ponw'||z.k==='a60'||z.k==='a60w';})&&!sk.steps.some(function(z){return z.k==='pext'||z.k==='bis'||z.k==='meet';}),dy=upOnly?70:0;
@@ -60,12 +63,14 @@ function prob0(sk){if(!sk||!Array.isArray(sk.pts)||!Array.isArray(sk.steps))retu
   names.forEach(function(n){P.pts[n]=T(raw[n]);});P.k=k;
   var bad=false;function pp(n){if(!P.pts[n])bad=true;return P.pts[n]||[0,0];}
   (sk.segs||[]).forEach(function(q){P.base.push({p:pp(q[0]),q:pp(q[1]),thin:q[2]&&q[2].w==='c'});});
+  /* 2026-12-16 20:4x 三角形（polys・点の名前の形）を問題の図にかく。かいていなかったので「△ABC」が点だけになっていた（対称の軸の作図 5 問） */
+  (sk.polys||[]).forEach(function(q){var v=q[0];if(!Array.isArray(v)||!v.every(function(n){return typeof n==='string';}))return;for(var j=0;j<v.length;j++)P.base.push({p:pp(v[j]),q:pp(v[(j+1)%v.length])});});
   (sk.lines||[]).forEach(function(q){var e=ext(pp(q[0]),pp(q[1]),600);P.base.push({p:e[0],q:e[1],thin:q[2]&&q[2].w==='c'});});
   (sk.rays||[]).forEach(function(q){var e=ext(pp(q[0]),pp(q[1]),600);P.base.push({p:pp(q[0]),q:e[1]});});
   AR.forEach(function(q){P.figs.push({c:pp(q[0]),r:q[1]*k,a0:-q[3]*Math.PI/180,a1:-q[2]*Math.PI/180});});
   if(bad)return null;
   for(i=0;i<sk.steps.length;i++){var s=sk.steps[i];
-    if(s.k==='bis'){if(!P.pts[s.a]||!P.pts[s.b]||s.ca||s.cb||s.rb||(s.draw&&s.draw!=='XY'))return null;P.goals.push({k:'bis',a:s.a,b:s.b,id:String(s.id||''),title:'線分 '+s.a+s.b+' の垂直二等分線'});}
+    if(s.k==='bis'){if(!P.pts[s.a]||!P.pts[s.b]||s.ca||s.cb||s.rb||(s.draw&&s.draw!=='XY'))return null;P.goals.push({k:'bis',a:s.a,b:s.b,id:String(s.id||''),title:'線分 '+s.a+s.b+' の垂直二等分線',join:!segHas(sk,s.a,s.b)});}
     else if(s.k==='abis'){var rf=function(n){return !!P.pts[n]||(/^_X(\w*)$/.test(n)&&P.goals.some(function(g){return '_X'+g.id===n&&(g.k==='perp'||g.k==='a60');}));};if(!P.pts[s.o]||!rf(s.a)||!rf(s.b)||(s.mode&&s.mode!=='ok'))return null;var isR=/^_X/.test(s.a)||/^_X/.test(s.b);P.goals.push({k:'abis',o:s.o,a:s.a,b:s.b,lab:s.lab||'',id:String(s.id||''),title:isR?'角の二等分線':'∠'+s.a+s.o+s.b+' の二等分線'});}
     else if(s.k==='meet'){if(P.meet)return null;P.meet={a:s.a,b:s.b,nm:s.nm||'P'};}
     /* 2026-12-15 10:0x 川上さん 09:53「どんどん広げていきましょう」：垂線（直線上の点・直線外の点）・60°・直線を引く・作図を組み合わせた角（30°・45°・75°） */
@@ -116,10 +121,10 @@ function kai1(g){if(g.k==='bis')return ['❶ 線分の両端の点 '+g.a+'、'+g
   if(g.k==='a60')return ['❶ 点 '+g.o+' を中心とした円をかく。','❷ ❶でかいた円と直線との交点を中心とし、半径が❶の円と等しい円をかく。','❸ ❶と❷でかいた2つの円の交点を通る '+g.o+' を端とした半直線をひく。'];
   if(g.k==='ln')return ['❶ 点 '+g.a+' と点 '+g.b+' を通る直線をひく。'];
   return ['❶ 角の頂点 '+g.o+' を中心とする円をかく。','❷ ❶でかいた円と角をつくる2直線との交点をそれぞれ中心として、等しい半径の円をかく。','❸ ❷でかいた2つの円の交点を通る '+g.o+' を端とした半直線をひく。'];}
-function mkKai(P){var o=[];if(P.goals.length===1)o=kai1(P.goals[0]);
+function mkKai(P){var o=[];if(P.goals.length===1){o=kai1(P.goals[0]);var g1=P.goals[0];if(g1.k==='bis'&&g1.join)o[0]='❶ 点 '+g1.a+' と点 '+g1.b+' を結んで線分 '+g1.a+g1.b+' をつくる。その両端の点 '+g1.a+'、'+g1.b+' をそれぞれ中心として、等しい半径の円をかく。';}
   else if(P.meet&&P.goals.every(function(g){return g.k==='ln';})){o=P.goals.map(function(g){return '対応する点 '+g.a+' と '+g.b+' を結ぶ直線を引く';});}
   else if(P.lnFirst){var g2=P.goals[1];o=['❶ 点 '+P.goals[0].a+' と点 '+P.goals[0].b+' を通る直線をひく。','❷ 接線は、接点を通る半径に垂直。点 '+g2.p+' を中心とする円をかく。','❸ ❷でかいた円と直線との交点をそれぞれ中心として、等しい半径の円をかく。','❹ ❸でかいた2つの円の交点と '+g2.p+' を通る直線をひく。'];}
-  else P.goals.forEach(function(g,i){o.push(g.title+'を作図する'+(P.combo&&i===P.goals.length-1?'（前の作図でできた角を二等分する）':''));});
+  else P.goals.forEach(function(g,i){o.push((g.k==='bis'&&g.join?'点 '+g.a+' と点 '+g.b+' を結び、':'')+g.title+'を作図する'+(P.combo&&i===P.goals.length-1?'（前の作図でできた角を二等分する）':''));});
   if(P.combo){var gl=P.goals[P.goals.length-1];o.push('できた半直線が '+gl.o+(gl.lab||'A')+'（∠'+(gl.lab||'A')+gl.o+'B＝'+P.angT+'°）');}
   if(P.pt)o.push((P.goals.length===1?'その線と、もとの図の線の交点が ':'2本の線の交点が ')+P.ptn+(P.goals.every(function(g){return g.k==='ln';})?'（対称の中心）':''));return o;}
 
@@ -324,16 +329,19 @@ function room(p,u){var t=1e9;if(u[0]>1e-6)t=Math.min(t,(W-10-p[0])/u[0]);if(u[0]
 /* 交わる所（弧の交点）が、答えの点・前の作図の線・前の交わる所に近づかない開きを選ぶ */
 function dSeg(p,a,b){var dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L));return dist(p,[a[0]+dx*t,a[1]+dy*t]);}
 function lnD(p,L){var u=unit2(L[0],L[1]);return Math.abs((p[0]-L[0][0])*u[1]-(p[1]-L[0][1])*u[0]);}
-function farOK(P,o,MKS,x,g){return inBox(x,12)&&(!P.pt||dist(x,P.pt)>=26)&&o.seq.every(function(e){return e.t!=='line'||dSeg(x,e.l[0],e.l[1])>=14;})&&P.goals.every(function(h){return h===g||!h.line||lnD(x,h.line)>=14;})&&MKS.every(function(m){return dist(m,x)>=22;});}
+function farOK(P,o,MKS,x,g){return inBox(x,12)&&(!P.pt||dist(x,P.pt)>=26)&&o.seq.every(function(e){return (e.t!=='line'&&e.t!=='seg')||dSeg(x,e.l[0],e.l[1])>=14;})&&P.goals.every(function(h){return h===g||!h.line||lnD(x,h.line)>=14;})&&MKS.every(function(m){return dist(m,x)>=22;});}
 function arcFree(o,a){for(var k=0;k<=6;k++){var t=a.a0+(a.a1-a.a0)*k/6,p=[a.c[0]+a.r*Math.cos(t),a.c[1]+a.r*Math.sin(t)];if(o.seq.some(function(e){return e.t==='arc'&&Math.abs(dist(p,e.a.c)-e.a.r)<5&&has(e.a,ang(e.a.c,p),0);}))return false;}return true;}
-function scoreX(P,o,MKS,x,g){if(!inBox(x,12))return -1;var v=9;if(P.pt)v=Math.min(v,dist(x,P.pt)/26);o.seq.forEach(function(e){if(e.t==='line')v=Math.min(v,dSeg(x,e.l[0],e.l[1])/14);});P.goals.forEach(function(h){if(h!==g&&h.line)v=Math.min(v,lnD(x,h.line)/14);});MKS.forEach(function(m){v=Math.min(v,dist(m,x)/22);});return v;}
-function pickBisR(P,o,A,B,MKS,g){var d=dist(A,B),F=[0.62,0.72,0.85,1.0,0.57,1.15,1.3],i,X,ok,best=null,bs=-1;for(i=0;i<F.length;i++){X=cc(A,d*F[i],B,d*F[i]);if(X.length!==2)continue;var sc=Math.min(scoreX(P,o,MKS,X[0],g),scoreX(P,o,MKS,X[1],g))*(X.every(function(x){return [A,B].every(function(c){return arcFree(o,arcAt(c,x,d*F[i],0.3));});})?1:0.5);if(sc>bs){bs=sc;best=d*F[i];}ok=X.every(function(x){return farOK(P,o,MKS,x,g);})&&X.every(function(x){return [A,B].every(function(c){return arcFree(o,arcAt(c,x,d*F[i],0.3));});});if(ok)return d*F[i];}return best;}
-function modelOf(P){var LA=P.combo?layC(P):null,MKS=[];var o={arcs:[],sub:[],line:null,pt:P.pt||null,lab:null,seq:[]},CG=0,PA=function(){for(var q=0;q<arguments.length;q++){o.arcs.push(arguments[q]);o.seq.push({t:'arc',a:arguments[q],g:CG});}},multi=P.goals.length>1||!!P.pt,MX={};
+function scoreX(P,o,MKS,x,g){if(!inBox(x,12))return -1;var v=9;if(P.pt)v=Math.min(v,dist(x,P.pt)/26);o.seq.forEach(function(e){if(e.t==='line'||e.t==='seg')v=Math.min(v,dSeg(x,e.l[0],e.l[1])/14);});P.goals.forEach(function(h){if(h!==g&&h.line)v=Math.min(v,lnD(x,h.line)/14);});MKS.forEach(function(m){v=Math.min(v,dist(m,x)/22);});return v;}
+/* 2026-12-16 20:45 川上さん 重なりア：開きを細かく広く探し、交わる所が答えの点・ほかの線から十分はなれる（scoreX 1.6 以上）開きを先に選ぶ。無ければいちばんはなれる開き */
+function pickBisR(P,o,A,B,MKS,g){var d=dist(A,B),F=[0.85,1.0,0.72,1.15,0.62,1.3,0.57],i,X,ok,best=null,bs=-1;for(var f=0.6;f<=2.6;f+=0.05)F.push(Math.round(f*100)/100);for(i=0;i<F.length;i++){X=cc(A,d*F[i],B,d*F[i]);if(X.length!==2)continue;var sc=Math.min(scoreX(P,o,MKS,X[0],g),scoreX(P,o,MKS,X[1],g))*(X.every(function(x){return [A,B].every(function(c){return arcFree(o,arcAt(c,x,d*F[i],0.3));});})?1:0.5);if(sc>bs){bs=sc;best=d*F[i];}ok=sc>=1.6&&X.every(function(x){return farOK(P,o,MKS,x,g);})&&X.every(function(x){return [A,B].every(function(c){return arcFree(o,arcAt(c,x,d*F[i],0.3));});});if(ok)return d*F[i];}return best;}
+function modelOf(P){var LA=P.combo?layC(P):null,MKS=[];var o={arcs:[],sub:[],joins:[],line:null,pt:P.pt||null,lab:null,seq:[]},CG=0,PA=function(){for(var q=0;q<arguments.length;q++){o.arcs.push(arguments[q]);o.seq.push({t:'arc',a:arguments[q],g:CG});}},multi=P.goals.length>1||!!P.pt,MX={};
   P.goals.forEach(function(g,gi){CG=gi;var V=P.pts,L,last=gi===P.goals.length-1;
     if(g.k==='perp'){var P0=V[g.p],l1=V[g.l[0]],l2=V[g.l[1]],hd=g.on?0:dist(P0,foot(P0,l1,l2)),r1=g.on?(LA?LA.r[gi]:Math.min(room(P0,g.n)*0.45,Math.min(room(P0,g.u),room(P0,[-g.u[0],-g.u[1]]))*0.85,multi?62:999)):hd*1.45,CD=perpCD(P0,l1,l2,g.on,r1);if(!g.on&&(!inBox(CD[0],12)||!inBox(CD[1],12))){r1=hd*1.2;CD=perpCD(P0,l1,l2,g.on,r1);}
       var dd=dist(CD[0],CD[1]),r2=g.on?r1*1.6:dd*0.75,Xs=perpX(P0,CD[0],CD[1],r2),pr=function(x){return (x[0]-P0[0])*g.n[0]+(x[1]-P0[1])*g.n[1];},X=g.on?Xs.sort(function(a,b){return pr(b)-pr(a);})[0]:Xs.sort(function(a,b){return dist(b,P0)-dist(a,P0);})[0];
       /* 直線外の点：交点 X が図の外に出るときは、開きを小さくするか、P の側の交点にする（解説の図で弧が切れないように） */
       if(!g.on&&!inBox(X,10)){var fx=null;[0.68,0.62,0.57].some(function(k2){var xs=perpX(P0,CD[0],CD[1],dd*k2).filter(function(x){return inBox(x,10);});if(xs.length){r2=dd*k2;fx=xs.sort(function(a,b){return dist(b,P0)-dist(a,P0);})[0];return true;}return false;});if(fx)X=fx;}
+      /* 2026-12-16 重なりア：直線上の点の垂線で、答えの点（O）があるときは、2つの弧の交わる所を O・ほかの作図の線からはなす */
+      if(g.on&&P.pt&&!LA){var bx=X,bv=scoreX(P,o,MKS,X,g),bk=1.6;[1.3,2.0,2.4,1.2,2.8,3.2,1.45,1.8].forEach(function(k3){var xs=perpX(P0,CD[0],CD[1],r1*k3);if(!xs.length)return;var x=xs.sort(function(a,b){return pr(b)-pr(a);})[0],v=scoreX(P,o,MKS,x,g);if(v>bv+0.05){bv=v;bx=x;bk=k3;}});X=bx;r2=r1*bk;}
       var tn=ang(P0,g.on?[P0[0]+g.n[0],P0[1]+g.n[1]]:foot(P0,l1,l2)),hw=g.on?Math.PI/2+0.25:Math.abs(nd(ang(P0,CD[0])-tn))+0.25;PA({t:'arc',c:P0,r:r1,a0:tn-hw,a1:tn+hw},arcAt(CD[0],X,r2,0.4),arcAt(CD[1],X,r2,0.4));
       L=ext(P0,X,28);if(g.on)L=[[P0[0]-g.n[0]*28,P0[1]-g.n[1]*28],ext(P0,X,28)[1]];if(LA&&g.on)L=[L[0],[P0[0]+g.n[0]*(LA.ra+45),P0[1]+g.n[1]*(LA.ra+45)]];MX['_X'+g.id]=X;}
     else if(g.k==='a60'){var O6=V[g.o],u6=unit2(O6,V[g.b]),r6=LA?LA.r[gi]:Math.min(dist(O6,V[g.b])*0.8,room(O6,u6)*0.85,130),X6=rotv(u6,-Math.PI/3*g.sg);X6=[O6[0]+X6[0]*r6,O6[1]+X6[1]*r6];var C6=[O6[0]+u6[0]*r6,O6[1]+u6[1]*r6],t0=ang(O6,V[g.b]),t1=ang(O6,X6);
@@ -341,12 +349,14 @@ function modelOf(P){var LA=P.combo?layC(P):null,MKS=[];var o={arcs:[],sub:[],lin
     else if(g.k==='ln'){L=ext(V[g.a],V[g.b],40);}
     else if(g.k==='abis'&&(/^_X/.test(g.a)||/^_X/.test(g.b))){var Oa=V[g.o],A2=MX[g.a]||gpt(P,g.a),B2=MX[g.b]||gpt(P,g.b),Ga=abisGeo(Oa,A2,B2),ra=LA?LA.ra:Math.min(Ga.lim*0.75,dist(Oa,A2)*0.9,dist(Oa,B2)*0.9,80),CDa=Ga.cd(ra),r2a=dist(CDa[0],CDa[1])*0.9,Xa=Ga.far(CDa[0],CDa[1],r2a),loa=Math.min(Ga.tA,Ga.tB),hia=Math.max(Ga.tA,Ga.tB);if(hia-loa>Math.PI){var tt=loa;loa=hia;hia=tt+2*Math.PI;}
       PA({t:'arc',c:Oa,r:ra,a0:loa-0.15,a1:hia+0.15},arcAt(CDa[0],Xa,r2a,0.4),arcAt(CDa[1],Xa,r2a,0.4));L=[Oa,ext(Oa,Xa,70)[1]];if(g.lab)o.lab=[ext(Oa,Xa,62)[1],g.lab];}
-    if(g.k==='perp'||g.k==='a60'||g.k==='ln'||(g.k==='abis'&&(/^_X/.test(g.a)||/^_X/.test(g.b)))){if(multi&&!(last&&!P.pt))(o.sub.push(L),o.seq.push({t:'line',l:L,g:gi,ans:false}));else (o.line=L,o.seq.push({t:'line',l:L,g:gi,ans:true}));return;}if(g.k==='bis'){var A=V[g.a],B=V[g.b],r=dist(A,B)*(multi?0.62:0.66),X=cc(A,r,B,r);if(multi){var rr0=pickBisR(P,o,A,B,MKS,g);if(rr0){r=rr0;X=cc(A,r,B,r);}MKS.push(X[0],X[1]);}/* 2026-12-15 モック：垂直二等分線を2本使う問題は、弧を交わる所だけ短くかく（長い弧が重なって見づらい＝川上さん 10:42） */if(multi&&X.length===2){PA(arcAt(A,X[0],r,0.3),arcAt(A,X[1],r,0.3),arcAt(B,X[0],r,0.3),arcAt(B,X[1],r,0.3));}else PA(arcAt(A,B,r,1.2),arcAt(B,A,r,1.2));L=ext(X[0],X[1],multi?16:22);if(P.pt&&!P.tri){var e=ext(X[0],X[1],400);L=[dist(P.pt,X[0])<dist(P.pt,X[1])?X[1]:X[0],P.pt];L=ext(L[0],L[1],16);}}
-    else{var O=V[g.o],G=abisGeo(O,V[g.a],V[g.b]),r1=G.lim*0.5,CD=G.cd(r1),r2=dist(CD[0],CD[1])*0.8,Xp=G.far(CD[0],CD[1],r2);if(multi){[0.5,0.42,0.6,0.35,0.7].some(function(f){var c1=G.cd(G.lim*f),c2=dist(c1[0],c1[1])*0.8,x=G.far(c1[0],c1[1],c2);if(x&&farOK(P,o,MKS,x,g)){r1=G.lim*f;CD=c1;r2=c2;Xp=x;return true;}return false;});MKS.push(Xp);}var lo=Math.min(G.tA,G.tB),hi=Math.max(G.tA,G.tB);if(hi-lo>Math.PI){var t=lo;lo=hi;hi=t+2*Math.PI;}
+    if(g.k==='perp'||g.k==='a60'||g.k==='ln'||(g.k==='abis'&&(/^_X/.test(g.a)||/^_X/.test(g.b)))){if(multi&&!(last&&!P.pt))(o.sub.push(L),o.seq.push({t:'line',l:L,g:gi,ans:false}));else (o.line=L,o.seq.push({t:'line',l:L,g:gi,ans:true}));return;}if(g.k==='bis'){var A=V[g.a],B=V[g.b];if(g.join){o.joins.push([A,B]);o.seq.push({t:'seg',l:[A,B],g:gi,nm:[g.a,g.b]});}var r=dist(A,B)*(multi?0.62:0.66),X=cc(A,r,B,r);if(multi){var rr0=pickBisR(P,o,A,B,MKS,g);if(rr0){r=rr0;X=cc(A,r,B,r);}MKS.push(X[0],X[1]);}/* 2026-12-15 モック：垂直二等分線を2本使う問題は、弧を交わる所だけ短くかく（長い弧が重なって見づらい＝川上さん 10:42） */if(multi&&X.length===2&&dist(X[0],X[1])>=60){PA(arcAt(A,X[0],r,0.3),arcAt(A,X[1],r,0.3),arcAt(B,X[0],r,0.3),arcAt(B,X[1],r,0.3));}/* 2026-12-16 重なりア：2つの交わる所が近いときは、短い弧を4本にせず、各点から1本の弧で2つの交わる所を通す（短い弧が束になって見づらい） */else if(multi&&X.length===2){var sp=function(c){var t0=ang(c,X[0]),d0=nd(ang(c,X[1])-t0),lo=Math.min(0,d0),hi=Math.max(0,d0);return {t:'arc',c:c,r:r,a0:t0+lo-0.22,a1:t0+hi+0.22};};PA(sp(A),sp(B));}else PA(arcAt(A,B,r,1.2),arcAt(B,A,r,1.2));L=ext(X[0],X[1],multi?16:22);/* 2026-12-16 20:41 川上さん「青い線の長さ足りてなくない？2点をしっかり通ることがわからない」→ 線は2つの弧の交点と答えの点の3つを全部通る長さにする（前は遠い交点から答えの点まで＝近い交点が答えの点の先にあると線が届かなかった） */if(P.pt){var u0=unit2(X[0],X[1]),tt=[X[0],X[1],P.pt].map(function(q){return (q[0]-X[0][0])*u0[0]+(q[1]-X[0][1])*u0[1];}),t0=Math.min.apply(null,tt),t1=Math.max.apply(null,tt);L=ext([X[0][0]+u0[0]*t0,X[0][1]+u0[1]*t0],[X[0][0]+u0[0]*t1,X[0][1]+u0[1]*t1],16);}}
+    else{var O=V[g.o],G=abisGeo(O,V[g.a],V[g.b]),r1=G.lim*0.5,CD=G.cd(r1),r2=dist(CD[0],CD[1])*0.8,Xp=G.far(CD[0],CD[1],r2);if(multi){var ok3=[0.5,0.42,0.6,0.35,0.7].some(function(f){var c1=G.cd(G.lim*f),c2=dist(c1[0],c1[1])*0.8,x=G.far(c1[0],c1[1],c2);if(x&&farOK(P,o,MKS,x,g)&&scoreX(P,o,MKS,x,g)>=1.6){r1=G.lim*f;CD=c1;r2=c2;Xp=x;return true;}return false;});
+      /* 2026-12-16 重なりア：どれも近いときは、開きと2つ目の開きを広く探して、いちばんはなれる所にする */if(!ok3){var bv3=Xp?scoreX(P,o,MKS,Xp,g):-1;[0.25,0.3,0.35,0.42,0.5,0.6,0.7,0.8,0.9].forEach(function(f){[0.7,0.8,0.95,1.1].forEach(function(m){var c1=G.cd(G.lim*f),c2=dist(c1[0],c1[1])*m,x=G.far(c1[0],c1[1],c2);if(!x)return;var v=scoreX(P,o,MKS,x,g);if(v>bv3+0.05){bv3=v;r1=G.lim*f;CD=c1;r2=c2;Xp=x;}});});}MKS.push(Xp);}var lo=Math.min(G.tA,G.tB),hi=Math.max(G.tA,G.tB);if(hi-lo>Math.PI){var t=lo;lo=hi;hi=t+2*Math.PI;}
       PA({t:'arc',c:O,r:r1,a0:lo-0.22,a1:hi+0.22},arcAt(CD[0],Xp,r2,0.45),arcAt(CD[1],Xp,r2,0.45));L=[O,ext(O,P.pt&&dist(O,P.pt)>dist(O,Xp)?P.pt:Xp,40)[1]];}
     if(multi)(o.sub.push(L),o.seq.push({t:'line',l:L,g:gi,ans:false}));else (o.line=L,o.seq.push({t:'line',l:L,g:gi,ans:true}));});return o;}
+var JOINC='#9ca3af';
 function cvFit(c,w){var d=(root.devicePixelRatio||1),g=c.getContext('2d');c.width=Math.round(w*d);c.height=Math.round(w*H/W*d);g.setTransform(d*w/W,0,0,d*w/W,0,0);g.lineCap='round';g.lineJoin='round';return g;}
-function drawModel(c,P){var w=c.getBoundingClientRect().width||300,g=cvFit(c,w),K=pen(g),M=modelOf(P);g.clearRect(0,0,W,H);drawBase(P,K);M.arcs.forEach(function(a){K.a(a,GRAY,1.6);});M.sub.forEach(function(l){K.l(l[0],l[1],GRAY,1.8);});if(M.line)K.l(M.line[0],M.line[1],SHU,3);if(M.lab)K.t(M.lab[1],Math.max(12,Math.min(W-12,M.lab[0][0])),Math.max(12,Math.min(H-12,M.lab[0][1])),15,SHU);drawLabels(P,K,M.pt,SHU);}
+function drawModel(c,P){var w=c.getBoundingClientRect().width||300,g=cvFit(c,w),K=pen(g),M=modelOf(P);g.clearRect(0,0,W,H);drawBase(P,K);M.joins.forEach(function(l){K.l(l[0],l[1],JOINC,1.5,[4,4]);});M.arcs.forEach(function(a){K.a(a,GRAY,1.6);});M.sub.forEach(function(l){K.l(l[0],l[1],GRAY,1.8);});if(M.line)K.l(M.line[0],M.line[1],SHU,3);if(M.lab)K.t(M.lab[1],Math.max(12,Math.min(W-12,M.lab[0][0])),Math.max(12,Math.min(H-12,M.lab[0][1])),15,SHU);drawLabels(P,K,M.pt,SHU);}
 function drawMine(c,P,acts,mark,pt){var w=c.getBoundingClientRect().width||300,g=cvFit(c,w),K=pen(g);g.clearRect(0,0,W,H);drawBase(P,K);drawActs(P,K,acts,mark);drawLabels(P,K,pt,GREEN);}
 
 /* ---- 見た目 ---- */
@@ -379,7 +389,7 @@ function legHtml(mark,n){var un=0,i,h='';for(i=0;i<n;i++)if(mark.ans.indexOf(i)<
   if(mark.used.length||mark.ans.length)h+='<div><i style="border-color:'+GREEN+'"></i>正しくかけている線</div>';
   if(mark.wrong.length)h+='<div><i style="border-color:'+NGC+';border-top-style:dashed"></i>ちがっている線</div>';
   if(un)h+='<div><i style="border-color:#9ca3af;border-top-style:dotted"></i>作図に関係のない線</div>';return h?'<div class="skz-leg">'+h+'</div>':'';}
-function kaiHtml(P){return '<div class="skz-kz"><div class="h" style="margin-top:0">解説：正しい作図</div><div class="skz-kp"></div><div class="skz-leg"><div><i style="border-color:'+SHU+'"></i>答え</div><div><i style="border-color:'+GRAY+'"></i>作図の線</div></div></div>';}
+function kaiHtml(P){return '<div class="skz-kz"><div class="h" style="margin-top:0">解説：正しい作図</div><div class="skz-kp"></div><div class="skz-leg"><div><i style="border-color:'+SHU+'"></i>答え</div><div><i style="border-color:'+GRAY+'"></i>作図の線</div>'+(P.goals.some(function(g){return g.join;})&&!(P.goals.length>1)?'<div><i style="border-color:'+JOINC+';border-top-style:dashed"></i>2点を結んだ線</div>':'')+'</div></div>';}
 /* 結果：丸バツ・ちがう所・生徒の図（色分け）・解説の正しい作図。o＝{kai:false で解説を出さない, mk:false で丸バツの字を出さない} */
 function result(el,sk,v,o){css(el);o=o||{};var P=prob(sk);if(!P){el.innerHTML='';return null;}var J=judge(sk,v),acts=parse(v);
   el.innerHTML='<div class="skz-res">'+(o.mk===false?'':'<div class="mk '+(J.ok?'o':'x')+'">'+(J.ok?'◯ 正解':'✕ 不正解')+'</div>')+(J.ok?'':'<div class="h">ちがう所</div><ul class="why">'+J.why.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>')
@@ -515,39 +525,45 @@ function drawFinger(g,p,down){g.save();if(down){g.fillStyle='rgba(0,90,255,.2)';
 var PCSS='.skp{margin:6px 0}'
 +'.skp-cv{position:relative;width:100%;max-width:520px;aspect-ratio:340/300;border:1px solid #d1d5db;border-radius:10px;background:#fff;overflow:hidden}.skp-cv canvas{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;border:0!important;margin:0!important;border-radius:0!important}'
 
-+'.skp-bub{position:absolute;left:4%;right:4%;background:#fff;border:2px solid #111827;border-radius:14px;padding:5px 10px;font-size:14.5px;line-height:1.6;color:#111827;box-shadow:0 2px 8px rgba(0,0,0,.12);pointer-events:none}'
++'.skp-bub{position:relative;background:#fff;border:2px solid #111827;border-radius:14px;padding:5px 10px;font-size:14.5px;line-height:1.6;color:#111827;box-shadow:0 2px 8px rgba(0,0,0,.12);pointer-events:none}'
++'.skp-bubw{min-height:calc(14.5px*1.6*2 + 14px);margin-bottom:10px;display:flex;align-items:flex-end}.skp-bubw .skp-bub{flex:1}'
 +'.skp-bub::before,.skp-bub::after{content:"";position:absolute;left:var(--tx,50%);width:0;height:0;border:9px solid transparent;transform:translateX(-50%)}.skp-bub.nt::before,.skp-bub.nt::after{display:none}'+'.skp-bub.tp::before{top:100%;border-top-color:#111827;border-bottom:0}.skp-bub.tp::after{top:100%;margin-top:-3px;border-top-color:#fff;border-bottom:0}.skp-bub.bt::before{bottom:100%;border-bottom-color:#111827;border-top:0}.skp-bub.bt::after{bottom:100%;margin-bottom:-3px;border-bottom-color:#fff;border-top:0}'
 +'.skp-bub .tg{display:inline-block;font-size:12px;font-weight:700;color:#005AFF;margin-right:6px}'
 +'.skp-bub .kc{background-image:linear-gradient(#caa24a,#caa24a);background-repeat:no-repeat;background-position:left 100%;background-size:0% 3px;transition:background-size .12s linear}.skp-bub .kc.on{background-size:100% 3px}'
 +'.skp-bar{display:flex;gap:6px;margin-top:6px;align-items:center}.skp-bar button{padding:8px 10px;border:1px solid #d1d5db;background:#fff;border-radius:10px;font-size:14px;cursor:pointer;color:#111827;white-space:nowrap}.skp-bar button.go{flex:1;background:#111827;color:#fff;border-color:#111827;font-weight:700}'
 +'.skp-plan{margin:0 0 8px;padding:8px 10px 8px 12px;border:1px solid #e5e7eb;border-radius:12px;background:#f9fafb;font-size:14px;line-height:1.55}.skp-plan .ph{font-size:13px;color:#374151;margin-bottom:4px}.skp-plan ol{margin:0;padding-left:1.4em}.skp-plan ol.wm{list-style:none;padding-left:0}.skp-plan li{padding:2px 4px;border-radius:6px;color:#6b7280}.skp-plan li.now{background:#eff6ff;color:#111827;font-weight:700;box-shadow:inset 3px 0 0 #005AFF}.skp-plan li.ok{color:#111827}'
-+'.skp-dot{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}.skp-dot i{flex:1;min-width:10px;height:4px;border-radius:2px;background:#e5e7eb}.skp-dot i.on{background:#005AFF}';
++'.skp-plan li .sw{display:inline-block;width:22px;height:0;vertical-align:middle;margin-right:6px}'
++'.skp-seek{padding:9px 7px;margin-top:2px;cursor:pointer;touch-action:none}.skp-seek .tr{position:relative;height:6px;border-radius:3px;background:var(--line,#e5e7eb)}.skp-seek .fl{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;background:var(--accent,#005AFF)}.skp-seek .fl::after{content:"";position:absolute;right:-7px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--accent,#005AFF);box-shadow:0 0 0 2px #fff}';
 function pcss(el){var d=root.document,r=el.getRootNode?el.getRootNode():d,host=(r&&r!==d&&r.appendChild)?r:d.head;if(host.querySelector('style[data-skp]'))return;var s=d.createElement('style');s.setAttribute('data-skp','1');s.textContent=PCSS;host.appendChild(s);}
 /* 説明は図の上の吹き出し。字は解説のなぞりと同じ（1字 120 ミリ秒・金の下線）。なぞり終わってから図が動く */
 var TRACE_MS=120;
 function player(el,spec,opt){opt=opt||{};pcss(el);var ops=spec.ops,i=opt.start==null?ops.length:opt.start,el0=0,run=false,one=false,last=0,raf=null,g,K,cv,kcs=[],bi=-2;
   var PL=spec.plan&&spec.plan.items&&spec.plan.items.length?spec.plan:null;
-  el.innerHTML='<div class="skp">'+(PL?'<div class="skp-plan">'+(PL.head?'<div class="ph">'+esc(PL.head)+'</div>':'')+'<ol'+(PL.mark?' class="wm"':'')+'>'+PL.items.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol></div>':'')+'<div class="skp-cv"><canvas></canvas><div class="skp-bub"></div></div><div class="skp-dot">'+ops.map(function(){return '<i></i>';}).join('')+'</div>'
+  el.innerHTML='<div class="skp">'+(PL?'<div class="skp-plan">'+(PL.head?'<div class="ph">'+esc(PL.head)+'</div>':'')+'<ol'+(PL.mark?' class="wm"':'')+'>'+PL.items.map(function(x,j){var c=PL.cols&&PL.cols[j];return '<li>'+(c?'<i class="sw" style="border-top:3px '+(c[1]?'dashed':'solid')+' '+c[0]+'"></i>':'')+esc(x)+'</li>';}).join('')+'</ol></div>':'')+'<div class="skp-bubw"><div class="skp-bub"></div></div><div class="skp-cv"><canvas></canvas></div><div class="skp-seek" role="slider" aria-label="再生の位置"><div class="tr"><div class="fl"></div></div></div>'
    +'<div class="skp-bar"><button type="button" class="b0">⏮ 最初から</button><button type="button" class="bp">◀ 前へ</button><button type="button" class="go">▶ 再生</button><button type="button" class="bn">次へ ▶</button></div></div>';
   var $=function(q){return el.querySelector(q);};cv=$('canvas');
   function tx(k){return k<ops.length?ops[k].cap.length*TRACE_MS+450:0;}
   function fit(){var w=cv.parentNode.getBoundingClientRect().width;if(!w)return;g=cvFit(cv,w);K=pen(g);pickBand();paint();}
   /* 吹き出しは、できあがりの図で線が少ない側（上か下）に置く。図をかくした所が無いように */
-  var band='top';function pickBand(){try{var c=root.document.createElement('canvas'),q=cvFit(c,W),Q=pen(q);q.fillStyle='#fff';q.fillRect(0,0,W,H);spec.base(q,Q);spec.done(q,Q,ops.length);var dpr=c.width/W,hb=Math.round(H*0.24*dpr),f=function(y){var d=q.getImageData(0,y,c.width,hb).data,n=0;for(var k=0;k<d.length;k+=16)if(d[k]<200||d[k+1]<200)n++;return n;};band=f(0)<=f(c.height-hb)?'top':'bottom';}catch(e){band='top';}bi=-2;}
+  /* 2026-12-16 21:10 川上さん C推奨＝吹き出しは図の外（図のすぐ上）に出す。図にかからないので、置く側を選ばない（しっぽは下向き＝図の中の動いている所を指す） */
+  var band='top';function pickBand(){band='top';bi=-2;return;try{var c=root.document.createElement('canvas'),q=cvFit(c,W),Q=pen(q);q.fillStyle='#fff';q.fillRect(0,0,W,H);spec.base(q,Q);spec.done(q,Q,ops.length);var dpr=c.width/W,hb=Math.round(H*0.24*dpr),f=function(y){var d=q.getImageData(0,y,c.width,hb).data,n=0;for(var k=0;k<d.length;k+=16)if(d[k]<200||d[k+1]<200)n++;return n;};band=f(0)<=f(c.height-hb)?'top':'bottom';}catch(e){band='top';}bi=-2;}
   function bub(t){var b=$('.skp-bub'),c=i>=ops.length?{tag:(spec.end||[''])[0],cap:(spec.end||['',''])[1]}:ops[i],top=band==='top';
-    if(bi!==i){bi=i;b.innerHTML=(c.tag?'<span class="tg">'+esc(c.tag)+'</span>':'')+[].map.call(c.cap,function(ch){return '<span class="kc">'+esc(ch)+'</span>';}).join('');kcs=b.querySelectorAll('.kc');b.style.top=top?'3%':'';b.style.bottom=top?'':'3%';}
+    if(bi!==i){bi=i;b.innerHTML=(c.tag?'<span class="tg">'+esc(c.tag)+'</span>':'')+[].map.call(c.cap,function(ch){return '<span class="kc">'+esc(ch)+'</span>';}).join('');kcs=b.querySelectorAll('.kc');b.style.top='';b.style.bottom='';}
     /* しっぽ：いま動いている所（指先・コンパス・定規）の横の位置を向く。指す所が無いときは、しっぽなし */
     var x=null;if(i<ops.length){if(c.fp)x=c.fp(Math.max(0,Math.min(1,t||0))).p[0];else if(c.at)x=c.at[0];}
     b.className='skp-bub '+(x==null?'nt':top?'tp':'bt');b.style.display=c.cap?'':'none';if(x!=null)b.style.setProperty('--tx',Math.max(8,Math.min(92,x/W*100))+'%');
     var n=i>=ops.length||(!run&&el0===0&&!one)?kcs.length:Math.floor(el0/TRACE_MS);[].forEach.call(kcs,function(q,j){if(j<n)q.classList.add('on');else q.classList.remove('on');});}
   function plan(){if(!PL)return;var cur=i>=ops.length?PL.items.length:(ops[i].pi==null?-1:ops[i].pi);[].forEach.call(el.querySelectorAll('.skp-plan li'),function(x,j){x.className=i>=ops.length?'ok':j===cur?'now':j<cur?'ok':'';});}
-  function cap(){plan();[].forEach.call(el.querySelectorAll('.skp-dot i'),function(x,j){x.className=j<i||(j===i&&el0>0)?'on':'';});$('.go').textContent=run&&!one?'⏸ 止める':(i>=ops.length?'▶ もう一度':'▶ 再生');}
+  function cap(){plan();var fr=ops.length?(i>=ops.length?1:(i+Math.max(0,Math.min(1,(el0-tx(i))/ops[i].d)))/ops.length):1;$('.skp-seek .fl').style.width=(fr*100)+'%';$('.go').textContent=run&&!one?'⏸ 止める':(i>=ops.length?'▶ もう一度':'▶ 再生');}
   function paint(){if(!g)return;g.clearRect(0,0,W,H);spec.base(g,K);spec.done(g,K,i);var t=0;if(i<ops.length){t=Math.max(0,el0-tx(i))/ops[i].d;ops[i].f(g,K,Math.min(1,t));}bub(t);cap();}
   function tick(now){if(!run)return;var dt=Math.min(80,now-last);last=now;el0+=dt;if(el0>=tx(i)+ops[i].d){el0=0;i++;if(i>=ops.length||one){run=false;one=false;}}paint();if(run)raf=root.requestAnimationFrame(tick);}
   function go(){run=true;last=root.performance.now();raf=root.requestAnimationFrame(tick);cap();}
   function play(){if(i>=ops.length){i=0;el0=0;}one=false;go();}
   function stop(){run=false;one=false;if(raf)root.cancelAnimationFrame(raf);paint();}
   $('.go').onclick=function(){if(run&&!one)stop();else play();};
+  /* 2026-12-16 21:10 川上さん「シークバーはあったほうがいい」：押す・指でずらすと、その手の始めへ（青＝進み具合の色 --accent） */
+  (function(){var sb=$('.skp-seek'),dn=false;function at(ev){var r=sb.getBoundingClientRect(),f=Math.max(0,Math.min(1,(ev.clientX-r.left)/(r.width||1)));stop();i=Math.round(f*ops.length);el0=0;paint();}
+    sb.addEventListener('pointerdown',function(ev){dn=true;try{sb.setPointerCapture(ev.pointerId);}catch(e){}at(ev);});sb.addEventListener('pointermove',function(ev){if(dn)at(ev);});sb.addEventListener('pointerup',function(){dn=false;});sb.addEventListener('pointercancel',function(){dn=false;});})();
   $('.b0').onclick=function(){stop();i=0;el0=0;paint();};
   $('.bp').onclick=function(){stop();if(el0===0)i=Math.max(0,i-1);el0=0;one=true;go();};
   $('.bn').onclick=function(){stop();if(el0>0||i>=ops.length){}else{}if(el0>0){i++;el0=0;}if(i>=ops.length){paint();return;}one=true;go();};
@@ -568,7 +584,12 @@ function planOf(P,w){var gs=P.goals,ws=wSteps(w);
     return {head:'作図でつくれる角は、90°（垂線）・60°（正三角形）と、それを二等分した 45°・30°・15°。'+P.angT+'° は、この組み合わせでつくる。',items:ws||o,mark:!!ws};}
   return {head:'',items:ws||P.kai.slice(),mark:!!ws||/^❶/.test(P.kai[0]||'')};}
 function planIdx(P,s,cnt){var g=P.goals[s.g];if(P.goals.length>1)return s.g;if(s.t==='line')return g.k==='bis'?1:g.k==='ln'?0:2;return g.k==='bis'?0:cnt===0?0:1;}
-function kaiOps(P,w){var M=modelOf(P),ops=[],multi=P.goals.length>1,cn=null,cr=null,ca=-Math.PI/3,cg=-1,DONE=[],PL=planOf(P,w),AC={},SS=(P.sk.steps||[]).filter(function(z){return z.k!=='meet';}),gc=function(gi){var z=SS[gi]||{};return z.col||(multi?'#111827':GRAY);},gd=function(gi){var z=SS[gi]||{};return z.dash?[6,4]:null;};
+/* 2026-12-16 重なりア：角の大きさの字（90°・60°・120°）を、弧や線にかからない所に置く。線にそって 70〜160px・左右 14〜22px の所から、いちばん空いている所（同じくらいなら前の置き場 118px に近い所） */
+function degLab(M,P,O,u){var best=null,bv=-1,nv=[-u[1],u[0]];
+  function clr(c){var v=99;M.seq.forEach(function(e){var d;if(e.t==='arc'){var a=e.a;d=has(a,ang(a.c,c),0)?Math.abs(dist(c,a.c)-a.r):Math.min(dist(c,[a.c[0]+a.r*Math.cos(a.a0),a.c[1]+a.r*Math.sin(a.a0)]),dist(c,[a.c[0]+a.r*Math.cos(a.a1),a.c[1]+a.r*Math.sin(a.a1)]));}else d=dSeg(c,e.l[0],e.l[1]);v=Math.min(v,d);});P.base.forEach(function(b){v=Math.min(v,dSeg(c,b.p,b.q));});return v;}
+  for(var t=70;t<=160;t+=6)[-22,-18,-14,14,18,22].forEach(function(sd){var c=[O[0]+u[0]*t+nv[0]*sd,O[1]+u[1]*t+nv[1]*sd];if(c[0]<16||c[0]>W-16||c[1]<12||c[1]>H-10)return;var v=Math.min(clr(c),clr([c[0]-9,c[1]]),clr([c[0]+9,c[1]]),clr([c[0],c[1]-5]),clr([c[0],c[1]+5]))*1-Math.abs(t-118)*0.02;if(v>bv){bv=v;best=c;}});
+  return best||[Math.max(16,Math.min(W-16,O[0]+u[0]*118+(u[0]>=0?16:-16))),Math.max(12,O[1]+u[1]*118)];}
+function kaiOps(P,w){var M=modelOf(P),ops=[],multi=P.goals.length>1,cn=null,cr=null,ca=-Math.PI/3,cg=-1,DONE=[],PL=planOf(P,w),AC={},SS=(P.sk.steps||[]).filter(function(z){return z.k!=='meet';}),DEFC=SS.length>1&&SS.every(function(z){return !z.col;}),gc=function(gi){var z=SS[gi]||{};if(DEFC)return ['#005AFF','#03AF7A','#111827'][gi]||'#111827';return z.col||(multi?'#111827':GRAY);},gd=function(gi){var z=SS[gi]||{};if(DEFC)return gi===1?[6,4]:null;return z.dash?[6,4]:null;},jc=function(gi){var c=gc(gi);if(!multi||!c||!/^#[0-9a-f]{6}$/i.test(c))return JOINC;return 'rgba('+parseInt(c.slice(1,3),16)+','+parseInt(c.slice(3,5),16)+','+parseInt(c.slice(5,7),16)+',.55)';};
   M.seq.forEach(function(s,si){var head='',pi=planIdx(P,s,AC[s.g]||0);if(s.t==='arc')AC[s.g]=(AC[s.g]||0)+1;var n0=ops.length;
     if(s.g!==cg&&multi){cg=s.g;}
     if(s.t==='arc'){var a=s.a,N0=cn||[a.c[0]-40,a.c[1]-30],R0=cr||10,A0=ca,nm=nameAt(P,a.c),same=cr!=null&&Math.abs(cr-a.r)<0.8;
@@ -576,12 +597,17 @@ function kaiOps(P,w){var M=modelOf(P),ops=[],multi=P.goals.length>1,cn=null,cr=n
       if(!same)ops.push({k:'o',re:cr!=null,fp:function(t){var e=t*t*(3-2*t),r=R0+(a.r-R0)*e,an=A0+nd(a.a0-A0)*e;return {p:[a.c[0]+r*Math.cos(an),a.c[1]+r*Math.sin(an)],down:t<0.95};},at:a.c,tag:head,cap:'開きを決める。',d:650,f:function(g,K,t){var e=t*t*(3-2*t),r=R0+(a.r-R0)*e,an=A0+nd(a.a0-A0)*e;K.l(a.c,[a.c[0]+r*Math.cos(an),a.c[1]+r*Math.sin(an)],'rgba(0,90,255,.45)',1.4,[3,5]);drawCompass(g,a.c,[a.c[0]+r*Math.cos(an),a.c[1]+r*Math.sin(an)]);}});
       ops.push({k:'a',same:same,fp:function(t){var an=a.a0+(a.a1-a.a0)*t;return {p:[a.c[0]+a.r*Math.cos(an),a.c[1]+a.r*Math.sin(an)],down:t<0.97};},at:[a.c[0]+a.r*Math.cos((a.a0+a.a1)/2),a.c[1]+a.r*Math.sin((a.a0+a.a1)/2)],tag:head,cap:same?'開きは変えずに、弧をかく。':'弧をかく。',d:950,f:function(g,K,t){var an=a.a0+(a.a1-a.a0)*t;K.a({c:a.c,r:a.r,a0:a.a0,a1:an},gc(s.g)===GRAY?INK:gc(s.g),2.6,gd(s.g));drawCompass(g,a.c,[a.c[0]+a.r*Math.cos(an),a.c[1]+a.r*Math.sin(an)]);}});
       cn=a.c;cr=a.r;ca=a.a1;DONE.push({t:'arc',a:a,g:s.g,k:ops.length});for(var q=n0;q<ops.length;q++)ops[q].pi=pi;}
+    else if(s.t==='seg'){var J=s.l,jn=nameAt(P,J[0])+'と'+nameAt(P,J[1]);ops.push({k:'l',fp:function(t){var e=Math.max(0,(t-0.25)/0.75);return {p:[J[0][0]+(J[1][0]-J[0][0])*e,J[0][1]+(J[1][1]-J[0][1])*e],down:t>0.22&&t<0.97};},at:[(J[0][0]+J[1][0])/2,(J[0][1]+J[1][1])/2],tag:head,cap:jn+'を結ぶ。',d:850,f:function(g,K,t){drawRuler(g,J[0],J[1],{alpha:Math.min(1,t*3)*0.85});if(t>0.25){var e=(t-0.25)/0.75,q=[J[0][0]+(J[1][0]-J[0][0])*e,J[0][1]+(J[1][1]-J[0][1])*e];K.l(J[0],q,jc(s.g),1.8,[4,4]);K.d(q,3,'#111');}}});
+      DONE.push({t:'seg',l:J,g:s.g,k:ops.length});ops[ops.length-1].pi=pi;cn=null;}
     else{var L=s.l,ans=s.ans;ops.push({k:'l',fp:function(t){var e=Math.max(0,(t-0.25)/0.75);return {p:[L[0][0]+(L[1][0]-L[0][0])*e,L[0][1]+(L[1][1]-L[0][1])*e],down:t>0.22&&t<0.97};},at:[(L[0][0]+L[1][0])/2,(L[0][1]+L[1][1])/2],tag:head,cap:ans?'定規で、答えの直線をひく。':'定規で、直線をひく。',d:950,f:function(g,K,t){drawRuler(g,L[0],L[1],{alpha:Math.min(1,t*3)*0.85});if(t>0.25){var e=(t-0.25)/0.75,q=[L[0][0]+(L[1][0]-L[0][0])*e,L[0][1]+(L[1][1]-L[0][1])*e];K.l(L[0],q,ans?SHU:(gc(s.g)===GRAY?INK:gc(s.g)),ans?3:2.4,ans?null:gd(s.g));K.d(q,3,'#111');}}});
       DONE.push({t:'line',l:L,ans:ans,g:s.g,k:ops.length});ops[ops.length-1].pi=pi;cn=null;}});
+  /* 2026-12-16 21:02 川上さん「青と緑が1と2のどちらの二等分線かわかりづらい」→ 手順の表の各行の頭に、その作図の色の線（点線なら点線）を出す。2点を結ぶ点線もその作図の色にする */
+  if(multi&&P.goals.length>1&&PL.items.length>=P.goals.length&&!PL.mark){PL=Object.assign({},PL,{cols:P.goals.map(function(g,gi){return [gc(gi),!!gd(gi)];})});}
+  else if(P.lnFirst&&PL.items.length===4){var c0=[gc(0),!!gd(0)],c1=[gc(1),!!gd(1)];PL=Object.assign({},PL,{cols:[c0,c1,c1,null]});}
   return {plan:PL,ops:ops,end:['できあがり',PL.items[PL.items.length-1]||''],base:function(g,K){drawBase(P,K);},
-    done:function(g,K,i){DONE.forEach(function(x){if(x.k>i)return;if(x.t==='arc')K.a(x.a,gc(x.g),1.7,gd(x.g));else{K.l(x.l[0],x.l[1],x.ans?SHU:gc(x.g),x.ans?3:1.9,x.ans?null:gd(x.g));if(P.combo){var gg=P.goals[x.g],O=P.pts[gg.k==='perp'?gg.p:gg.o],d=degOf(P,gg),u=unit2(O,gg.line[1]);
+    done:function(g,K,i){DONE.forEach(function(x){if(x.k>i)return;if(x.t==='seg'){K.l(x.l[0],x.l[1],jc(x.g),1.5,[4,4]);return;}if(x.t==='arc')K.a(x.a,gc(x.g),1.7,gd(x.g));else{K.l(x.l[0],x.l[1],x.ans?SHU:gc(x.g),x.ans?3:1.9,x.ans?null:gd(x.g));if(P.combo){var gg=P.goals[x.g],O=P.pts[gg.k==='perp'?gg.p:gg.o],d=degOf(P,gg),u=unit2(O,gg.line[1]);
           if(x.ans){var t0=ang(O,P.angRef),t1=ang(O,gg.line[1]),dd=nd(t1-t0);K.a({c:O,r:26,a0:Math.min(t0,t0+dd),a1:Math.max(t0,t0+dd)},SHU,2);var tm=t0+dd/2;K.t(d+'°',O[0]+42*Math.cos(tm),O[1]+42*Math.sin(tm),15,SHU);}
-          else{var q=[O[0]+u[0]*118,O[1]+u[1]*118];K.t(d+'°',Math.max(16,Math.min(W-16,q[0]+(u[0]>=0?16:-16))),Math.max(12,q[1]),13,'#374151');}}}});drawLabels(P,K,i>=ops.length?M.pt:null,SHU);if(i>=ops.length&&M.lab)K.t(M.lab[1],Math.max(12,Math.min(W-12,M.lab[0][0])),Math.max(12,Math.min(H-12,M.lab[0][1])),15,SHU);}};}
+          else{var q=degLab(M,P,O,u);K.t(d+'°',q[0],q[1],13,'#374151');}}}});drawLabels(P,K,i>=ops.length?M.pt:null,SHU);if(i>=ops.length&&M.lab)K.t(M.lab[1],Math.max(12,Math.min(W-12,M.lab[0][0])),Math.max(12,Math.min(H-12,M.lab[0][1])),15,SHU);}};}
 function kaiPlay(el,sk,o){var P=prob(sk);if(!P)return null;return player(el,kaiOps(P,(o||{}).w),o);}
 
 /* ---- 使い方：本物の作図（直線上の点 A を通る垂線）で、指の動きと画面のボタンを見せる（川上さん 10:42「点Aの垂線を引くとかの作図の方がいい」） ---- */
@@ -961,7 +987,7 @@ function tkHow(el){css(el);var X=[60,200],Y=[280,230],Pp=[150,110],u=unit2(X,Y),
   ops.push({at:pp,cap:'［平行の印］で、XY と、いまの直線を押して印をつける。',d:1000,f:function(g,K){K.l(E[0],E[1],INK,2);tkMark(g,m,[X,Y],INK);tkMark(g,Pp,[X,Y],INK);}});
   return player(el,{plan:null,ops:ops,end:['','まちがえたら［1つ戻す］。'],base:base,done:function(g,K,i){if(i>=ops.length){K.l(E[0],E[1],INK,2);tkMark(g,m,[X,Y],INK);tkMark(g,Pp,[X,Y],INK);}}},{start:0,auto:true});}
 
-var API={V:'20261215f',kaiPlay:kaiPlay,howto:howto,gridMount:gMount,gridPlay:gridPlay,
+var API={V:'20261216a',kaiPlay:kaiPlay,howto:howto,gridMount:gMount,gridPlay:gridPlay,
   /* 2026-12-15 方眼の図形の移動（sk.grid）は gMount・gJudge・gResult・gModel・gSvg。ほかはコンパスと定規の作図 */
   /* 2026-12-15 13:1x 面積の等しい三角形の作図（sk.tk）は tkMount・tkJudge・tkResult・tkModel・tkSvg */
   svg:function(sk,o){return gIs(sk)?gSvg(sk):tkIs(sk)?tkSvg(sk):svg(sk,o);},can:function(sk){return gIs(sk)||(tkIs(sk)&&!!tkProb(sk))||!!prob(sk);},mount:function(el,sk,opt){return gIs(sk)?gMount(el,sk,opt):tkIs(sk)?tkMount(el,sk,opt):mount(el,sk,opt);},judge:function(sk,v){return gIs(sk)?gJudge(sk,v):tkIs(sk)?tkJudge(sk,v):judge(sk,v);},result:function(el,sk,v,o){return gIs(sk)?gResult(el,sk,v,o):tkIs(sk)?tkResult(el,sk,v,o):result(el,sk,v,o);},model:function(el,sk,o){return gIs(sk)?gModel(el,sk,o):tkIs(sk)?tkModel(el,sk,o):model(el,sk,o);},

@@ -2216,7 +2216,7 @@ table.pt-tb{border-collapse:collapse;width:100%;table-layout:fixed;font-size:12p
       </style>
     <div id="view-mat" style="display:none;">
       <div style="background:var(--surface-soft);border-radius:var(--radius);padding:8px 12px;margin-bottom:10px;box-shadow:var(--shadow-sm);font-size:12px;color:var(--text-muted);">教材ごとに「今 誰が持っているか」を見て、行をクリックすると名簿（追加・外す）を編集できます。外しても進捗・間違いノートは残ります。</div>
-      <div style="margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><button type="button" onclick="refreshMatList(this)" style="background:var(--crimson);color:var(--surface-soft);border:1px solid var(--crimson-dark);border-radius:8px;padding:8px 16px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:var(--shadow-sm);white-space:nowrap;">↻ 最新に更新</button><span style="font-size:11px;color:var(--text-muted);">シートを直したあとに押す（読み直して、生徒アプリへ配ります）</span><span id="kubaruSt" style="font-size:12px;color:var(--text-muted);font-weight:700;"></span><span id="matAtNote" style="font-size:12px;color:var(--text-muted);font-weight:700;"></span><button type="button" class="mgfoldbtn" onclick="matFoldAll_(true)">全部閉じる</button><button type="button" class="mgfoldbtn" onclick="matFoldAll_(false)">全部開く</button></div>
+      <div style="margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><button type="button" onclick="refreshMatList(this)" style="background:var(--crimson);color:var(--surface-soft);border:1px solid var(--crimson-dark);border-radius:8px;padding:8px 16px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:var(--shadow-sm);white-space:nowrap;">↻ 最新に更新</button><span style="font-size:11px;color:var(--text-muted);">シートを直したあとに押す（読み直して、生徒アプリへ配ります）</span><span id="kubaruSt" style="font-size:12px;color:var(--text-muted);font-weight:700;"></span><span id="matAtNote" style="font-size:12px;color:var(--text-muted);font-weight:700;"></span></div>
       <details style="background:var(--surface-soft);border-radius:var(--radius);box-shadow:var(--shadow-sm);margin-bottom:10px;font-size:12px;color:var(--text-muted);">
         <summary style="cursor:pointer;padding:8px 12px;font-weight:800;color:var(--text);">教材の並び・ラベルの仕組み（メモ）</summary>
         <div style="padding:0 14px 12px;line-height:1.75;">
@@ -2231,6 +2231,8 @@ table.pt-tb{border-collapse:collapse;width:100%;table-layout:fixed;font-size:12p
           <b>大事なルール</b>：番号（display_order）を変えても生徒の履歴は影響なし（教材はIDで管理）。改修は同じIDのまま中身を直す。足すのは新規、消して作り直さない。
         </div>
       </details>
+      <!-- 2026-12-16 修正メモ箱 7dek 川上さん「全部閉じる開くのボタンが更新の行にあって関係あることと誤解する。教材一覧のでしょ？分かるような配置に」＝［最新に更新］の行から、教材一覧のすぐ上の行へ移した -->
+      <div style="display:flex;align-items:center;gap:8px;margin:0 0 6px 2px;"><span style="font-size:13px;font-weight:800;color:var(--text);">教材一覧</span><button type="button" class="mgfoldbtn" onclick="matFoldAll_(true)">全部閉じる</button><button type="button" class="mgfoldbtn" onclick="matFoldAll_(false)">全部開く</button></div>
       <div id="matList" style="background:var(--surface-soft);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden;"></div>
 
       <!-- ===== ここから下は 2026-09-13f（段C）に「単元別・確認テスト」タブから移したもの。作りは変えていない ===== -->
@@ -3332,11 +3334,45 @@ var CALL_READ_RE_=/^(dashboard|teacher_mistakes|teacher_login|abandon_summary|ma
 var CALL_BUSY_MSG_='サーバーが混み合っています。少し待ってから、もう一度お試しください。';
 var CALL_UNSURE_MSG_='サーバーの返事を受け取れませんでした。保存できたか分からないので、画面を読み込み直して確かめてください。';
 /* _callIsGetEcho_ は 2026-12-01 に kyotsu/tsushin.js の ktGasBad_ にまとめた */
+/* 【2026-12-16 引っ越し 段1・設計_引っ越し §70】先生の保存 9 種類と、やることを足す・外す 2 種類（todo_add・todo_remove）を、印（ver.json の "d1":"sb"）で Supabase の入口（kwt_<action>(p_token, p_body)）へ送る。
+   ・todo_add・todo_remove を足したわけ：ジョブスの決定（2026-12-16・§70「同じ表の書き手をシートと Supabase に分けない」・係L の質問1 の A）。入口 kwt_todo_add・kwt_todo_remove は生徒も先生も同じ入口（dan1_all.sql 14.）
+   ・§70：先生の保存とリアルタイムの読み先は、段1（生徒の記録の大もとを Supabase にする日）と同じ日に切りかえる。ほかの先生の通信（読むだけ）は GAS のまま
+   ・印が無いときは今までどおり GAS（下の call は1文字も変わらない道を通る）。ver.json から d1 を外せば、次に ver.json を読んだとき（開いたとき・画面に戻ったとき・保存のとき、5 分に1回まで）から GAS に戻る
+   ・ver.json を読めないときは、前に覚えた値（localStorage の kwt_t_be_d1）のまま（生徒アプリの _sbBeLook_ と同じ）
+   ・Supabase に届いたか分からない（通信が切れた・JSON でない・200 でない）ときは GAS に送り直さない（二重に書く・大もとでないシートに書くのを防ぐ）。
+     今の先生画面の「書く通信で返事が分からない」ときと同じ返事（CALL_UNSURE_MSG_・ok:false）を返す＝画面は今と同じ所に「保存できたか分からないので、画面を読み込み直して確かめてください」を出す
+   ・自動でやり直さない・打ち切らない（今の先生画面の保存の決まり＝下の call の注と同じ）
+   ・返事は GAS と同じ形 {ok, data|error}（係H の入口）。ふつうの返事のときは GAS のときと同じく _pnoScan_・_wsHide_ を通す */
+var SB_URL_KWT='https://tmcrlprkwxyvyobrzoxy.supabase.co',SB_PUB_KWT='sb_publishable_qUwvHFYpZvda0pV8g_1_uw_0776VI9a';   /* 公開用のキー（端末に置いてよいもの。生徒アプリ index.html と同じ値） */
+var DAN1_ACTS_=/^(assignment_update|assignment_remove|assignment_restart_lap|assignment_bulk|assignment_bulk_remove|material_roster_set|gg_assign_grade|quiz_assign|ekmt_dg_set|todo_add|todo_remove)$/;   /* todo_add・todo_remove は 2026-12-16 係N（ジョブスの決定・§70） */
+var _dan1Be_='',_dan1BeAt_=0;try{_dan1Be_=localStorage.getItem('kwt_t_be_d1')||'';}catch(e){}
+function _dan1Look_(){
+  try{
+    if(location.protocol!=='http:'&&location.protocol!=='https:')return;
+    if(navigator.onLine===false)return;
+    var n=Date.now();if(n-_dan1BeAt_<300000)return;_dan1BeAt_=n;
+    ktJson_('ver.json',String(n)).then(function(j){var v=(j&&j.d1==='sb')?'sb':'';_dan1Be_=v;try{localStorage.setItem('kwt_t_be_d1',v);}catch(e){}},function(){});   /* 読めないときは前に覚えた値のまま */
+  }catch(e){}
+}
+_dan1Look_();
+try{document.addEventListener('visibilitychange',function(){if(!document.hidden)_dan1Look_();});}catch(e){}
+function _dan1Want_(b){try{if(!(b&&DAN1_ACTS_.test(String(b.action||''))))return false;_dan1Look_();return !!(_dan1Be_==='sb'&&token&&typeof ktSb_==='function');}catch(e){return false;}}
+function _dan1Sb_(b){
+  var a=String(b.action),body={};
+  Object.keys(b).forEach(function(k){if(k!=='token'&&k!=='action'&&b[k]!==undefined)body[k]=b[k];});
+  return ktSb_(SB_URL_KWT,SB_PUB_KWT,'kwt_'+a,{p_token:token,p_body:body},0).then(function(r){
+    var d=(r&&r.st===200&&r.d&&typeof r.d==='object'&&!Array.isArray(r.d)&&typeof r.d.ok==='boolean')?r.d:null;
+    if(!d)return {ok:false,error:CALL_UNSURE_MSG_,busy:true};
+    try{_pnoScan_(d);}catch(ePn){}try{_wsHide_(b,d);}catch(eWh){}
+    return d;
+  },function(){return {ok:false,error:CALL_UNSURE_MSG_,busy:true};});
+}
 function call(b){
   /* 2026-12-01 共通部品化 3-a（質問BA ア）：送る・受ける・やり直すは kyotsu/tsushin.js の ktGas_ だけ。ここは先生画面の決まりを渡すだけ。
      決まり：打ち切らない（印刷のデータなど時間がかかる）／やり直すのは読むだけ（CALL_READ_RE_）のときだけ。
      ★保存（読むだけでないもの）は、通信が切れても自動でやり直さない＝保存は済んで返事だけ届かなかったときに同じ記録が2行できるのを防ぐ（12-01 まではやり直していた）。
      ふつうの返事のときは No. の表（_pnoScan_）と生徒に見せない印（_wsHide_）を読む */
+  if(_dan1Want_(b))return _dan1Sb_(b);   /* 2026-12-16 段1：印（ver.json の d1）があるときだけ Supabase の入口へ（上の注） */
   b.token=token;
   var rd=function(x){return CALL_READ_RE_.test(String(x.action||''));};
   return ktGas_(GAS_URL,b,{retryBad:rd,retryNet:rd,
@@ -7760,9 +7796,9 @@ function toastH(m){_ktToast_(m,true);}
    ノートの書き方の絵は guru/img/gg/*.svg（画面に出たときに読む）。部品を直したら GG_LIB_V を上げる
    2026-11-02 段3 速くした：開いたときは［中身］の最初の material_preview の返事（ぐるぐるは words を読まない＝parts の行と表紙の説明だけ）で一覧を出す（ggBuildData の lazy）。
    回・［確かめる］・章まとめを開いたときに、そのパートの行だけ gg_preview_part で読む（gg_shell.js の opt.loadParts → ggFillWords）。読んだパートはこの窓を閉じるまで覚えておく */
-var TANGO_V='20261203a';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
+var TANGO_V='20261216a';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
 var GG_LIB_V='20261215f',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
-var KYOTSU_V='20261215i';
+var KYOTSU_V='20261216a';
 /* 2026-11-04 13:31 ぐるぐるの教材の名前の横：できたパート n / m（ふつうのパート）。n が 0 なら［準備中］も出す */
 function _ggDoneTag_(m){
   if(typeof m.gg_np!=='number')return m.gg_ready===false?'<span class="mgprep" title="問題の入っている回がまだありません">準備中</span>':'';
