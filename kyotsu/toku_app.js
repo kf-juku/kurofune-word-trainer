@@ -2446,7 +2446,7 @@ function __dgAuto(){const G=TEST.diag,cnt={},got={};TFL.forEach((x,j)=>{const n=
 function __dgState(){const S=TSR();const A=__dgAuto();
  if(!S.dg||!Array.isArray(S.dg.learn)){S.dg={learn:A.L.slice(),adj:{},ok:0};if(LIVE()&&TSTATE)tSave();}
  return {S,A,learn:new Set(S.dg.learn.map(Number))};}
-const __dgNm=n=>String((TEST.diag.parts[n]||{}).name||'').replace(/（[\s\S]*$/,'');
+const __dgNm=n=>{const p=TEST.diag.parts[n]||{};return p.sn!=null?String(p.sn):String(p.name||'').replace(/（[\s\S]*$/,'');};   /* 2026-12-17 英検の診断テスト：sn（回の名前を外した名前）があれば使う。無ければ今までどおり「（」で切る（スタート診断） */
 function drawDiag(ph,ok,ov){const G=TEST.diag,{S,A,learn}=__dgState(),n=TFL.length;
  const order=[];G.secs.forEach(s=>s.parts.forEach(p=>order.push(p)));const LL=order.filter(p=>learn.has(p)),first=LL[0];
  const wr=TFL.map((x,j)=>__dgOk(j)?-1:j).filter(j=>j>=0),up=wr.filter(j=>!learn.has(+TFL[j].it.sp)),dn=wr.filter(j=>learn.has(+TFL[j].it.sp));

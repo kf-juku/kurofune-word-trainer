@@ -6564,7 +6564,7 @@ function _ekDgCalc_(D,miss){var G=D.T.diag,ms={},cnt={},got={};(miss||[]).forEac
 function _ekDgHtml_(e,D){var x=e.ekmt||{},G=D.T.diag,A=_ekDgCalc_(D,x.miss_no),dg=x.dg||null,learn={},adj=(dg&&dg.adj)||{};
   (dg?dg.learn:A.L).forEach(function(n){learn[Number(n)]=1;});
   var order=[];G.secs.forEach(function(s){s.parts.forEach(function(n){order.push(n);});});var LL=order.filter(function(n){return learn[n];}),f=LL[0];
-  var nm=function(n){return String((G.parts[n]||{}).name||'').replace(/（[\s\S]*$/,'');};
+  var nm=function(n){var p=G.parts[n]||{};return p.sn!=null?String(p.sn):String(p.name||'').replace(/（[\s\S]*$/,'');};   /* 2026-12-17 英検の診断テスト：sn があれば使う（解く画面の部品の __dgNm と同じ） */
   var ok=(D.items||[]).length-(x.miss_no||[]).length;
   var grid=G.secs.map(function(s,si){var q=A.sec[si];return '<div class="ekdg-r"><span class="ekdg-sn">'+(si+1)+' '+esc(s.name)+'</span><span class="ekdg-ss '+(q.pass?'ok':'ng')+'">'+q.sc+'/'+q.tot+'</span><span class="ekdg-cs">'
     +s.parts.map(function(n){var l=!!learn[n];return '<button type="button" class="ekdg-c '+(l?'l':'p')+(adj[n]?' f':'')+'" data-n="'+n+'" title="No.'+n+' '+esc(nm(n))+'（'+(A.got[n]||0)+'/'+(A.cnt[n]||0)+'）">'+(l?'':'✓')+n+'</button>';}).join('')+'</span></div>';}).join('');
@@ -7798,7 +7798,7 @@ function toastH(m){_ktToast_(m,true);}
    回・［確かめる］・章まとめを開いたときに、そのパートの行だけ gg_preview_part で読む（gg_shell.js の opt.loadParts → ggFillWords）。読んだパートはこの窓を閉じるまで覚えておく */
 var TANGO_V='20261216a';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
 var GG_LIB_V='20261215f',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
-var KYOTSU_V='20261217g';
+var KYOTSU_V='20261217h';
 /* 2026-11-04 13:31 ぐるぐるの教材の名前の横：できたパート n / m（ふつうのパート）。n が 0 なら［準備中］も出す */
 function _ggDoneTag_(m){
   if(typeof m.gg_np!=='number')return m.gg_ready===false?'<span class="mgprep" title="問題の入っている回がまだありません">準備中</span>':'';
@@ -14021,7 +14021,7 @@ function _ekMtStuHtml_(ts){var S=_ekMtStus_(ts);if(!S.length)return '';return '<
 function ekMtStuAll_(v){[].slice.call(document.querySelectorAll('.pp-ekms')).forEach(function(c){c.checked=!!v;});}
 /* ===== 英検・架け橋のまとめテストの紙（2026-11-15 ぐるぐるから分けた・川上さん「英検・架け橋とぐるぐるはもう分けてください」）=====
    部品＝guru/gg_paper.js・gg_paper_en.js（ggPaper）を ekMtPaper の形に読みかえて使う（下の 2026-11-29 の注）。紙の CSS は .ekp の中だけ。部品を直したら GG_LIB_V を上げる。問題の json を直したら EKMT_V を上げる（index.html・student.html と同じ値） */
-var EKMT_V='20261217a',_ekprLibP=null;
+var EKMT_V='20261217b',_ekprLibP=null;
 function _ekprLibs_(){
   if(_ekprLibP)return _ekprLibP;
   /* 2026-11-29 共通部品化 順6：紙の部品は ぐるぐる英語の紙（guru/gg_paper.js・gg_paper_en.js＝ggPaper）の1つ。eiken_mt/ekmt_paper.js は読まない。
