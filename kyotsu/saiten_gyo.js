@@ -73,6 +73,8 @@
    '.wr-hid.peel>.wr-stk{transform:rotate(-14deg) translate(30%,-60%);opacity:0;pointer-events:none}',
    /* 2026-12-17 川上さん 11:12「ア」：はがしていないシールの下の中身は画面に出さない（lz・高さは min-height で今と同じに保つ）。iPad (35)・iOS 16 で、指で触るたびに Safari が画面に出ている部品を全部計算し直し、1 回 0.3〜0.6 秒止まっていた（シールの下の部品が画面の 74%）。はがすと（peel）出る */
    '.wr-hid.lz:not(.peel)>:not(.wr-stk){display:none!important}',
+   /* 2026-12-17 川上さん 11:25「ア」：画面の外（上下に 1 画面分より遠く）の問題は、高さを保ったまま中身を外す（vz）。lz だけでは iPad の止まりが 2 割しか減らなかった（0.93→0.74〜0.80 秒） */
+   '.wr-q.vz-off>*{display:none!important}',
    /* 先生に見せよう（2026-12-04 質問Z ア：3か所の作りを1つに。丸は黒＝青は「進む」の色なので使わない 質問Y ア） */
    '.wr-teach{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--wr-ink);border-radius:14px;padding:12px;margin-top:14px;background:var(--wr-sf);text-align:left}',
    '.wr-ic{width:38px;height:38px;border-radius:50%;background:var(--wr-ink);color:var(--wr-sf);display:flex;align-items:center;justify-content:center;flex:none}',
@@ -94,6 +96,14 @@
   /* lz(root)：root の中の、はがしていないシールの今の高さを min-height に写し、中身を画面から外す（.lz）。中身は DOM に残す＝数式・色・なぞりの処理はそのまま。
      描いて数式を組んだあとに1回呼ぶ（toku_app.js の __wrTBind・wresShow）。読む→書くの順にまとめて、並べ直しを1回にする（2026-12-17） */
   function lz(root){try{var hs=[].slice.call(root.querySelectorAll('.wr-hid:not(.peel):not(.lz)'));var hh=hs.map(function(h){return h.offsetHeight;});hs.forEach(function(h,i){if(hh[i]>0)h.style.minHeight=hh[i]+'px';h.classList.add('lz');});}catch(e){}}
+  /* vz(root)：root の中の問題（.wr-q）を見張り、画面から上下に 1 画面分より遠いものは、今の高さを min-height に写して中身を外す（.vz-off）。近づいたら戻す。
+     高さ 0（たたんだ一覧の中など）のものは外さない。描き直すたびに呼ぶ（前の見張りは止める）。IntersectionObserver が無い端末では何もしない（2026-12-17） */
+  function vz(root){try{if(root.__vzIO){root.__vzIO.disconnect();root.__vzIO=null;}if(typeof IntersectionObserver==='undefined')return;
+    var io=new IntersectionObserver(function(es){var off=[],on=[];es.forEach(function(e){var q=e.target;if(e.isIntersecting){if(q.classList.contains('vz-off'))on.push(q);}else if(!q.classList.contains('vz-off'))off.push(q);});
+      on.forEach(function(q){q.classList.remove('vz-off');q.style.minHeight=q.__vzMh||'';q.style.boxSizing=q.__vzBs||'';});
+      var hh=off.map(function(q){return q.getBoundingClientRect().height;});
+      off.forEach(function(q,i){if(!(hh[i]>0))return;q.__vzMh=q.style.minHeight;q.__vzBs=q.style.boxSizing;q.style.boxSizing='border-box';q.style.minHeight=hh[i]+'px';q.classList.add('vz-off');});},{rootMargin:'100% 0px 100% 0px'});
+    root.__vzIO=io;[].forEach.call(root.querySelectorAll('.wr-q'),function(q){io.observe(q);});}catch(e){}}
   function row(o){
     return '<div class="wr-q'+(o.ok?' wr-okq':'')+'"'+(o.attr?' '+o.attr:'')+'><div class="wr-qh">'+(o.ok?'<span class="wr-mk ok">○</span>':'<span class="wr-mk ng">×</span>')+'<span class="wr-no'+(/^[(（]/.test(String(o.no))?' sub':'')+'">'+o.no+'</span><div class="wr-qb">'+o.body+(o.you!=null?'<div class="wr-you"><b>× あなた</b>'+o.you+'</div>':'')+'</div></div><div class="wr-ansb"><div class="wr-hid'+(o.peel?' peel':'')+'"'+(o.hattr?' '+o.hattr:'')+'>'+o.ans+(o.stk||STK)+'</div></div></div>';
   }
@@ -133,5 +143,5 @@
   /* kaku(lab)：［書く］の印。kakuw(list)：書く語を並べる（list＝HTML の配列） */
   function kaku(lab){return '<span class="kt-kaku">'+PEN+(lab||'書く')+'</span>';}
   function kakuw(list){return (list&&list.length)?'<div class="kt-kakuw">'+list.map(function(x){return '<span>'+x+'</span>';}).join('')+'</div>':'';}
-  window.ktGyo={v:'20261217a',lz:lz,teach:teach,kaku:kaku,kakuw:kakuw,css:CSS,row:row,chs:chs,long:long,psg:psg,loc:loc,stk:STK,kai:kai,head:head,nx:nx,readMs:readMs,waitMs:waitMs,wait:wait};
+  window.ktGyo={v:'20261217b',lz:lz,vz:vz,teach:teach,kaku:kaku,kakuw:kakuw,css:CSS,row:row,chs:chs,long:long,psg:psg,loc:loc,stk:STK,kai:kai,head:head,nx:nx,readMs:readMs,waitMs:waitMs,wait:wait};
 })();
