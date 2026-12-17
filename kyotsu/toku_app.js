@@ -156,7 +156,20 @@ var __RV_LAB='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
   /* kaku(lab)：［書く］の印。kakuw(list)：書く語を並べる（list＝HTML の配列） */
   function kaku(lab){return '<span class="kt-kaku">'+PEN+(lab||'書く')+'</span>';}
   function kakuw(list){return (list&&list.length)?'<div class="kt-kakuw">'+list.map(function(x){return '<span>'+x+'</span>';}).join('')+'</div>':'';}
-  window.ktGyo={v:'20261217b',lz:lz,vz:vz,teach:teach,kaku:kaku,kakuw:kakuw,css:CSS,row:row,chs:chs,long:long,psg:psg,loc:loc,stk:STK,kai:kai,head:head,nx:nx,readMs:readMs,waitMs:waitMs,wait:wait};
+  /* ft()：まだはがしていないシール（.wr-hid）を、指を離した瞬間（pointerup）にはがす。Safari の click を待たない（2026-12-17 川上さん 11:35「Aの方ね。離した瞬間に」）。
+     ・はがす中身は今までと同じ：そのシールの onclick をそのまま呼ぶ（「見た」の記録の作りは変えない）。そのあとに来る本物の click は 1 秒まで捨てる（二度押しにしない）
+     ・指が 10px より動いた・pointercancel（スクロール）＝タップでない。マウスは今までどおり click で。はがしたあとのシールの中（音のボタンなど）は今までどおり
+     ・document に1回だけ付ける（composedPath で切り離した画面の中も拾う）。読み込みが2回でも二重にしない */
+  function ft(){try{if(window.__ktFtOn)return;window.__ktFtOn=1;var st=null;
+    function hid(e){var p=e.composedPath?e.composedPath():[e.target];for(var i=0;i<p.length;i++){var n=p[i];if(n&&n.classList&&n.classList.contains('wr-hid'))return n;}return null;}
+    document.addEventListener('pointerdown',function(e){st=null;if(e.pointerType==='mouse'||e.button>0||e.isPrimary===false)return;var h=hid(e);if(!h||h.classList.contains('peel')||typeof h.onclick!=='function')return;st={h:h,x:e.clientX,y:e.clientY,id:e.pointerId};},true);
+    document.addEventListener('pointermove',function(e){if(st&&e.pointerId===st.id&&(Math.abs(e.clientX-st.x)>10||Math.abs(e.clientY-st.y)>10))st=null;},true);
+    document.addEventListener('pointercancel',function(){st=null;},true);
+    document.addEventListener('pointerup',function(e){var s=st;st=null;if(!s||e.pointerId!==s.id)return;if(Math.abs(e.clientX-s.x)>10||Math.abs(e.clientY-s.y)>10)return;var h=s.h;if(h.classList.contains('peel')||typeof h.onclick!=='function'||!h.isConnected)return;h.__ktFtAt=Date.now();try{h.onclick.call(h,e);}catch(er){}},true);
+    document.addEventListener('click',function(e){var h=hid(e);if(h&&h.__ktFtAt&&Date.now()-h.__ktFtAt<1000){h.__ktFtAt=0;e.stopPropagation();e.preventDefault();}},true);
+  }catch(e){}}
+  ft();
+  window.ktGyo={v:'20261217c',ft:ft,lz:lz,vz:vz,teach:teach,kaku:kaku,kakuw:kakuw,css:CSS,row:row,chs:chs,long:long,psg:psg,loc:loc,stk:STK,kai:kai,head:head,nx:nx,readMs:readMs,waitMs:waitMs,wait:wait};
 })();
 /*KT-GYO:ここまで*/
 /*KT-KC:ここから（正＝kyotsu/kekka.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
