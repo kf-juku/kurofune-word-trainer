@@ -2933,7 +2933,7 @@ function __drawEntry(ph){const T=TEST,S=(TSTATE&&TSTATE.got!=null)?TSTATE:null,H
    +`<div class="ent-st">${L.map((x,i)=>`<span class="${x[1]?'d':i===ci?'cur':''}">${x[0]}</span>`).join('')}<span class="${dn?'d':''}">ゴール</span></div>`
    +`<button type="button" class="ent-big" data-e="cont">${dn?'点数と解説を見る':'続きから（解説・類題）'}</button></div>`;}
  const v=T.ver||'',nx=v&&v!==(GURU?'C2':TEST.vers?TEST.vers[TEST.vers.length-1]:'C')?NEXTV(v):'';
- const ask=GURU?(S?'もう一度解く':'解く　答え合わせのしかたを選ぶ'):(S&&T.diag)?'スタート診断テストをもう一度受ける':S?(v?`<span class="ent-v">${VD(v)}</span>をもう一度受ける`:'このテストをもう一度受ける'):'答え合わせのしかたを選ぶ';
+ const ask=GURU?(S?'もう一度解く':'解く　答え合わせのしかたを選ぶ'):(S&&T.diag)?(String(T.name||'スタート診断').replace(/テスト$/,'')+'テストをもう一度受ける'):S?(v?`<span class="ent-v">${VD(v)}</span>をもう一度受ける`:'このテストをもう一度受ける'):'答え合わせのしかたを選ぶ';
  const sub=GURU?'':(S&&T.diag)?'<p class="ent-sub">新しい回として記録し、学習するパートを出し直します。今の結果は「前回」として残ります。</p>':S?`<p class="ent-sub">${v?(nx?`次の ${VD(nx)} ではなく、同じ ${VD(v)} のテストをもう一度受けます。`:`同じ ${VD(v)} のテストをもう一度受けます。`):'同じテストをもう一度受けます。'}新しい回として記録し、今の点数は「前回」として残ります。</p>`:'';
  const card=(k,t,d,a,w)=>`<button type="button" class="ent-c${w?' wide':''}" data-e="${k}">${__eic(k)}<b>${t}</b><small>${d}</small><span class="ent-act">${a}</span></button>`;
  ph.innerHTML=`<div class="phone tent${GURU?' gent':''}"><div class="prog"><span class="tag X">${T.tag||T.name}</span>${GURU?'　'+__gPN():''}</div>${GURU?__gEntHead():''}${top}<div class="ent-ask">${ask}</div>${sub}<div class="ent-go">`
