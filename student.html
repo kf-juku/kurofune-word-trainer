@@ -3348,7 +3348,7 @@ try{var q=location.search||'',tk='';try{tk=localStorage.getItem('kwt_token')||''
 <div id="ws-ov"><div class="subhead"><button class="btn-back" type="button" onclick="wsBack_()"><i class="ti ti-arrow-left"></i> <span><ruby>戻<rt class="uf">もど</rt></ruby>る</span></button><button class="btn-back ws-home" type="button" onclick="closeWs_()"><i class="ti ti-home"></i> <span>ホーム</span></button><div class="subttl" id="ws-ttl"></div><button class="rp-btn" type="button" id="ws-rp" onclick="kwtReportWs_()" style="margin-left:auto;flex:0 0 auto" aria-label="おかしい所を知らせる"><i class="ti ti-alert-triangle"></i><span><ruby>知<rt class="uf">し</rt></ruby>らせる</span></button><button class="btn-back ws-reload" type="button" id="ws-reload" onclick="wsReload_()" style="margin-left:6px;flex:0 0 auto"><i class="ti ti-refresh"></i> <span><ruby>更新<rt class="uf">こうしん</rt></ruby></span></button></div><div id="ws-host"></div></div>
 <script>
 var GAS_URL="https://script.google.com/macros/s/AKfycbwUP7g-Ki7RJbJ8g3w04E5CBorkxx-RUQF_cx_zeR0obuXYqlapTF2Fcc0IgiqgwkuLaA/exec";
-var APP_VERSION="kwt-2026-12-16c"; /* バグ報告に自動添付するアプリ版。★デプロイのたびに必ずこの日付を上げる（原因究明で「実際に動いていた版」を特定するため。2026-07-11から更新漏れで固まっていた反省）2026-07-29 */
+var APP_VERSION="kwt-2026-12-17b"; /* バグ報告に自動添付するアプリ版。★デプロイのたびに必ずこの日付を上げる（原因究明で「実際に動いていた版」を特定するため。2026-07-11から更新漏れで固まっていた反省）2026-07-29 */
 
 /* ===== バグ報告の原因究明用：JSエラーのリングバッファ＋直近レスポンス要約を常時ためる（機微情報は入れない）2026-07-29 ===== */
 window.__kwtErrs=[]; window.__kwtNet={};
@@ -5990,6 +5990,8 @@ function _tcMix_(a,id){a=(a||[]).map(function(x){return String(x);});var h=7,k=S
    '.wr-kx{margin-top:8px;border-top:1px dashed var(--wr-line);padding-top:4px}',
    '.wr-knt{margin-top:8px;font-size:13.5px;font-weight:700;color:var(--wr-ng)}',
    '.wr-hid.peel>.wr-stk{transform:rotate(-14deg) translate(30%,-60%);opacity:0;pointer-events:none}',
+   /* 2026-12-17 川上さん 11:12「ア」：はがしていないシールの下の中身は画面に出さない（lz・高さは min-height で今と同じに保つ）。iPad (35)・iOS 16 で、指で触るたびに Safari が画面に出ている部品を全部計算し直し、1 回 0.3〜0.6 秒止まっていた（シールの下の部品が画面の 74%）。はがすと（peel）出る */
+   '.wr-hid.lz:not(.peel)>:not(.wr-stk){display:none!important}',
    /* 先生に見せよう（2026-12-04 質問Z ア：3か所の作りを1つに。丸は黒＝青は「進む」の色なので使わない 質問Y ア） */
    '.wr-teach{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--wr-ink);border-radius:14px;padding:12px;margin-top:14px;background:var(--wr-sf);text-align:left}',
    '.wr-ic{width:38px;height:38px;border-radius:50%;background:var(--wr-ink);color:var(--wr-sf);display:flex;align-items:center;justify-content:center;flex:none}',
@@ -6008,6 +6010,9 @@ function _tcMix_(a,id){a=(a||[]).map(function(x){return String(x);});var h=7,k=S
    +'\n@media (max-width:640px){'+S+'.wr-qh{flex-wrap:wrap;row-gap:6px}'+S+'.wr-qb{flex-basis:calc(100% - 6px)}}';
   var HAND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13v-8.5a1.5 1.5 0 0 1 3 0v7.5"/><path d="M11 11.5v-2a1.5 1.5 0 0 1 3 0v2.5"/><path d="M14 10.5a1.5 1.5 0 0 1 3 0v1.5"/><path d="M17 11.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1 -6 6h-2h.208a6 6 0 0 1 -5.012 -2.7l-.196 -.3c-.312 -.479 -1.407 -2.388 -3.286 -5.728a1.5 1.5 0 0 1 .536 -2.022a1.867 1.867 0 0 1 2.28 .28l1.47 1.47"/></svg>';
   var STK='<span class="wr-stk">'+HAND+'タップしてはがす</span>';   /* 答えと解説をかくすシール */
+  /* lz(root)：root の中の、はがしていないシールの今の高さを min-height に写し、中身を画面から外す（.lz）。中身は DOM に残す＝数式・色・なぞりの処理はそのまま。
+     描いて数式を組んだあとに1回呼ぶ（toku_app.js の __wrTBind・wresShow）。読む→書くの順にまとめて、並べ直しを1回にする（2026-12-17） */
+  function lz(root){try{var hs=[].slice.call(root.querySelectorAll('.wr-hid:not(.peel):not(.lz)'));var hh=hs.map(function(h){return h.offsetHeight;});hs.forEach(function(h,i){if(hh[i]>0)h.style.minHeight=hh[i]+'px';h.classList.add('lz');});}catch(e){}}
   function row(o){
     return '<div class="wr-q'+(o.ok?' wr-okq':'')+'"'+(o.attr?' '+o.attr:'')+'><div class="wr-qh">'+(o.ok?'<span class="wr-mk ok">○</span>':'<span class="wr-mk ng">×</span>')+'<span class="wr-no'+(/^[(（]/.test(String(o.no))?' sub':'')+'">'+o.no+'</span><div class="wr-qb">'+o.body+(o.you!=null?'<div class="wr-you"><b>× あなた</b>'+o.you+'</div>':'')+'</div></div><div class="wr-ansb"><div class="wr-hid'+(o.peel?' peel':'')+'"'+(o.hattr?' '+o.hattr:'')+'>'+o.ans+(o.stk||STK)+'</div></div></div>';
   }
@@ -6047,7 +6052,7 @@ function _tcMix_(a,id){a=(a||[]).map(function(x){return String(x);});var h=7,k=S
   /* kaku(lab)：［書く］の印。kakuw(list)：書く語を並べる（list＝HTML の配列） */
   function kaku(lab){return '<span class="kt-kaku">'+PEN+(lab||'書く')+'</span>';}
   function kakuw(list){return (list&&list.length)?'<div class="kt-kakuw">'+list.map(function(x){return '<span>'+x+'</span>';}).join('')+'</div>':'';}
-  window.ktGyo={v:'20261208a',teach:teach,kaku:kaku,kakuw:kakuw,css:CSS,row:row,chs:chs,long:long,psg:psg,loc:loc,stk:STK,kai:kai,head:head,nx:nx,readMs:readMs,waitMs:waitMs,wait:wait};
+  window.ktGyo={v:'20261217a',lz:lz,teach:teach,kaku:kaku,kakuw:kakuw,css:CSS,row:row,chs:chs,long:long,psg:psg,loc:loc,stk:STK,kai:kai,head:head,nx:nx,readMs:readMs,waitMs:waitMs,wait:wait};
 })();
 /*KT-GYO:ここまで*/
 /*KT-KC:ここから（正＝kyotsu/kekka.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
@@ -7552,7 +7557,7 @@ var GG_LIB_V='20261215f',_ggLibP=null,_ggApi=null;   /* 2026-11-09 ぐるぐる�
 /* 2026-11-29 共通部品化 段3：解く画面の部品を1つにする（kyotsu/toku_app.js＝ぐるぐる・章まとめテスト・まとめテスト・スタート診断テスト）。
    11-29 04:50 に test-s1 だけで本番を確かめ、そのあと全員に広げた。2026-11-30 22:0x に古い部品（guru/gg_app.js・eiken_mt/ekmt_app.js）へ戻す道（_TOKU_OFF_SID_・_tokuOn_・_ggLibTk）を消した＝全員がこの部品だけを読む。
    部品を直したら KYOTSU_V を上げる */
-var KYOTSU_V='20261216a',_tokuLibP=null;
+var KYOTSU_V='20261217b',_tokuLibP=null;
 /* ===== 英検のまとめテスト（2026-11-13・仕様書 英検タブ_… §18・川上さん 17:30 質問A・B「ア」）=====
    形はぐるぐるの章まとめテストと同じ（表紙 → 解く → 採点 → 直し・80点以上で直しが全部終われば合格・リスニングは1回押すと2回）。
    2026-11-15 川上さん「英検・架け橋とぐるぐるはもう分けてください」：データ（eiken_mt/<id>.json・記録）は英検専用。画面の部品は 2026-11-29 から kyotsu/toku_app.js の1つ（ぐるぐると同じ・決まりの核 12）。
@@ -15049,7 +15054,15 @@ function kwtReportWs_(){var t=($('ws-ttl')&&$('ws-ttl').textContent)||'';var q='
   var k=(typeof _ekMtOn!=='undefined'&&_ekMtOn)?'まとめテスト・スタート診断テスト':(typeof _ggOn!=='undefined'&&_ggOn)?'ぐるぐる':'全画面の教材';
   kwtReport({screen:k,where:wh,q:q,ids:ids,fix:fix});}
 /* 単元別・毎日学習などの解く画面と解説から：いまの問題を自動で入れる */
-function kwtReportQ_(where){var s=null;try{s=_quizSes||session;}catch(e){}var w=s&&s.words&&s.words[s.idx];if(where==='解説'&&_curExW)w=_curExW;
+function kwtReportQ_(where){
+  /* 2026-12-17 毎日の点検 11回目（川上さん 03:04「推奨で」）：要点カード（#pt-wrap）が出ている間は、カードの分を入れる。
+     前は _quizSes（前のパートの問題・renderQz_ で入れかわる）を見ていて、前のパートの語の id が入った（12-16 No.1378 古俣瑛人・rv-1 の要点カード） */
+  try{var pw=$('pt-wrap');if(!where&&pw&&pw.style.display==='block'&&pw.offsetParent){var ss=session,pid=ss?(ss.quizPartId||ss.part||ss.partId||ss.part_id||ss.pid||(ss.words&&ss.words[0]&&ss.words[0].part_id)||''):'';
+    var ob=pw.querySelector('.bl.open'),ana=ob?String(ob.getAttribute('data-a')||''):'',ln=ob&&ob.parentElement?String(ob.parentElement.textContent||'').replace(/\s+/g,' ').trim().slice(0,120):'';
+    var nb0=$('now-bar'),t0=(nb0&&nb0.style.display!=='none'?nb0.textContent:'').replace(/\s+/g,' ').trim();
+    var ids0={part_id:String(pid).slice(0,80),card:'要点カード'};if(ana)ids0.ana=ana;
+    kwtReport({screen:currentScreenName()+'・要点カード',where:(t0?t0+'　':'')+'要点カード'+(ana?'（穴 '+ana+'）':''),q:ln,ids:ids0});return;}}catch(ePt){}
+  var s=null;try{s=_quizSes||session;}catch(e){}var w=s&&s.words&&s.words[s.idx];if(where==='解説'&&_curExW)w=_curExW;
   var nb=$('now-bar'),t=(nb&&nb.style.display!=='none'?nb.textContent:'').replace(/\s+/g,' ').trim();
   kwtReport({screen:currentScreenName()+(where?'・'+where:''),where:(t?t+'　':'')+(s&&s.idx!=null?(s.idx+1)+'問目':'')+(where?'（'+where+'）':''),q:w?((w.english||'')+(w.japanese?'／'+w.japanese:'')):'',ids:_rpIds_(w,s)});}
 /* 2026-12-09 20:34 川上さん「報告受けてるのにどの語か分からないとか意味ないじゃん。語にかかわらず、指摘がどれのことか絞れるようにしなよ」：おさらい・間違いノートの語は id ではなく word_id を持つ（kwtGAS.gs reviewDue）。
@@ -15601,7 +15614,7 @@ function _pvStart_(){
    if(same.length>=4&&window._kwtAutoSend_){var w0=same[0].w,cp=same.slice(),tp=t;TP=[];setTimeout(function(){try{var dw=(window._kWork_||0)-w0;if(dw>0&&(!blk||/tap-guard/.test(String(top&&top.className||''))))return;   /* 2026-12-10 No.782：［次へ］のあとの短い押し止め（guardTaps_ の .tap-guard）に当たっても、画面が変わっていれば送らない */var au=null;try{var ab=tp&&tp.closest?tp.closest('.wr-au,[data-wau],.au-btn,#btn-sound,.ex-spk,.eau,.tk-sp,.sq-spk'):null;   /* 2026-12-14 川上さん 17:43「Aア」：音のボタンの全部（前は .wr-au・[data-wau] だけ＝発音の段の［もう一回聞く］などは、鳴っていても「押しても反応しない」で届いていた） */
      if(ab){au={play:window.__ktAuPlayT?now-window.__ktAuPlayT:-1,err:window.__ktAuErrT?now-window.__ktAuErrT:-1};
        try{au.ek=String(window.__ktAuErrK||'');au.rej=window.__ktAuRejT?now-window.__ktAuRejT:-1;au.rk=String(window.__ktAuRejK||'');au.ac=window.ktAcState_?ktAcState_():'';var ss=window.speechSynthesis;au.tts=ss?((ss.speaking?'s':'')+(ss.pending?'p':'')+(ss.paused?'z':'')||'-'):'none';au.vo=(ss&&ss.getVoices)?ss.getVoices().length:-1;au.bt=String(ab.id||ab.className||'').slice(0,24);}catch(_au2){}   /* 失敗の種類：ek＝読めなかった種類／rej・rk＝play() が断られた（何ミリ秒前・名前）／ac＝効果音の出口／tts＝読み上げの今（s 話している・p 待ち・z 止まっている）／vo＝声の数／bt＝押したボタン */
-       if(window.__ktAuPlayT&&window.__ktAuPlayT>=now-5000&&!(window.__ktAuErrT&&window.__ktAuErrT>=now-5000))return;}}catch(_au){}   /* 2026-12-10 No.823：音のボタンは画面が変わらない。この5秒に音が鳴り始めていれば送らない（くり返し聞いている）。鳴っていなければ au（鳴った・読めなかったのが何ミリ秒前か）を付けて送る */var fld=null;try{fld=tp&&tp.closest?tp.closest('input,textarea,select'):null;}catch(_f){}if(fld){var ae=document.activeElement;try{while(ae&&ae.shadowRoot&&ae.shadowRoot.activeElement)ae=ae.shadowRoot.activeElement;}catch(_s){}if(ae===fld)return;}   /* 2026-12-10 毎日の点検5回目 No.890：入力欄（パスコード欄など）は押しても画面が変わらない＝0.6 秒あとに欄に入れていれば送らない。入れていなければ「入力欄に入れない」で送る */var key='noresp'+Math.floor(now/30000);var bt=null;try{bt=tp&&tp.closest?tp.closest('button,[role=button],a,input,select'):null;}catch(_b){}var dis=!!(bt&&(bt.disabled||bt.getAttribute('aria-disabled')==='true'));var pd=null;try{pd=window.__mhPend?__mhPend():null;}catch(_p){}var wt=!!(dis&&pd&&pd.n>0);var act=!!bt;if(!act){try{for(var an=tp,ad=0;an&&an.nodeType===1&&ad<8;an=an.parentElement,ad++){if(typeof an.onclick==='function'||(ad===0&&getComputedStyle(an).cursor==='pointer')){act=true;break;}}}catch(_a){}}var wt2=false;if(!act&&!blk&&!wt){if(pd&&pd.n>0&&(pd.oldMs||0)>=3000)wt2=true;else return;}   /* 2026-12-06 押せない印のボタン（確認中…など）を返事待ちの間に押したものは、題を分ける＝サーバーの返事が遅いのが元（12-06 朝のひゆ：ログインの返事 26 秒の間に［始める］を3回） */
+       if(window.__ktAuPlayT&&window.__ktAuPlayT>=now-5000&&!(window.__ktAuErrT&&window.__ktAuErrT>=now-5000))return;}}catch(_au){}   /* 2026-12-10 No.823：音のボタンは画面が変わらない。この5秒に音が鳴り始めていれば送らない（くり返し聞いている）。鳴っていなければ au（鳴った・読めなかったのが何ミリ秒前か）を付けて送る */var fld=null;try{fld=tp&&tp.closest?tp.closest('input,textarea,select'):null;}catch(_f){}if(fld){var ae=document.activeElement;try{while(ae&&ae.shadowRoot&&ae.shadowRoot.activeElement)ae=ae.shadowRoot.activeElement;}catch(_s){}if(ae===fld)return;}   /* 2026-12-10 毎日の点検5回目 No.890：入力欄（パスコード欄など）は押しても画面が変わらない＝0.6 秒あとに欄に入れていれば送らない。入れていなければ「入力欄に入れない」で送る */var key='noresp'+Math.floor(now/30000);var bt=null;try{bt=tp&&tp.closest?tp.closest('button,[role=button],a,input,select'):null;}catch(_b){}var dis=!!(bt&&(bt.disabled||bt.getAttribute('aria-disabled')==='true'));if(dis&&bt.closest&&bt.closest('.lx-ch,.lx-play'))return;   /* 2026-12-17 毎日の点検 11回目（川上さん 03:04「推奨で」）：聞き取りの番号は音が終わるまで押せない（disabled）＝画面の「質問が終わったら選ぶ」どおり。押しても数えない（12-16 教羽健太 No.1379〜1382・1413 は誤検知） */var pd=null;try{pd=window.__mhPend?__mhPend():null;}catch(_p){}var wt=!!(dis&&pd&&pd.n>0);var act=!!bt;if(!act){try{for(var an=tp,ad=0;an&&an.nodeType===1&&ad<8;an=an.parentElement,ad++){if(typeof an.onclick==='function'||(ad===0&&getComputedStyle(an).cursor==='pointer')){act=true;break;}}}catch(_a){}}var wt2=false;if(!act&&!blk&&!wt){if(pd&&pd.n>0&&(pd.oldMs||0)>=3000)wt2=true;else return;}   /* 2026-12-06 押せない印のボタン（確認中…など）を返事待ちの間に押したものは、題を分ける＝サーバーの返事が遅いのが元（12-06 朝のひゆ：ログインの返事 26 秒の間に［始める］を3回） */
      _kwtAutoSend_(key,(fld?'入力欄に入れない（':wt?'返事待ちのボタンを押している（サーバーの返事が遅い・':wt2?'返事待ちの画面を押している（サーバーの返事が遅い・':'押しても反応しない（')+'同じ所を5秒で'+cp.length+'回）',{t:now,top:tp?String(tp.tagName+'#'+tp.id+'.'+(typeof tp.className==='string'?tp.className:'')).slice(0,80):'',txt:(function(){try{return window.__mhTxt?__mhTxt(bt||tp,30):'';}catch(_t){return '';}})(),dis:dis,pend:pd,blk:!!blk,work:dw,au:au,taps:cp.map(function(q){return q.k;}),scr:__mhScr()});}catch(_){}},600);}}catch(_){}},true);
  /* 2026-12-07 夜 毎日の点検：ぐるぐるの解説を指で送って読むと（同じ所に指を置いて4回スクロール）「押しても反応しない」が届いていた（12-07 の No.595〜702 のうち 15 件。押した所が毎回ちがう部品＝画面が動いている・解説の箱は親に onclick があるので「押せる物」と見ていた）。
     スクロールになった指は pointercancel が来る＝その指の分は数えない（聞くだけ・端末への書き込みなし） */

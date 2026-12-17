@@ -84,6 +84,8 @@ var __RV_LAB='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
    '.wr-kx{margin-top:8px;border-top:1px dashed var(--wr-line);padding-top:4px}',
    '.wr-knt{margin-top:8px;font-size:13.5px;font-weight:700;color:var(--wr-ng)}',
    '.wr-hid.peel>.wr-stk{transform:rotate(-14deg) translate(30%,-60%);opacity:0;pointer-events:none}',
+   /* 2026-12-17 川上さん 11:12「ア」：はがしていないシールの下の中身は画面に出さない（lz・高さは min-height で今と同じに保つ）。iPad (35)・iOS 16 で、指で触るたびに Safari が画面に出ている部品を全部計算し直し、1 回 0.3〜0.6 秒止まっていた（シールの下の部品が画面の 74%）。はがすと（peel）出る */
+   '.wr-hid.lz:not(.peel)>:not(.wr-stk){display:none!important}',
    /* 先生に見せよう（2026-12-04 質問Z ア：3か所の作りを1つに。丸は黒＝青は「進む」の色なので使わない 質問Y ア） */
    '.wr-teach{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--wr-ink);border-radius:14px;padding:12px;margin-top:14px;background:var(--wr-sf);text-align:left}',
    '.wr-ic{width:38px;height:38px;border-radius:50%;background:var(--wr-ink);color:var(--wr-sf);display:flex;align-items:center;justify-content:center;flex:none}',
@@ -102,6 +104,9 @@ var __RV_LAB='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
    +'\n@media (max-width:640px){'+S+'.wr-qh{flex-wrap:wrap;row-gap:6px}'+S+'.wr-qb{flex-basis:calc(100% - 6px)}}';
   var HAND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13v-8.5a1.5 1.5 0 0 1 3 0v7.5"/><path d="M11 11.5v-2a1.5 1.5 0 0 1 3 0v2.5"/><path d="M14 10.5a1.5 1.5 0 0 1 3 0v1.5"/><path d="M17 11.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1 -6 6h-2h.208a6 6 0 0 1 -5.012 -2.7l-.196 -.3c-.312 -.479 -1.407 -2.388 -3.286 -5.728a1.5 1.5 0 0 1 .536 -2.022a1.867 1.867 0 0 1 2.28 .28l1.47 1.47"/></svg>';
   var STK='<span class="wr-stk">'+HAND+'タップしてはがす</span>';   /* 答えと解説をかくすシール */
+  /* lz(root)：root の中の、はがしていないシールの今の高さを min-height に写し、中身を画面から外す（.lz）。中身は DOM に残す＝数式・色・なぞりの処理はそのまま。
+     描いて数式を組んだあとに1回呼ぶ（toku_app.js の __wrTBind・wresShow）。読む→書くの順にまとめて、並べ直しを1回にする（2026-12-17） */
+  function lz(root){try{var hs=[].slice.call(root.querySelectorAll('.wr-hid:not(.peel):not(.lz)'));var hh=hs.map(function(h){return h.offsetHeight;});hs.forEach(function(h,i){if(hh[i]>0)h.style.minHeight=hh[i]+'px';h.classList.add('lz');});}catch(e){}}
   function row(o){
     return '<div class="wr-q'+(o.ok?' wr-okq':'')+'"'+(o.attr?' '+o.attr:'')+'><div class="wr-qh">'+(o.ok?'<span class="wr-mk ok">○</span>':'<span class="wr-mk ng">×</span>')+'<span class="wr-no'+(/^[(（]/.test(String(o.no))?' sub':'')+'">'+o.no+'</span><div class="wr-qb">'+o.body+(o.you!=null?'<div class="wr-you"><b>× あなた</b>'+o.you+'</div>':'')+'</div></div><div class="wr-ansb"><div class="wr-hid'+(o.peel?' peel':'')+'"'+(o.hattr?' '+o.hattr:'')+'>'+o.ans+(o.stk||STK)+'</div></div></div>';
   }
@@ -141,7 +146,7 @@ var __RV_LAB='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
   /* kaku(lab)：［書く］の印。kakuw(list)：書く語を並べる（list＝HTML の配列） */
   function kaku(lab){return '<span class="kt-kaku">'+PEN+(lab||'書く')+'</span>';}
   function kakuw(list){return (list&&list.length)?'<div class="kt-kakuw">'+list.map(function(x){return '<span>'+x+'</span>';}).join('')+'</div>':'';}
-  window.ktGyo={v:'20261208a',teach:teach,kaku:kaku,kakuw:kakuw,css:CSS,row:row,chs:chs,long:long,psg:psg,loc:loc,stk:STK,kai:kai,head:head,nx:nx,readMs:readMs,waitMs:waitMs,wait:wait};
+  window.ktGyo={v:'20261217a',lz:lz,teach:teach,kaku:kaku,kakuw:kakuw,css:CSS,row:row,chs:chs,long:long,psg:psg,loc:loc,stk:STK,kai:kai,head:head,nx:nx,readMs:readMs,waitMs:waitMs,wait:wait};
 })();
 /*KT-GYO:ここまで*/
 /*KT-KC:ここから（正＝kyotsu/kekka.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
@@ -2101,7 +2106,7 @@ const wresCan=g=>!!(WRES_ON(g)&&WREC&&WREC.g===g&&WREC.ord.length&&document.getE
 function wresShow(g){if(!wresCan(g))return false;
  const ph=document.getElementById('ph');if(!ph)return false;const R=wresHtml(g);
  {const x=PGROUPS().find(y=>y.g===g);const sb=x&&document.querySelector(`.side .wsr[data-n="${x.ns[0]}"] .wsgo`);if(sb&&pdGet(g))sb.outerHTML=WSGO(true,'まだ');}
- ph.innerHTML=`<div class="phone wres">${R.h}</div>`;K(ph);
+ ph.innerHTML=`<div class="phone wres">${R.h}</div>`;K(ph);try{if(window.ktGyo&&ktGyo.lz)ktGyo.lz(ph);}catch(eLz){}
  ph.querySelectorAll('.wr-hid').forEach(e=>e.onclick=()=>e.classList.toggle('peel'));
  const fd=ph.querySelector('.wr-fold');if(fd)fd.onclick=()=>{const a=fd.nextElementSibling;a.classList.toggle('on');fd.querySelector('.wr-c').innerHTML=a.classList.contains('on')?__WR_UP:__WR_DOWN;};
  const bk=ph.querySelector('.wr-bk');if(bk)bk.onclick=()=>{const hs=[...ph.querySelectorAll('.wr-fl .wr-hid')],all=hs.every(e=>e.classList.contains('peel'));hs.forEach(e=>e.classList.toggle('peel',!all));bk.textContent=all?'全部はがす':'全部隠す';};
@@ -2144,6 +2149,7 @@ function __wrTList(){const ng=[],ok=[];TFL.forEach((x,j)=>(tans[j]===x.st.a?ok:n
  if(ok.length)h+=`<div class="wr-sec"><button type="button" class="wr-fold"><span class="wr-mk ok">○</span>正解した問題 <span class="wr-num">${ok.length}</span>問<span class="wr-c">${__WR_DOWN}</span></button><div class="wr-fl"><div class="wr-bkr"><button type="button" class="wr-bk">全部はがす</button></div>${__wrTRows(ok,true)}</div></div>`;
  return h+'</div>';}
 function __wrTBind(ph){
+ try{if(window.ktGyo&&ktGyo.lz)ktGyo.lz(ph);}catch(eLz){}   /* 2026-12-17 川上さん 11:12「ア」：はがしていないシールの下を画面から外す（iPad で指で触るたびの止まりを短くする・正＝kyotsu\saiten_gyo.js lz） */
  ph.querySelectorAll('.wr-au').forEach(b=>b.onclick=e=>{e.stopPropagation();try{if(window.__wrAuEl)window.__wrAuEl.pause();const _L=String(b.dataset.wau).split('|');const a=ktAudio_(_L[Math.floor(Math.random()*_L.length)]);window.__wrAuEl=a;const p=a.play();if(p&&p.catch)p.catch(()=>{});}catch(x){}});
  ph.querySelectorAll('.wr-q[data-j] .wr-hid').forEach(e=>e.onclick=()=>{if(GURU&&e.classList.contains('peel'))return;e.classList.toggle('peel');if(!e.classList.contains('peel'))return;const j=+e.closest('.wr-q').dataset.j;if(TSEEN[j])return;
   const my=++TRACE_RUN;traceEls([...e.querySelectorAll('.trw .we,.trw .wn,.trw .wt,.trw .eql,.trw .eqr')],my,6000).then(done=>{
