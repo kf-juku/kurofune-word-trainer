@@ -14,7 +14,8 @@
   function atoms(el,out){
     for(var n=el.firstChild;n;n=n.nextSibling){
       if(n.nodeType===3){if(!/\S/.test(n.nodeValue))continue;var r=document.createRange();r.selectNodeContents(n);var L=r.getClientRects();for(var i=0;i<L.length;i++)out.push(L[i]);}
-      else if(n.nodeType===1){var d=getComputedStyle(n).display;if(d==='none')continue;
+      else if(n.nodeType===1){if(n.classList&&n.classList.contains('katex-mathml'))continue;   /* 2026-12-17 修正メモ箱 t870（iPad 縦で分数の選択肢だけ1列）：KaTeX の読み上げ用の MathML（画面には出ない）を数えない。Safari はこの中の分子と分母を別の行として返すので「折れている」と見ていた見込み（iPad での確かめはまだ） */
+        var d=getComputedStyle(n).display;if(d==='none')continue;
         if(d==='inline'||/^(block|flex|grid|list-item|table)$/.test(d))atoms(n,out);else out.push(n.getBoundingClientRect());}
     }
   }
