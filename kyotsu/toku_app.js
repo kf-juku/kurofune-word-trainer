@@ -2483,7 +2483,8 @@ function drawDiag(ph,ok,ov){const G=TEST.diag,{S,A,learn}=__dgState(),n=TFL.leng
   r.addEventListener('contextmenu',e=>e.preventDefault());});
  try{ph.scrollIntoView({block:'start'});}catch(e){}}
 function __dgEnt(S){const G=TEST.diag,dt=__entDate(S.at),md=S.paper==='ox'?'○×入力':S.paper==='sym'?'自動採点':'クロトレで解いた';
- const ok=TFL.filter((x,j)=>(S.ans||[])[j]===x.st.a).length,dg=S.dg||null,LL=dg&&Array.isArray(dg.learn)?dg.learn.map(Number):null,f=LL&&LL[0];
+ /* 川上さん指示(2026-12-19 15:37 質問R ア)：前の結果は受けたときの点（S.got）を出す＝英検タブの帯と同じ。前は残った答えを今の問題で採点し直していて、問題を作り直したあと帯（49）と表紙（29）が食いちがった。got が無い古い記録だけ今までどおり数え直す */
+ const ok=(S.got!=null&&isFinite(+S.got)&&!TEST.wpt)?Math.round(+S.got/(TEST.pt||1)):TFL.filter((x,j)=>(S.ans||[])[j]===x.st.a).length,dg=S.dg||null,LL=dg&&Array.isArray(dg.learn)?dg.learn.map(Number):null,f=LL&&LL[0];
  return `<div class="ent-prev"><div class="ent-ph">前の結果${dt?'（'+dt+'）':''}</div><div class="ent-sc">${ok} / ${TFL.length}問<small>${md}</small></div>`
   +`<span class="ent-tag ${dg&&dg.ok?'ok':'fx'}">${dg&&dg.ok?'見直し済み':'見直しの途中'}</span>`
   +(LL?`<div class="ent-dg">${LL.length?`学習する ${LL.length}パート → No.${f} ${__dgNm(f)} から`:'全部合格'}</div>`:'')
