@@ -13539,28 +13539,29 @@ function crOpen_(){var m=$('crModal');
 function prCheck_(st){setPrintStyle(st);openTargetModal('print');}
 function _prSelIds_(){return (_ppSel&&_ppSel.length)?_ppSel.slice():($('ppMat').value?[$('ppMat').value]:[]);}
 function _prHasSd_(){return !!_prTangoOf_();}   /* 単語編のある教材（PR_TANGO_）を選んでいる */
-function _prMtOf_(){var sel=_prSelIds_();return _EKMT_.filter(function(t){return sel.indexOf(t.mid)>=0;});}
+function _prMtOf_(){var sel=_prSelIds_();return _EKMT_.filter(function(t){return sel.indexOf(t.mid)>=0&&!t.diag;});}   /* 2026-12-19 川上さん 15:59「まとめテストと診断テストは全く目的が違う・同じところから印刷させるの意味わからない・目的別でわけるべき」＝診断テストは刷る物「診断テスト」から */
+function _prDgOf_(){var sel=_prSelIds_();return _EKMT_.filter(function(t){return sel.indexOf(t.mid)>=0&&t.diag;});}
 /* ② 刷る物：[記号, 名前, 出せるか, 出せないわけ]。並びはいつも同じ（出せないものは薄く） */
 function _prKinds_(){if(_prKind!=='ek')return [['renshu','練習プリント',1,'']];var mt=_prMtOf_().length>0,sd=_prHasSd_();
-  return [['renshu','練習プリント',1,''],['kaki','書き込みプリント',1,''],['mt','まとめテスト',mt?1:0,'選んだ教材にまとめテストがありません'],['tango','単語編',sd?1:0,'中学英語スタートダッシュだけ']];}
+  return [['renshu','練習プリント',1,''],['kaki','書き込みプリント',1,''],['mt','まとめテスト',mt?1:0,'選んだ教材にまとめテストがありません'],['diag','診断テスト',_prDgOf_().length?1:0,'選んだ教材に診断テストがありません'],['tango','単語編',sd?1:0,'中学英語スタートダッシュだけ']];}
 /* ④ 紙：[記号, 名前, はじめの印, 出せるか]。並びはいつも同じで、選んだ刷る物で出せない紙は薄く（質問CS・11:04） */
 function _prPapers_(){var w=_prWhat,mt=_prMtOf_().length>0;
   /* 問題用紙＝②の刷る物の紙そのもの（書き込みプリント・単語の書き込みプリントもここ。質問CU） */
   var all=[['q','問題用紙',w==='mt'?0:1,true],['a','解答解説',1,w==='renshu'],
-    ['s','解答用紙（名前なし）',1,w==='mt'],['n','解答用紙（名前入り）',0,w==='mt'],['mt','まとめテストの解答用紙を順番どおりに挟む',1,w==='kaki'&&mt]];
+    ['s','解答用紙（名前なし）',1,w==='mt'||w==='diag'],['n','解答用紙（名前入り）',0,w==='mt'||w==='diag'],['mt','まとめテストの解答用紙を順番どおりに挟む',1,w==='kaki'&&mt]];
   if(_prKind!=='ek')all=all.filter(function(x){return x[0]==='q'||x[0]==='a';});
   return all;}
 function _prOn_(){return _prPapers_().filter(function(x){return x[3]&&_prPp[x[0]];}).map(function(x){return x[0];});}
 /* 教材を選び直したら、回のはじめの印を決め直す（かけはし・英検＝A-1／スタートダッシュ＝A-1・A-2 ＝質問CH） */
 function _prOnMat_(){var key=_prSelIds_().join(',');if(key===_prSelKey)return;_prSelKey=key;_prRd={a1:true,a2:_prHasSd_()};
   if(!_prKinds_().some(function(k){return k[0]===_prWhat&&k[2];}))_prWhat='renshu';_prPp={};_prPapers_().forEach(function(x){_prPp[x[0]]=!!x[2];});}
-function prWhat_(w){_prWhat=w;_prPp={};_prPapers_().forEach(function(x){_prPp[x[0]]=!!x[2];});_prDraw_();_prApplyRd_();}
+function prWhat_(w){_prWhat=w;_prPp={};_prPapers_().forEach(function(x){_prPp[x[0]]=!!x[2];});try{_ppEkMtDraw_();}catch(eD){}_prDraw_();_prApplyRd_();}
 function prRd_(k){_prRd[k]=!_prRd[k];_prApplyRd_();_prDraw_();}
 function prPp_(k){_prPp[k]=!_prPp[k];_prDraw_();}
 /* 回の印をパートとまとめテストの版に効かせる（A-2＝-a2 で終わるパート・A-1＝その -a2 を外した id のパート・まとめテストは A1／A2 の版）。説明のパートなど回の無いものはそのまま */
 function _prApplyRd_(){if(!_prKind)return;if(_prKind==='ek'){var cs=[].slice.call($('ppParts').querySelectorAll('.pp-ptc')),has={};cs.forEach(function(c){has[c.value]=1;});
     cs.forEach(function(c){if(/-a2$/.test(c.value))c.checked=!!_prRd.a2;else if(has[c.value+'-a2'])c.checked=!!_prRd.a1;});}   /* 回の無いパート（説明・導入）はそのまま */
-  if(_prKind==='ek')[].slice.call(document.querySelectorAll('#ppEkMtW .pp-ekmt')).forEach(function(c){if(/-A1$/.test(c.value))c.checked=!!_prRd.a1;else if(/-A2$/.test(c.value))c.checked=!!_prRd.a2;});
+  if(_prKind==='ek'&&_prWhat!=='diag')[].slice.call(document.querySelectorAll('#ppEkMtW .pp-ekmt')).forEach(function(c){if(/-A1$/.test(c.value))c.checked=!!_prRd.a1;else if(/-A2$/.test(c.value))c.checked=!!_prRd.a2;});
   if(typeof ppPartsCnt_==='function'){var n=$('ppPartsN');if(n)ppPartsCnt_();}}
 function _prChip_(on,lab,onclick,cls,dis,why){if(dis)return '<label class="pr-c dis" title="'+esc(why||'この刷る物では出せません')+'"><input type="'+(cls==='rad'?'radio':'checkbox')+'" disabled>'+lab+'</label>';
   return '<label class="pr-c'+(on?' on':'')+(cls?' '+cls:'')+'"><input type="'+(cls==='rad'?'radio':'checkbox')+'"'+(on?' checked':'')+' onclick="'+onclick+';return false;">'+lab+'</label>';}
@@ -13571,15 +13572,15 @@ function _prDraw_(){if(!_prKind){['prKindW','prRoundW','prPaperW','prGoW','prH1'
   if(!has){$('ppEkMtW').style.display='none';$('ppTgW').style.display='none';return;}
   var ks=_prKinds_();
   $('prKindW').innerHTML='<div class="pr-h"><b>2</b>刷る物<small>（1つ）</small></div><div class="pr-cs">'+ks.map(function(k){return _prChip_(_prWhat===k[0],esc(k[1]),"prWhat_('"+k[0]+"')",'rad',!k[2],k[3]);}).join('')+'</div>'+(ks.length===1?'<div class="pr-sub">英検の教材は［🔤 英検］から刷ります</div>':'');
-  var rdOn=_prKind==='ek'&&(_prWhat!=='tango');
+  var rdOn=_prKind==='ek'&&(_prWhat!=='tango')&&(_prWhat!=='diag');
   $('prRoundW').style.display=rdOn?'':'none';
   $('prRoundW').innerHTML=rdOn?('<div class="pr-h"><b>3</b>回とパート</div><div class="pr-cs">'+_prChip_(_prRd.a1,kaiNa('A1'),"prRd_('a1')")+_prChip_(_prRd.a2,kaiNa('A2'),"prRd_('a2')")+'</div>'):'';
   $('ppPartsW').style.display=(_prWhat==='renshu'||_prWhat==='kaki')?'':'none';
-  $('ppEkMtW').style.display=(_prWhat==='mt')?'':'none';$('ppTgW').style.display=(_prWhat==='tango')?'':'none';
+  $('ppEkMtW').style.display=(_prWhat==='mt'||_prWhat==='diag')?'':'none';$('ppTgW').style.display=(_prWhat==='tango')?'':'none';
   $('ppDirW').style.display=(_prWhat==='renshu'&&_prSelIds_().some(function(id){var m=_ppMats.filter(function(x){return String(x.id)===id;})[0];return m&&m.subject==='english'&&String(m.content_type)==='daily';}))?'':'none';
   var ps=_prPapers_();
   $('prPaperW').innerHTML='<div class="pr-h"><b>4</b>紙<small>'+(_prWhat==='renshu'||_prWhat==='kaki'?'（3 で選んだパートで組みます）':'')+'</small></div><div class="pr-cs">'+ps.map(function(x){return _prChip_(!!_prPp[x[0]],esc(x[1]),"prPp_('"+x[0]+"')",'',!x[3]);}).join('')+'</div>'
-    +((_prWhat==='mt'&&_prPp.n)?'<div class="pr-sub">名前入りにする生徒は、上のまとめテストの欄の「名前入りの解答用紙」で選びます</div>':'');
+    +(((_prWhat==='mt'||_prWhat==='diag')&&_prPp.n)?'<div class="pr-sub">名前入りにする生徒は、上のテストの欄の「名前入りの解答用紙」で選びます</div>':'');
   var M={};_ppMats.forEach(function(m){M[String(m.id)]=m;});var sel=_prSelIds_();
   var nm=sel.length>1?(sel.length+'教材'):(mtLabel(M[sel[0]])||(M[sel[0]]&&M[sel[0]].title)||'');
   var kn=(ks.filter(function(k){return k[0]===_prWhat;})[0]||['',''])[1];
@@ -13593,7 +13594,7 @@ function prGo_(how){var ps=_prOn_(),Q=[];
   if(!ps.length){$('ppErr').textContent='4 で刷る紙を選んでください';return;}$('ppErr').textContent='';
   if(_prWhat==='renshu')ps.forEach(function(k){Q.push(function(){ppMake_(how+'_'+k);});});
   else if(_prWhat==='kaki'){if(ps.indexOf('q')<0){$('ppErr').textContent='4 で問題用紙に印を付けてください';return;}Q.push(function(){_prKaki_(how,ps.indexOf('mt')>=0);});}
-  else if(_prWhat==='mt')ps.forEach(function(k){if(k==='a')return;Q.push(function(){ekMtPrint_(how,k==='n',k==='q'?'q':'s');});});
+  else if(_prWhat==='mt'||_prWhat==='diag')ps.forEach(function(k){if(k==='a')return;Q.push(function(){ekMtPrint_(how,k==='n',k==='q'?'q':'s');});});
   else{if(ps.indexOf('q')<0){$('ppErr').textContent='4 で問題用紙に印を付けてください';return;}Q.push(function(){tgPrint_(how);});}
   var run=function(i){if(i>=Q.length){window.__prAfter=null;return;}window.__prAfter=(i+1<Q.length)?function(){run(i+1);}:null;Q[i]();};run(0);}
 /* 書き込みプリント（＋まとめテストの解答用紙を、その範囲の最後の回の次に挟む＝質問CQ）。挟むのは選んだ回の版（A-1 なら A1）の名前なしの解答用紙 */
@@ -14016,9 +14017,9 @@ function tgPrint_(how){var st=_prKind?$('ppStat'):$('ppTgSt'),a=+$('ppTgA').valu
     printWhenImagesReady_(host,_rpToday().replace(/-/g,'')+'_単語の書き込みプリント_'+(a===b?'No.'+a:'No.'+a+'〜No.'+b));
   })['catch'](function(e){_tgPDataP=null;st.textContent='紙を組めませんでした：'+String(e&&e.message||e);});}
 function _ppEkMtDraw_(){try{_ppTgDraw_();}catch(eTg){}var w=$('ppEkMtW');if(!w)return;var sel=(_ppSel&&_ppSel.length)?_ppSel:[$('ppMat').value];
-  var ts=_EKMT_.filter(function(t){return sel.indexOf(t.mid)>=0;});if(_ppTest||!ts.length){w.style.display='none';w.innerHTML='';return;}
-  w.style.display=(_prKind&&_prWhat!=='mt')?'none':'';w.innerHTML=(_prKind?'':'<div class="pp-pth">まとめテスト<span style="font-weight:400;color:var(--text-muted);margin-left:6px">問題用紙と解答用紙（名前なし）を刷る</span></div>')
-   +(_prKind?'<div class="pp-pth" style="margin:2px 0 6px">テスト</div>':'')+ts.map(function(t){return '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:2px 0"><span style="min-width:15em">'+esc(t.title)+'</span>'+t.vers.map(function(R){var on=_prKind&&((R==='A1'&&_prRd.a1)||(R==='A2'&&_prRd.a2));return '<label><input type="checkbox" class="pp-ekmt" value="'+esc(t.id+'-'+R)+'"'+(on?' checked':'')+'><span>'+esc(kaiNa(R))+'</span></label>';}).join(' ')+'</div>';}).join('')
+  var ts=_EKMT_.filter(function(t){return sel.indexOf(t.mid)>=0&&(!_prKind||(_prWhat==='diag'?!!t.diag:!t.diag));});if(_ppTest||!ts.length){w.style.display='none';w.innerHTML='';return;}
+  w.style.display=(_prKind&&_prWhat!=='mt'&&_prWhat!=='diag')?'none':'';w.innerHTML=(_prKind?'':'<div class="pp-pth">まとめテスト<span style="font-weight:400;color:var(--text-muted);margin-left:6px">問題用紙と解答用紙（名前なし）を刷る</span></div>')
+   +(_prKind?'<div class="pp-pth" style="margin:2px 0 6px">テスト</div>':'')+ts.map(function(t){return '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:2px 0"><span style="min-width:15em">'+esc(t.title)+'</span>'+t.vers.map(function(R){var on=_prKind&&(_prWhat==='diag'||(R==='A1'&&_prRd.a1)||(R==='A2'&&_prRd.a2));return '<label><input type="checkbox" class="pp-ekmt" value="'+esc(t.id+'-'+R)+'"'+(on?' checked':'')+'><span>'+esc(kaiNa(R))+'</span></label>';}).join(' ')+'</div>';}).join('')
    +(_prKind?'<div style="display:none">':'<div style="margin-top:6px;display:flex;gap:8px">')+'<button type="button" class="btn-primary" style="width:auto" onclick="ekMtPrint_(\'print\')">🖨 まとめテストを印刷</button><button type="button" class="btn-primary btn-outlineK" style="width:auto" onclick="ekMtPrint_(\'pdf\')">⬇ PDF</button><span id="ppEkMtSt" style="color:var(--text-muted);font-size:12px;align-self:center"></span></div>'
    +_ekMtStuHtml_(ts);}
 /* 名前入りの解答用紙（2026-11-13）：このテストの教材を持っている生徒を選び、生徒×テストの枚数だけ解答用紙を刷る。鍵は ws_sheets_issue（1人×1テスト・30日） */
@@ -14086,9 +14087,9 @@ function ekMtPrint_(how,named,which,ids0){var ids=ids0||[].slice.call(document.q
     if(how==='build'){st.textContent='';return ids.filter(function(r){return byRid[r];}).map(function(r){return {rid:r,pages:byRid[r]};});}
     STU.forEach(function(x){(byS[x.id]||[]).forEach(function(one){if(out.length%2===1)out.push(_ppBlankPg_());one.forEach(function(c){out.push(c);});});});   /* 2026-12-09 名前入りは生徒ごとに並べる（前はテストの順 → 生徒の順） */
     var host=$('printArea');host.innerHTML='';out.forEach(function(p){host.appendChild(p);});
-    var msg=ids.length+'回分／'+out.length+'ページ';window.__ekmtDone={tot:out.length,ids:ids};st.textContent=msg;
+    var _allDg=ids.every(function(r){return /-diag-/.test(r);});var msg=(_allDg?'診断テスト '+ids.length+'つ':ids.length+'回分')+'／'+out.length+'ページ';window.__ekmtDone={tot:out.length,ids:ids};st.textContent=msg;
     if(how==='none')return;if(how==='pdf')st.textContent=msg+'　印刷の画面で送り先を「PDFに保存」にしてください';
-    var lb=ids.length===1?(function(){var m=ids[0].match(/^(.+)-(A1|A2|B1|B2)$/),t=_EKMT_.filter(function(x){return x.id===m[1];})[0];return (t?t.title:'まとめテスト')+'_'+kaiNa(m[2]);})():ids.length+'回分';
+    var lb=ids.length===1?(function(){var m=ids[0].match(/^(.+)-(A1|A2|B1|B2)$/),t=_EKMT_.filter(function(x){return x.id===m[1];})[0];return (t?t.title:'まとめテスト')+(t&&t.diag?'':'_'+kaiNa(m[2]));})():ids.length+'回分';
     var fnm=named?(lb+'_名前入り解答用紙_'+(STU.length===1?STU[0].nm:STU.length+'人')):(lb+(which==='q'?'_問題用紙':(which==='s'?'_解答用紙（名前なし）':'_問題用紙と解答用紙（名前なし）')));
     printWhenImagesReady_(host,_rpToday().replace(/-/g,'')+'_'+fnm.replace(/[\\\/:*?"<>|]/g,''));
   })['catch'](function(e){if(how==='build')throw e;st.textContent='紙を組めませんでした：'+String(e&&e.message||e);});}
