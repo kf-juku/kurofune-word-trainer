@@ -171,10 +171,10 @@ function mount(host,o){
   var STG=['見る','なぞる','見ないで書く','意味','英語を書く','単語小テスト'];
   var REDOH=rb('単語小','たんごしょう')+'テストのやり'+rb('直','なお')+'し';
   /* 2026-11-26 おかしい所を知らせる（student.html の window.kwtReport を呼ぶ。無い所＝試す画面では出さない） */
-  function curItem(){try{if(st.stage===5){var q=st.test[st.ti];return q&&q.it;}if(st.stage===2){return R.items[st.bq&&st.bq[0]];}if(st.stage===3||st.stage===4){return R.items[st.queue[0]];}return R.items[st.i];}catch(e){return null;}}
+  var curItem=function(){try{if(st.stage===5){var q=st.test[st.ti];return q&&q.it;}if(st.stage===2){return R.items[st.bq&&st.bq[0]];}if(st.stage===3||st.stage===4){return R.items[st.queue[0]];}return R.items[st.i];}catch(e){return null;}}
   function rpRow(){var w=doc.defaultView;return (w&&w.kwtReport)?'<div class="rp-row"><button type="button" class="rp-btn" data-rp="1"><i class="ti ti-alert-triangle"></i><span>おかしい'+rb('所','ところ')+'を'+rb('知','し')+'らせる</span></button></div>':'';}
   root.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-rp]');if(!b)return;var w=doc.defaultView,it=curItem();if(!w||!w.kwtReport)return;
-    w.kwtReport({screen:'単語タブ（中学英語スタートダッシュ）',where:'中学英語スタートダッシュ　単語　No.'+o.no+'　'+(STG[st.stage]||'')+(mode==='redo'?'（単語小テストのやり直し）':''),q:it?(it.en+'／'+it.ja):'',ids:{round:o.no,stage:st.stage,en:it&&it.en}});});
+    w.kwtReport({screen:'単語タブ（'+(D.title||'中学英語スタートダッシュ')+'）',where:(D.flow==='nyushi'?D.title+'　No.'+o.no+'　'+(st.ns||''):'中学英語スタートダッシュ　単語　No.'+o.no+'　'+(STG[st.stage]||''))+(mode==='redo'?'（単語小テストのやり直し）':''),q:it?(it.en+'／'+it.ja):'',ids:{round:o.no,stage:st.stage,en:it&&it.en}});});
   function bar(){return bar0()+rpRow();}
   /* 進み具合＝全部の画面と同じ「名前つきの帯」（kyotsu/shinchoku.js の window.ktSb）。済んだ段は灰色・今の段は黒・段の中の進みはわくの内側の棒（2026-11-30 川上さん） */
   var STGB=[rb('見','み')+'る','なぞる',rb('見','み')+'ないで<wbr>'+rb('書','か')+'く',rb('意味','いみ'),rb('英語','えいご')+'を<wbr>'+rb('書','か')+'く',rb('単語','たんご')+'<wbr>'+rb('小','しょう')+'テスト'];
@@ -323,6 +323,132 @@ function mount(host,o){
       +'<div class="tg-row"><button type="button" class="btn tg-btn" data-a="close">一覧にもどる</button></div></div>';
     root.querySelector('[data-a=close]').onclick=function(){if(o.onClose)o.onClose();};
     try{if(o.onDone)o.onDone(S);}catch(e){}}
+  /* ===== 2026-12-18 高校入試英単語300 の流れ（データの flow:'nyushi' のときだけ。渡さなければ今までどおり＝スタートダッシュ）=====
+     決まり＝仕様書\英検タブ_A-1A-2と書き込みプリント_決まり.md §30 まとめ（12-18 15:20）と 16:14〜19:05 の追記。見本＝モック\20261218_見本_高校入試英単語.html
+     流れ＝最初のテスト（前の回10語＋今回10語・6択・全部答えてから採点）→ 意味（まちがえた今回の語・4択）→ 使い分け（組の語をまちがえたとき・表→問題）
+           → 聞いて選ぶ（まちがえた語のうち放送に出た語）→ 和訳（今回の10語全部・2か所ちがいの4択）→ 結果（onResult）
+     redo＝その回の10語の最初のテストだけ／testOnly の回（第30回のあと）＝前の回の10語のテストだけ。音＝語 it.au・例文 it.exau（女と男の2本から1本） */
+  if(D.flow==='nyushi'){
+    (function(){if(doc.getElementById('tg-ny-css'))return;var s=doc.createElement('style');s.id='tg-ny-css';s.textContent=
+      '.tg-ny .tq{padding:12px 0;border-top:1px solid var(--line);text-align:left}.tg-ny .tq-w{font-weight:800;font-size:19px;margin-bottom:8px}'
+      +'.tg-ny .choice.sel{border-color:var(--accent);background:var(--accent-soft);font-weight:700}'
+      +'.tg-ny .ny-sec{font-weight:700;text-align:left;margin-bottom:2px}.tg-ny .ny-sub{font-size:12px;color:var(--sub);text-align:left;margin-bottom:6px}'
+      +'.tg-ny .ny-res{font-size:40px;font-weight:800}.tg-ny .ny-res small{font-size:16px}.tg-ny .ny-ml{text-align:left;margin-top:8px}.tg-ny .ny-ml div{display:flex;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:15px;flex-wrap:wrap}'
+      +'.tg-ny .ny-ml .x{color:var(--ng);font-weight:800}.tg-ny .ny-ml .o{color:var(--ok);font-weight:800}.tg-ny .ny-ml .y{color:var(--sub);font-size:13px}'
+      +'.tg-ny .ny-ex{margin-top:12px;background:var(--bg);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.6;text-align:left}.tg-ny .ny-ex .e{font-weight:700}.tg-ny .ny-ex .w{color:var(--sub);font-size:13px}.tg-ny .ny-ex .s{color:var(--sub);font-size:11.5px;margin-top:2px}.tg-ny .ny-ex b,.tg-ny .ny-sen b{color:var(--accent)}'
+      +'.tg-ny .ny-sen{font-size:17px;line-height:1.7;margin:4px 0 6px;font-weight:600;text-align:left}.tg-ny .ny-f{margin:10px 0;font-size:16px;font-weight:700;line-height:1.8;text-align:left}'
+      +'.tg-ny .ba{color:var(--accent);border-bottom:2px solid var(--accent)}.tg-ny .bi{border-bottom:2px solid var(--fix)}'
+      +'.tg-ny .wyhd{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 4px;font-size:12px;color:var(--sub);font-weight:700;text-align:left}'
+      +'.tg-ny .choice.wy{justify-content:flex-start;text-align:left}.tg-ny .wyg{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.tg-ny .wyg>span{display:flex;align-items:center}'
+      +'.tg-ny .pa,.tg-ny .pi{display:inline-block;min-width:1.6em;text-align:center;border-radius:6px;font-size:13px;font-weight:800;padding:1px 6px;margin-right:6px}'
+      +'.tg-ny .pa{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent)}.tg-ny .pi{background:var(--fix-soft);color:var(--ink);border:1px solid var(--fix)}'
+      +'.tg-ny table.tb{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px}.tg-ny .tb th,.tg-ny .tb td{border:1px solid var(--line2);padding:8px 6px;text-align:center}.tg-ny .tb th{background:var(--bg);font-size:13px}.tg-ny .tb td b{font-size:18px;display:block}.tg-ny .tb small{display:block;color:var(--sub);font-size:11.5px}'
+      +'.tg-ny .ny-tl{font-size:13px;margin-top:10px;background:var(--fix-soft);border:1px solid var(--fix);border-radius:8px;padding:8px 10px;line-height:1.6;text-align:left}'
+      +'.tg-ny .tg-chc.one{display:grid;grid-template-columns:1fr;gap:10px}';doc.head.appendChild(s);})();
+    root.classList.add('tg-ny');
+    var NYL={t:'最初のテスト',m:rb('意味','いみ'),u:rb('使','つか')+'い'+rb('分','わ')+'け',l:rb('聞','き')+'いて'+rb('選','えら')+'ぶ',w:rb('和訳','わやく')};
+    var A2=null;function say(list){try{if(AU){AU.pause();AU=null;}if(A2){A2.pause();A2=null;}}catch(e){}var L=list.filter(Boolean),i=0;
+      function one(){if(i>=L.length)return;var a=ktAudio_(base+L[i++]);A2=a;try{a.addEventListener('ended',one);}catch(e){}a.play().catch(function(){});}one();}
+    function pick(a){return (a&&a.length)?a[Math.floor(Math.random()*a.length)]:null;}
+    function wAu(it){return pick(it.au);}function eAu(it){return pick(it.exau);}
+    function hl(ex,en){var t=esc(ex),w=String(en).replace(/ ～ing$/,'').replace(/^bored \/ boring$/,'bored|boring').replace(/one's/,"(?:my|your|his|her|our|their|one's)");
+      try{var re=new RegExp('\\b('+w.split(' ').join('\\s+')+'[a-z]*)\\b','i');return t.replace(re,'<b>$1</b>');}catch(e){return t;}}
+    var TEST=mode==='redo'?{prev:[],cur:R.items}:(R.testOnly?{prev:PREV?PREV.items:[],cur:[]}:{prev:PREV?PREV.items:[],cur:R.items});
+    st={ns:'t',ans:null,Q:null,miss:[],tested:false,q:[],first:{},t0:Date.now()};
+    function plan(){var a=['t'];if(mode==='redo'||R.testOnly)return a;var T=todo();
+      if(!st.tested)return a.concat(['m','l','w']);if(T.length){a.push('m');if(R.tsukai&&T.some(function(it){return it.grp;}))a.push('u');if(T.some(function(it){return it.kiku;}))a.push('l');}return a.concat(['w']);}
+    function todo(){return R.items.filter(function(it){return st.miss.indexOf(it.en)>=0;});}
+    function missG(){return todo().map(function(it){return it.grp;}).filter(Boolean);}
+    function barN(){var w=doc.defaultView,P=plan(),k=P.indexOf(st.ns),c='';if(st.q&&st.ns!=='t'){var n=st.qn||1;c=' <b>'+Math.min(n,n-st.q.length+1)+'/'+n+'</b>';}
+      if(!w||!w.ktSb)return rpRow();return '<div class="tg-d1">'+w.ktSb.html(P.map(function(s,i){return i<k?{cls:'done',t:NYL[s]}:(i===k?{cls:'now',t:NYL[s]+c,v:st.q&&st.qn?(st.qn-st.q.length)/st.qn:0}:{cls:'',t:NYL[s]});}),{})+'</div>'+rpRow();}
+    curItem=function(){try{var q=st.q&&st.q[0];return q&&q.it;}catch(e){return null;}};
+    function sv2(){if(!o.skey)return;try{localStorage.setItem(o.skey,JSON.stringify({v:'ny1',at:Date.now(),mode:mode,no:o.no,st:{ns:st.ns,ans:st.ans,miss:st.miss,tested:st.tested,first:st.first,el:Date.now()-st.t0,Qe:st.Q?st.Q.map(function(x){return [x.it.en,x.prev,x.ch];}):null}}));}catch(e){}}
+    function sv2Load(){if(!o.skey)return null;try{var x=JSON.parse(localStorage.getItem(o.skey)||'null');if(!x||x.v!=='ny1'||x.mode!==mode||x.no!==o.no||Date.now()-x.at>14*864e5)return null;return x.st;}catch(e){return null;}}
+    /* 最初のテスト：全部の問題を1画面に並べ、全部答えたら［採点する］ */
+    function firstTest(){st.ns='t';var Q=st.Q;
+      if(!Q){Q=[];shuffle(TEST.prev,o.no*31).forEach(function(it){Q.push({it:it,prev:1,ch:shuffle([it.ja].concat(it.d),o.no*7+Q.length)});});
+        shuffle(TEST.cur,o.no*17).forEach(function(it){Q.push({it:it,prev:0,ch:shuffle([it.ja].concat(it.d),o.no*13+Q.length)});});st.Q=Q;st.ans=Q.map(function(){return null;});}
+      sv2();var np=Q.filter(function(q){return q.prev;}).length;
+      function sec(tt,sub,a,b){if(a>=b)return '';var h='<div class="card tg-card"><div class="ny-sec">'+tt+'</div><div class="ny-sub">'+sub+'</div>';
+        for(var i=a;i<b;i++){var q=Q[i];h+='<div class="tq" data-i="'+i+'"><div class="tq-w">'+(i+1)+'. '+esc(q.it.en)+'</div><div class="tg-chc">'+q.ch.map(function(c){return '<button type="button" class="choice'+(st.ans[i]===c?' sel':'')+'" data-c="'+esc(c)+'"><span class="ci">'+esc(c)+'</span></button>';}).join('')+'</div></div>';}
+        return h+'</div>';}
+      var h=barN();
+      if(np)h+=sec(rb('前','まえ')+'の'+rb('回','かい')+'の'+rb('語','ご')+(PREV?'（No.'+PREV.no+'　'+esc(PREV.tip)+'）':''),'ここが'+rb('点','てん')+'になります',0,np);
+      if(Q.length>np)h+=sec((mode==='redo'?'No.'+o.no+'の'+rb('語','ご'):rb('今回','こんかい')+'の'+rb('語','ご')),mode==='redo'?'全部'+rb('正解','せいかい')+'で「やり'+rb('直','なお')+'し」から'+rb('外','はず')+'れます':'わかった'+rb('語','ご')+'は、'+rb('練習','れんしゅう')+'を'+rb('飛','と')+'ばします',np,Q.length);
+      h+='<button type="button" class="btn tg-btn" data-a="mark" style="margin-top:12px"></button>';
+      root.innerHTML=h;var mk=root.querySelector('[data-a=mark]');
+      function upd(){var left=st.ans.filter(function(x){return x===null;}).length;mk.disabled=left>0;mk.innerHTML=left?'全部'+rb('答','こた')+'えたら'+rb('採点','さいてん')+'できます（のこり '+left+' '+rb('問','もん')+'）':rb('採点','さいてん')+'する';}
+      upd();
+      root.querySelectorAll('.tq').forEach(function(w){try{ktCh.fit(w.querySelector('.tg-chc'),'g2');}catch(e){}});
+      root.querySelectorAll('.tq .choice').forEach(function(b){b.onclick=function(){var w=b.closest('.tq'),i=+w.getAttribute('data-i');st.ans[i]=b.getAttribute('data-c');
+        w.querySelectorAll('.choice').forEach(function(x){x.classList.toggle('sel',x===b);});upd();sv2();};});
+      mk.onclick=function(){if(!mk.disabled)mark();};}
+    function tally(){var pv=[],cu=[];st.Q.forEach(function(q,i){var ok=st.ans[i]===q.it.ja;(q.prev?pv:cu).push({en:q.it.en,ja:q.it.ja,prev:q.prev,ok:ok?1:0,you:ok?'':(st.ans[i]||''),it:q.it});});return {pv:pv,cu:cu};}
+    function mark(){var T=tally();st.miss=T.cu.filter(function(r){return !r.ok;}).map(function(r){return r.en;});st.tested=true;st.res=T.pv.concat(T.cu);
+      if(mode==='redo'||R.testOnly){finish();return;}sv2();
+      var pOk=T.pv.filter(function(r){return r.ok;}).length,cOk=T.cu.filter(function(r){return r.ok;}).length;
+      function list(L){return '<div class="ny-ml">'+L.map(function(r){return '<div><span class="'+(r.ok?'o':'x')+'">'+(r.ok?'○':'×')+'</span><b>'+esc(r.en)+'</b><span>'+esc(r.ja)+'</span>'+(r.ok?'':'<span class="y">（'+esc(r.you)+'）</span>')+'</div>';}).join('')+'</div>';}
+      var h=barN();
+      if(T.pv.length)h+='<div class="card tg-card"><div class="tg-cnt">'+rb('前','まえ')+'の'+rb('回','かい')+'の'+rb('語','ご')+'</div><div class="ny-res">'+pOk+' <small>/ '+T.pv.length+'</small></div>'+(pOk===T.pv.length?'<div style="font-weight:800">'+rb('全問正解','ぜんもんせいかい')+'！</div>':'<div class="tg-tip">まちがえた'+rb('語','ご')+'があるので、No.'+PREV.no+' は「やり'+rb('直','なお')+'し」に'+rb('入','はい')+'ります</div>')+list(T.pv)+'</div>';
+      h+='<div class="card tg-card" style="margin-top:12px"><div class="tg-cnt">'+rb('今回','こんかい')+'の'+rb('語','ご')+'</div><div class="ny-res">'+cOk+' <small>/ '+T.cu.length+'</small></div><div class="tg-tip">'+(st.miss.length?'まちがえた '+st.miss.length+' '+rb('語','ご')+'の'+rb('意味','いみ')+'を'+rb('練習','れんしゅう')+'しよう。そのあと、全部の'+rb('語','ご')+'で'+rb('入試','にゅうし')+'の'+rb('文','ぶん')+'の'+rb('和訳','わやく')+'をやります':'全部わかっていました。'+rb('入試','にゅうし')+'の'+rb('文','ぶん')+'の'+rb('和訳','わやく')+'に'+rb('進','すす')+'もう')+'</div>'+list(T.cu)+'</div>';
+      h+='<button type="button" class="btn tg-btn" data-a="go" style="margin-top:12px">'+(st.miss.length?rb('意味','いみ')+'の'+rb('練習','れんしゅう')+'へ（'+st.miss.length+' '+rb('語','ご')+'）':rb('和訳','わやく')+'へ')+'</button>';
+      root.innerHTML=h;try{root.scrollIntoView&&root.scrollIntoView();}catch(e){}root.querySelector('[data-a=go]').onclick=function(){stage(st.miss.length?'m':'w');};}
+    function qList(s){var T=todo();if(s==='m')return shuffle(T.map(function(it){return {k:'m',it:it};}),o.no*3);
+      if(s==='u')return shuffle((R.tsukai||[]).filter(function(t){return !t.grp||missG().indexOf(t.grp)>=0;}).map(function(t){return {k:'t',t:t};}),o.no*5);
+      if(s==='l')return shuffle(T.filter(function(it){return it.kiku;}).map(function(it){return {k:'l',it:it};}),o.no*9);
+      return shuffle(R.items.map(function(it){return {k:'w',it:it};}),o.no*11);}
+    function tables(g){var L=(R.tables||[]).filter(function(t){return g?t.grp===g:missG().indexOf(t.grp)>=0;});
+      return L.map(function(t){return '<div class="tg-q" style="text-align:left">'+rb('使','つか')+'い'+rb('分','わ')+'けを'+rb('覚','おぼ')+'えよう：'+esc(t.title)+'</div><table class="tb"><tr>'+t.head.map(function(x){return '<th>'+esc(x)+'</th>';}).join('')+'</tr>'
+        +t.rows.map(function(r){return '<tr><th>'+String(r[0]).replace(/<(?!\/?small>)/g,'&lt;')+'</th>'+r.slice(1).map(function(c){return '<td><b>'+esc(c[0])+'</b><small>'+esc(c[1])+'</small></td>';}).join('')+'</tr>';}).join('')+'</table>'
+        +((t.under||[]).length?'<div class="ny-tl"><b>'+rb('入試','にゅうし')+'によく'+rb('出','で')+'る'+rb('形','かたち')+'</b><br>'+t.under.map(esc).join('<br>')+'</div>':'');}).join('');}
+    function stage(s){st.ns=s;st.q=qList(s);st.qn=st.q.length;sv2();
+      if(s==='u'){root.innerHTML=barN()+'<div class="card tg-card">'+tables()+'</div><button type="button" class="btn tg-btn" data-a="go" style="margin-top:12px">'+rb('問題','もんだい')+'へ</button>';root.querySelector('[data-a=go]').onclick=ask;return;}
+      ask();}
+    function nextStage(){var P=plan(),k=P.indexOf(st.ns);if(k+1>=P.length)finish();else stage(P[k+1]);}
+    function exBox(it){return '<div class="ny-ex"><div class="e">'+hl(it.ex,it.en)+'</div><div class="w">'+esc(it.wa)+'</div><div class="s">'+esc(it.src)+'</div></div>';}
+    function four(it,seed){return shuffle([it.ja].concat(shuffle(it.d,seed).slice(0,3)),seed+1);}
+    function wyLab(c){var m=/^ア (.*)・イ (.*)$/.exec(c)||['',c,''];return '<span class="wyg"><span><span class="pa">ア</span>'+esc(m[1])+'</span><span><span class="pi">イ</span>'+esc(m[2])+'</span></span>';}
+    function ask(){if(!st.q.length){nextStage();return;}sv2();var q=st.q[0],html,ch,ans,one=false,seed=o.no*101+st.q.length;
+      if(q.k==='m'){html='<div class="tg-q">'+esc(q.it.en)+' の'+rb('意味','いみ')+'は？</div>';ch=four(q.it,seed);ans=q.it.ja;}
+      else if(q.k==='l'){html='<div class="tg-q">'+rb('聞','き')+'こえた'+rb('語','ご')+'の'+rb('意味','いみ')+'は？</div><button type="button" class="ex-spk tg-spk" data-a="au" style="margin:0 auto 10px">'+SPK2+'</button>';ch=four(q.it,seed);ans=q.it.ja;}
+      else if(q.k==='t'){html='<div class="tg-q">（　）に'+rb('入','はい')+'る'+rb('語','ご')+'は？</div><div class="ny-sen">'+esc(q.t.s)+'</div>';ch=q.t.c.slice();ans=q.t.a;}
+      else{var w=q.it.w;html='<div class="tg-q" style="text-align:left">'+rb('入試','にゅうし')+'の'+rb('文','ぶん')+'の'+rb('和訳','わやく')+'は？</div><div class="ny-sen">'+hl(q.it.ex,q.it.en)+'</div><div class="tg-cnt" style="text-align:left">'+esc(q.it.src)+'</div><button type="button" class="ex-spk tg-spk" data-a="au" style="margin:8px 0 0">'+SPK2+'</button>'
+        +'<div class="ny-f">'+esc(w.f).replace('（ア）','<span class="ba">（ア）</span>').replace('（イ）','<span class="bi">（イ）</span>')+'</div><div class="wyhd"><span>（ア）</span><span>（イ）</span></div>';
+        ch=[];w.a.forEach(function(x){w.b.forEach(function(y){ch.push('ア '+x+'・イ '+y);});});ch=shuffle(ch,seed);ans='ア '+w.a[0]+'・イ '+w.b[0];one=true;}
+      root.innerHTML=barN()+'<div class="card tg-card"><div class="tg-cnt" style="text-align:left">'+NYL[st.ns]+'　のこり '+st.q.length+' '+rb('問','もん')+'</div>'+html+'<div class="tg-chc'+(one?' one':'')+'">'+ch.map(function(c){return '<button type="button" class="choice'+(one?' wy':'')+'" data-v="'+esc(c)+'">'+(one?wyLab(c):'<span class="ci">'+esc(c)+'</span>')+'</button>';}).join('')+'</div><div class="tg-fb"></div><div class="ny-after"></div></div>';
+      if(!one){try{ktCh.fit(root.querySelector('.tg-chc'),'g2');}catch(e){}}
+      var au=root.querySelector('[data-a=au]');if(au){var t=q.k==='w'?eAu(q.it):wAu(q.it);au.onclick=function(){say([t]);};say([t]);}
+      root.querySelectorAll('.tg-chc .choice').forEach(function(b){b.onclick=function(){var ok=b.getAttribute('data-v')===ans,key=q.k+(q.it?q.it.en:q.t.s);
+        if(!(key in st.first))st.first[key]=ok?1:0;
+        root.querySelectorAll('.tg-chc .choice').forEach(function(x){x.disabled=true;if(x.getAttribute('data-v')===ans)x.classList.add('correct');});if(!ok)b.classList.add('wrong');
+        var fb=root.querySelector('.tg-fb');fb.className='tg-fb '+(ok?'ok':'ng');fb.textContent=ok?'正解！':'正しくは「'+ans+'」'+(q.k==='t'&&q.t.why?'（'+q.t.why+'）':'');
+        var af=root.querySelector('.ny-after');
+        if(q.k==='m'||q.k==='l'){af.innerHTML='<button type="button" class="ex-spk tg-spk" data-a="au2" style="margin:12px auto 0">'+rb('例文','れいぶん')+'を'+rb('聞','き')+'く</button>'+exBox(q.it);var ea=eAu(q.it);af.querySelector('[data-a=au2]').onclick=function(){say([ea]);};say([wAu(q.it),ea]);}   /* 2026-12-18 16:17 川上さん：語の発音→例文を続けて読む */
+        if(q.k==='w'){af.innerHTML='<div class="ny-ex"><div class="e" style="font-weight:600">'+esc(q.it.wa)+'</div></div>';}
+        if(!ok&&q.k==='t')af.innerHTML='<div style="margin-top:10px">'+tables(q.t.grp)+'</div>';
+        st.q.shift();if(!ok)st.q.push(q);
+        af.insertAdjacentHTML('beforeend','<button type="button" class="btn tg-btn" data-a="nx" style="margin-top:12px">つぎへ</button>'+(ok?'':'<div class="tg-cnt" style="margin-top:6px">あとでもう'+rb('一度','いちど')+rb('出','で')+'ます</div>'));
+        af.querySelector('[data-a=nx]').onclick=ask;};});}
+    function finish(){svClear();var T=st.res||[],pv=T.filter(function(r){return r.prev;}),cu=T.filter(function(r){return !r.prev;});
+      var pOk=pv.filter(function(r){return r.ok;}).length,cOk=cu.filter(function(r){return r.ok;}).length,fk=Object.keys(st.first);
+      var S={at:new Date().toISOString(),mode:mode,flow:'nyushi',prac:(mode==='redo'||R.testOnly)?null:{ok:fk.filter(function(k){return st.first[k];}).length,n:fk.length},
+        test:{prev:{ok:pOk,n:pv.length,miss:pv.filter(function(r){return !r.ok;}).map(function(r){return r.en;}),no:PREV&&pv.length?PREV.no:null},cur:{ok:cOk,n:cu.length,miss:cu.filter(function(r){return !r.ok;}).map(function(r){return r.en;})}},allOk:T.every(function(r){return r.ok;})?1:0,ms:Date.now()-st.t0};
+      if(o.onResult){try{if(o.onDone)o.onDone(S);}catch(e){}o.onResult(S,{round:R,no:o.no,mode:mode,flow:'nyushi',res:T.map(function(r){return {en:r.en,ja:r.ja,prev:r.prev,ok:r.ok,you:r.you,au:(r.it&&r.it.au)||[],ex:r.it&&r.it.ex,wa:r.it&&r.it.wa};}),base:base});return;}
+      root.innerHTML='<div class="card tg-card">'+head()+'<div class="ny-res">'+(pv.length?pOk+' <small>/ '+pv.length+'</small>':cOk+' <small>/ '+cu.length+'</small>')+'</div><div class="tg-row"><button type="button" class="btn tg-btn" data-a="close">一覧にもどる</button></div></div>';
+      root.querySelector('[data-a=close]').onclick=function(){if(o.onClose)o.onClose();};try{if(o.onDone)o.onDone(S);}catch(e){}}
+    var SV2=sv2Load();
+    function goNy(){if(!TEST.prev.length&&!TEST.cur.length){root.innerHTML='<div class="card tg-card">'+head()+'</div>';return;}firstTest();}
+    if(SV2&&(SV2.tested||(SV2.ans&&SV2.ans.some(function(x){return x!==null;})))){
+      root.innerHTML='<div class="card tg-card" style="text-align:center">'+head()+'<div style="font-size:17px;font-weight:700;margin:14px 0 6px">'+rb('前回','ぜんかい')+'の'+rb('続','つづ')+'きがあります</div><div style="color:var(--sub);margin-bottom:16px">'+NYL[SV2.ns||'t']+'</div>'
+        +'<button type="button" class="btn tg-btn" data-a="cont">'+rb('続','つづ')+'きから'+rb('始','はじ')+'める</button><button type="button" class="btn sub tg-btn" data-a="new" style="margin-top:10px">はじめからやる</button></div>';
+      root.querySelector('[data-a=cont]').onclick=function(){var all=(TEST.prev||[]).concat(TEST.cur||[]),by={};all.forEach(function(it){by[it.en]=it;});
+        st.ans=SV2.ans;st.miss=SV2.miss||[];st.tested=!!SV2.tested;st.first=SV2.first||{};st.t0=Date.now()-(SV2.el||0);
+        st.Q=(SV2.Qe||[]).filter(function(x){return by[x[0]];}).map(function(x){return {it:by[x[0]],prev:x[1],ch:x[2]};});if(st.Q.length!==all.length){st.Q=null;st.ans=null;st.tested=false;}
+        if(!st.tested)firstTest();else{st.res=tally();st.res=st.res.pv.concat(st.res.cu);stage(SV2.ns==='t'?(st.miss.length?'m':'w'):SV2.ns);}};
+      root.querySelector('[data-a=new]').onclick=function(){svClear();goNy();};}
+    else goNy();
+    return {destroy:function(){try{if(AU)AU.pause();if(A2)A2.pause();}catch(e){}root.remove();}};
+  }
   function go(){if(mode==='redo'){startTest();}else see();}
   var SV=svLoad();
   if(SV){var where=(mode==='redo'?'単語小テストのやり直し':(SV.stage+1)+' '+STG[SV.stage])+(SV.stage===5?'（'+((SV.ti||0)+1)+'問目）':SV.stage<2?'（'+((SV.i||0)+1)+'語目）':'');

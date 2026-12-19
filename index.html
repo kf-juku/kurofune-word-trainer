@@ -2954,6 +2954,7 @@ html[data-theme=dark] .mz-hard{background:var(--fix-soft);color:var(--yellow-ink
 (function(){var h=document.documentElement;try{var t=localStorage.getItem('kwt_theme');if(t)h.setAttribute('data-theme',t);else if(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)h.setAttribute('data-theme','dark');}catch(e){}
 try{var q=location.search||'',tk='';try{tk=localStorage.getItem('kwt_token')||'';}catch(e2){}if(/[?&]qa=/.test(q)||(/[?&]sheet=/.test(q)&&tk))h.classList.add('kwt-bw');}catch(e){}})();</script>
 <style id="st-1127">/* 2026-11-27 生徒画面の見直し（KWT_生徒アプリ.md【2026-11-27】） */.rp-hd{padding:3px 9px;font-size:11.5px;margin-right:6px}.rp-top{display:flex;justify-content:flex-end;max-width:430px;margin:0 auto;padding:10px 12px 0}.rp-top .rp-hd{margin-right:0}#scr-home .nqparts .ncf-go,#scr-home .ekp-b .ncf-go,#scr-home .ekpr .ncf-go{display:none}#scr-home .ekpr .utag:not(.done),#scr-home .nqparts .utag:not(.done){display:none}#scr-home .qchw:has(>.nchap .ncf-go) ~ .qchw>.nchap .ncf-go{display:none}#scr-home .ekp:has(>.ekp-h .ekp-go) ~ .ekp>.ekp-h .ekp-go{display:none}#scr-home .qchw:has(.ekp)>.nchap .ncf-go{display:none}.gtodo-bk{display:block;width:100%;margin:8px 0 8px;min-height:44px;border:1px dashed var(--line);border-radius:10px;background:transparent;font:inherit;font-size:13.5px;font-weight:700;color:var(--ink);cursor:pointer}#daily-list{display:flex;flex-direction:column}#daily-list>.focus{order:-1}.td-foot #todo-addbtn{border-color:var(--line)!important;color:var(--ink)!important}.focus.f-later{background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line);box-shadow:none!important}.focus.f-later *{color:inherit}.focus.f-later .f-btn{background:transparent!important;border:1.5px solid var(--accent);color:var(--accent)!important}.focus.f-later .f-btn *{color:var(--accent)!important}.stk-freeze{color:var(--ink)!important;background:var(--chip,rgba(0,0,0,.06)/*iro:影*/)!important}/* 2026-11-27 10:42 【質問B】ア：ぐるぐるタブの本の一覧の → は塗らず灰色（押すと別の画面に移る印。青は「いま押す」だけ） */#ws-list .nbook-head .ncf-go{background:transparent;color:var(--sub);border:1.5px solid var(--line)}</style>
+<style id="st-ipad">/* 川上さん指示(2026-12-19 01:38 Vア・11:30 質問E ア)：iPad の幅のときだけ枠を広げ、字とボタンを少し大きくする。スマホ（700px より狭い）は変えない。縦＝640px・横＝800px、zoom 1.12（見た目は約720px・約900px）。修正メモ箱 9yuegifm */@media(min-width:700px){.wrap,.ntabbar,.minibar,.bd-sheet,.sfsheet,.wl-sheet,.gd-sheet,.td-sh,.rp-top{max-width:640px!important}.wrap,.ntabbar,.minibar{zoom:1.12}}@media(min-width:960px){.wrap,.ntabbar,.minibar,.bd-sheet,.sfsheet,.wl-sheet,.gd-sheet,.td-sh,.rp-top{max-width:800px!important}}</style>
 </head>
 <body>
 <div class="bigwait" id="bigwait" role="status" aria-live="polite"><div class="sw-load sw-big"><svg class="kwtld" viewBox="0 0 120 120" width="76" height="76" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="よみこみ中"><g class="o" style="transform-origin:60px 60px"><rect x="36" y="36" width="48" height="48" rx="3" fill="none" stroke="#caa24a" stroke-width="2" opacity=".55" transform="rotate(45 60 60)"/></g><g class="i" style="transform-origin:60px 60px"><rect x="48" y="48" width="24" height="24" rx="2" fill="none" stroke="#0a6cff" stroke-width="2.6" opacity=".85"/></g><circle cx="60" cy="60" r="4" fill="#0a6cff"/></svg><span id="bigwait-t"><ruby>紙<rt class="uf">かみ</rt></ruby>の QR を<ruby>読<rt class="uf">よ</rt></ruby>んでいます…</span></div></div>
@@ -7266,6 +7267,7 @@ function _unitChapOpenToggle_(key,isOpen){_openToggle_('kwt_unitchap_open',key,i
 function renderDailyList_(main){
   var host=$('daily-list');if(!host)return;host.innerHTML='';
   _dailyMain=main||[]; // おさらい取得後に描き直すため保持
+  main=_tgNyMix_(_dailyMain);if(_tgNyIt)dailyState.main=(main.filter(function(m){return !m.cleared_today;}).length===0);   /* 2026-12-18 高校入試英単語300 を毎日学習の1冊として足す（サーバーの main には入らない） */
   try{_renderResumeCard_();}catch(e){} // 途中の学習（中断）は毎日タブの一番上・毎日学習が無くても出す 2026-08-20
   var sub=$('daily-sub2');
   if(!main||!main.length){
@@ -7351,12 +7353,12 @@ function _dailyFocus_(m){
   var el=document.createElement('div');el.className='focus';
   var po=(m.part_order||1)|0,pc=(m.part_count!==undefined?m.part_count:0)|0,cleared=!!m.cleared_today;
   if(cleared)el.classList.add('done'); // 完了＝緑にそろえる 2026-08-08
-  var road='';if(!cleared&&pc>po){var arr=[];for(var d=po+1;d<=pc&&arr.length<3;d++)arr.push('DAY'+d);road=' ・ この<ruby>先<rt class="uf">さき</rt></ruby> '+arr.join('・')+(pc>po+3?(' … DAY'+pc+'まで'):'');}
+  var road='';if(!cleared&&pc>po){var arr=[];for(var d=po+1;d<=pc&&arr.length<3;d++)arr.push((m.ny?'No.':'DAY')+d);road=' ・ この<ruby>先<rt class="uf">さき</rt></ruby> '+arr.join('・')+(pc>po+3?(' … '+(m.ny?'No.':'DAY')+pc+'まで'):'');}
   var subj=m.subject?esc(subjLabel(m.subject)):'';
   var label=cleared?'<i class="ti ti-circle-check"></i> <ruby>今日<rt class="uf">きょう</rt></ruby>の<ruby>分<rt class="uf">ぶん</rt></ruby>、<ruby>完了<rt class="uf">かんりょう</rt></ruby>！':'<ruby>次<rt class="uf">つぎ</rt></ruby>はこれ';
   // 教材のどこまで進んだか（DAY po / 全pc）＝全体像。複数DAYの教材だけ出す 2026-07-24
-  var prog='';if(pc>1){var pct=Math.max(0,Math.min(100,Math.round(po/pc*100)));prog='<div class="f-prog"><div class="f-prog-t"><span>DAY '+po+' / '+pc+'</span><span>'+pct+'%</span></div><div class="f-prog-bar"><i style="width:'+pct+'%"></i></div></div>';}
-  el.innerHTML='<div class="f-label"><span>'+label+'</span></div><div class="f-main"><div class="f-day"><span class="fdd">DAY</span><span class="fdn">'+po+'</span></div><div><div class="f-title">'+_jaRubySubj_(mtLabelMt(m),m.subject)+'</div><div class="f-sub">'+subj+road+'</div></div></div>'+prog+'<button class="f-btn"><span>'+(cleared?'<ruby>続<rt class="uf">つづ</rt></ruby>ける':'<ruby>始<rt class="uf">はじ</rt></ruby>める')+'</span> <i class="ti ti-arrow-right"></i></button>';
+  var prog='';if(pc>1){var pct=Math.max(0,Math.min(100,Math.round(po/pc*100)));prog='<div class="f-prog"><div class="f-prog-t"><span>'+(m.ny?'No. ':'DAY ')+po+' / '+pc+'</span><span>'+pct+'%</span></div><div class="f-prog-bar"><i style="width:'+pct+'%"></i></div></div>';}
+  el.innerHTML='<div class="f-label"><span>'+label+'</span></div><div class="f-main"><div class="f-day"><span class="fdd">'+(m.ny?'No.':'DAY')+'</span><span class="fdn">'+po+'</span></div><div><div class="f-title">'+_jaRubySubj_(mtLabelMt(m),m.subject)+'</div><div class="f-sub">'+subj+road+'</div></div></div>'+prog+'<button class="f-btn"><span>'+(cleared?'<ruby>続<rt class="uf">つづ</rt></ruby>ける':'<ruby>始<rt class="uf">はじ</rt></ruby>める')+'</span> <i class="ti ti-arrow-right"></i></button>';
   el.onclick=function(){startPractice(m.part_id);};
   return el;
 }
@@ -7392,7 +7394,7 @@ function _dailyQueueRow_(m){
   var po=(m.part_order||1)|0,done=!!m.cleared_today;
   var lapPill=(m.lap>=2)?'<span class="npill lap">'+m.lap+'<ruby>周目<rt class="uf">しゅうめ</rt></ruby></span>':'';
   var subj=m.subject?esc(subjLabel(m.subject)):'';
-  el.innerHTML='<div class="q-node">'+(done?'<i class="ti ti-check" style="font-size:16px;color:var(--ok)"></i>':'<span class="qd">DAY</span>'+po)+'</div><div class="q-body"><div class="q-top"><span class="q-nm">'+_jaRubySubj_(mtLabelMt(m),m.subject)+'</span>'+lapPill+'</div><div class="q-sub">'+subj+'</div></div><div class="q-go"><i class="ti ti-arrow-right"></i></div>';
+  el.innerHTML='<div class="q-node">'+(done?'<i class="ti ti-check" style="font-size:16px;color:var(--ok)"></i>':'<span class="qd">'+(m.ny?'No.':'DAY')+'</span>'+po)+'</div><div class="q-body"><div class="q-top"><span class="q-nm">'+_jaRubySubj_(mtLabelMt(m),m.subject)+'</span>'+lapPill+'</div><div class="q-sub">'+subj+'</div></div><div class="q-go"><i class="ti ti-arrow-right"></i></div>';
   el.onclick=function(){startPractice(m.part_id);};
   return el;
 }
@@ -7415,7 +7417,7 @@ function renderUnitZone_(materials,opt){
       var bookDone=(tot>0&&pas===tot);if(!bookDone)_allClear=false; // 100%の本＝緑・ぜんぶできた 2026-07-24
       var subjTag=subj?('<span class="nbk-subj">'+esc(subjLabel(subj))+'</span> '):'';
       /* 見出しは「できた 何個/何個」だけ（確認テストの「合格 N/M」と対にする）2026-08-20 川上さん */
-      var metaMid=bookDone?('<span class="nbk-tag"><i class="ti ti-check"></i> <span><ruby>全部<rt class="uf">ぜんぶ</rt></ruby>できた</span></span>'):('<span class="nbk-rate">できた '+pas+'/'+tot+'</span>');
+      var metaMid=(!tot&&g.items.every(function(c){return _TG_[String(c.material_id)];}))?'':bookDone?('<span class="nbk-tag"><i class="ti ti-check"></i> <span><ruby>全部<rt class="uf">ぜんぶ</rt></ruby>できた</span></span>'):('<span class="nbk-rate">できた '+pas+'/'+tot+'</span>');
       var book=document.createElement('div');book.className=bookDone?'nbook unitbook done':'nbook unitbook'; /* 単元別＝金の左帯（確認テストは qbook＝青）2026-08-20 */
       book._mids=g.items.map(function(c){return String(c.material_id||'');});book._bkey=g.key;   /* 2026-11-18 採点画面の「一覧に戻る」がこの本を探す */
       var head='<div class="nbook-head"><div class="nbk-ic"><i class="ti '+subjIcon_(subj)+'"></i></div>'
@@ -7451,6 +7453,7 @@ function renderUnitZone_(materials,opt){
           +(t2?'<i class="ti ti-chevron-down ncf-arw" data-utog="1" role="button" tabindex="0" aria-label="パートの一覧を開く" style="padding:7px;margin:-7px -3px;"></i>':'')
           +'</div>';
         }
+        if(!t2&&EK&&_TG_[String(c.material_id)])detail+='<div class="tgw" data-tgmid="'+esc(String(c.material_id))+'">'+ktLoadHtml_('読み込み中…',{box:true})+'</div>';   /* 2026-12-18 パートのない単語の教材（高校入試英単語300）＝回の一覧とやり直しだけ */
         if(t2){
           if(EK&&_TG_[String(c.material_id)])detail+=_tgSegHtml_(String(c.material_id));   /* 2026-11-25 単語タブ */
           detail+='<div class="nqparts"'+((EK&&_TG_[String(c.material_id)]&&_tgSeg_()===2)?' style="display:none"':'')+'>';if(EK)detail+=_ekDgBox_(c.material_id,ps);
@@ -7598,13 +7601,13 @@ var GG_LIB_V='20261215f',_ggLibP=null,_ggApi=null;   /* 2026-11-09 ぐるぐる�
 /* 2026-11-29 共通部品化 段3：解く画面の部品を1つにする（kyotsu/toku_app.js＝ぐるぐる・章まとめテスト・まとめテスト・スタート診断テスト）。
    11-29 04:50 に test-s1 だけで本番を確かめ、そのあと全員に広げた。2026-11-30 22:0x に古い部品（guru/gg_app.js・eiken_mt/ekmt_app.js）へ戻す道（_TOKU_OFF_SID_・_tokuOn_・_ggLibTk）を消した＝全員がこの部品だけを読む。
    部品を直したら KYOTSU_V を上げる */
-var KYOTSU_V='20261218a',_tokuLibP=null;
+var KYOTSU_V='20261219a',_tokuLibP=null;
 /* ===== 英検のまとめテスト（2026-11-13・仕様書 英検タブ_… §18・川上さん 17:30 質問A・B「ア」）=====
    形はぐるぐるの章まとめテストと同じ（表紙 → 解く → 採点 → 直し・80点以上で直しが全部終われば合格・リスニングは1回押すと2回）。
    2026-11-15 川上さん「英検・架け橋とぐるぐるはもう分けてください」：データ（eiken_mt/<id>.json・記録）は英検専用。画面の部品は 2026-11-29 から kyotsu/toku_app.js の1つ（ぐるぐると同じ・決まりの核 12）。
    問題＝eiken_mt/<id>.json（シートには入れない。作る道具＝ジョブス用\道具\20261113_英検のまとめテスト\）。一覧の表＝_EKMT_（範囲の最後のパート after の次に出す）。部品を直したら EKMT_V を上げる（teacher.html と同じ値）。
    記録＝GAS の ekmt_submit・ekmt_state・ekmt_records（英検専用の受け口・quiz_results の ekmt_state 列）。行 id＝mt-eiken4-bunpo-1-A1 */
-var EKMT_V='20261218a';var TANGO_V='20261216a',_ekMtApi=null;
+var EKMT_V='20261218a';var TANGO_V='20261218a',_ekMtApi=null;
 function _ekMtLoadLibs_(){return _tokuLoad_();}   /* 2026-11-29 から、まとめテスト・スタート診断テストも解く画面の部品 kyotsu/toku_app.js の1つ（2026-11-30 22:0x に古い eiken_mt/ekmt_app.js へ戻す道を消した） */
 /* 記録をサーバーに送る（2026-11-15 ぐるぐるの ggRecBridge を英検の側に写した）。提出＝ekmt_submit、それ以外（解説を見た・ノート・類題・完了）＝ekmt_state。同じ行は順番に送る */
 /* 2026-11-15 川上さん 04:22「ア」：ぐるぐる（gg_submit）と英検のまとめテスト（ekmt_submit）の提出も、毎日学習・単元別と同じく送る前に端末にためる（_sqAdd_）。
@@ -7660,7 +7663,7 @@ function _ekPartRow_(l,l2,mid,_h,subj){var k=String(l.part_id);
 /* ===== 単語タブ（中学英語スタートダッシュ・2026-11-25・決まり ぐるぐる英語_作り方の決まり.md の D1・D12〜D19）=====
    英検タブの本の中に［文法｜単語］の切りかえ。単語＝tango\sd_tango.json の35回と「小テストのやり直し」の段。1回を開く＝#ws-ov に tango\tango_app.js（TangoApp）。
    記録＝GAS の tango_submit・tango_records（quiz_results の part_id tg-sd-eng-NN と tango_state の列） */
-var _TG_={'mat-sd-eng':'tango/sd_tango.json'},_tgSendP=null,_tgData={},_tgRec=null,_tgRecP=null,_tgOn=false,_tgApi=null,_tgLibP=null;
+var _TG_={'mat-sd-eng':'tango/sd_tango.json','mat-ny-eng':'tango/nyushi_tango.json'},_TGK_={'mat-sd-eng':'sd','mat-ny-eng':'ny'},_TGNM_={'mat-sd-eng':'中学英語スタートダッシュ','mat-ny-eng':'高校入試英単語300'},_tgSendP=null,_tgData={},_tgRec=null,_tgRecP=null,_tgOn=false,_tgApi=null,_tgLibP=null;
 function _tgSeg_(){try{return sessionStorage.getItem('kwt_tgseg')==='2'?2:1;}catch(e){return 1;}}
 function _tgSegHtml_(mid){if(!_TG_[mid])return '';var t=_tgSeg_();
   return '<div class="tgseg" data-tgmid="'+esc(mid)+'"><button type="button" class="'+(t===1?'on':'')+'" data-tgs="1">文法</button><button type="button" class="'+(t===2?'on':'')+'" data-tgs="2">単語</button></div><div class="tgw" data-tgmid="'+esc(mid)+'"'+(t===2?'':' hidden')+'>'+ktLoadHtml_('読み込み中…',{box:true})+'</div>';}
@@ -7673,27 +7676,48 @@ function _tgLoadRec_(fresh){if(fresh||!_tgRecP){var p=call({action:'tango_record
   return _tgRecP;}
 var _tgRecFresh=null;
 function _tgLib_(){if(!_tgLibP){_tgLibP=new Promise(function(ok,ng){var sc=document.createElement('script');sc.src='tango/tango_app.js?v='+TANGO_V;sc.onload=function(){ok();};sc.onerror=function(){_tgLibP=null;ng(new Error('tango_app.js'));};document.head.appendChild(sc);});}return _tgLibP;}
-function _tgPid_(no){return 'tg-sd-eng-'+(no<10?'0':'')+no;}
+function _tgPid_(no,mid){return 'tg-'+(_TGK_[mid]||'sd')+'-eng-'+(no<10?'0':'')+no;}   /* 2026-12-18 mid で sd／ny（高校入試英単語300）を分ける */
+function _tgNy_(mid){return _TGK_[mid]==='ny';}
 function _tgRender_(w){var mid=w.getAttribute('data-tgmid');
   Promise.all([_tgLoad_(mid),_tgLoadRec_(false)]).then(function(r){var D=r[0],R=r[1]||{},nx=0;
     if(_tgRecFresh){var _fp=_tgRecFresh;_tgRecFresh=null;_fp.then(function(){try{if(w.isConnected)_tgRender_(w);}catch(eF){}});}
-    var rows=D.rounds.map(function(rd){var rc=R[_tgPid_(rd.no)],st=rc&&rc.state,f=st&&st.first;if(!rc&&!nx)nx=rd.no;
+    var NY=_tgNy_(mid),rows=D.rounds.map(function(rd){var rc=R[_tgPid_(rd.no,mid)],st=rc&&rc.state,f=st&&st.first;if(!rc&&!nx)nx=rd.no;
       var _ft=f&&f.test,_J=_ft?_tgStampOf_({test:_ft,allOk:(_ft.prev.ok===_ft.prev.n&&_ft.cur.ok===_ft.cur.n)?1:0}):null;   /* 2026-11-26 印＝はんこと同じ（完了・合格・全問正解・決まり D21） */
       var pill=rc?(_J?'<span class="tgp '+({'全問正解':'pf','合格':'gk','完了':'ok'})[_J.t]+'">'+_J.t+'</span>':'<span class="tgp ok">完了</span>'):(rd.no===nx?'<span class="tgp now">つぎ</span>':'<span class="tgp mada">まだ</span>');
-      var sub=(f&&f.test)?'<span class="tgr-t">単語小テスト '+(f.test.prev.n?f.test.prev.ok+'/'+f.test.prev.n:f.test.cur.ok+'/'+f.test.cur.n)+'</span>':'';
-      var words=rd.items.map(function(x){return x.en;}).join(rd.kind==='フレーズ'?' / ':' ');
+      var sub=(f&&f.test)?'<span class="tgr-t">'+(NY?'テスト ':'単語小テスト ')+''+(f.test.prev.n?f.test.prev.ok+'/'+f.test.prev.n:f.test.cur.ok+'/'+f.test.cur.n)+'</span>':'';
+      var words=rd.testOnly?'No.'+(rd.no-1)+' の語のテスト':rd.items.map(function(x){return x.en;}).join((rd.kind==='フレーズ'||NY)?' / ':' ');
       return '<div class="tgr" data-tgno="'+rd.no+'"><span class="tgr-n">No.'+rd.no+'</span><div class="tgr-b"><div class="tgr-k">'+(rd.kind==='フレーズ'?'フレーズ　':'')+esc(rd.tip)+'</div><div class="tgr-w">'+esc(words)+'</div></div>'+sub+pill+'</div>';}).join('');
-    var red=D.rounds.filter(function(rd){var rc=R[_tgPid_(rd.no)],st=rc&&rc.state;return st&&st.redo&&st.redo.need&&!st.redo.clear;});
+    var red=D.rounds.filter(function(rd){var rc=R[_tgPid_(rd.no,mid)],st=rc&&rc.state;return st&&st.redo&&st.redo.need&&!st.redo.clear;});
     var op=false;try{op=sessionStorage.getItem('kwt_tgredo')==='1';}catch(e){}
-    var redo='<details class="tgredo"'+(op?' open':'')+'><summary>単語小テストのやり直し<span class="tgredo-n">'+red.length+'回</span></summary>'+(red.length?red.map(function(rd){return '<div class="tgr" data-tgno="'+rd.no+'" data-tgredo="1"><span class="tgr-n">No.'+rd.no+'</span><div class="tgr-b"><div class="tgr-k">'+esc(rd.tip)+'</div><div class="tgr-w">'+esc((rd.items[0]?rd.items[0].en:'')+(rd.items.length>1?' ほか':''))+' の単語小テストをやり直す</div></div><span class="tgp fx">やり直す</span></div>';}).join(''):'<div class="tgredo-0">まちがえた単語小テストはありません</div>')+'</details>';
+    var redo='<details class="tgredo"'+(op?' open':'')+'><summary>'+(NY?'テストのやり直し':'単語小テストのやり直し')+'<span class="tgredo-n">'+red.length+'回</span></summary>'+(red.length?red.map(function(rd){return '<div class="tgr" data-tgno="'+rd.no+'" data-tgredo="1"><span class="tgr-n">No.'+rd.no+'</span><div class="tgr-b"><div class="tgr-k">'+esc(rd.tip)+'</div><div class="tgr-w">'+esc((rd.items[0]?rd.items[0].en:'')+(rd.items.length>1?' ほか':''))+(NY?' の10語のテストをやり直す':' の単語小テストをやり直す')+'</div></div><span class="tgp fx">やり直す</span></div>';}).join(''):'<div class="tgredo-0">'+(NY?'やり直すテストはありません':'まちがえた単語小テストはありません')+'</div>')+'</details>';
     w.innerHTML='<div class="tgl">'+rows+'</div>'+redo;
     var dt=w.querySelector('.tgredo');if(dt)dt.addEventListener('toggle',function(){try{sessionStorage.setItem('kwt_tgredo',dt.open?'1':'0');}catch(e){}});
   }).catch(function(){w.innerHTML='<div class="empty-note"><i class="ti ti-wifi-off"></i><div>'+_NET_NG_MSG_+'</div></div>';});}
 /* 送ったらすぐ一覧に出す（返事を待たない）。返事が来たらサーバーの中身で上書き＝_tgLoadRec_(true) */
-function _tgLocal_(pid,S){try{_tgRec=_tgRec||{};var rc=_tgRec[pid]||{state:{}},st=rc.state||{},miss=(S.test.prev.n-S.test.prev.ok)+(S.test.cur.n-S.test.cur.ok);
+function _tgLocal_(pid,S){try{_tgRec=_tgRec||{};var rc=_tgRec[pid]||{state:{}},st=rc.state||{},NY=/^tg-ny-/.test(pid),miss=NY?0:(S.test.prev.n-S.test.prev.ok)+(S.test.cur.n-S.test.cur.ok);   /* 2026-12-18 ny：今回の語のまちがいは点に数えない（§30 13:38） */
+  if(NY&&S.mode!=='redo'&&!st.first&&S.test.prev&&S.test.prev.n&&S.test.prev.ok<S.test.prev.n&&parseInt(pid.slice(-2),10)>1){var pp=pid.replace(/\d{2}$/,function(){var k=parseInt(pid.slice(-2),10)-1;return (k<10?'0':'')+k;}),pr0=_tgRec[pp];if(pr0&&pr0.state&&!(pr0.state.redo&&pr0.state.redo.clear)){pr0.state.redo=pr0.state.redo||{n:0};pr0.state.redo.need=1;pr0.state.redo.clear=0;}}
   if(S.mode==='redo'){st.redo=st.redo||{need:1,clear:0,n:0};if(S.allOk)st.redo.clear=1;}
   else{var pr=S.prac||{ok:0,n:0},rec={at:S.at,prac:pr,test:S.test};if(!st.first){st.first=rec;st.redo={need:miss>0?1:0,clear:0,n:0};}st.last=rec;if(pr.n&&pr.ok/pr.n>=0.8)rc.passed=true;}
   rc.state=st;_tgRec[pid]=rc;}catch(e){}}
+/* ===== 2026-12-18 デイリーの「高校入試英単語300 今日の回」（§30 19:37 川上さん「Aア　ですが、今後毎日学習を廃止する場合は再度考える必要があります」）=====
+   割り当てられた生徒（教材の一覧に mat-ny-eng がある）に、まだやっていないいちばん若い回を毎日学習の1冊として出す。今日1回やったら「今日の分完了」。
+   part_id は 'tgny:<回>'（startPractice が単語の回を開く）。毎日学習をなくすときは、この出し方を考え直す */
+var _tgNyIt=null,_tgNyOn=false;
+function _tgNyMix_(main){return _tgNyIt?(main||[]).concat([_tgNyIt]):(main||[]);}
+function _tgDay_(a){a=String(a||'');if(/T.*(Z|[+-]\d\d:?\d\d)$/.test(a)){var d=new Date(a);if(!isNaN(d.getTime()))return new Date(d.getTime()+9*3600e3).toISOString().slice(0,10);}return a.slice(0,10);}
+function _tgNyBuild_(D,R){var mid='mat-ny-eng',nx=0,today=todayStr_(),doneT=0;R=R||{};
+  D.rounds.forEach(function(rd){var rc=R[_tgPid_(rd.no,mid)],st=rc&&rc.state;if(!st||!st.first){if(!nx)nx=rd.no;return;}
+    var l=st.last||st.first;if(_tgDay_(l&&l.at)===today)doneT=rd.no;});
+  if(!nx&&!doneT)return null;   /* 全部の回を終えた */
+  var po=doneT&&!nx?doneT:(doneT?doneT:nx);
+  return {ny:1,material_id:mid,material_title:'高校入試英単語300',subject:'english',content_type:'eiken',part_id:'tgny:'+(nx||doneT),part_order:po,part_count:D.rounds.length,cleared_today:!!doneT,lap:1};}
+function _tgNyCalc_(mats){var has=(mats||[]).some(function(c){return String(c.material_id)==='mat-ny-eng'&&String(c.sm_status||'active')!=='inactive';});
+  _tgNyOn=has;if(!has){if(_tgNyIt){_tgNyIt=null;if(_dailyMain)renderDailyList_(_dailyMain);}return;}
+  Promise.all([_tgLoad_('mat-ny-eng'),_tgLoadRec_(false)]).then(function(r){if(!_tgNyOn)return;var it=_tgNyBuild_(r[0],r[1]),was=JSON.stringify(_tgNyIt);_tgNyIt=it;
+    if(JSON.stringify(it)!==was&&_dailyMain)renderDailyList_(_dailyMain);
+    if(_tgRecFresh){var fp=_tgRecFresh;_tgRecFresh=null;fp.then(function(R2){if(!_tgNyOn)return;_tgNyIt=_tgNyBuild_(r[0],R2);if(_dailyMain)renderDailyList_(_dailyMain);});}
+  }).catch(function(){});}
+function _tgNyRefresh_(){if(!_tgNyOn)return;try{_tgLoad_('mat-ny-eng').then(function(D){_tgNyIt=_tgNyBuild_(D,_tgRec||{});if(_dailyMain)renderDailyList_(_dailyMain);});}catch(e){}}
 /* ===== 単語タブの採点の画面＝全教材と同じ完了画面（scr-done）に出す（2026-11-26 決まり D20〜D22・要件定義書_パートのあとの先生チェック）=====
    はんこ：最後までやった＝完了（緑）・前回の5問で4問以上（1回目は今回の5問）＝合格（赤）・10問全部正解＝全問正解（金）。点数＝合格の判定に使う点
    まちがえた語はシールで（正解・音・覚え方）。正解した語はたたむ。出てきた単語の段は出さない（問題そのものが単語の教材） */
@@ -7706,13 +7730,14 @@ function tgDone_(mid,no,redo,S,X){
   try{D&&D.then&&D.then(function(d){nAll=d.rounds.length;var p=document.querySelector('#done-part .dp-pos');if(p)p.textContent=no+' / '+nAll;});}catch(e){}
   var words=(R.items||[]).map(function(x){return x.en;});
   var dp=$('done-part');if(dp){var nodes=[{cls:'done',ic:'ti-check',t:'No.'+no}];if(!redo)nodes.push({cls:'now',ic:'ti-player-play',t:rb('次','つぎ')+' No.'+(no+1),v:0});nodes.push({cls:'goal',ic:'ti-trophy'});
-    _doneHd_(rb('単語','たんご')+'テスト',rb('中学英語','ちゅうがくえいご')+'スタートダッシュ',"No."+no+'　'+esc(R.tip)+(redo?'（'+rb('小','しょう')+'テストのやり<ruby>直<rt class="uf">なお</rt></ruby>し）':''));   /* 名前は結果のカードに 2026-12-01 番号5 */
+    _doneHd_(rb('単語','たんご')+'テスト',_tgNy_(mid)?rb('高校入試','こうこうにゅうし')+rb('英単語','えいたんご')+'300':rb('中学英語','ちゅうがくえいご')+'スタートダッシュ',"No."+no+'　'+esc(R.tip)+(redo?'（'+rb('小','しょう')+'テストのやり<ruby>直<rt class="uf">なお</rt></ruby>し）':''));   /* 名前は結果のカードに 2026-12-01 番号5 */
     dp.innerHTML=_d1Html_(nodes,0).replace('<span class="d1-cmb"></span>','<span class="dp-pos">'+no+' / '+nAll+'</span>');}
   $('done-result').innerHTML=S.allOk?doneAllCorrectTtl_(''):doneMainTtl_(J.pass?'<ruby>合格<rt class="uf">ごうかく</rt></ruby>！':'この<ruby>回<rt class="uf">かい</rt></ruby>、<ruby>終<rt class="uf">お</rt></ruby>わり！');
   var sw=$('done-score-wrap');if(sw){if(!sw._orig)sw._orig=sw.innerHTML;sw.innerHTML='<b id="score-anim">0</b><span> / '+J.b.n+'</span><small>'+((S.test.prev&&S.test.prev.n)?rb('前回','ぜんかい')+'の'+rb('語','ご'):rb('語','ご')+' '+rb('正解','せいかい'))+'</small>';}
   var dr=$('done-rate');if(dr){dr._tgHid=1;dr.style.display='none';}
   var mi=[];if(S.test.prev&&S.test.prev.n)mi.push(rb('今回','こんかい')+'の'+rb('語','ご')+' '+S.test.cur.ok+'/'+S.test.cur.n);
-  if(redo)mi.push(S.allOk?'この<ruby>回<rt class="uf">かい</rt></ruby>は「<ruby>小<rt class="uf">しょう</rt></ruby>テストのやり<ruby>直<rt class="uf">なお</rt></ruby>し」から<ruby>外<rt class="uf">はず</rt></ruby>れます':'まちがえた<ruby>語<rt class="uf">ご</rt></ruby>を<ruby>見直<rt class="uf">みなお</rt></ruby>して、もう<ruby>一度<rt class="uf">いちど</rt></ruby>やってみよう');
+  if(_tgNy_(mid)){if(redo)mi.push(S.allOk?'この<ruby>回<rt class="uf">かい</rt></ruby>は「テストのやり<ruby>直<rt class="uf">なお</rt></ruby>し」から<ruby>外<rt class="uf">はず</rt></ruby>れます':'まちがえた<ruby>語<rt class="uf">ご</rt></ruby>を<ruby>見直<rt class="uf">みなお</rt></ruby>して、もう<ruby>一度<rt class="uf">いちど</rt></ruby>やってみよう');else if(S.test.prev&&S.test.prev.n&&S.test.prev.ok<S.test.prev.n)mi.push('No.'+S.test.prev.no+' は「テストのやり<ruby>直<rt class="uf">なお</rt></ruby>し」に<ruby>入<rt class="uf">はい</rt></ruby>りました');}
+  else if(redo)mi.push(S.allOk?'この<ruby>回<rt class="uf">かい</rt></ruby>は「<ruby>小<rt class="uf">しょう</rt></ruby>テストのやり<ruby>直<rt class="uf">なお</rt></ruby>し」から<ruby>外<rt class="uf">はず</rt></ruby>れます':'まちがえた<ruby>語<rt class="uf">ご</rt></ruby>を<ruby>見直<rt class="uf">みなお</rt></ruby>して、もう<ruby>一度<rt class="uf">いちど</rt></ruby>やってみよう');
   else if(!S.allOk)mi.push('まちがえた<ruby>語<rt class="uf">ご</rt></ruby>は「<ruby>小<rt class="uf">しょう</rt></ruby>テストのやり<ruby>直<rt class="uf">なお</rt></ruby>し」に<ruby>入<rt class="uf">はい</rt></ruby>りました');
   $('done-miss').innerHTML=mi.join('・');
   var pv=S.test.prev||{ok:0,n:0},cu=S.test.cur,ms=S.ms||0;
@@ -7723,26 +7748,27 @@ function tgDone_(mid,no,redo,S,X){
   var q=function(r,i,good){var tag='<span class="tc-ptag" style="margin-left:6px;font-size:11px;color:var(--sub);border:1px solid var(--line2);border-radius:8px;padding:0 6px">'+(r.prev?rb('前回','ぜんかい'):rb('今回','こんかい'))+'</span>';
     var you=(!good&&r.you)?esc(r.you)+' …':null;
     var ans='<div class="wr-a"><small><ruby>正解<rt class="uf">せいかい</rt></ruby></small>'+esc(r.en)+'</div><div>'+au(r)+'</div><div class="wr-x">'+esc(r.en)+' ＝ '+esc(r.ja)+(r.hint?'<br>'+esc(r.hint):'')+'</div>';
-    return ktGyo.row({ok:good,no:i+1,body:'<div class="tc-ja">「'+esc(r.ja)+'」を<ruby>英語<rt class="uf">えいご</rt></ruby>で<ruby>書<rt class="uf">か</rt></ruby>こう'+tag+'</div>',you:you,ans:ans,hattr:'onclick="_tcPk_(this)"'});};
+    if(_tgNy_(mid))ans='<div class="wr-a"><small><ruby>正解<rt class="uf">せいかい</rt></ruby></small>'+esc(r.ja)+'</div><div>'+au(r)+'</div>'+(r.ex?'<div class="wr-x">'+esc(r.ex)+'<br>'+esc(r.wa||'')+'</div>':'');   /* 2026-12-18 高校入試英単語300：英語を見て意味を選ぶテスト */
+    return ktGyo.row({ok:good,no:i+1,body:_tgNy_(mid)?'<div class="tc-ja"><b>'+esc(r.en)+'</b> の<ruby>意味<rt class="uf">いみ</rt></ruby>は？'+tag+'</div>':'<div class="tc-ja">「'+esc(r.ja)+'」を<ruby>英語<rt class="uf">えいご</rt></ruby>で<ruby>書<rt class="uf">か</rt></ruby>こう'+tag+'</div>',you:you,ans:ans,hattr:'onclick="_tcPk_(this)"'});};
   var h=ktGyo.teach({tt:'<ruby>先生<rt class="uf">せんせい</rt></ruby>に<ruby>見<rt class="uf">み</rt></ruby>せよう',ts:'<ruby>先生<rt class="uf">せんせい</rt></ruby>を<ruby>呼<rt class="uf">よ</rt></ruby>んで、この<ruby>画面<rt class="uf">がめん</rt></ruby>で<ruby>一緒<rt class="uf">いっしょ</rt></ruby>に<ruby>確<rt class="uf">たし</rt></ruby>かめよう。',cnt:ng.length?'この<ruby>下<rt class="uf">した</rt></ruby>に　まちがえた<ruby>語<rt class="uf">ご</rt></ruby> <b>'+ng.length+'</b><ruby>語<rt class="uf">ご</rt></ruby>':''});   /* 2026-12-04 質問Z ア */
   h+='<div class="tc-sec"><div class="tc-sh"><span class="tc-n">1</span>まちがえた<ruby>語<rt class="uf">ご</rt></ruby> <span class="num">'+ng.length+'</span><ruby>語<rt class="uf">ご</rt></ruby></div>'+(ng.length?'<p class="tc-ss"><ruby>先生<rt class="uf">せんせい</rt></ruby>と1<ruby>語<rt class="uf">ご</rt></ruby>ずつ<ruby>確<rt class="uf">たし</rt></ruby>かめよう。シールをタップすると<ruby>答<rt class="uf">こた</rt></ruby>えが<ruby>出<rt class="uf">で</rt></ruby>る。</p>'+ng.map(function(r,i){return q(r,i,false);}).join(''):'<div class="tc-allok">まちがえた<ruby>語<rt class="uf">ご</rt></ruby>はありません</div>')+'</div>';
   if(ok.length)h+='<div class="tc-sec"><button type="button" class="tc-fold" onclick="_tcFold_(this)"><span class="tc-mk">○</span><ruby>正解<rt class="uf">せいかい</rt></ruby>した<ruby>語<rt class="uf">ご</rt></ruby> <span class="num">'+ok.length+'</span><ruby>語<rt class="uf">ご</rt></ruby><span class="tc-c"><i class="ti ti-chevron-down"></i></span></button><div class="tc-fl"><div style="text-align:right"><button type="button" class="tc-bk" onclick="_tcBulk_(this)">全部はがす</button></div>'+ok.map(function(r,i){return q(r,i,true);}).join('')+'</div></div>';
-  if(!redo)h='<div style="border:2px solid var(--fix);background:var(--warn-soft);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:15px;line-height:1.6">'+ktGyo.kaku(rb('書','か')+'く')+'<b>家で練習しよう</b><br>今日の'+((R.items||[]).length)+rb('語','ご')+'を、ノートか<ruby>書<rt class="uf">か</rt></ruby>き<ruby>込<rt class="uf">こ</rt></ruby>みプリントに<ruby>書<rt class="uf">か</rt></ruby>こう。<ruby>次<rt class="uf">つぎ</rt></ruby>の<ruby>回<rt class="uf">かい</rt></ruby>のはじめに<ruby>小<rt class="uf">しょう</rt></ruby>テストがあるよ'+ktGyo.kakuw((R.items||[]).map(function(x){return esc(x.en||x.english||x.word||'');}).filter(Boolean))+'</div>'+h;   /* 2026-11-26 決まり D25・12-04 質問Y ア：書く印と今日の語 */
+  if(!redo&&!_tgNy_(mid))h='<div style="border:2px solid var(--fix);background:var(--warn-soft);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:15px;line-height:1.6">'+ktGyo.kaku(rb('書','か')+'く')+'<b>家で練習しよう</b><br>今日の'+((R.items||[]).length)+rb('語','ご')+'を、ノートか<ruby>書<rt class="uf">か</rt></ruby>き<ruby>込<rt class="uf">こ</rt></ruby>みプリントに<ruby>書<rt class="uf">か</rt></ruby>こう。<ruby>次<rt class="uf">つぎ</rt></ruby>の<ruby>回<rt class="uf">かい</rt></ruby>のはじめに<ruby>小<rt class="uf">しょう</rt></ruby>テストがあるよ'+ktGyo.kakuw((R.items||[]).map(function(x){return esc(x.en||x.english||x.word||'');}).filter(Boolean))+'</div>'+h;   /* 2026-11-26 決まり D25・12-04 質問Y ア：書く印と今日の語 */
   $('done-teach').innerHTML=h;
   /* 下のボタン：次の回へ・一覧に戻る・もう一回やる・ホームへ */
   var bn=$('btn-next');if(bn){if(!redo&&no<nAll){bn.style.display='flex';bn.className='btn gold';bn.innerHTML='<i class="ti ti-arrow-right"></i> <span><ruby>次<rt class="uf">つぎ</rt></ruby>の<ruby>回<rt class="uf">かい</rt></ruby>へ（No.'+(no+1)+'）</span>';bn.onclick=function(){openTango_(mid,no+1,false);};}else bn.style.display='none';}
-  var bl=$('btn-list');if(bl){bl.style.display='';bl.onclick=function(){try{sessionStorage.setItem('kwt_tgseg','2');}catch(e){}_doneToList_('part-sd-eng-01');};}
+  var bl=$('btn-list');if(bl){bl.style.display='';bl.onclick=function(){try{sessionStorage.setItem('kwt_tgseg','2');}catch(e){}if(_tgNy_(mid))_doneToList_('',{mid:mid,ct:'eiken'});else _doneToList_('part-sd-eng-01');};}
   var br=$('btn-retry');if(br){if(_tgRetryOrig===null)_tgRetryOrig=br.onclick;br.style.display='flex';br.onclick=function(){br.onclick=_tgRetryOrig;openTango_(mid,no,redo);};}
   try{$('scr-done').classList.add('pm');}catch(e){}
   show('scr-done');try{window.scrollTo(0,0);}catch(e){}
   try{dfxPlay_(J.lv,J.t,{score:J.b.ok});}catch(e){}
 }
 function openTango_(mid,no,redo){if(verForce_())return;var ov=$('ws-ov'),host=$('ws-host');if(!ov||!host)return;
-  $('ws-ttl').textContent='中学英語スタートダッシュ　単語　No.'+no+(redo?'（単語小テストのやり直し）':'');
+  $('ws-ttl').textContent=(_TGNM_[mid]||'中学英語スタートダッシュ')+(_tgNy_(mid)?'':'　単語')+'　No.'+no+(redo?(_tgNy_(mid)?'（テストのやり直し）':'（単語小テストのやり直し）'):'');
   host.innerHTML='<div class="loading" style="padding:30px 0;text-align:center">'+_nvRuby_('読(よ)み込(こ)み中(ちゅう)…',true)+'</div>'+(function(){try{return waitTipHtml_();}catch(e){return '';}})();ov.classList.add('on');_wsLock_(true);_wsApi=null;_wsDirect=true;_tgOn=true;try{$('ws-rp').style.display='none';}catch(eRp){}
   Promise.all([_tgLib_(),_tgLoad_(mid)]).then(function(r){if(!_tgOn)return;   /* 2026-12-09 案1 */var D=r[1];if(_tgApi){try{_tgApi.destroy();}catch(e){}}
     _tgApi=TangoApp.mount(host,{data:D,no:no,mode:redo?'redo':'round',audioBase:'',skey:'kwttg_'+(_sqSid_()||'anon')+'_'+mid+'_'+no+'_'+(redo?'redo':'round'),
-      onDone:function(S){_tgLocal_(_tgPid_(no),S);var pid=_tgPid_(no),body={action:'tango_submit',part_id:pid,state:JSON.stringify(S),send_id:'tg'+Date.now().toString(36)};
+      onDone:function(S){_tgLocal_(_tgPid_(no,mid),S);if(_tgNy_(mid))try{_tgNyRefresh_();}catch(eNy){}var pid=_tgPid_(no,mid),body={action:'tango_submit',part_id:pid,state:JSON.stringify(S),send_id:'tg'+Date.now().toString(36)};
         _tgSendP=_recCall_(body).then(function(d){if(d&&d.ok&&d.data&&d.data.state){_tgRec=_tgRec||{};_tgRec[pid]=Object.assign(_tgRec[pid]||{},{state:d.data.state,passed:d.data.passed!=null?!!d.data.passed:!!(_tgRec[pid]&&_tgRec[pid].passed)});}else{_tgRecP=null;}},function(){_tgRecP=null;});},
       onResult:function(S,X){tgDone_(mid,no,redo,S,X);},
       onClose:function(){closeWs_();}});
@@ -8211,6 +8237,7 @@ function loadHomeData_(showSkel){
     try{_ebIndex_((d&&d.ok&&d.data&&d.data.materials)||[]);}catch(eEb){} /* 英検の札 2026-11-12 */
     try{renderUnitZone_((d&&d.ok&&d.data&&d.data.materials)||[]);}catch(e){} // 単元別ゾーン（新ホーム 2026-07-24）
     try{renderUnitZone_((d&&d.ok&&d.data&&d.data.materials)||[],{ct:'eiken',host:'eiken-list'});}catch(e){} // 英検のタブ＝単元別と同じ見せ方 2026-11-12
+    try{_tgNyCalc_((d&&d.ok&&d.data&&d.data.materials)||[]);}catch(e){} // 2026-12-18 デイリーの高校入試英単語300
     try{renderWsZone_((d&&d.ok&&d.data&&d.data.materials)||[]);}catch(e){} // ワークシートのタブ 2026-10-17
     try{if(d&&d.ok)_navEmptyFromMats_((d.data&&d.data.materials)||[]);}catch(e){} // 空のタブを灰色に 2026-10-17
     try{ // 完走した毎日学習(main・sm_status=completed)を毎日タブに残す 2026-08-08。studentHome.main は active限定なので material_parts から拾う
@@ -8869,7 +8896,7 @@ function verForce_(){   /* 必須の版より古い端末が、新しく教材�
   var go=function(){try{location.reload();}catch(e){}};var fl=new Promise(function(r){try{_sqFlush_(function(){r();});}catch(e){r();}});
   Promise.race([fl,new Promise(function(r){setTimeout(r,3000);})]).then(function(){fetch(location.pathname,{cache:'reload'}).then(go,go);},function(){go();});
   return true;}
-function startPractice(listId){if(verForce_())return;
+function startPractice(listId){if(verForce_())return;if(/^tgny:/.test(String(listId))){openTango_('mat-ny-eng',parseInt(String(listId).slice(5),10)||1,false);return;}   /* 2026-12-18 デイリーの高校入試英単語300（毎日学習の1冊として数える・§30 19:37 川上さん「Aア」） */
   if(_resumeAskIfAny_(listId,false,function(){startPractice(listId);}))return; // 中断していたら続きから／最初から を選ばせる 2026-08-20
   srsSes=null;noteSes=null;showPracticeLoading_();combo=0;maxCombo=0;ansCount=0;comboBreak_();$('btn-retry').onclick=function(){if(session){_fromReviewTest=!!session.fromReview;startPractice(session.listId);}};$('btn-retry').style.display='flex';$('btn-next').style.display='none';
   try{ call({action:'activity_start',part_id:listId}); }catch(e){} /* リアルタイムモード：開始シグナルを先読みに依存せず確実に飛ばす（毎日学習/単元別の解き始め捕捉）2026-07-22 */
@@ -13656,7 +13683,7 @@ var _mapFocusMid=null,_mapFocusDone=false;
 /* 2026-11-18 採点画面の「一覧に戻る」：今終えたパートのある一覧を開き、その行まで動かして光らせる。
    英検・架け橋＝英検タブ／ほかの単元別＝単元別タブ（本・章・A-1/A-2 の行を開く。開いた状態は今までと同じ sessionStorage に持つ）。毎日学習＝学習マップのその教材（goMapSub_） */
 function _doneToList_(pid){
-  pid=String(pid||'');var e=_partIdx[pid]||{},mid=String(e.mid||''),ct=String(e.ct||'');
+  pid=String(pid||'');var e=_partIdx[pid]||arguments[1]||{},mid=String(e.mid||''),ct=String(e.ct||'');
   if(ct!=='eiken'&&ct!=='test'){goMapSub_(mid);return;}
   var tab=(ct==='eiken')?'eiken':'unit',hid=(ct==='eiken')?'eiken-list':'unit-list',base=pid.replace(/-a2$/,''),n=0;
   openHome();try{var tb=$('ntab5-'+tab);if(tb)tb.click();else showHomeTab(tab);}catch(eT){try{showHomeTab(tab);}catch(eT2){}}
