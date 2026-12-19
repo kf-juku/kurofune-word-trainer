@@ -1958,7 +1958,7 @@ table.pt-tb{border-collapse:collapse;width:100%;table-layout:fixed;font-size:12p
       <button class="btn-primary btn-outlineK" onclick="crOpen_()" title="教材の順番の表と、パートごとに口頭で確かめる紙（PDF）">📅 カリキュラム表</button>
       <button class="btn-primary btn-outlineK" onclick="prCheck_('list')" title="生徒ごとに、最近まちがえた問題を左に問題・右に答えで1枚に。折って口頭で聞く">✅ チェックプリント</button>
       <button class="btn-primary btn-outlineK" onclick="prCheck_('finish')" title="テスト範囲を決めて、1枚目＝問題・2枚目＝答え。自分で解いて丸つけする">📝 仕上げプリント</button>
-      <button class="btn-primary btn-outlineK" onclick="prOpen_('ek')" title="かけはし・英検5〜3級・スタートダッシュの練習プリント・書き込みプリント・まとめテスト・単語編">🔤 英検</button>
+      <button class="btn-primary btn-outlineK" onclick="prOpen_('ek')" title="かけはし・英検5〜3級・スタートダッシュの練習プリント・書き込みプリント・まとめテスト・診断テスト・単語編">🔤 英検</button>
       <button class="btn-primary btn-outlineK" onclick="prOpen_('gg')" title="ぐるぐるの通常回・章まとめテスト">🔁 ぐるぐる</button>
       <button class="btn-primary btn-outlineK" onclick="prOpen_('other')" title="英検・ぐるぐる以外の教材の練習プリント">📄 その他の教材</button>
       <span class="prband-sp"></span><button class="btn-ghost" onclick="pgOpen_()" title="どんなときにどの紙を使うかの早見表">紙の使い分け</button>
@@ -14019,7 +14019,7 @@ function tgPrint_(how){var st=_prKind?$('ppStat'):$('ppTgSt'),a=+$('ppTgA').valu
 function _ppEkMtDraw_(){try{_ppTgDraw_();}catch(eTg){}var w=$('ppEkMtW');if(!w)return;var sel=(_ppSel&&_ppSel.length)?_ppSel:[$('ppMat').value];
   var ts=_EKMT_.filter(function(t){return sel.indexOf(t.mid)>=0&&(!_prKind||(_prWhat==='diag'?!!t.diag:!t.diag));});if(_ppTest||!ts.length){w.style.display='none';w.innerHTML='';return;}
   w.style.display=(_prKind&&_prWhat!=='mt'&&_prWhat!=='diag')?'none':'';w.innerHTML=(_prKind?'':'<div class="pp-pth">まとめテスト<span style="font-weight:400;color:var(--text-muted);margin-left:6px">問題用紙と解答用紙（名前なし）を刷る</span></div>')
-   +(_prKind?'<div class="pp-pth" style="margin:2px 0 6px">テスト</div>':'')+ts.map(function(t){return '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:2px 0"><span style="min-width:15em">'+esc(t.title)+'</span>'+t.vers.map(function(R){var on=_prKind&&(_prWhat==='diag'||(R==='A1'&&_prRd.a1)||(R==='A2'&&_prRd.a2));return '<label><input type="checkbox" class="pp-ekmt" value="'+esc(t.id+'-'+R)+'"'+(on?' checked':'')+'><span>'+esc(kaiNa(R))+'</span></label>';}).join(' ')+'</div>';}).join('')
+   +(_prKind?'<div class="pp-pth" style="margin:2px 0 6px">テスト</div>':'')+ts.map(function(t){return '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:2px 0"><span style="min-width:15em">'+esc(t.title)+'</span>'+t.vers.map(function(R){var on=_prKind&&(_prWhat==='diag'||(R==='A1'&&_prRd.a1)||(R==='A2'&&_prRd.a2));return '<label><input type="checkbox" class="pp-ekmt" value="'+esc(t.id+'-'+R)+'"'+(on?' checked':'')+'><span>'+(t.diag&&_prKind?'刷る':esc(kaiNa(R)))+'</span></label>';   /* 2026-12-19 診断テストに回は無い＝「A教室」と出さない */}).join(' ')+'</div>';}).join('')
    +(_prKind?'<div style="display:none">':'<div style="margin-top:6px;display:flex;gap:8px">')+'<button type="button" class="btn-primary" style="width:auto" onclick="ekMtPrint_(\'print\')">🖨 まとめテストを印刷</button><button type="button" class="btn-primary btn-outlineK" style="width:auto" onclick="ekMtPrint_(\'pdf\')">⬇ PDF</button><span id="ppEkMtSt" style="color:var(--text-muted);font-size:12px;align-self:center"></span></div>'
    +_ekMtStuHtml_(ts);}
 /* 名前入りの解答用紙（2026-11-13）：このテストの教材を持っている生徒を選び、生徒×テストの枚数だけ解答用紙を刷る。鍵は ws_sheets_issue（1人×1テスト・30日） */
