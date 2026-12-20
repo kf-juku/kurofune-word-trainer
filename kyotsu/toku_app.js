@@ -492,8 +492,9 @@ const __KK_CSS=String.raw`/* クロトレの共通部品：音を聞くボタン
 .eau.done,.eau:disabled{border-color:var(--kk-offline);background:var(--kk-offbg);color:var(--kk-off);cursor:default;}
 /* 解く画面の部品には別の用の .done（縦に積む）があり、名前が重なって「放送は終わりました」が縦に積まれていた。横の並びに戻す */
 .eau.done{flex-direction:row;gap:7px;row-gap:2px;margin:2px 0 8px;}
-.eau+.eau-bar{max-width:none;background:var(--kk-bg);}
-.eau+.eau-bar i{background:var(--kk-on);}`;
+/* 鳴っている間の進み具合の帯（ボタンのすぐ下）。2026-12-20 tango/kiku.html も使うので、形を toku_app.js からここへ移した（決まりの核 12＝直す場所は1つ） */
+.eau+.eau-bar{height:6px;border-radius:3px;margin:0 0 6px;overflow:hidden;max-width:none;background:var(--kk-bg);}
+.eau+.eau-bar i{display:block;height:100%;width:0;transition:width .2s linear;background:var(--kk-on);}`;
 /*KT-KK:ここまで*/
 /*KT-NK:ここから（正＝kyotsu/narabekae.css。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
 const __NK_CSS=String.raw`/* クロトレの共通部品：並べかえの見た目（答えを入れる枠・空きの□・入れた語・下に並ぶ語）。2026-11-29 共通部品化 段2 の3つ目。
@@ -893,7 +894,7 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
   const __eStop=()=>{__eTok++;clearTimeout(__eTm);__eTm=0;try{clearInterval(__eBarT);sh.querySelectorAll('.eau-skip,.eau-bar').forEach(x=>x.remove());sh.querySelectorAll('.eau.eau-lock').forEach(x=>x.classList.remove('eau-lock'));}catch(x){}if(__eWd){window.clearInterval(__eWd);__eWd=0;}if(__eA){try{__eA.pause();}catch(x){}__eA=null;}
    try{const g=__eAG();sh.querySelectorAll('.eau.on').forEach(b=>{b.classList.remove('on');if(g[b.dataset.ak||b.dataset.au])__eDone(b);else __eRst(b);});}catch(x){}};
   if(__eT){   /* 先生用の隠し操作：使用済みになった放送ボタンを2.5秒長押し→確認→回数を戻す（音が出なかった・聞こえなかったとき）。無効なボタンは操作を受けないので、ボタンの上は pointer-events:none にして下の要素で位置を見分ける */
-   try{const sy=__realDoc.createElement('style');sy.textContent='.eau-dots{display:inline-flex;gap:5px;margin-left:10px;vertical-align:middle}.eau-dots i{width:12px;height:12px;border-radius:50%;border:2px solid currentColor;box-sizing:border-box;display:inline-block}.eau-dots i.f{background:currentColor}.eau-bar{height:6px;border-radius:3px;background:var(--tk-blue-soft);margin:0 0 6px;overflow:hidden;max-width:420px}.eau-bar i{display:block;height:100%;width:0;background:var(--ac,var(--tk-blue));transition:width .2s linear}.eau.eau-lock{opacity:.4;pointer-events:none}.eau-skip{display:block;margin:6px 0 0;padding:8px 14px;border:1px solid var(--tk-faint);border-radius:10px;background:var(--tk-surface);color:var(--tk-ink2);font-size:14px;font-weight:700;cursor:pointer}.eau.done{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}';sh.appendChild(sy);}catch(x){}
+   try{const sy=__realDoc.createElement('style');sy.textContent='.eau-dots{display:inline-flex;gap:5px;margin-left:10px;vertical-align:middle}.eau-dots i{width:12px;height:12px;border-radius:50%;border:2px solid currentColor;box-sizing:border-box;display:inline-block}.eau-dots i.f{background:currentColor}.eau.eau-lock{opacity:.4;pointer-events:none}.eau-skip{display:block;margin:6px 0 0;padding:8px 14px;border:1px solid var(--tk-faint);border-radius:10px;background:var(--tk-surface);color:var(--tk-ink2);font-size:14px;font-weight:700;cursor:pointer}.eau.done{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}';sh.appendChild(sy);}catch(x){}
    let lpT=0,lpX=0,lpY=0;const lpC=()=>{clearTimeout(lpT);lpT=0;};
    sh.addEventListener('pointerdown',e=>{lpC();const hit=[...sh.querySelectorAll('.eau.done')].find(b=>{const r=b.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;});if(!hit)return;lpX=e.clientX;lpY=e.clientY;
     lpT=setTimeout(()=>{lpT=0;if(!hit.isConnected||!hit.classList.contains('done'))return;if(!window.confirm('先生用のコマンドです。\n実行してよいですか？'))return;
