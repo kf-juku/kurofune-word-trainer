@@ -7818,7 +7818,7 @@ function toastH(m){_ktToast_(m,true);}
    2026-11-02 段3 速くした：開いたときは［中身］の最初の material_preview の返事（ぐるぐるは words を読まない＝parts の行と表紙の説明だけ）で一覧を出す（ggBuildData の lazy）。
    回・［確かめる］・章まとめを開いたときに、そのパートの行だけ gg_preview_part で読む（gg_shell.js の opt.loadParts → ggFillWords）。読んだパートはこの窓を閉じるまで覚えておく */
 var TANGO_V='20261220b';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
-var GG_LIB_V='20261215f',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
+var GG_LIB_V='20261220a',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
 var KYOTSU_V='20261220a';
 /* 2026-11-04 13:31 ぐるぐるの教材の名前の横：できたパート n / m（ふつうのパート）。n が 0 なら［準備中］も出す */
 function _ggDoneTag_(m){
@@ -13646,8 +13646,10 @@ function _prKinds_(){if(_prKind!=='ek')return [['renshu','練習プリント',1,
 /* ④ 紙：[記号, 名前, はじめの印, 出せるか]。並びはいつも同じで、選んだ刷る物で出せない紙は薄く（質問CS・11:04） */
 function _prPapers_(){var w=_prWhat,mt=_prMtOf_().length>0;
   /* 問題用紙＝②の刷る物の紙そのもの（書き込みプリント・単語の書き込みプリントもここ。質問CU） */
-  var all=[['q','問題用紙',w==='mt'?0:1,true],['a','解答解説',1,w==='renshu'],
-    ['s','解答用紙（名前なし）',1,w==='mt'||w==='diag'],['n','解答用紙（名前入り）',0,w==='mt'||w==='diag'],['mt','まとめテストの解答用紙を順番どおりに挟む',1,w==='kaki'&&mt]];
+  /* 2026-12-20 T ア：まとめテスト・診断テストは問題用紙に書く形＝紙は 問題用紙（共通の QR）／問題用紙（名前入り）。前の 解答用紙（名前なし・名前入り）は外した */
+  var tst=w==='mt'||w==='diag';
+  var all=[['q',tst?'問題用紙（共通の QR）':'問題用紙',1,true],['a','解答解説',1,w==='renshu'],
+    ['n','問題用紙（名前入り）',0,tst],['mt','まとめテストを順番どおりに入れる',1,w==='kaki'&&mt]];
   if(_prKind!=='ek')all=all.filter(function(x){return x[0]==='q'||x[0]==='a';});
   return all;}
 function _prOn_(){return _prPapers_().filter(function(x){return x[3]&&_prPp[x[0]];}).map(function(x){return x[0];});}
@@ -13695,10 +13697,10 @@ function prGo_(how){var ps=_prOn_(),Q=[];
   if(!ps.length){$('ppErr').textContent='4 で刷る紙を選んでください';return;}$('ppErr').textContent='';
   if(_prWhat==='renshu')ps.forEach(function(k){Q.push(function(){ppMake_(how+'_'+k);});});
   else if(_prWhat==='kaki'){if(ps.indexOf('q')<0){$('ppErr').textContent='4 で問題用紙に印を付けてください';return;}Q.push(function(){_prKaki_(how,ps.indexOf('mt')>=0);});}
-  else if(_prWhat==='mt'||_prWhat==='diag')ps.forEach(function(k){if(k==='a')return;Q.push(function(){ekMtPrint_(how,k==='n',k==='q'?'q':'s');});});
+  else if(_prWhat==='mt'||_prWhat==='diag')ps.forEach(function(k){if(k!=='q'&&k!=='n')return;Q.push(function(){ekMtPrint_(how,k==='n','q');});});
   else{if(ps.indexOf('q')<0){$('ppErr').textContent='4 で問題用紙に印を付けてください';return;}Q.push(function(){tgPrint_(how);});}
   var run=function(i){if(i>=Q.length){window.__prAfter=null;return;}window.__prAfter=(i+1<Q.length)?function(){run(i+1);}:_hubAfter_();Q[i]();};run(0);}
-/* 書き込みプリント（＋まとめテストの解答用紙を、その範囲の最後の回の次に挟む＝質問CQ）。挟むのは選んだ回の版（A-1 なら A1）の名前なしの解答用紙 */
+/* 回の紙（＋まとめテストを、その範囲の最後の回の次に入れる＝質問CQ）。入れるのは選んだ回の版（A-1 なら A1）の問題用紙（共通の QR・書く形＝2026-12-20 T ア） */
 function _prKaki_(how,withMt){var pk=_ppPicked_()||{},sel=_prSelIds_();
   var ids=!withMt?[]:_prMtOf_().filter(function(t){return !Object.keys(pk).length||pk[t.after];}).reduce(function(a,t){t.vers.forEach(function(R){if((R==='A1'&&_prRd.a1)||(R==='A2'&&_prRd.a2))a.push(t.id+'-'+R);});return a;},[]);
   var go=function(byAfter){_ppMakeMulti_(how+'_w',{sel:sel,post:!byAfter?null:function(L){var out=[];
@@ -13708,9 +13710,9 @@ function _prKaki_(how,withMt){var pk=_ppPicked_()||{},sel=_prSelIds_();
       byAfter[pid].forEach(function(pg){out.push({el:pg,no:0});});if(out.length%2===1)out.push({el:_ppBlankPg_(),no:0});
       delete byAfter[pid];});return out;}});};
   if(!ids.length){go(null);return;}
-  $('ppStat').textContent='まとめテストの解答用紙を組んでいます…';
-  ekMtPrint_('build',false,'s',ids).then(function(r){var by={};r.forEach(function(x){var t=_EKMT_.filter(function(y){return x.rid.indexOf(y.id+'-')===0;})[0];if(!t)return;(by[t.after]=by[t.after]||[]).push.apply(by[t.after],x.pages);});go(by);})
-    ['catch'](function(e){$('ppErr').textContent='まとめテストの解答用紙を組めませんでした：'+String(e&&e.message||e);});}
+  $('ppStat').textContent='まとめテストの問題用紙を組んでいます…';
+  ekMtPrint_('build',false,'q',ids).then(function(r){var by={};r.forEach(function(x){var t=_EKMT_.filter(function(y){return x.rid.indexOf(y.id+'-')===0;})[0];if(!t)return;(by[t.after]=by[t.after]||[]).push.apply(by[t.after],x.pages);});go(by);})
+    ['catch'](function(e){$('ppErr').textContent='まとめテストの問題用紙を組めませんでした：'+String(e&&e.message||e);});}
 function ppOpen_(keep){
   if(!window.__hubOpening){_hub=null;_hubDecoOff_();window.__hubPre=null;}
   _ppCacheM={};   /* 窓を開くたびにシートの最新を読み直す（2026-10-30） */
@@ -14061,7 +14063,7 @@ function _ppMakeMulti_(how,opt){   /* opt＝テストを単体で印刷（2026-1
 /* 2026-11-24 英検タブのまとめテストの紙の版の印（川上さん 19:38「Yア」）：json の items（問題文・小問の文・選択肢・正解）から5字。ぐるぐるの ggVer（guru\gg_load.js）と同じ式を英検の側に写した（英検とぐるぐるは別物＝ぐるぐるの部品を読まない）。teacher.html と index.html に同じものを置く＝直すときは両方 */
 
 
-function _ekMtQr_(meas,cd,listen,key,v){[].slice.call(meas.querySelectorAll('.sh-qr')).forEach(function(q){q.classList.add('has');q.innerHTML='<div class="ekqr-ls">'+(listen?'🎧 リスニング用':'✎ 答え合わせ用')+'</div>'+fsQrHtml_(cd.replace('-','')+(key?'&qa='+key:'')+(v&&!listen?'&v='+v:''),!!listen)+'<div class="ekqr-cd">'+esc(cd)+' '+ktKami.day()+' 刷</div>';});}
+function _ekMtQr_(meas,cd,listen0,key,v){[].slice.call(meas.querySelectorAll('.sh-qr')).forEach(function(q){var listen=q.classList.contains('ls')?true:(q.classList.contains('aw')?false:listen0);if(listen&&q.classList.contains('has')&&key)return;q.classList.add('has');q.innerHTML='<div class="ekqr-ls">'+(listen?'🎧 リスニング用':'✎ 答え合わせ用')+'</div>'+fsQrHtml_(cd.replace('-','')+(key&&!listen?'&qa='+key:'')+(v&&!listen?'&v='+v:''),!!listen)+'<div class="ekqr-cd">'+esc(cd)+' '+ktKami.day()+' 刷</div>';});}
 
 /* ===== 単語タブ（スタートダッシュ）の書き込みプリント 単語編（2026-11-25・決まり ぐるぐる英語_作り方の決まり.md の D3・D7・D16）=====
    練習プリントの窓で mat-sd-eng を選ぶと出る。1回＝A4 1枚（.pp-pg）。上＝前の回の小テスト（日本語＋4本線・順を変える）、下＝その回の 見る・なぞる・自分で書く。
@@ -14120,7 +14122,7 @@ function tgPrint_(how){var st=_prKind?$('ppStat'):$('ppTgSt'),a=+$('ppTgA').valu
   })['catch'](function(e){_tgPDataP=null;st.textContent='紙を組めませんでした：'+String(e&&e.message||e);});}
 function _ppEkMtDraw_(){try{_ppTgDraw_();}catch(eTg){}var w=$('ppEkMtW');if(!w)return;var sel=(_ppSel&&_ppSel.length)?_ppSel:[$('ppMat').value];
   var ts=_EKMT_.filter(function(t){return sel.indexOf(t.mid)>=0&&(!_prKind||(_prWhat==='diag'?!!t.diag:!t.diag));});if(_ppTest||!ts.length){w.style.display='none';w.innerHTML='';return;}
-  w.style.display=(_prKind&&_prWhat!=='mt'&&_prWhat!=='diag')?'none':'';w.innerHTML=(_prKind?'':'<div class="pp-pth">まとめテスト<span style="font-weight:400;color:var(--text-muted);margin-left:6px">問題用紙と解答用紙（名前なし）を刷る</span></div>')
+  w.style.display=(_prKind&&_prWhat!=='mt'&&_prWhat!=='diag')?'none':'';w.innerHTML=(_prKind?'':'<div class="pp-pth">まとめテスト<span style="font-weight:400;color:var(--text-muted);margin-left:6px">問題用紙（共通の QR）を刷る</span></div>')
    +(_prKind?'<div class="pp-pth" style="margin:2px 0 6px">テスト</div>':'')+ts.map(function(t){return '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:2px 0"><span style="min-width:15em">'+esc(t.title)+'</span>'+t.vers.map(function(R){var on=_prKind&&(_prWhat==='diag'||(R==='A1'&&_prRd.a1)||(R==='A2'&&_prRd.a2));return '<label><input type="checkbox" class="pp-ekmt" value="'+esc(t.id+'-'+R)+'"'+(on?' checked':'')+'><span>'+(t.diag&&_prKind?'刷る':esc(kaiNa(R)))+'</span></label>';   /* 2026-12-19 診断テストに回は無い＝「A教室」と出さない */}).join(' ')+'</div>';}).join('')
    +(_prKind?'<div style="display:none">':'<div style="margin-top:6px;display:flex;gap:8px">')+'<button type="button" class="btn-primary" style="width:auto" onclick="ekMtPrint_(\'print\')">🖨 まとめテストを印刷</button><button type="button" class="btn-primary btn-outlineK" style="width:auto" onclick="ekMtPrint_(\'pdf\')">⬇ PDF</button><span id="ppEkMtSt" style="color:var(--text-muted);font-size:12px;align-self:center"></span></div>'
    +_ekSHtml_(ts);}
@@ -14128,7 +14130,7 @@ function _ppEkMtDraw_(){try{_ppTgDraw_();}catch(eTg){}var w=$('ppEkMtW');if(!w)r
 function _ekMtStus_(ts){var hm=_holdersMap(),by={};ts.forEach(function(t){(hm[String(t.mid)]||[]).forEach(function(s){by[String(s.student_id)]=s;});});return Object.keys(by).map(function(k){return by[k];});}
 function _ekSHtml_(ts){_ekS.ts=ts;if(!_ekSList_().length)return '';   /* 2026-12-20 前の「名前入りの解答用紙」の一覧（チェックだけ）を、生徒を選ぶ部品 _stuPick_ にした（ぐるぐるの窓と同じ） */
   return '<div class="g2-stbox" id="ppEkMtStuBox"'+(_prKind&&!_prPp.n?' style="display:none"':'')+'><div class="pr-sub">名前を入れる生徒</div><div id="ppEkMtStus">'+_stuPick_(_ekSList_(),_ekS.fl,_ekS.sel,{fl:'ekSFl_',one:'ekSOne_',all:'ekSAll_'})+'</div>'
-    +(_prKind?'':'<div style="margin-top:6px;display:flex;gap:8px"><button type="button" class="btn-primary" style="width:auto" onclick="ekMtPrint_(\'print\',true)">🖨 名前入りの解答用紙を印刷</button></div>')+'</div>';}
+    +(_prKind?'':'<div style="margin-top:6px;display:flex;gap:8px"><button type="button" class="btn-primary" style="width:auto" onclick="ekMtPrint_(\'print\',true)">🖨 名前入りの問題用紙を印刷</button></div>')+'</div>';}
 /* ===== 英検・架け橋のまとめテストの紙（2026-11-15 ぐるぐるから分けた・川上さん「英検・架け橋とぐるぐるはもう分けてください」）=====
    部品＝guru/gg_paper.js・gg_paper_en.js（ggPaper）を ekMtPaper の形に読みかえて使う（下の 2026-11-29 の注）。紙の CSS は .ekp の中だけ。部品を直したら GG_LIB_V を上げる。問題の json を直したら EKMT_V を上げる（index.html・student.html と同じ値） */
 var EKMT_V='20261220a',_ekprLibP=null;
@@ -14176,9 +14178,9 @@ function ekMtPrint_(how,named,which,ids0){var ids=ids0||[].slice.call(document.q
     Ds.forEach(function(D,i){var rid=ids[i],m=rid.match(/^(.+)-(A1|A2|B1|B2)$/),t=_EKMT_.filter(function(x){return x.id===m[1];})[0];
       var mat=(_ppMats||[]).filter(function(x){return String(x.id)===t.mid;})[0]||{};
       var T=JSON.parse(JSON.stringify(D.T));T.items=D.items;var c={id:t.id,unit:t.title,rng:'',grade:'',subj:'en',ek:{book:String(mat.title||'')},rounds:{},rowIds:{}};c.rounds[m[2]]=T;var GG={cts:[c],parts:[],units:[]};
-      (named?['a']:(which==='q'?['q']:(which==='s'?['a']:['q','a']))).forEach(function(k){chain=chain.then(function(){
+      ['w'].forEach(function(k){chain=chain.then(function(){   /* 2026-12-20 T ア：まとめテスト・診断テストは問題用紙に書く形1種類（共通の QR／名前入り）。解答用紙は刷らない */
         var meas=document.createElement('div');meas.className='ekp ekp-doc ekmt-p';meas.style.cssText='position:absolute;left:-99999px;top:0;';document.body.appendChild(meas);
-        meas.innerHTML=ekMtPaper.ctEn(GG,t.id,m[2],k);_ekMtQr_(meas,_ekMtCodeOf_(rid),k==='q',undefined,ktKamiVer_(D.items));
+        meas.innerHTML=ekMtPaper.ctEn(GG,t.id,m[2],k);_ekMtQr_(meas,_ekMtCodeOf_(rid),false,undefined,ktKamiVer_(D.items));
         return (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){return Promise.all([].slice.call(meas.querySelectorAll('img')).map(function(im){return (im.complete&&im.naturalWidth)?null:new Promise(function(r){im.addEventListener('load',r);im.addEventListener('error',r);setTimeout(r,20000);});}));}).then(function(){return new Promise(function(r){setTimeout(r,60);});}).then(function(){   /* 2026-11-15 絵が読み終わってから割り付ける（読み終わる前に測るとページ数が少なくはみ出した） */
           ekMtPaper.layoutEn(meas);document.body.removeChild(meas);meas.style.cssText='';
           if(how==='build'){byRid[rid]=(byRid[rid]||[]).concat([].slice.call(meas.querySelectorAll('.sheet')).map(function(sh){var w=document.createElement('div');w.className='ekp ekp-doc ekmt-p';w.appendChild(sh);return w;}));return;}
@@ -14193,7 +14195,7 @@ function ekMtPrint_(how,named,which,ids0){var ids=ids0||[].slice.call(document.q
     var _allDg=ids.every(function(r){return /-diag-/.test(r);});var msg=(_allDg?'診断テスト '+ids.length+'つ':ids.length+'回分')+'／'+out.length+'ページ';window.__ekmtDone={tot:out.length,ids:ids};st.textContent=msg;
     if(how==='none')return;if(how==='pdf')st.textContent=msg+'　印刷の画面で送り先を「PDFに保存」にしてください';
     var lb=ids.length===1?(function(){var m=ids[0].match(/^(.+)-(A1|A2|B1|B2)$/),t=_EKMT_.filter(function(x){return x.id===m[1];})[0];return (t?t.title:'まとめテスト')+(t&&t.diag?'':'_'+kaiNa(m[2]));})():ids.length+'回分';
-    var fnm=named?(lb+'_名前入り解答用紙_'+(STU.length===1?STU[0].nm:STU.length+'人')):(lb+(which==='q'?'_問題用紙':(which==='s'?'_解答用紙（名前なし）':'_問題用紙と解答用紙（名前なし）')));
+    var fnm=named?(lb+'_名前入り問題用紙_'+(STU.length===1?STU[0].nm:STU.length+'人')):(lb+'_問題用紙');
     printWhenImagesReady_(host,_rpToday().replace(/-/g,'')+'_'+fnm.replace(/[\\\/:*?"<>|]/g,''));
   })['catch'](function(e){if(how==='build')throw e;st.textContent='紙を組めませんでした：'+String(e&&e.message||e);});}
 function ppMatChg_(){setTimeout(function(){try{_ppEkMtDraw_();}catch(e){}},0);   /* 2026-11-13 英検のまとめテスト */

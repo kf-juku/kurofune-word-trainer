@@ -179,10 +179,13 @@ const chMax=rd=>Math.max(4,...rd.map(it=>it.ren?Math.max(0,...it.steps.filter(s=
 /* 2026-12-10 04:48 川上さん「題の付け方のルールが間違ってるってことじゃない？」→ 11:00「推奨で」：大きな題＝何の範囲のテストか、テストの種類と番号＝札だけ。英検などのまとめテスト＝上の行に教材の名前・題「第1〜5回」・札「まとめテスト①」（題「まとめテスト①（第1〜5回）」を分ける）。スタート診断＝題に教材の名前・札「診断テスト」 */
 function headT(c,T,R,GN,kind,rd){const EK=!!c.ek,EKM=EK&&!T.diag?String(c.unit||'').match(/^まとめテスト([①-⑳]?)（(.*)）$/):null,lis=hasEau(T),A=`ア〜${KANA[chMax(rd)-1]||'エ'}`;
  const anyOp=rd.some(it=>it.op||(it.steps||[]).some(s=>s.op)),anyM2=rd.some(it=>it.m2||(it.steps||[]).some(s=>s.m2)),anyOrd=rd.some(it=>kindT(it)==='order');
- const h=`<div class="sh-h"><div class="sh-l"><div class="sh-k">${EK?(T.diag?'':esc(c.ek.book||'')):`${c.grade}${SJN[c.subj]||'英語'}<b>ぐるぐる</b>`}</div><div class="sh-tt tkw">${EK?(T.diag?esc(c.ek.book||c.unit):esc(EKM?EKM[2]:c.unit)):`${c.unit} <span class="mr">${c.rng||''}</span>`}${PP.TK(T.diag?'診断テスト':EK?'まとめテスト'+(EKM?EKM[1]:''):'章まとめテスト')}</div><div class="sh-ps">${kind==='a'?'解答用紙':'問題用紙'}</div></div><div class="sh-r">${T.diag?'':`<div class="sh-rd">${RD(R)}</div>`}<div class="sh-rt">${GN}問・${T.min||30}分${T.diag?'':'・100点'}</div></div>${kind==='a'||lis?`<div class="sh-qr${kind==='a'?' big':''}">QR<br>${kind==='a'?'このテストを開く':'音声を聞く'}</div>`:''}</div>`;   /* 解答用紙＝このテストを開く QR（答え合わせ）／問題用紙＝リスニングがあるときだけ音の QR（11-13 川上さん「ア」）。QR は teacher.html の ekMtPrint_・ぐるぐるの窓が入れる */
+ const h=`<div class="sh-h"><div class="sh-l"><div class="sh-k">${EK?(T.diag?'':esc(c.ek.book||'')):`${c.grade}${SJN[c.subj]||'英語'}<b>ぐるぐる</b>`}</div><div class="sh-tt tkw">${EK?(T.diag?esc(c.ek.book||c.unit):esc(EKM?EKM[2]:c.unit)):`${c.unit} <span class="mr">${c.rng||''}</span>`}${PP.TK(T.diag?'診断テスト':EK?'まとめテスト'+(EKM?EKM[1]:''):'章まとめテスト')}</div><div class="sh-ps">${kind==='a'?'解答用紙':'問題用紙'}</div></div><div class="sh-r">${T.diag?'':`<div class="sh-rd">${RD(R)}</div>`}<div class="sh-rt">${GN}問・${T.min||30}分${T.diag?'':'・100点'}</div></div>${kind==='w'?`${lis?'<div class="sh-qr ls">QR<br>音声を聞く</div>':''}<div class="sh-qr big aw">QR<br>このテストを開く</div>`:kind==='a'||lis?`<div class="sh-qr${kind==='a'?' big':''}">QR<br>${kind==='a'?'このテストを開く':'音声を聞く'}</div>`:''}</div>`;   /* 解答用紙＝このテストを開く QR（答え合わせ）／問題用紙＝リスニングがあるときだけ音の QR（11-13 川上さん「ア」）。QR は teacher.html の ekMtPrint_・ぐるぐるの窓が入れる */
  const pt=T.diag?`<div class="sh-pt">${(T.items||[]).length}問／制限時間：${T.min||30}分</div>`:`<div class="sh-pt">配点：${T.wpt||('各'+(T.pt||ptOf(rd[0])||5)+'点')}（100点満点${EK?'・80点で合格':''}）／制限時間：${T.min||30}分</div>`;   /* 2026-11-24 スタート診断は配点と合格を出さない */
  /* 答え方の文：テストに入っている問題の形（2つ選ぶ m2・番目を答える op・英文を書く並べかえ）で決める */
  const P=[`選ぶ問題は記号（${A}）を`];if(anyM2)P.push('2つ選ぶ問題は記号を2つ');if(anyOp)P.push('並べかえは聞かれた2つの位置に来る語の記号を');
+ /* 2026-12-20 川上さん 16:36「T ア」（12-19 18:35 B・12-20 03:03）：英検・かけはし・スタートダッシュのまとめテストと診断テストは、問題用紙に答えを書く形（ぐるぐる英語の通常回の問題用紙と同じ）。答え合わせの QR は問題用紙の頭 */
+ if(kind==='w'){const ins=`答えは、問題の右の枠に書きなさい。${anyM2?'2つ選ぶ問題は枠に1つずつ書きなさい。':''}${anyOp?'並べかえは、聞かれた2つの位置（◯番目・◯番目）に来る語の記号を、枠の左と右に書きなさい。':''}${anyOrd?'英文を書く並べかえは、4本線に英文を全部書きなさい。':''}${lis?(EK?'リスニングの問題は、右上の「リスニング用 QR」から音を聞きます（1問につき2回流れます）。':'リスニングの音声は右上の QR から聞きます。'):''}解き終わったら、右上の「答え合わせ用 QR」から答えを入れます。`;
+  return h+`<div class="sh-f"><span class="b" style="width:24mm">　月　　日</span><span class="b nm">名前</span><span class="b sc"><span>${T.diag?'正解':'点数'}</span><span>${T.diag?'／'+GN:'／100'}</span></span></div>${pt}<div class="sh-ins">${ins}</div>`;}
  if(kind==='a'){const ins=(anyM2||anyOp)?`選ぶ問題は記号（${A}）を枠に書きなさい。${anyM2?'2つ選ぶ問題は枠に1つずつ書きなさい。':''}${anyOp?'並べかえは、聞かれた2つの位置（◯番目・◯番目）に来る語の記号を、枠の左と右に書きなさい。':''}${anyOrd?'並べかえは英文を全部書きなさい。':''}`:(anyOrd?`選ぶ問題は記号（${A}）を、並べかえは英文を全部、書きなさい。`:`選ぶ問題は記号（${A}）を書きなさい。`);
   return h+`<div class="sh-f"><span class="b" style="width:24mm">　月　　日</span><span class="b nm">名前</span><span class="b sc"><span>${T.diag?'正解':'点数'}</span><span>${T.diag?'／'+GN:'／100'}</span></span></div>${pt}<div class="sh-ins">${ins}</div>`;}
  return h+pt+`<div class="sh-ins">答えはすべて解答用紙に書きなさい。${anyM2||anyOp?P.join('、')+'書きなさい。':''}${lis?(EK?'リスニングの問題は、右上の「リスニング用 QR」から音を聞きます（1問につき2回流れます）。':'リスニングの音声は右上の QR から聞きます。'):''}</div>`;}
@@ -196,6 +199,8 @@ function ctEn(GG,id,R,kind){const o=ctOf(GG,id,R);if(!o)return '';const {c,T,rd}
  const FL=t=>CTL(c)+'　'+t+(T.diag?'':'　'+RD(R));   /* 2026-12-09 下の行の左 */
  const secH=(si,q)=>{const s=S[si];if(!s)return '';const ls=q&&rd.some((it,i)=>SI[i]===si&&/class="eau"/.test(String(it.q||'')));
   return `<div class="sh-sec">${s.name}<small>（${s.n}問${T.diag?'':`・各${s.pt}点`}）</small>${ls?`<span class="ls-n">🎧 音は右上の QR（リスニング用）から聞く${EK?'（1問2回）':''}</span>`:''}</div>`;};
+ if(kind==='w'){const ON=ghOnT(rd,POS,'r',i=>SI[i]);const U=rd.map((it,i)=>itemT(it,POS[i],{mode:'r',gh:ON[i],sec:i===0||SI[i]!==SI[i-1]?secH(SI[i],true):''}));   /* 問題用紙に書く形（2026-12-20）＝通常回と同じ枠（mode 'r'）・見た目は gge */
+  return `<div class="sheet ctq ctw en gge" data-r="${R}" data-id="${id}" data-call="${esc(CALLC)}">${headT(c,T,R,GN,'w',rd)}<div class="sbody">${U.join('')}</div>${FTX(id+'|'+R+'|w',FL('問題用紙'))}</div>`;}
  if(kind!=='a'){const ON=ghOnT(rd,POS,'c',i=>SI[i]);const U=rd.map((it,i)=>itemT(it,POS[i],{mode:'c',gh:ON[i],sec:i===0||SI[i]!==SI[i-1]?secH(SI[i],true):''}));
   return `<div class="sheet ctq en${GE}" data-r="${R}" data-id="${id}" data-call="${esc(CALLC)}">${headT(c,T,R,GN,'q',rd)}<div class="sbody">${U.join('')}</div>${FTX(id+'|'+R+'|q',FL('問題用紙'))}</div>`;}
  /* 解答用紙：区切りごとに、選ぶ問題は記号の枠（2つ選ぶ・番目を答える問題は2つ分の幅で真ん中に点線）を並べ、英文を書く並べかえは4本線。スタート診断は枠を1行10個 */
@@ -300,6 +305,7 @@ const CSS_EN=`
 .ggp .sh-pt{font-size:11.5px;font-weight:700;margin:5px 0 0;white-space:nowrap}
 .ggp .sh-qr.big{width:27mm;height:27mm;font-size:10px}
 .ggp .sheet.en .sh-qr{margin-right:30mm}/* 2026-12-09 17:29 川上さん「Bア」＋12-08 質問F：QR は角と端に置かない＝右の端から 40mm より内側（紙の右の余白 10mm＋30mm）。英語のぐるぐる（通常回・章まとめ）と英検のまとめテスト（.ekp に読みかえ）の紙に効く。数学の紙は gg_paper.js の .sh-h.gm .sh-qr */
+.ggp .sheet.ctw .sh-qr.ls{margin-right:3mm}/* 2026-12-20 問題用紙に書く形：音の QR と答え合わせの QR を並べる（端から 40mm より内側は答え合わせの QR が守る） */
 .ggp .eag{display:grid;grid-template-columns:repeat(6,1fr);gap:2.2mm 3mm;margin:3px 0 2px 2mm}
 .ggp .eac{border:1.5px solid #111;border-radius:4px;height:12mm;position:relative}
 .ggp .eac span{position:absolute;top:0;left:3px;font-size:10px;color:#334155}
