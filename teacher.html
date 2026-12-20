@@ -1590,7 +1590,6 @@ function __mhPE(o){try{if(typeof _kwtPushErr==='function')_kwtPushErr(o);}catch(
   .pp-pg{page:kwz}   /* 2026-12-09 @page kwz（外の余白 0）。.wsp-pg は page:wsp のまま（.pp-pg.wsp-pg が強い） */
   @media print{ .pp-pg:not(.wsp-pg){width:auto;height:296mm;padding:16mm 8mm 8mm 16mm;box-sizing:border-box} }   /* 2026-12-09 中身の箱 186×272mm は前と同じ（測る器は画面の CSS のまま＝ページの分け方は変わらない） */
   .pp-ft.kw-ft{position:relative}.pp-ft.kw-ft .kw-l{display:flex;min-width:0;max-width:calc(50% - 8mm);white-space:nowrap}.pp-ft .kwl-t{min-width:0;overflow:hidden;text-overflow:ellipsis}.pp-ft .kwl-k{flex:none}
-  .tgpp>.tg-ft{position:absolute;left:16mm;right:8mm;bottom:4mm;font-size:8pt;line-height:1;color:#555/*iro:紙*/}   /* 単語編は中身が 272mm いっぱい（11-25 に残り3mm）＝下の行は紙の中の下の余白（8mm）に置く */
   .pp-ft{flex:0 0 3.5mm;display:flex;align-items:flex-end;justify-content:center;font-size:8pt;line-height:1;color:#555/*iro:紙*/} /* ページを 272mm にして（印刷 273mm・PDF 272.78mm の内側）番号の行を足した 2026-10-17 */
   .pp-outs{display:flex;flex-direction:column;gap:6px;margin-top:2px}
   .pp-out{display:flex;align-items:center;gap:8px}.pp-out .nm{width:5.5em;font-weight:700}
@@ -14101,8 +14100,8 @@ function _ekMtQr_(meas,cd,listen0,key,v){[].slice.call(meas.querySelectorAll('.s
 var TG_KIKU_URL_='https://kf-juku.github.io/kurofune-word-trainer/tango/kiku.html?r=';
 /* 単語編（単語の書き込みプリント）を出す教材の表（2026-12-02）。教材を選ぶと印刷の窓の刷る物に「単語編」が出る。
    中身＝src の JSON（{rounds:[{no,tip,kind,words…}]}・生徒アプリの単語タブと同じ）・kiku＝回の音と小テストの答えの QR の行き先・name＝紙の上の名前。
-   ★英検の英単語なども「スタートダッシュと同じにする」ときは、ここに1行足す（紙の組み方 _tgPage_・_tgPage2_ はそのまま使う） */
-var PR_TANGO_={'mat-sd-eng':{name:'中学英語スタートダッシュ　単語',src:'tango/sd_tango.json',kiku:TG_KIKU_URL_},
+   ★英検の英単語なども「スタートダッシュと同じにする」ときは、ここに1行足す（紙の組み方 _tgPageS_・_tgPageN_ はそのまま使う） */
+var PR_TANGO_={'mat-sd-eng':{name:'中学英語スタートダッシュ　単語',src:'tango/sd_tango.json',kiku:TG_KIKU_URL_,form:'s'},   /* 2026-12-21 段3：書く教材の新しい形（_tgPageS_・1回＝片面1ページ）。前の表裏の形（_tgPage_・_tgPage2_）は使わなくなる */
   'mat-ny-eng':{name:'高校入試英単語300',src:'tango/nyushi_tango.json',kiku:'https://kf-juku.github.io/kurofune-word-trainer/tango/kiku.html?m=ny&r=',form:'n',max:30}};   /* 2026-12-20 E ア：高校入試英単語300 の単語の紙（新しい形＝_tgPageN_・1回＝片面1ページ） */
 var _tgCur=PR_TANGO_['mat-sd-eng'];
 function _prTangoOf_(){var sel=(_ppSel&&_ppSel.length)?_ppSel:[$('ppMat').value];for(var i=0;i<sel.length;i++)if(PR_TANGO_[sel[i]])return {mid:sel[i],t:PR_TANGO_[sel[i]]};return null;}
@@ -14110,49 +14109,42 @@ function _tgOrd_(n){var a=[],i;for(i=1;i<n;i+=2)a.push(i);for(i=0;i<n;i+=2)a.pus
 function _ppTgDraw_(){var w=$('ppTgW');if(!w)return;var sel=(_ppSel&&_ppSel.length)?_ppSel:[$('ppMat').value];
   var T0=_prTangoOf_();if(_ppTest||!T0){w.style.display='none';w.innerHTML='';return;}
   var o='';for(var i=1;i<=(T0.t.max||35);i++)o+='<option value="'+i+'">No.'+i+'</option>';
-  w.style.display=(_prKind&&_prWhat!=='tango')?'none':'';w.innerHTML='<div class="pp-pth">'+(_prKind?'<span class="pr-h" style="display:inline-flex;margin:0 6px 0 0"><b>3</b>回</span>':'単語の書き込みプリント')+'<span style="font-weight:400;color:var(--text-muted);margin-left:6px">'+(T0.t.form==='n'?'1回＝A4 片面1ページ（書き写す欄・単語リスト・練習用テスト）':'1回＝A4 表裏1枚（表＝前の回の単語テストと練習・裏＝見ないで書く）。両面で印刷')+'</span></div>'
+  w.style.display=(_prKind&&_prWhat!=='tango')?'none':'';w.innerHTML='<div class="pp-pth">'+(_prKind?'<span class="pr-h" style="display:inline-flex;margin:0 6px 0 0"><b>3</b>回</span>':'単語の書き込みプリント')+'<span style="font-weight:400;color:var(--text-muted);margin-left:6px">'+(T0.t.form?'1回＝A4 片面1ページ（書き写す欄・単語リスト・練習用テスト）':'1回＝A4 表裏1枚（表＝前の回の単語テストと練習・裏＝見ないで書く）。両面で印刷')+'</span></div>'
    +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="ppTgA">'+o+'</select>〜<select id="ppTgB">'+o+'</select>'
    +(_prKind?'':'<button type="button" class="btn-primary" style="width:auto" onclick="tgPrint_(\'print\')">🖨 単語を印刷</button><button type="button" class="btn-primary btn-outlineK" style="width:auto" onclick="tgPrint_(\'pdf\')">⬇ PDF</button>')+'<span id="ppTgSt" style="color:var(--text-muted);font-size:12px"></span></div>';}
-function _tgQr_(no,cls){return ktKami.qr(_tgCur.kiku+no,{cls:cls||'tgpp-qr',ng:'<div class="tgpp-qrng">QRを作れませんでした</div>'});}   /* QR の絵＝kyotsu/kami.js（2026-12-01 番号9） */
-function _tgPage_(D,rd){var pv=null;D.rounds.forEach(function(r){if(r.no===rd.no-1)pv=r;});var cm='①②③④⑤⑥⑦⑧';
-  var h='<div class="tgpp-h"><div><div class="tgpp-t">'+esc(_tgCur.name)+'</div><div class="tgpp-r">No.'+rd.no+'　'+esc(rd.tip)+'</div></div>'
-   +'<div class="tgpp-hr"><div class="tgpp-nm">　　月　　日　名前<span></span></div><div class="tgpp-qrw">'+_tgQr_(rd.no)+'<div>音と答え合わせ</div></div></div></div>';
-  if(pv){h+='<div class="tgpp-s">前の回（No.'+pv.no+'）の単語テスト　日本語を見て英語を書こう</div><table class="tgpp-tb tgpp-pv">'
-    +_tgOrd_(pv.items.length).map(function(k,j){return '<tr><td class="tgpp-ja">'+cm.charAt(j)+' '+esc(pv.items[k].ja)+'</td><td><span class="pp-l4 blk"></span></td></tr>';}).join('')+'</table>';}
-  var ph=rd.kind==='フレーズ';
-  h+='<div class="tgpp-s">見る・なぞる・自分で書く　<span class="tgpp-sm">（音は QR で聞けます）</span></div>';
-  if(ph){h+='<table class="tgpp-tb tgpp-ph"><tr><th style="width:30%">英語・意味</th><th>上の線でなぞる・下の線に自分で書く</th></tr>'+rd.items.map(function(it){return '<tr><td class="tgpp-en"><b>'+esc(it.en)+'</b><div>'+esc(it.ja)+'</div></td><td><span class="pp-l4 blk tgpp-tr"><i>'+esc(it.en)+'</i></span><span class="pp-l4 blk"></span></td></tr>';}).join('')+'</table>';}   /* フレーズは長いので2本を縦に（A4 1枚に入るのを 11-25 に測った＝2回目で残り3mm） */
-  else{h+='<table class="tgpp-tb tgpp-w"><tr><th style="width:18%">英語</th><th style="width:20%">読み・意味</th><th>なぞる</th><th>自分で書く</th></tr>'+rd.items.map(function(it){return '<tr><td class="tgpp-en"><b>'+esc(it.en)+'</b></td><td class="tgpp-ym">'+esc(it.yomi||'')+'<div>'+esc(it.ja)+'</div></td><td><span class="pp-l4 blk tgpp-tr"><i>'+esc(it.en)+'</i></span></td><td><span class="pp-l4 blk"></span></td></tr>';}).join('')+'</table>';}
-  var hs=rd.items.filter(function(it){return it.hint;});if(hs.length)h+='<div class="tgpp-hint">'+hs.map(function(it){return '<div>ヒント（'+esc(it.en)+'）：'+esc(it.hint)+'</div>';}).join('')+'</div>';
-  var pg=document.createElement('div');pg.className='pp-pg tgpp';pg.innerHTML=h;return pg;}
-/* 裏の面＝見ないで書く（D25）：左＝英語（点線で折ってかくす）・まん中＝日本語・右＝4本線。語は1語6回（2列×3段）、フレーズは長いので1行ずつ5回 */
-function _tgPage2_(D,rd){var ph=rd.kind==='フレーズ';
-  var h='<div class="tgpp-h"><div><div class="tgpp-t">'+esc(_tgCur.name)+'</div><div class="tgpp-r">No.'+rd.no+'　見ないで書く</div></div><div class="tgpp-hr"><div class="tgpp-nm">　　月　　日　名前<span></span></div></div></div>'
-   +'<div class="tgpp-s">家で練習しよう　<span class="tgpp-sm">点線で折って英語をかくし、日本語を見て書こう。書いたら開いて確かめる</span></div>'
-   +'<table class="tgpp-tb tgpp-bl'+(ph?' ph':'')+(!ph&&rd.items.length>5?' n6':'')+'"><tr><th class="tgpp-bfe">英語</th><th class="tgpp-bja">日本語</th><th>見ないで書く（'+(ph?5:6)+'回）</th></tr>'
-   +rd.items.map(function(it){var n=ph?5:6,c='';for(var i=0;i<n;i++)c+='<span class="pp-l4 blk"></span>';
-     return '<tr><td class="tgpp-bfe tgpp-en"><b>'+esc(it.en)+'</b></td><td class="tgpp-bja">'+esc(it.ja)+'</td><td><div class="tgpp-bg">'+c+'</div></td></tr>';}).join('')+'</table>';
-  var pg=document.createElement('div');pg.className='pp-pg tgpp';pg.innerHTML=h;return pg;}
-function _tgCssOnce_(){if(document.getElementById('tgPaperCss'))return;var st=document.createElement('style');st.id='tgPaperCss';
-  st.textContent='.tgpp{font-size:10.5pt;padding:0}.tgpp-h{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:0.6mm solid #111/*iro:紙*/;padding-bottom:2mm}.tgpp-t{font-size:14pt;font-weight:800}.tgpp-r{font-size:12pt;font-weight:700;margin-top:1mm}.tgpp-hr{display:flex;gap:4mm;align-items:flex-start}.tgpp-nm{font-size:10.5pt;margin-top:2mm}.tgpp-nm span{display:inline-block;width:42mm;border-bottom:0.3mm solid #111/*iro:紙*/;margin-left:2mm}.tgpp-qrw{text-align:center;font-size:7pt}.tgpp-qr{width:20mm;height:20mm;display:block}.tgpp-qrng{width:20mm;height:20mm;border:0.3mm dashed #555/*iro:紙*/;font-size:7pt;display:flex;align-items:center;justify-content:center}'
-   +'.tgpp-s{font-weight:800;font-size:11pt;margin:5mm 0 1.5mm}.tgpp-sm{font-weight:400;font-size:9pt;color:#444/*iro:紙*/}.tgpp-tb{width:100%;border-collapse:collapse}.tgpp-tb td,.tgpp-tb th{border:0.25mm solid #888/*iro:紙*/;padding:1mm 2mm;vertical-align:middle}.tgpp-tb th{background:#f1f1f1/*iro:紙*/;font-size:9pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
-   +'.tgpp-pv .tgpp-ja{width:38%;font-size:11pt}.tgpp-en b{font-size:15pt;font-family:Arial,Helvetica,sans-serif}.tgpp-ph .tgpp-en{width:30%}.tgpp-ph .tgpp-en b{font-size:12.5pt}.tgpp-en div,.tgpp-ym div{font-size:10pt;margin-top:0.5mm}.tgpp-ym{font-size:9.5pt;color:#333/*iro:紙*/}.tgpp-lb{font-size:7.5pt;color:#555/*iro:紙*/;margin-top:0.5mm}'
-   +'.tgpp .pp-l4.blk{height:10mm;margin:1.2mm 0}.tgpp-tr{overflow:hidden}.tgpp-tr i{position:absolute;left:1.5mm;bottom:1.6mm;font-style:normal;font-family:Arial,Helvetica,sans-serif;font-size:7.2mm;line-height:1;color:#bdbdbd/*iro:紙*/;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
-   +'.tgpp-ph .pp-l4.blk{height:9.5mm;margin:1mm 0}.tgpp-hint{margin-top:2.5mm;font-size:9.5pt;line-height:1.6}'
-   +'.tgpp-bl.n6 .tgpp-bg .pp-l4.blk:not(.pp-wl){margin:1mm 0}.tgpp-bl .tgpp-bfe{width:19%;border-right:0.5mm dashed #111/*iro:紙*/}.tgpp-bl.ph .tgpp-bfe{width:27%}.tgpp-bl .tgpp-bfe b{font-size:13pt}.tgpp-bl.ph .tgpp-bfe b{font-size:11pt}.tgpp-bl .tgpp-bja{width:17%;font-size:10.5pt}.tgpp-bg{display:grid;grid-template-columns:1fr 1fr;column-gap:4mm}.tgpp-bl.ph .tgpp-bg{grid-template-columns:1fr}.tgpp-bg .pp-l4.blk{margin:0.8mm 0;height:9.5mm}.tgpp-bl.ph .tgpp-bg .pp-l4.blk{height:7.5mm;margin:0.3mm 0}';document.head.appendChild(st);}
+function _tgQr_(no,cls){return ktKami.qr(_tgCur.kiku+no,{cls:cls||'fs-qr',ng:'<div class="'+(cls||'fs-qr')+'">QRを作れませんでした</div>'});}   /* QR の絵＝kyotsu/kami.js（2026-12-01 番号9） */
+/* 2026-12-21 段3（川上さん 00:27「A いい」）：前の表裏2ページの形（_tgPage_・_tgPage2_・.tgpp の CSS）は消した。単語の紙は全部 _tgPageS_（書く教材）か _tgPageN_（書かない教材） */
 var _tgPDataP=null;
 /* 2026-12-09 紙の枠の下の行（係C案）：1回＝表裏2ページ＝まとまり。左＝教材と紙の名前と回 */
-function _tgKwFt_(rd){return '<div class="kw-ft tg-ft" data-kw-g="tg|'+esc(_tgCur.src)+'|'+esc(String(rd.no))+'"><span class="kw-l">'+esc(_tgCur.name)+(_tgCur.form==='n'?'　単語の紙　No.':'の書き込みプリント　No.')+esc(String(rd.no))+'</span><span class="kw-c"></span><span class="kw-r"></span></div>';}
+function _tgKwFt_(rd){return '<div class="kw-ft tg-ft" data-kw-g="tg|'+esc(_tgCur.src)+'|'+esc(String(rd.no))+'"><span class="kw-l">'+esc(_tgCur.name)+(_tgCur.form?'　単語の紙　No.':'の書き込みプリント　No.')+esc(String(rd.no))+'</span><span class="kw-c"></span><span class="kw-r"></span></div>';}
 /* ===== 単語の紙（新しい形・2026-12-20 正本＝仕様書\単語教材_アプリと紙の決まり.md §4・見本＝KWT 直下 20261220_見本_高校入試英単語300_単語の紙.html）=====
    1回＝A4 片面1ページ。頭（No.・回の名前・名前・音の QR）／① 前の回でまちがえた語を書き写す（10語＝1行に2語×5行・12-20 18:10 川上さん E ア「1ページに入れてほしい」）／
    ② 単語リスト（✓・英語・読み・入試に出た文と和訳と出典・意味は右端）／③ 練習用テスト（英語→意味・順を変える＝_tgOrd_）。
-   書く教材（スタートダッシュ・教科書英単語）の形はまだ（段3）。今は高校入試英単語300（書かない教材）だけ。cfg.ck＝✓欄を出す */
+   書く教材（スタートダッシュ・教科書英単語）＝_tgPageS_（form 's'・2026-12-21 段3）。書かない教材（高校入試英単語300）＝_tgPageN_（form 'n'） */
 function _tgnBold_(ex,en){try{var w=String(en||'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');if(!w)return esc(ex);var re=new RegExp('\\b('+w+')(\\w*)','i'),m=re.exec(String(ex||''));if(!m&&/\s/.test(en)){var w1=w.split(/\\s|\s/)[0];m=new RegExp('\\b('+w1+')(\\w*)','i').exec(String(ex||''));}if(!m)return esc(ex);   /* 語句が形を変えて出たとき（took part in など）は最初の語だけ太字 */
   return esc(ex.slice(0,m.index))+'<b>'+esc(m[0])+'</b>'+esc(ex.slice(m.index+m[0].length));}catch(e){return esc(ex);}}
+/* 単語の紙の頭（教材名・No.・回の名前・語の数・音の QR・月日名前）＝紙の頭の部品 ktAtH（kyotsu/kami_atama.js）。2026-12-20 20:39 川上さん「Aア」。前は自前の .tgn-h で QR が右の端にあった（40mm の決まりに反していた）。書く教材・書かない教材で同じ */
+function _tgnHead_(rd){return '<div class="ggp">'+ktAtH({cls:'gm',k:esc(_tgCur.name),tt:'No.'+rd.no,ps:esc(rd.tip),rt:rd.items.length+'語',qr:'<div class="ggqr-ls">🎧 音を聞く</div>'+_tgQr_(rd.no,'fs-qr'),qrc:'has sm',f:{}})+'</div>';}
+/* ① 前の回でまちがえた語を書き写す欄（全教材・§4）。行の数＝1回の語の数÷2（1行に2語） */
+function _tgnCpHtml_(rd){var cr='<tr><td class="tgn-cpe"></td><td class="tgn-cpj"></td><td class="tgn-cpe"></td><td class="tgn-cpj"></td></tr>',cpN=Math.ceil(rd.items.length/2);
+  return '<div class="tgn-s">① 前の回でまちがえた語を書き写そう <span class="tgn-sm">英語と意味を青ペンで（アプリの「先生に見せよう」に出た語）</span></div><table class="tgn-tb tgn-cp">'+new Array(cpN+1).join(cr)+'</table>';}
+/* 書く教材（スタートダッシュ・教科書英単語）の単語の紙（2026-12-21 段3・川上さん 12-20 18:51「Yア」＝全部の語を書く）。§4：✓欄と例文は無い・② 単語リストと書く練習（なぞる → 見ないで書く）・③ 練習用テスト（日本語→英語・順を変える）。
+   頭・① 書き写す・折れ線・下の行・1ページに入れる詰め方（_tgnFit_）は書かない教材（_tgPageN_）と同じ部品。4本線＝.pp-l4（練習プリントと同じ）。フレーズの回は英語が長いので、なぞる線と書く線を縦に2本 */
+function _tgPageS_(D,rd){var o=_tgOrd_(rd.items.length),ph=rd.kind==='フレーズ',tr=function(en){return '<span class="pp-l4 blk tgn-tr"><i>'+esc(en)+'</i></span>';},ln='<span class="pp-l4 blk"></span>';
+  var h=_tgnHead_(rd)+_tgnCpHtml_(rd);
+  h+='<div class="tgn-s">② 単語リストと書く練習 <span class="tgn-sm">QR で音を聞いて小さな声でまねする → うすい字をなぞる → 英語を手でかくして、見ないで書く。意味は右の欄</span></div>';
+  if(ph)h+='<table class="tgn-tb tgn-sw ph"><tr><th class="tgn-en">英語・読み</th><th>上の線でなぞる・下の線に見ないで書く</th><th class="tgn-ja">意味</th></tr>'
+    +rd.items.map(function(it){return '<tr><td class="tgn-en"><b>'+esc(it.en)+'</b><div class="tgn-ym">'+esc(it.yomi||'')+'</div></td><td>'+tr(it.en)+ln+'</td><td class="tgn-ja">'+esc(it.ja)+'</td></tr>';}).join('')+'</table>';
+  else h+='<table class="tgn-tb tgn-sw"><tr><th class="tgn-en">英語・読み</th><th>なぞる</th><th>見ないで書く</th><th class="tgn-ja">意味</th></tr>'
+    +rd.items.map(function(it){return '<tr><td class="tgn-en"><b>'+esc(it.en)+'</b><div class="tgn-ym">'+esc(it.yomi||'')+'</div></td><td>'+tr(it.en)+'</td><td>'+ln+'</td><td class="tgn-ja">'+esc(it.ja)+'</td></tr>';}).join('')+'</table>';
+  var hs=rd.items.filter(function(it){return it.hint;});if(hs.length)h+='<div class="tgn-hint">'+hs.map(function(it){return '<div><b>'+esc(it.en)+'</b>：'+esc(it.hint)+'</div>';}).join('')+'</div>';
+  h+='<div class="tgn-fold"><span>折れ線</span></div>';
+  h+='<div class="tgn-s">③ 練習用テスト <span class="tgn-sm">日本語を見て英語を書こう（記録しない）。折れ線で折って上をかくしてから。答えは上のリスト</span></div><table class="tgn-tb tgn-st'+(ph?' ph':'')+'">'
+   +o.map(function(k,j){return '<tr><td class="tgn-tn">'+(j+1)+'</td><td class="tgn-tj">'+esc(rd.items[k].ja)+'</td><td>'+ln+'</td></tr>';}).join('')+'</table>';
+  var pg=document.createElement('div');pg.className='pp-pg tgn tgs';pg.innerHTML='<div class="tgn-in">'+h+'</div>';return pg;}
 function _tgPageN_(D,rd){var o=_tgOrd_(rd.items.length),half=Math.ceil(o.length/2);
-  var h='<div class="ggp">'+ktAtH({cls:'gm',k:esc(_tgCur.name),tt:'No.'+rd.no,ps:esc(rd.tip),rt:rd.items.length+'語',qr:'<div class="ggqr-ls">🎧 音を聞く</div>'+_tgQr_(rd.no,'fs-qr'),qrc:'has sm',f:{}})+'</div>';   /* 2026-12-20 20:39 川上さん「Aア」：頭は紙の頭の部品（kyotsu/kami_atama.js）。前は自前の .tgn-h で QR が右の端にあった（40mm の決まりに反していた） */
-  var cr='<tr><td class="tgn-cpe"></td><td class="tgn-cpj"></td><td class="tgn-cpe"></td><td class="tgn-cpj"></td></tr>',cpN=Math.ceil(rd.items.length/2);
-  h+='<div class="tgn-s">① 前の回でまちがえた語を書き写そう <span class="tgn-sm">英語と意味を青ペンで（アプリの「先生に見せよう」に出た語）</span></div><table class="tgn-tb tgn-cp">'+new Array(cpN+1).join(cr)+'</table>';
+  var h=_tgnHead_(rd);
+  h+=_tgnCpHtml_(rd);
   h+='<div class="tgn-s">② 単語リスト <span class="tgn-sm">アプリの単語テストで分からなかった語に青ペンで✓。✓の語は声に出して3回。意味は手か下敷きでかくして言えるか確かめる</span></div>'
    +'<table class="tgn-tb tgn-wl"><tr><th class="tgn-ck">✓</th><th class="tgn-en">英語</th><th class="tgn-ym">読み</th><th class="tgn-ex">入試に出た文</th><th class="tgn-ja">意味</th></tr>'
    +rd.items.map(function(it){return '<tr><td class="tgn-ck"></td><td class="tgn-en"><b>'+esc(it.en)+'</b></td><td class="tgn-ym">'+esc(it.yomi||'')+'</td><td class="tgn-ex">'
@@ -14176,18 +14168,22 @@ function _tgnCssOnce_(){_ktAtCssOnce_();if(document.getElementById('tgnPaperCss'
    +'.tgn-wl .tgn-ck{width:6mm}.tgn-wl .tgn-en{width:33mm}.tgn-wl .tgn-en b{font-size:12.5pt;font-family:Arial,Helvetica,sans-serif}.tgn-wl .tgn-ym{width:20mm;font-size:8.5pt}.tgn-wl .tgn-ja{width:30mm;font-size:10pt;border-left:0.5mm solid #111/*iro:紙*/}'
    +'.tgn-exe{font-family:Arial,Helvetica,sans-serif;font-size:9.5pt;line-height:1.25}.tgn-exe b{text-decoration:underline}.tgn-exw{font-size:8pt;color:#333/*iro:紙*/;line-height:1.3}.tgn-src{color:#666/*iro:紙*/;font-size:7.5pt}'
    +'.tgn-fold{display:flex;align-items:center;gap:2mm;margin:2.5mm 0 0;font-size:8pt;color:#555/*iro:紙*/}.tgn-fold:before,.tgn-fold:after{content:"";flex:1;border-top:0.4mm dashed #555/*iro:紙*/}.tgn-ts td{height:7.5mm}.tgn-tn{width:6mm;text-align:center;font-size:8.5pt;padding-left:0!important;padding-right:0!important}.tgn-te{width:36mm;font-family:Arial,Helvetica,sans-serif;font-size:11pt;font-weight:700}'
-   +'.tgn.z1 .tgn-cp td{height:5.5mm}.tgn.z1 .tgn-ts td{height:6.5mm}.tgn.z1 .tgn-s{margin:2mm 0 0.8mm}.tgn.z2 .tgn-exw,.tgn.z2 .tgn-exe{line-height:1.12}.tgn.z2 .tgn-tb td{padding-top:0.4mm;padding-bottom:0.4mm}.tgn.z3 .tgn-s{margin:1.4mm 0 0.6mm}.tgn.z3 .tgn-cp td{height:5mm}';document.head.appendChild(st);}
+   +'.tgn.z1 .tgn-cp td{height:5.5mm}.tgn.z1 .tgn-ts td{height:6.5mm}.tgn.z1 .tgn-s{margin:2mm 0 0.8mm}.tgn.z2 .tgn-exw,.tgn.z2 .tgn-exe{line-height:1.12}.tgn.z2 .tgn-tb td{padding-top:0.4mm;padding-bottom:0.4mm}.tgn.z3 .tgn-s{margin:1.4mm 0 0.6mm}.tgn.z3 .tgn-cp td{height:5mm}'
+   +'.tgn-tr{overflow:hidden}.tgn-tr i{position:absolute;left:1.5mm;bottom:calc(34% - 1.3mm);font-style:normal;font-family:Arial,Helvetica,sans-serif;font-size:6.3mm;line-height:1;color:#bdbdbd/*iro:紙*/;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+   +'.tgn-sw .tgn-en{width:30mm}.tgn-sw.ph .tgn-en{width:42mm}.tgn-sw .tgn-en b{font-size:12.5pt;font-family:Arial,Helvetica,sans-serif}.tgn-sw .tgn-ym{font-size:8pt;color:#333/*iro:紙*/;margin-top:0.3mm}.tgn-sw .tgn-ja{width:30mm;font-size:9.5pt;border-left:0.5mm solid #111/*iro:紙*/}'
+   +'.tgn-hint{margin-top:1.2mm;font-size:8.5pt;line-height:1.45}.tgn-hint b{font-family:Arial,Helvetica,sans-serif}.tgn-st .tgn-tj{width:58mm;font-size:10pt}.tgn-st.ph .tgn-tj{width:50mm}'
+   +'.pp-pg.tgs.z1 .pp-l4.blk:not(.pp-wl){height:9mm;margin:1mm 0}.pp-pg.tgs.z1 .tgn-tr i{font-size:5.7mm}.pp-pg.tgs.z3 .pp-l4.blk:not(.pp-wl){height:8.5mm;margin:0.6mm 0}.pp-pg.tgs.z3 .tgn-tr i{font-size:5.4mm}';   /* 4本線の高さは練習プリントと同じ 10mm（.pp-pg .pp-l4.blk）。入らない回だけ z1・z3 で低くし、うすい字も合わせて小さく（3本目の太い線＝下から 34% に字の下を合わせる） */document.head.appendChild(st);}
 function tgPrint_(how){var st=_prKind?$('ppStat'):$('ppTgSt'),a=+$('ppTgA').value,b=+$('ppTgB').value;if(b<a){var t=a;a=b;b=t;}st.textContent='組んでいます…';
   var T0=_prTangoOf_();if(T0&&T0.t!==_tgCur){_tgCur=T0.t;_tgPDataP=null;}
   if(!_tgPDataP)_tgPDataP=ktJson_(_tgCur.src,TANGO_V);
-  _tgPDataP.then(function(D){_tgCssOnce_();var host=$('printArea');host.innerHTML='';var n=0,NW=_tgCur.form==='n',over=[];
+  _tgPDataP.then(function(D){var host=$('printArea');host.innerHTML='';var n=0,NW=true,over=[];
     if(NW){_tgnCssOnce_();var meas=document.createElement('div');meas.style.cssText='position:absolute;left:-99999px;top:0';document.body.appendChild(meas);}
     D.rounds.forEach(function(rd){if(rd.no<a||rd.no>b)return;
-      if(NW){if(!rd.items||!rd.items.length)return;var pg=_tgPageN_(D,rd);pg.insertAdjacentHTML('beforeend',_tgKwFt_(rd));meas.appendChild(pg);if(!_tgnFit_(pg))over.push('No.'+rd.no);host.appendChild(pg);n++;return;}   /* 2026-12-20 新しい形＝1回1ページ（入りきらない回は窓に出す） */
-      [_tgPage_(D,rd),_tgPage2_(D,rd)].forEach(function(pg){pg.insertAdjacentHTML('beforeend',_tgKwFt_(rd));host.appendChild(pg);});n++;});   /* 2026-11-26 D25：裏の面（見ないで書く）＝両面で1回1枚 */
+      if(NW){if(!rd.items||!rd.items.length)return;var pg=(_tgCur.form==='s'?_tgPageS_:_tgPageN_)(D,rd);pg.insertAdjacentHTML('beforeend',_tgKwFt_(rd));meas.appendChild(pg);if(!_tgnFit_(pg))over.push('No.'+rd.no);host.appendChild(pg);n++;return;}   /* 2026-12-20 新しい形＝1回1ページ（入りきらない回は窓に出す） */
+    });
     if(NW)document.body.removeChild(meas);window.__tgOver=over;
     var msg=NW?(n+'回分／'+n+'ページ'+(over.length?'　入りきらない回：'+over.join('・'):'')):(n+'回分／'+(n*2)+'ページ（両面で印刷）');st.textContent=msg;window.__tgDone={tot:n,a:a,b:b};if(how==='none')return;if(how==='pdf')st.textContent=msg+'　印刷の画面で送り先を「PDFに保存」にしてください';
-    printWhenImagesReady_(host,_rpToday().replace(/-/g,'')+'_単語の書き込みプリント_'+(a===b?'No.'+a:'No.'+a+'〜No.'+b));
+    printWhenImagesReady_(host,_rpToday().replace(/-/g,'')+'_単語の紙_'+(a===b?'No.'+a:'No.'+a+'〜No.'+b));
   })['catch'](function(e){_tgPDataP=null;st.textContent='紙を組めませんでした：'+String(e&&e.message||e);});}
 function _ppEkMtDraw_(){try{_ppTgDraw_();}catch(eTg){}var w=$('ppEkMtW');if(!w)return;var sel=(_ppSel&&_ppSel.length)?_ppSel:[$('ppMat').value];
   var ts=_EKMT_.filter(function(t){return sel.indexOf(t.mid)>=0&&(!_prKind||(_prWhat==='diag'?!!t.diag:!t.diag));});if(_ppTest||!ts.length){w.style.display='none';w.innerHTML='';return;}

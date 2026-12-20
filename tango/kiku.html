@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>単語の音と答え合わせ</title>
-<!-- 2026-11-25 書き込みプリント 単語編の QR の先（決まり ぐるぐる英語_作り方の決まり.md の D16）。?r=回。中身＝sd_tango.json（生徒アプリ・先生の紙と同じ）。前の回の答えの順＝teacher.html の _tgOrd_ と同じ式
+<!-- 2026-11-25 書き込みプリント 単語編の QR の先（決まり ぐるぐる英語_作り方の決まり.md の D16）。?r=回。中身＝sd_tango.json（生徒アプリ・先生の紙と同じ）
      2026-12-20 ?m=ny＝高校入試英単語300 の単語の紙の QR（nyushi_tango.json）
      2026-12-20 川上さん 18:51「Xア」：共通の部品で作りかえた。色＝kyotsu/dodai.css・音を聞くボタンと鳴っている間の帯＝kyotsu/kiku.css（.eau）・鳴らす＝kyotsu/oto.js（ktAudio_）。
      ここに書くのは置き場所と大きさだけ。鳴っている間は解く画面と同じく「■ 止める」＋帯、もう一度押すと止まる。ログインなしで開けるのは前のまま -->
@@ -13,12 +13,10 @@ html{--kk-bg:var(--accent-soft);--kk-ink:var(--accent);--kk-line:var(--accent-li
 body{margin:0;font-family:var(--font-jp);background:var(--bg);color:var(--ink)}
 .w{max-width:560px;margin:0 auto;padding:18px 14px 40px}
 h1{font-size:19px;margin:4px 0 2px}.tip{color:var(--sub);font-size:14px;margin-bottom:14px}
-h2{font-size:15px;margin:22px 0 8px}
 .c{background:var(--surface);border-radius:12px;box-shadow:var(--shadow);padding:4px 12px}
 .r{display:flex;align-items:flex-start;gap:10px;padding:11px 0 3px;border-top:1px solid var(--line)}.r:first-child{border-top:0}
 .r .n{width:22px;color:var(--sub);font-weight:700;padding-top:3px}.r .b{flex:1;min-width:0}
 .en{font-size:19px;font-weight:700;font-family:Arial,Helvetica,sans-serif;overflow-wrap:anywhere}.ja{font-size:13px;color:var(--sub);margin:2px 0 8px}
-.hide .en{filter:blur(7px)}.tg{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:8px;font-family:inherit}
 .b>.en+.eau{margin-top:6px}
 .ng{padding:30px 0;text-align:center;color:var(--sub)}
 </style></head><body><div class="w" id="w"><div class="ng">読み込み中…</div></div>
@@ -29,7 +27,6 @@ var M=(location.search.match(/[?&]m=(\w+)/)||[])[1]||'',SRC=M==='ny'?'nyushi_tan
 /* スピーカーの印＝解く画面（kyotsu/toku_app.js の __eIC）と同じ絵 */
 var IC='<span class="eau-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 8a5 5 0 0 1 0 8"/><path d="M17.7 5a9 9 0 0 1 0 14"/><path d="M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5"/></svg></span>';
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-function ord(n){var a=[],i;for(i=1;i<n;i+=2)a.push(i);for(i=0;i<n;i+=2)a.push(i);return a;}
 function btn(attr,t){return '<button type="button" class="eau" '+attr+' data-t="'+esc(t)+'">'+IC+esc(t)+'</button>';}
 /* 鳴らす：音の部品は1つだけ作り、src を替えて使い回す（oto.js の決まり）。鳴っているボタン cur・流す音の並び L・今の番号 k
    2026-12-20 23:16 川上さん「推奨で」（質問A ア・B ア）：帯は「音の長さ」を先に読んでおき、全体の秒数で進める（前は1つ終わるたびに帯が先へ飛んで戻った）。
@@ -56,20 +53,17 @@ function playK(off){if(k>=L.length){var b=cur;halt();fin(b);return;}var g=gen;in
 function ended(){if(!cur||inGap)return;inGap=true;gapT=Date.now();var g=gen;T=setTimeout(function(){if(g!==gen)return;k++;playK(0);},GAP*1000);}
 A.addEventListener('playing',function(){SK=-1;});A.addEventListener('ended',ended);A.addEventListener('error',ended);   /* 読めない音は飛ばして次へ */
 fetch(SRC,{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(D){
-  var rd=null,pv=null;D.rounds.forEach(function(r){if(r.no===no)rd=r;if(r.no===no-1)pv=r;});
+  var rd=null;D.rounds.forEach(function(r){if(r.no===no)rd=r;});
   if(!rd){W.innerHTML='<div class="ng">この QR の回が見つかりません</div>';return;}
   var all=[];rd.items.forEach(function(it){all=all.concat(it.au||[]);});
-  if(M==='ny')pv=null;   /* 練習用テストの答えは紙の単語リストなので「前の回の小テストの答え」は出さない */
+  /* 2026-12-21 川上さん 00:27「Bア」：前の回の小テストの答えは出さない（新しい紙は前の回のテストが無く、練習用テストの答えは同じ紙の単語リスト。高校入試英単語300 と同じ） */
   var h='<h1>'+esc(TT)+' No.'+rd.no+'</h1><div class="tip">'+esc(rd.tip)+'</div>'+btn('data-all="1"','全部を続けて聞く')+'<div class="c">'
    +rd.items.map(function(it,i){return '<div class="r"><span class="n">'+(i+1)+'</span><div class="b"><div class="en">'+esc(it.en)+'</div><div class="ja">'+esc(it.yomi?it.yomi+'　':'')+esc(it.ja)+'</div>'+btn('data-i="'+i+'"','音を聞く')+'</div></div>';}).join('')+'</div>';
-  if(pv){var cm='①②③④⑤⑥⑦⑧';h+='<h2>前の回（No.'+pv.no+'）の小テストの答え</h2><button type="button" class="tg" data-tg="1">答えを隠す</button><div class="c" id="ans">'
-   +ord(pv.items.length).map(function(k,j){var it=pv.items[k];return '<div class="r"><span class="n">'+cm.charAt(j)+'</span><div class="b"><div class="ja">'+esc(it.ja)+'</div><div class="en">'+esc(it.en)+'</div>'+btn('data-pv="'+k+'"','音を聞く')+'</div></div>';}).join('')+'</div>';}
   W.innerHTML=h;ALL=W.querySelector('[data-all]');all.forEach(dur);
   W.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
     if(b.getAttribute('data-all'))start(b,all);
     else if(b.hasAttribute('data-i'))start(b,rd.items[+b.getAttribute('data-i')].au||[]);
-    else if(b.hasAttribute('data-pv'))start(b,pv.items[+b.getAttribute('data-pv')].au||[]);
-    else if(b.getAttribute('data-tg')){var a=document.getElementById('ans'),on=a.classList.toggle('hide');b.textContent=on?'答えを見る':'答えを隠す';}});
+});
 }).catch(function(){W.innerHTML='<div class="ng">読み込めませんでした。電波のよい所でもう一度開いてください</div>';});
 })();
 </script></body></html>
