@@ -342,7 +342,7 @@ function mount(host,o){
       +'.tg-ny .ny-tl{font-size:13px;margin-top:10px;background:var(--fix-soft);border:1px solid var(--fix);border-radius:8px;padding:8px 10px;line-height:1.6;text-align:left}'
       +'';doc.head.appendChild(s);})();
     root.classList.add('tg-ny');
-    var NYL={t:'単語テスト',m:rb('意味','いみ'),u:rb('使','つか')+'い'+rb('分','わ')+'け',l:rb('聞','き')+'いて'+rb('選','えら')+'ぶ',w:rb('和訳','わやく')};
+    var NYL={t:'単語テスト',m:rb('意味','いみ'),u:rb('使','つか')+'い'+rb('分','わ')+'け',l:rb('聞','き')+'いて'+rb('和訳','わやく'),w:rb('和訳','わやく')};
     var A2=null;function say(list){try{if(AU){AU.pause();AU=null;}if(A2){A2.pause();A2=null;}}catch(e){}var L=list.filter(Boolean),i=0;
       function one(){if(i>=L.length)return;var a=ktAudio_(base+L[i++]);A2=a;try{a.addEventListener('ended',one);}catch(e){}a.play().catch(function(){});}one();}
     function pick(a){return (a&&a.length)?a[Math.floor(Math.random()*a.length)]:null;}
@@ -352,7 +352,7 @@ function mount(host,o){
     var TEST=mode==='redo'?{prev:[],cur:R.items}:(R.testOnly?{prev:PREV?PREV.items:[],cur:[]}:{prev:PREV?PREV.items:[],cur:R.items});
     st={ns:'t',ans:null,Q:null,miss:[],tested:false,q:[],first:{},t0:Date.now()};
     function plan(){var a=['t'];if(mode==='redo'||R.testOnly)return a;var T=todo(),PM=pre();
-      if(!st.tested)return a.concat(['m','l','w']);if(T.length||PM.length){a.push('m');}if(T.length){if(R.tsukai&&T.some(function(it){return it.grp;}))a.push('u');if(T.some(function(it){return it.kiku;}))a.push('l');}return a.concat(['w']);}
+      if(!st.tested)return a.concat(['m','l','w']);if(T.length||PM.length){a.push('m');}if(T.length){if(R.tsukai&&T.some(function(it){return it.grp;}))a.push('u');if(T.some(function(it){return it.w&&it.exau&&it.exau.length;}))a.push('l');}return a.concat(['w']);}
     function todo(){return R.items.filter(function(it){return st.miss.indexOf(it.en)>=0;});}
     /* 2026-12-20 単語教材_アプリと紙の決まり.md §2-2（22:35）：練習の頭に、前の回の語でまちがえた語をまぜる（判定は今までどおり前の回の再テスト） */
     function pre(){var P=st.pmiss||[];return (PREV&&P.length)?PREV.items.filter(function(it){return P.indexOf(it.en)>=0;}):[];}
@@ -394,7 +394,7 @@ function mount(host,o){
       root.innerHTML=h;try{root.scrollIntoView&&root.scrollIntoView();}catch(e){}root.querySelector('[data-a=go]').onclick=function(){stage(nM()?'m':'w');};}
     function qList(s){var T=todo();if(s==='m')return shuffle(pre().map(function(it){return {k:'m',it:it};}),o.no*7).concat(shuffle(T.map(function(it){return {k:'m',it:it};}),o.no*3));   /* 前の回の語を先に（12-20） */
       if(s==='u')return shuffle((R.tsukai||[]).filter(function(t){return !t.grp||missG().indexOf(t.grp)>=0;}).map(function(t){return {k:'t',t:t};}),o.no*5);
-      if(s==='l')return shuffle(T.filter(function(it){return it.kiku;}).map(function(it){return {k:'l',it:it};}),o.no*9);
+      if(s==='l')return shuffle(T.filter(function(it){return it.w&&it.exau&&it.exau.length;}).map(function(it){return {k:'l',it:it};}),o.no*9);   /* 2026-12-20 川上さん 19:26〜19:50（AB・AC ア・AD ア）：聞いて和訳＝まちがえた語の入試の文を音だけで聞き、和訳の中の見出し語の所（it.wh の段）1か所の意味を4択（その段の3つ＋it.l4）で選ぶ。英文は答えたあとに出す */
       return shuffle(R.items.map(function(it){return {k:'w',it:it};}),o.no*11);}
     function tables(g){var L=(R.tables||[]).filter(function(t){return g?t.grp===g:missG().indexOf(t.grp)>=0;});
       return L.map(function(t){return '<div class="tg-q" style="text-align:left">'+rb('使','つか')+'い'+rb('分','わ')+'けを'+rb('覚','おぼ')+'えよう：'+esc(t.title)+'</div><table class="tb"><tr>'+t.head.map(function(x){return '<th>'+esc(x)+'</th>';}).join('')+'</tr>'
@@ -408,7 +408,8 @@ function mount(host,o){
     function four(it,seed){return shuffle([it.ja].concat(shuffle(it.d,seed).slice(0,3)),seed+1);}
     function ask(){if(!st.q.length){nextStage();return;}sv2();var q=st.q[0],html,ch,ans,one=false,seed=o.no*101+st.q.length;
       if(q.k==='m'){html='<div class="tg-q">'+esc(q.it.en)+' の'+rb('意味','いみ')+'は？</div>';ch=four(q.it,seed);ans=q.it.ja;}
-      else if(q.k==='l'){html='<div class="tg-q">'+rb('聞','き')+'こえた'+rb('語','ご')+'の'+rb('意味','いみ')+'は？</div><button type="button" class="ex-spk tg-spk" data-a="au" style="margin:0 auto 10px">'+SPK2+'</button>';ch=four(q.it,seed);ans=q.it.ja;}
+      else if(q.k==='l'){var wl=q.it.w,WB=q.it.wh==='b',CL=(WB?wl.b:wl.a).slice(0,3).concat(q.it.l4?[q.it.l4]:[]);html='<div class="tg-q" style="text-align:left">'+rb('入試','にゅうし')+'の'+rb('文','ぶん')+'を'+rb('聞','き')+'いて、（　）に'+rb('入','はい')+'る'+rb('意味','いみ')+'を'+rb('選','えら')+'ぼう</div><button type="button" class="ex-spk tg-spk" data-a="au" style="margin:0 auto 10px">'+SPK2+'</button>'
+        +'<div class="ny-f">'+esc(wl.f).replace('（ア）',WB?esc(wl.a[0]):'<span class="ba">（　　）</span>').replace('（イ）',WB?'<span class="ba">（　　）</span>':esc(wl.b[0]))+'</div>';ch=shuffle(CL,seed);ans=CL[0];}
       else if(q.k==='t'){html='<div class="tg-q">（　）に'+rb('入','はい')+'る'+rb('語','ご')+'は？</div><div class="ny-sen">'+esc(q.t.s)+'</div>';ch=q.t.c.slice();ans=q.t.a;}
       else{var w=q.it.w;html='<div class="tg-q" style="text-align:left">'+rb('入試','にゅうし')+'の'+rb('文','ぶん')+'の'+rb('和訳','わやく')+'は？</div><div class="ny-sen">'+hl(q.it.ex,q.it.en)+'</div><div class="tg-cnt" style="text-align:left">'+esc(q.it.src)+'</div><button type="button" class="ex-spk tg-spk" data-a="au" style="margin:8px 0 0">'+SPK2+'</button>'
         +'<div class="ny-f">'+esc(w.f).replace('（ア）','<span class="ba">（ア）</span>').replace('（イ）','<span class="bi">（イ）</span>')+'</div>';
@@ -417,7 +418,7 @@ function mount(host,o){
         ch=[];ans='ア '+w.a[0]+'・イ '+w.b[0];one='rows';}
       root.innerHTML=barN()+'<div class="card tg-card"><div class="tg-cnt" style="text-align:left">'+NYL[st.ns]+'　のこり '+st.q.length+' '+rb('問','もん')+'</div>'+html+(one==='rows'?ktCh.rowsHtml(RW,{label:function(c){return esc(c);}})+'<button type="button" class="btn tg-btn" data-a="ok" disabled style="margin-top:4px;opacity:.45">これでいい</button>':'')+'<div class="tg-chc">'+ch.map(function(c){return '<button type="button" class="choice" data-v="'+esc(c)+'"><span class="ci">'+esc(c)+'</span></button>';}).join('')+'</div><div class="tg-fb"></div><div class="ny-after"></div></div>';
       if(!one){try{ktCh.fit(root.querySelector('.tg-chc'),'g2');}catch(e){}}
-      var au=root.querySelector('[data-a=au]');if(au){var t=q.k==='w'?eAu(q.it):wAu(q.it);au.onclick=function(){say([t]);};say([t]);}
+      var au=root.querySelector('[data-a=au]');if(au){var t=(q.k==='w'||q.k==='l')?eAu(q.it):wAu(q.it);au.onclick=function(){say([t]);};say([t]);}
       if(one==='rows'){var okb=root.querySelector('[data-a=ok]'),rw=ktCh.rows(root.querySelector('.ktr'),{onChange:function(S){var go=S.every(function(k){return k>=0;});okb.disabled=!go;okb.style.opacity=go?1:.45;}});
         okb.onclick=function(){if(okb.disabled)return;var R2=rw.mark([0,0]),n=R2.filter(Boolean).length;okb.style.display='none';after(n===R2.length,n?'おしい！ 2つとも合って正解':'正しい語は緑のところ');};}
       root.querySelectorAll('.tg-chc .choice').forEach(function(b){b.onclick=function(){var ok=b.getAttribute('data-v')===ans;
