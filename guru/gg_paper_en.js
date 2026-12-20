@@ -13,7 +13,7 @@
    紙に出さないもの：.eaf（放送文・和訳＝答え合わせのあとだけ。解答解説には出す）・.eau（音のボタン。音は見出しの QR）・.egh。
    ★2026-12-02 質問DI ア：英検とぐるぐるで2通りあった描き方を1つにした＝1問 itemT・指示文 ghT／ghOnT・選択肢 chT（列は選択肢の数で割り切れる数から・fitCh が測る）・テストの見出し headT・テスト ctEn。ちがいはデータで決まる（c.ek・it.pk・T.secs・T.diag・大問の問題の数） */
 (function(G){
-const PP=G.ggPaper;const RD=PP.RD,HD=PP.HD;
+const PP=G.ggPaper;const RD=PP.RD,HD=PP.HD,AT=PP.AT,ATF=PP.ATF;   /* AT＝紙の頭（kyotsu/kami_atama.js の ktAtH・2026-12-20） */
 const KANA='アイウエオカキクケコ';   /* 並べかえの札は10個まで（決まり K5・11-17） */
 const SJN={ma:'数学',en:'英語'};
 /* 2026-12-09 紙の下の行（kyotsu/kami_waku.js・紙の一覧の正本「枠の決まり」）。左＝教材の名前と紙の名前と回・真ん中と右は印刷の直前に ktWaku.fill が入れる。数学の紙（gg_paper.js の FT）と同じ形 */
@@ -108,8 +108,8 @@ function headRound(GG,p,R,H,GN){
  const ex=(p.cover||[])[0];const ca=(!H.ny&&(p.catch||ex))?`<div class="sh-ca">${p.catch?`<b>${esc(p.catch)}</b>`:''}${ex?`<span class="sh-ex">例　${ex.q}</span>`:''}</div>`:'';
  const dots=Array.from({length:H.n},(_,i)=>`<span class="${i+1===H.k?'on':''}">${i+1}</span>`).join('');
  const ttl=H.ny?`${H.unit} <span class="mr">${H.maru}</span>`:p.kaiwa?`${H.unit} <span class="kw">会話表現</span>`:`${H.unit}${H.n>1?`<span class="sh-dots sh-di">${dots}</span>`:''}`;
- return `<div class="sh-h">${PP.PNO(p,R)}<div class="sh-l"><div class="sh-k">${H.grade}${SJN[H.subj]||'英語'}<b>ぐるぐる</b></div><div class="sh-tt">${ttl}</div><div class="sh-ps">${H.main}${H.sub?` <small>（${H.sub}）</small>`:''}</div>${H.ny&&H.aft?`<div class="sh-dots"><i>${H.aft} が終わったら挑戦</i></div>`:''}${ca}</div><div class="sh-r"><div class="sh-rd">${RD(R)}</div><div class="sh-rt">${GN}問・${p.min||10}分</div></div><div class="sh-qr">QR<br>この回を開く</div></div>
- <div class="sh-f"><span class="b" style="width:24mm">　月　　日</span><span class="b nm">名前</span><span class="b sc"><span>正解</span><span>／${GN}</span></span></div>
+ return `${AT({pno:PP.PNO(p,R),k:`${H.grade}${SJN[H.subj]||'英語'}<b>ぐるぐる</b>`,tt:ttl,ps:`${H.main}${H.sub?` <small>（${H.sub}）</small>`:''}`,lx:`${H.ny&&H.aft?`<div class="sh-dots"><i>${H.aft} が終わったら挑戦</i></div>`:''}${ca}`,rd:RD(R),rt:`${GN}問・${p.min||10}分`,qr:'QR<br>この回を開く'})}
+ ${ATF({sc:['正解',`／${GN}`]})}
  <div class="sh-ins">選ぶ問題は ア〜カ から選び、右の枠に記号を書きなさい（2つ選ぶ問題は枠に1つずつ）。並べかえは英文をノートに全部書き、聞かれた2つの位置に来る語の記号を枠に書きなさい。リスニングの音声は右上の QR から聞きます。（${p.min||10}分）</div>`;}
 
 function roundEn(GG,id,R){const p=(GG.parts||[]).find(x=>x.id===id);if(!p||!p.rounds[R])return '';const rd=p.rounds[R];
@@ -160,9 +160,9 @@ function ansItem(it,num){const k=gKind(it);const eaf=(()=>{const t=document.crea
  return `<div class="su xa"><div class="sq"><div class="no">${num}</div><div class="bd"><div class="xh">${ansOf(it)}</div>${k==='listen'?eaf:''}${wHtml(it.w,it.c)}</div></div></div>`;}
 function ansEn(GG,id,R){let rd,head,call,ftl;const p=(GG.parts||[]).find(x=>x.id===id);
  if(p){if(!p.rounds[R])return '';rd=p.rounds[R];const H=HD(GG,id);call=callG(GG,p,id,R);ftl=KYO(H)+'　解答解説　'+RD(R);
-  head=`<div class="sh-h"><div class="sh-l"><div class="sh-k">${H.grade}${SJN[H.subj]||'英語'}<b>ぐるぐる</b></div><div class="sh-tt">${H.ny?'入試パターン':p.kaiwa?`${H.unit} <span class="kw">会話表現</span>`:H.unit}</div><div class="sh-ps">${H.main}${H.sub?` <small>（${H.sub}）</small>`:''}　解答解説</div></div><div class="sh-r"><div class="sh-rd">${RD(R)}</div><div class="sh-rt">${nqOf(rd)}問</div></div></div>`;}
+  head=AT({k:`${H.grade}${SJN[H.subj]||'英語'}<b>ぐるぐる</b>`,tt:H.ny?'入試パターン':p.kaiwa?`${H.unit} <span class="kw">会話表現</span>`:H.unit,ps:`${H.main}${H.sub?` <small>（${H.sub}）</small>`:''}　解答解説`,rd:RD(R),rt:`${nqOf(rd)}問`});}
  else{const o=ctOf(GG,id,R);if(!o)return '';rd=o.rd;call=`章まとめテスト ${o.c.unit} ${o.c.rng||''} ${RD(R)}`;ftl=CTL(o.c)+'　解答解説　'+RD(R);
-  head=`<div class="sh-h"><div class="sh-l"><div class="sh-k">${o.c.grade}${SJN[o.c.subj]||'英語'}<b>ぐるぐる</b></div><div class="sh-tt tkw">${o.c.unit} <span class="mr">${o.c.rng||''}</span>${PP.TK('章まとめテスト')}</div><div class="sh-ps">解答解説</div></div><div class="sh-r"><div class="sh-rd">${RD(R)}</div><div class="sh-rt">${nqOf(rd)}問・100点</div></div></div>`;}
+  head=AT({k:`${o.c.grade}${SJN[o.c.subj]||'英語'}<b>ぐるぐる</b>`,tt:`${o.c.unit} <span class="mr">${o.c.rng||''}</span>${PP.TK('章まとめテスト')}`,ttc:'tkw',ps:'解答解説',rd:RD(R),rt:`${nqOf(rd)}問・100点`});}
  const {POS}=blocks(rd);
  return `<div class="sheet ctq gga en gge" data-r="${R}" data-id="${id}" data-call="${esc(call)}" data-lab="解答解説">${head}<div class="sbody">${rd.map((it,i)=>ansItem(it,POS[i].num)).join('')}</div>${FTX(id+'|'+R+'|ans',ftl)}</div>`;}
 /* ===== 章まとめテスト ===== */
@@ -179,15 +179,15 @@ const chMax=rd=>Math.max(4,...rd.map(it=>it.ren?Math.max(0,...it.steps.filter(s=
 /* 2026-12-10 04:48 川上さん「題の付け方のルールが間違ってるってことじゃない？」→ 11:00「推奨で」：大きな題＝何の範囲のテストか、テストの種類と番号＝札だけ。英検などのまとめテスト＝上の行に教材の名前・題「第1〜5回」・札「まとめテスト①」（題「まとめテスト①（第1〜5回）」を分ける）。スタート診断＝題に教材の名前・札「診断テスト」 */
 function headT(c,T,R,GN,kind,rd){const EK=!!c.ek,EKM=EK&&!T.diag?String(c.unit||'').match(/^まとめテスト([①-⑳]?)（(.*)）$/):null,lis=hasEau(T),A=`ア〜${KANA[chMax(rd)-1]||'エ'}`;
  const anyOp=rd.some(it=>it.op||(it.steps||[]).some(s=>s.op)),anyM2=rd.some(it=>it.m2||(it.steps||[]).some(s=>s.m2)),anyOrd=rd.some(it=>kindT(it)==='order');
- const h=`<div class="sh-h"><div class="sh-l"><div class="sh-k">${EK?(T.diag?'':esc(c.ek.book||'')):`${c.grade}${SJN[c.subj]||'英語'}<b>ぐるぐる</b>`}</div><div class="sh-tt tkw">${EK?(T.diag?esc(c.ek.book||c.unit):esc(EKM?EKM[2]:c.unit)):`${c.unit} <span class="mr">${c.rng||''}</span>`}${PP.TK(T.diag?'診断テスト':EK?'まとめテスト'+(EKM?EKM[1]:''):'章まとめテスト')}</div><div class="sh-ps">${kind==='a'?'解答用紙':'問題用紙'}</div></div><div class="sh-r">${T.diag?'':`<div class="sh-rd">${RD(R)}</div>`}<div class="sh-rt">${GN}問・${T.min||30}分${T.diag?'':'・100点'}</div></div>${kind==='w'?'<div class="sh-qr big aw">QR<br>このテストを開く</div>':kind==='a'||lis?`<div class="sh-qr${kind==='a'?' big':''}">QR<br>${kind==='a'?'このテストを開く':'音声を聞く'}</div>`:''}</div>`;   /* 解答用紙＝このテストを開く QR（答え合わせ）／問題用紙＝リスニングがあるときだけ音の QR（11-13 川上さん「ア」）。QR は teacher.html の ekMtPrint_・ぐるぐるの窓が入れる */
+ const h=AT({k:EK?(T.diag?'':esc(c.ek.book||'')):`${c.grade}${SJN[c.subj]||'英語'}<b>ぐるぐる</b>`,tt:`${EK?(T.diag?esc(c.ek.book||c.unit):esc(EKM?EKM[2]:c.unit)):`${c.unit} <span class="mr">${c.rng||''}</span>`}${PP.TK(T.diag?'診断テスト':EK?'まとめテスト'+(EKM?EKM[1]:''):'章まとめテスト')}`,ttc:'tkw',ps:kind==='a'?'解答用紙':'問題用紙',rd:T.diag?null:RD(R),rt:`${GN}問・${T.min||30}分${T.diag?'':'・100点'}`,qr:kind==='w'||kind==='a'||lis?(kind==='w'||kind==='a'?'QR<br>このテストを開く':'QR<br>音声を聞く'):null,qrc:kind==='w'?'big aw':kind==='a'?'big':''});   /* 解答用紙＝このテストを開く QR（答え合わせ）／問題用紙＝リスニングがあるときだけ音の QR（11-13 川上さん「ア」）。QR は teacher.html の ekMtPrint_・ぐるぐるの窓が入れる */
  const pt=T.diag?`<div class="sh-pt">${(T.items||[]).length}問／制限時間：${T.min||30}分</div>`:`<div class="sh-pt">配点：${T.wpt||('各'+(T.pt||ptOf(rd[0])||5)+'点')}（100点満点${EK?'・80点で合格':''}）／制限時間：${T.min||30}分</div>`;   /* 2026-11-24 スタート診断は配点と合格を出さない */
  /* 答え方の文：テストに入っている問題の形（2つ選ぶ m2・番目を答える op・英文を書く並べかえ）で決める */
  const P=[`選ぶ問題は記号（${A}）を`];if(anyM2)P.push('2つ選ぶ問題は記号を2つ');if(anyOp)P.push('並べかえは聞かれた2つの位置に来る語の記号を');
  /* 2026-12-20 川上さん 16:36「T ア」（12-19 18:35 B・12-20 03:03）：英検・かけはし・スタートダッシュのまとめテストと診断テストは、問題用紙に答えを書く形（ぐるぐる英語の通常回の問題用紙と同じ）。答え合わせの QR は問題用紙の頭 */
  if(kind==='w'){const ins=`答えは、問題の右の枠に書きなさい。${anyM2?'2つ選ぶ問題は枠に1つずつ書きなさい。':''}${anyOp?'並べかえは、聞かれた2つの位置（◯番目・◯番目）に来る語の記号を、枠の左と右に書きなさい。':''}${anyOrd?'英文を書く並べかえは、4本線に英文を全部書きなさい。':''}${lis?'リスニングの問題は、右上の QR から音を聞きます（1問につき2回流れます）。':''}解き終わったら、${lis?'同じ':'右上の'} QR から答えを入れます。`;   /* 2026-12-20 17:14 川上さん「QR 分ける意味あるんだっけ？今ある設計を活用」＝通常回の紙と同じく QR は1つ（開くと音の画面 → ［答えを入れる］＝index.html shLisDraw_ の o.go） */
-  return h+`<div class="sh-f"><span class="b" style="width:24mm">　月　　日</span><span class="b nm">名前</span><span class="b sc"><span>${T.diag?'正解':'点数'}</span><span>${T.diag?'／'+GN:'／100'}</span></span></div>${pt}<div class="sh-ins">${ins}</div>`;}
+  return h+`${ATF({sc:[T.diag?'正解':'点数',T.diag?'／'+GN:'／100']})}${pt}<div class="sh-ins">${ins}</div>`;}
  if(kind==='a'){const ins=(anyM2||anyOp)?`選ぶ問題は記号（${A}）を枠に書きなさい。${anyM2?'2つ選ぶ問題は枠に1つずつ書きなさい。':''}${anyOp?'並べかえは、聞かれた2つの位置（◯番目・◯番目）に来る語の記号を、枠の左と右に書きなさい。':''}${anyOrd?'並べかえは英文を全部書きなさい。':''}`:(anyOrd?`選ぶ問題は記号（${A}）を、並べかえは英文を全部、書きなさい。`:`選ぶ問題は記号（${A}）を書きなさい。`);
-  return h+`<div class="sh-f"><span class="b" style="width:24mm">　月　　日</span><span class="b nm">名前</span><span class="b sc"><span>${T.diag?'正解':'点数'}</span><span>${T.diag?'／'+GN:'／100'}</span></span></div>${pt}<div class="sh-ins">${ins}</div>`;}
+  return h+`${ATF({sc:[T.diag?'正解':'点数',T.diag?'／'+GN:'／100']})}${pt}<div class="sh-ins">${ins}</div>`;}
  return h+pt+`<div class="sh-ins">答えはすべて解答用紙に書きなさい。${anyM2||anyOp?P.join('、')+'書きなさい。':''}${lis?(EK?'リスニングの問題は、右上の「リスニング用 QR」から音を聞きます（1問につき2回流れます）。':'リスニングの音声は右上の QR から聞きます。'):''}</div>`;}
 /* 区切り：英検は it.sec（スタート診断は大問ごと）・ぐるぐるは T.secs の問題の数。返すのは 問題ごとの区切りの番号 SI と区切りの中身 S（name・pt・n＝小問の数） */
 function secsT(c,T,rd,BK){const S=[],SI=[];
@@ -309,7 +309,6 @@ const CSS_EN=`
 .ggp .sheet.en .sq .an{height:11mm}
 /* 章まとめテスト */
 .ggp .sh-pt{font-size:11.5px;font-weight:700;margin:5px 0 0;white-space:nowrap}
-.ggp .sh-qr.big{width:27mm;height:27mm;font-size:10px}
 .ggp .sheet.en .sh-qr{margin-right:30mm}/* 2026-12-09 17:29 川上さん「Bア」＋12-08 質問F：QR は角と端に置かない＝右の端から 40mm より内側（紙の右の余白 10mm＋30mm）。英語のぐるぐる（通常回・章まとめ）と英検のまとめテスト（.ekp に読みかえ）の紙に効く。数学の紙は gg_paper.js の .sh-h.gm .sh-qr */
 .ggp .rdo{margin-top:6mm;border-top:.4mm solid #111;padding-top:2mm}.ggp .rdo-h{font-size:12px;font-weight:700}.ggp .rdo-h small{font-weight:400;margin-left:6px}.ggp .rdo-l{height:8mm;border-bottom:.25mm solid #999}/* 2026-12-20 W ア 解き直し・類題の欄 */
 .ggp .eag{display:grid;grid-template-columns:repeat(6,1fr);gap:2.2mm 3mm;margin:3px 0 2px 2mm}
