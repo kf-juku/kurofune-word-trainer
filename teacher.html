@@ -6595,13 +6595,13 @@ function _tgSc_(t){return (t&&t.n)?(t.ok+'/'+t.n+(t.ok<t.n&&t.miss&&t.miss.lengt
 function _tgPass_(t){return t.ok>=Math.ceil(t.n*0.8)?' <span class="ab-c ok">合格</span>':' <span class="ab-c no">まだ</span>';}
 function _tgFill_(list){
   [].forEach.call(document.querySelectorAll('#sdEiken .tg-slot'),function(sl){
-    var mid=sl.getAttribute('data-mid')||'mat-sd-eng',NY=(mid==='mat-ny-eng'),TN=NY?'テスト':'単語小テスト';
+    var mid=sl.getAttribute('data-mid')||'mat-sd-eng',NY=(mid==='mat-ny-eng'),TN='単語テスト';   /* 2026-12-20 呼び名＝単語テスト・再テスト */
     var L=(list||[]).filter(function(e){return e.tango&&_tgMidOf_(e)===mid;}).slice().sort(function(a,b){return String(a.part_id)<String(b.part_id)?-1:1;});
     if(!L.length){sl.innerHTML='<div class="t-sub" style="margin:2px 0 8px">単語：まだやっていません</div>';return;}
     _tgData_(mid).then(function(D){var tip={};D.rounds.forEach(function(r){tip[r.no]=r.tip;});
       var ok=L.filter(function(e){return (e.status==='ok');}).length,red=L.filter(function(e){var x=e.tango.redo;return x&&x.need&&!x.clear;}).length;
-      sl.innerHTML='<div class="t-sub" style="margin:2px 0 6px">単語：'+L.length+'/'+D.rounds.length+'回　できた '+ok+'回　'+TN+'のやり直しが残っている '+red+'回</div>'
-        +'<table class="sd2-tbl ab-tbl" style="margin-bottom:10px"><thead><tr><th>単語の No.</th><th>練習（1周目）</th><th>'+TN+' 前の回</th><th>'+TN+' この回</th><th>やり直し</th><th>日付</th></tr></thead><tbody>'
+      sl.innerHTML='<div class="t-sub" style="margin:2px 0 6px">単語：'+L.length+'/'+D.rounds.length+'回　できた '+ok+'回　再テストが残っている '+red+'回</div>'
+        +'<table class="sd2-tbl ab-tbl" style="margin-bottom:10px"><thead><tr><th>単語の No.</th><th>練習（1周目）</th><th>'+TN+' 前の回</th><th>'+TN+' この回</th><th>再テスト</th><th>日付</th></tr></thead><tbody>'
         +L.map(function(e){var x=e.tango,f=x.first||{},no=parseInt(String(e.part_id).slice(-2),10),pr=f.prac||{},r=Number(e.latest_rate),rd=x.redo||{};
           var rdH=rd.need?(rd.clear?'<span class="ab-c ok">全問正解</span>':'<span class="ab-c no">残っている</span>')+(rd.n?' <span class="t-sub">'+rd.n+'回</span>':''):'<span class="t-sub">いらない</span>';
           return '<tr'+((rd.need&&!rd.clear)?' class="ab-miss"':'')+'><td class="nm">No.'+no+' <span class="t-sub">'+esc(tip[no]||'')+'</span></td><td>'+(pr.n?(pr.ok+'/'+pr.n+'　<b>'+(isNaN(r)?'-':r)+'</b>%'):'-')+((e.status==='ok')?' <span class="ab-c ok">できた</span>':'')+'</td><td>'+_tgSc_(f.test&&f.test.prev)+((f.test&&f.test.prev&&f.test.prev.n)?_tgPass_(f.test.prev):'')+'</td><td>'+_tgSc_(f.test&&f.test.cur)+((f.test&&!(f.test.prev&&f.test.prev.n)&&f.test.cur&&f.test.cur.n)?_tgPass_(f.test.cur):'')+'</td><td>'+rdH+'</td><td class="mt">'+esc(e.last_date||'')+'</td></tr>';}).join('')+'</tbody></table>';
@@ -7802,7 +7802,7 @@ function toastH(m){_ktToast_(m,true);}
    ノートの書き方の絵は guru/img/gg/*.svg（画面に出たときに読む）。部品を直したら GG_LIB_V を上げる
    2026-11-02 段3 速くした：開いたときは［中身］の最初の material_preview の返事（ぐるぐるは words を読まない＝parts の行と表紙の説明だけ）で一覧を出す（ggBuildData の lazy）。
    回・［確かめる］・章まとめを開いたときに、そのパートの行だけ gg_preview_part で読む（gg_shell.js の opt.loadParts → ggFillWords）。読んだパートはこの窓を閉じるまで覚えておく */
-var TANGO_V='20261218a';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
+var TANGO_V='20261220a';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
 var GG_LIB_V='20261215f',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
 var KYOTSU_V='20261219c';
 /* 2026-11-04 13:31 ぐるぐるの教材の名前の横：できたパート n / m（ふつうのパート）。n が 0 なら［準備中］も出す */
@@ -13975,14 +13975,14 @@ function _tgOrd_(n){var a=[],i;for(i=1;i<n;i+=2)a.push(i);for(i=0;i<n;i+=2)a.pus
 function _ppTgDraw_(){var w=$('ppTgW');if(!w)return;var sel=(_ppSel&&_ppSel.length)?_ppSel:[$('ppMat').value];
   var T0=_prTangoOf_();if(_ppTest||!T0){w.style.display='none';w.innerHTML='';return;}
   var o='';for(var i=1;i<=(T0.t.max||35);i++)o+='<option value="'+i+'">No.'+i+'</option>';
-  w.style.display=(_prKind&&_prWhat!=='tango')?'none':'';w.innerHTML='<div class="pp-pth">'+(_prKind?'<span class="pr-h" style="display:inline-flex;margin:0 6px 0 0"><b>3</b>回</span>':'単語の書き込みプリント')+'<span style="font-weight:400;color:var(--text-muted);margin-left:6px">1回＝A4 表裏1枚（表＝前の回の単語小テストと練習・裏＝見ないで書く）。両面で印刷</span></div>'
+  w.style.display=(_prKind&&_prWhat!=='tango')?'none':'';w.innerHTML='<div class="pp-pth">'+(_prKind?'<span class="pr-h" style="display:inline-flex;margin:0 6px 0 0"><b>3</b>回</span>':'単語の書き込みプリント')+'<span style="font-weight:400;color:var(--text-muted);margin-left:6px">1回＝A4 表裏1枚（表＝前の回の単語テストと練習・裏＝見ないで書く）。両面で印刷</span></div>'
    +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="ppTgA">'+o+'</select>〜<select id="ppTgB">'+o+'</select>'
    +(_prKind?'':'<button type="button" class="btn-primary" style="width:auto" onclick="tgPrint_(\'print\')">🖨 単語を印刷</button><button type="button" class="btn-primary btn-outlineK" style="width:auto" onclick="tgPrint_(\'pdf\')">⬇ PDF</button>')+'<span id="ppTgSt" style="color:var(--text-muted);font-size:12px"></span></div>';}
 function _tgQr_(no){return ktKami.qr(_tgCur.kiku+no,{cls:'tgpp-qr',ng:'<div class="tgpp-qrng">QRを作れませんでした</div>'});}   /* QR の絵＝kyotsu/kami.js（2026-12-01 番号9） */
 function _tgPage_(D,rd){var pv=null;D.rounds.forEach(function(r){if(r.no===rd.no-1)pv=r;});var cm='①②③④⑤⑥⑦⑧';
   var h='<div class="tgpp-h"><div><div class="tgpp-t">'+esc(_tgCur.name)+'</div><div class="tgpp-r">No.'+rd.no+'　'+esc(rd.tip)+'</div></div>'
    +'<div class="tgpp-hr"><div class="tgpp-nm">　　月　　日　名前<span></span></div><div class="tgpp-qrw">'+_tgQr_(rd.no)+'<div>音と答え合わせ</div></div></div></div>';
-  if(pv){h+='<div class="tgpp-s">前の回（No.'+pv.no+'）の単語小テスト　日本語を見て英語を書こう</div><table class="tgpp-tb tgpp-pv">'
+  if(pv){h+='<div class="tgpp-s">前の回（No.'+pv.no+'）の単語テスト　日本語を見て英語を書こう</div><table class="tgpp-tb tgpp-pv">'
     +_tgOrd_(pv.items.length).map(function(k,j){return '<tr><td class="tgpp-ja">'+cm.charAt(j)+' '+esc(pv.items[k].ja)+'</td><td><span class="pp-l4 blk"></span></td></tr>';}).join('')+'</table>';}
   var ph=rd.kind==='フレーズ';
   h+='<div class="tgpp-s">見る・なぞる・自分で書く　<span class="tgpp-sm">（音は QR で聞けます）</span></div>';
