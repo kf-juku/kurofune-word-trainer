@@ -254,7 +254,13 @@ function layCa(first){const b0=first.querySelector('.sbody');if(!b0)return 1;con
   sh.after(nx);const nb=nx.querySelector('.sbody');U.slice(k).forEach(x=>nb.appendChild(x));pages.push(nx);sh=nx;}
  if(pages.length>1){const L0=first.querySelector('.sh-ft.kw-ft .kw-l');pages.forEach((p,i)=>{const f=p.querySelector('.sh-ft');if(f.classList.contains('kw-ft')){const l=f.querySelector('.kw-l');if(l&&L0)l.textContent=L0.textContent;}else f.textContent=`解答用紙　${i+1}／${pages.length}`;});}   /* 2026-12-09 */
  return pages.length;}
-function layoutEn(root){root.querySelectorAll('.sheet.sf.en.gge').forEach(layRoundG);fitCh(root);root.querySelectorAll('.sheet.ctq.en:not(.cont)').forEach(layCt);root.querySelectorAll('.sheet.cta.en:not(.cont)').forEach(fitCa);root.querySelectorAll('.sheet.cta.en:not(.cont)').forEach(layCa);
+/* 2026-12-20 17:45 川上さん W ア（17:42「最後のページに解き直しとか類題解くスペース用意してあげてもいい。空いてるんだったら。ちょこっとだけ」）：
+   問題用紙に書く形（kind 'w'）の最後のページの下が 60mm 以上空いていたら、罫線の欄「解き直し・類題」を置く。空いていなければ置かない（ページは増やさない） */
+function addRedo(first){let sh=first;while(sh.nextElementSibling&&sh.nextElementSibling.classList.contains('cont'))sh=sh.nextElementSibling;
+ const b=sh.querySelector('.sbody');if(!b)return;const px=96/25.4,rem=limOf(sh)-usedOf(sh);if(rem<60*px)return;
+ const n=Math.min(6,Math.floor((rem-14*px)/(8*px)));if(n<3)return;   /* 「ちょこっとだけ」＝多くて6行（約50mm） */const d=document.createElement('div');d.className='rdo';
+ d.innerHTML=`<div class="rdo-h">解き直し・類題<small>（書ききれなければノートに）</small></div>`+'<div class="rdo-l"></div>'.repeat(n);b.appendChild(d);}
+function layoutEn(root){root.querySelectorAll('.sheet.sf.en.gge').forEach(layRoundG);fitCh(root);root.querySelectorAll('.sheet.ctq.en:not(.cont)').forEach(layCt);root.querySelectorAll('.sheet.ctw.en:not(.cont)').forEach(addRedo);root.querySelectorAll('.sheet.cta.en:not(.cont)').forEach(fitCa);root.querySelectorAll('.sheet.cta.en:not(.cont)').forEach(layCa);
  root.querySelectorAll('.sheet.cta.en').forEach(sh=>{const b=sh.querySelector('.sbody');const U=[...b.children];const free=limOf(sh)-usedOf(sh);if(free>0&&U.length){const g=Math.min(free/U.length,6*3.78);U.forEach(u=>u.style.marginBottom=g+'px');}});}
 
 const CSS_EN=`
@@ -305,6 +311,7 @@ const CSS_EN=`
 .ggp .sh-pt{font-size:11.5px;font-weight:700;margin:5px 0 0;white-space:nowrap}
 .ggp .sh-qr.big{width:27mm;height:27mm;font-size:10px}
 .ggp .sheet.en .sh-qr{margin-right:30mm}/* 2026-12-09 17:29 川上さん「Bア」＋12-08 質問F：QR は角と端に置かない＝右の端から 40mm より内側（紙の右の余白 10mm＋30mm）。英語のぐるぐる（通常回・章まとめ）と英検のまとめテスト（.ekp に読みかえ）の紙に効く。数学の紙は gg_paper.js の .sh-h.gm .sh-qr */
+.ggp .rdo{margin-top:6mm;border-top:.4mm solid #111;padding-top:2mm}.ggp .rdo-h{font-size:12px;font-weight:700}.ggp .rdo-h small{font-weight:400;margin-left:6px}.ggp .rdo-l{height:8mm;border-bottom:.25mm solid #999}/* 2026-12-20 W ア 解き直し・類題の欄 */
 .ggp .eag{display:grid;grid-template-columns:repeat(6,1fr);gap:2.2mm 3mm;margin:3px 0 2px 2mm}
 .ggp .eac{border:1.5px solid #111;border-radius:4px;height:12mm;position:relative}
 .ggp .eac span{position:absolute;top:0;left:3px;font-size:10px;color:#334155}

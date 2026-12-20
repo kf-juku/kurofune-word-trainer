@@ -19,15 +19,18 @@ button.all{border:0;background:#111;color:#fff;border-radius:10px;padding:10px 1
 <script>
 (function(){
 var W=document.getElementById('w'),no=parseInt((location.search.match(/[?&]r=(\d+)/)||[])[1],10),AU=null,Q=[];
+/* 2026-12-20 ?m=ny＝高校入試英単語300 の単語の紙の QR（nyushi_tango.json）。練習用テストの答えは紙の単語リストなので「前の回の小テストの答え」は出さない */
+var M=(location.search.match(/[?&]m=(\w+)/)||[])[1]||'',SRC=M==='ny'?'nyushi_tango.json?v=20261220a':'sd_tango.json?v=20261125a',TT=M==='ny'?'高校入試英単語300':'単語';
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function ord(n){var a=[],i;for(i=1;i<n;i+=2)a.push(i);for(i=0;i<n;i+=2)a.push(i);return a;}
 function play(list){Q=list.slice();next();}
 function next(){if(AU){try{AU.pause();}catch(e){}}var s=Q.shift();if(!s)return;AU=new Audio('../'+s);AU.onended=function(){setTimeout(next,500);};AU.play().catch(function(){});}
-fetch('sd_tango.json?v=20261125a',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(D){
+fetch(SRC,{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(D){
   var rd=null,pv=null;D.rounds.forEach(function(r){if(r.no===no)rd=r;if(r.no===no-1)pv=r;});
   if(!rd){W.innerHTML='<div class="ng">この QR の回が見つかりません</div>';return;}
   var all=[];rd.items.forEach(function(it){all=all.concat(it.au||[]);});
-  var h='<h1>単語 No.'+rd.no+'</h1><div class="tip">'+esc(rd.tip)+'</div><button class="all" data-all="1">▶ 全部を続けて聞く</button><div class="c">'
+  if(M==='ny')pv=null;
+  var h='<h1>'+esc(TT)+' No.'+rd.no+'</h1><div class="tip">'+esc(rd.tip)+'</div><button class="all" data-all="1">▶ 全部を続けて聞く</button><div class="c">'
    +rd.items.map(function(it,i){return '<div class="r"><span class="n">'+(i+1)+'</span><div class="b"><div class="en">'+esc(it.en)+'</div><div class="ja">'+esc(it.yomi?it.yomi+'　':'')+esc(it.ja)+'</div></div><button class="p" data-i="'+i+'" aria-label="音を聞く">🔊</button></div>';}).join('')+'</div>';
   if(pv){var cm='①②③④⑤⑥⑦⑧';h+='<h2>前の回（No.'+pv.no+'）の小テストの答え</h2><button class="tg" data-tg="1">答えを隠す</button><div class="c" id="ans">'
    +ord(pv.items.length).map(function(k,j){var it=pv.items[k];return '<div class="r"><span class="n">'+cm.charAt(j)+'</span><div class="b"><div class="ja">'+esc(it.ja)+'</div><div class="en">'+esc(it.en)+'</div></div><button class="p" data-pv="'+k+'" aria-label="音を聞く">🔊</button></div>';}).join('')+'</div>';}

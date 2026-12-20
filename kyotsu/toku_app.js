@@ -1159,7 +1159,7 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
    const subs=g.js.map(j=>{const x=TFL[j],st=x.st;const sq=b.ren?`${SN(x.k)}${STRIP(st.s)}`:b.grp?`${SNB(b,x.k)}${x.it.q}`:(x.it.ins||TEST.ins||'');
     return `<div class="tsq">${sq?`<div class="stepq">${sq}</div>`:''}${__skUse(st)?`<div class="gnchh">手順を確かめながら、もう一度かこう</div>${__skH('g','n'+j)}`:__eO(st)?__eUI(st,'n'+j,undefined,'note'):`<div class="gnchh">選択肢：自分の答えがあるか確かめる</div><div class="gnch">${st.c.map((c,k)=>`<span>${__gCK(c,k)}</span>`).join('')}</div>`}</div>`;}).join('');
    return `<div class="gnb">${q}${subs}</div>`;}).join('');
-  return `<div class="gnote-h kg-host">${window.ktGyo.kaku()}<b>解き直し</b><small>まちがえた ${wr.length}問を、${PB?'解答用紙の裏':'ノート'}にもう一度解こう。解説は閉じて、自分の力で。</small>${PB?'<div class="gnfx"><b>解答用紙の<span class="gnR">裏</span>に解き直す</b></div>':''}${GURU&&GURU.noteSvg?`<div class="gnfx"><b>始める前にあけておいた、ノートの<span class="gnR">右側</span>に解き直す</b><span>左の自分の式は消さない。どこでまちがえたか、ポイントを赤で書く。</span><div class="gnfs" role="img" aria-label="見本：左の×の問題を、右側に解き直したノート">${GURU.noteSvg.fix}</div></div>`:""}</div><div class="gnote">${body}</div><button class="next tsgo" data-go="note" data-skk="${wr.filter(j=>__skUse(TFL[j].st)).map(j=>'n'+j).join(',')}">${PB?'解答用紙の裏に解き直した':'ノートに解き直した'}</button>`;}
+  return `<div class="gnote-h kg-host">${window.ktGyo.kaku()}<b>解き直し</b><small>まちがえた ${wr.length}問を、${PB?'ノート（または問題用紙の最後の欄）':'ノート'}にもう一度解こう。解説は閉じて、自分の力で。</small>${PB?'<div class="gnfx"><b>ノート（または問題用紙の<span class="gnR">最後の欄</span>）に解き直す</b></div>':''}${GURU&&GURU.noteSvg?`<div class="gnfx"><b>始める前にあけておいた、ノートの<span class="gnR">右側</span>に解き直す</b><span>左の自分の式は消さない。どこでまちがえたか、ポイントを赤で書く。</span><div class="gnfs" role="img" aria-label="見本：左の×の問題を、右側に解き直したノート">${GURU.noteSvg.fix}</div></div>`:""}</div><div class="gnote">${body}</div><button class="next tsgo" data-go="note" data-skk="${wr.filter(j=>__skUse(TFL[j].st)).map(j=>'n'+j).join(',')}">${PB?'解き直した':'ノートに解き直した'}</button>`;}
  /* 見直しのしかた（11:14。ぐるぐる・章まとめ・類題の見直しの画面）。2026-12-15 川上さん Z（「見直しのところとか簡潔になったのは良い」）：数学は短い2行。英語も 2026-12-16 18:27 川上さん「D OK」で短い2行（並び替えの1行は外した） */
  const __gMinao=__EN?`<div class="tvg"><b>見直しのしかた</b><ol><li>問題の番号と答えがずれていないか見る</li><li>自信のない問題は、英文をもう一度読む（聞く）</li></ol></div>`:`<div class="tvg"><b>見直しのしかた</b><ol><li>問題の番号と答えがずれていないか見る</li><li>自信のない問題は、ノートで計算し直す</li></ol></div>`;
  /* 表紙の前回の結果（右上の小さい点数＋1行） */
@@ -2436,7 +2436,7 @@ const TSR=()=>LIVE()&&TSTATE?TSTATE:TLOC;
 function tSteps(R){const S=TSR(),L=[];
  if(S.paper)L.push({k:'mark',ic:'pen',t:'丸つけ',done:!!S.mark});
  if(R.wr.length){const sn=R.wr.filter(j=>TSEEN[j]).length;L.push({k:'read',ic:'book',t:'解説',done:sn===R.wr.length,c:`${sn}/${R.wr.length}`});
-  L.push({k:'note',ic:'note',t:(!GURU&&S.paper)?'解答用紙の裏に解き直し':'ノートに解き直し',done:tNoteOk(S)});   /* 2026-12-09 17:46 川上さん「イ」：解答用紙で解いたまとめテスト・章まとめは解答用紙の裏に解き直す */
+  L.push({k:'note',ic:'note',t:(!GURU&&S.paper)?'ノート（または問題用紙の最後の欄）に解き直し':'ノートに解き直し',done:tNoteOk(S)});   /* 2026-12-09 17:46 川上さん「イ」：解答用紙で解いたまとめテスト・章まとめは解答用紙の裏に解き直す → 2026-12-20 17:42 V ア・17:45 W ア：英検などのまとめテストは問題用紙に書く形になり裏が無い＝ノート（または問題用紙の最後の欄） */
   if(R.nq)L.push({k:'redo',ic:'rep',t:'類題',done:!!S.redo});}
  else L.push({k:'read',ic:'book',t:'解説',done:true,opt:1});
  return L;}
@@ -2464,7 +2464,7 @@ function drawTRes(ph,ok,ov){const T=TEST,R=TSUM(),S=TSR(),L=tSteps(R),pp=S.paper
  else if(st.k==='read'){h=__wrTeach(0)+card('解説を見よう','全問正解。先生に見せてから、次へ進もう。',__wrTList(),`<button class="next tsgo" data-go="read">次へ</button>`);}
  else if(st.k==='note'){h=`<div class="tstep tcur">${__gNoteCard(R)}</div>`;}   /* 2026-12-04 修正メモ箱 n50mg：英検まとめ・章まとめも ぐるぐると同じ解き直しの部品に（前の tNoteHtml は選択肢を出していなかった） */
  else if(st.k==='redo'&&S.redo){h=`<div class="tstep tcur"><div class="tsh">類題の結果</div>${__gRedoResHtml(S.redo_res||[],false)}</div>`;}
- else if(st.k==='redo'){h=card('類題を解こう',`まちがえた所から ${R.nq}問。同じ型の問題で、できるようになったかを確かめる。`,((!GURU&&S.paper)?'<div class="gnfx"><b>類題も解答用紙の<span class="gnR">裏</span>に解く</b></div>':'')+R.ms.map(m=>`<div class="redor"><span>${m.B.name}</span><span class="redon">× ${m.n}問</span></div>`).join(''),`<button type="button" class="next redogo" data-n="${R.nq}">類題 ${R.nq}問</button>`);}
+ else if(st.k==='redo'){h=card('類題を解こう',`まちがえた所から ${R.nq}問。同じ型の問題で、できるようになったかを確かめる。`,((!GURU&&S.paper)?'<div class="gnfx"><b>類題もノート（または問題用紙の<span class="gnR">最後の欄</span>）に解く</b></div>':'')+R.ms.map(m=>`<div class="redor"><span>${m.B.name}</span><span class="redon">× ${m.n}問</span></div>`).join(''),`<button type="button" class="next redogo" data-n="${R.nq}">類題 ${R.nq}問</button>`);}
  const back=at>0?`<button type="button" class="tsback">← ひとつ前にもどる</button>`:'';
  if(POP){S.stamp=true;if(LIVE()&&TSTATE)tSave();if(GURU&&opt.resFx){const lv=ok===TFL.length?'perfect':'done';setTimeout(()=>{try{opt.resFx(lv,{t:lv==='perfect'?'全問正解':'完了',score:ok,total:TFL.length});}catch(e){}},0);}}
  ph.innerHTML=`<div class="phone tres">${GURU?'':`<div class="prog"><span class="tag X">${T.tag||T.name}</span></div>`}${GURU?__gWrCard(T.name,ok,TFL.length,PASS?(ok===TFL.length?['y','全問正解']:['g','完了']):null,POP):__wrTHead(ok,ov,PASS,POP)}${__tTiles(ok,TFL.length,!!GURU)}${bar}${lead}${h}${back}</div>`;
@@ -2883,7 +2883,7 @@ function __tPassU(got){const d=TSTATE?tDone(TSTATE):false;const nm=TEST.name;
 function __tRdy(){if(!opt.live||!opt.testReady)return '';try{const r=opt.testReady(TEST.part_id);return r?'rdy-'+r:'';}catch(e){return '';}}
 
 /* ===== 紙のテストの答え（段⑤ 2026-10-18）=====
-   opt.paper＝'sym'（自動採点：解答用紙に書いた記号を入れる）／'ox'（○×入力：丸付けした正誤を入れる）。
+   opt.paper＝'sym'（自動採点：紙に書いた記号を入れる・2026-12-20 川上さん U2 ア＝問題用紙に書く紙も解答用紙の紙もあるので「紙」）／'ox'（○×入力：丸付けした正誤を入れる）。
    紙の選択肢は決まった並び（入れかえない）なので、ア〜カは紙と同じ。入れ終わったら、アプリで受けたのと同じ結果画面・記録 */
 let __PAPER=null,__PA=null,__tPaperMode='';
 
@@ -2903,7 +2903,7 @@ function __drawPaper(ph){const T=TEST,ox=__PAPER==='ox',B=T.blocks;__tPerm(null)
  const keys=ox?[['o','○'],['x','×']]:[...Array(nk).keys()].map(k=>[k,KANA[k]]);
  const rows=B.map((b,bi)=>{const js=tJs(bi);return `<div class="pcr"><div class="pcn">${DN(b.num)}</div><div class="pcc">${js.map(j=>`<span class="pcx" data-j="${j}">${__psub(TFL[j])}<b></b></span>`).join('')}</div></div>`;}).join('');
  ph.innerHTML=`<div class="phone ppaper"><div class="prog"><span class="tag X">${T.tag||T.name}</span>　紙の答え（${ox?'○×入力':'自動採点'}）</div>
-  <div class="pplead">${ox?'丸付けした解答用紙を見て、○×を入力しよう。':(TFL.some(x=>x.st.ord)?'解答用紙に書いた記号と、並べかえの英文を入力しよう。':'解答用紙に書いた記号を入力しよう。')}</div>${__pdN?`<div class="pdres"><span>前に入れたところから（${__pdN}／${TFL.length}）</span><button type="button" class="pdclr">最初から入れ直す</button></div>`:''}
+  <div class="pplead">${ox?'丸付けした紙を見て、○×を入力しよう。':(TFL.some(x=>x.st.ord)?'紙に書いた記号と、並べかえの英文を入力しよう。':'紙に書いた記号を入力しよう。')}</div>${__pdN?`<div class="pdres"><span>前に入れたところから（${__pdN}／${TFL.length}）</span><button type="button" class="pdclr">最初から入れ直す</button></div>`:''}
   <div class="pck">${rows}</div><div class="tvh"></div><div class="tconf"></div>
   <div class="ppad"><div class="pph"></div><div class="ppo" style="display:none"></div><div class="ppk${ox?' ox':''}" style="grid-template-columns:repeat(${keys.length>6?Math.ceil(keys.length/2):keys.length},minmax(0,1fr))">${keys.map(([v,l])=>`<button type="button" data-v="${v}">${l}</button>`).join('')}</div>
   <button class="next ppgo">${ox?'記録する':'採点する'}</button></div></div>`;
@@ -2984,7 +2984,7 @@ function __drawEntry(ph){const T=TEST,S=(TSTATE&&TSTATE.got!=null)?TSTATE:null,H
  const card=(k,t,d,a,w)=>`<button type="button" class="ent-c${w?' wide':''}" data-e="${k}">${__eic(k)}<b>${t}</b><small>${d}</small><span class="ent-act">${a}</span></button>`;
  ph.innerHTML=`<div class="phone tent${GURU?' gent':''}"><div class="prog"><span class="tag X">${T.tag||T.name}</span>${GURU?'　'+__gPN():''}</div>${GURU?__gEntHead():''}${top}<div class="ent-ask">${ask}</div>${sub}<div class="ent-go">`
   +card('app','クロトレで解く','このタブレット・スマホで問題を解く',GURU?'解きはじめる':'テストを始める',true)
-  +(false?'':card('sym','自動採点','解答用紙に書いた記号を入れる','採点する')
+  +(false?'':card('sym','自動採点','紙に書いた記号を入れる','採点する')
   +card('ox','○×入力','丸付けが終わった紙の○×を入れる','結果を入力する'))+`</div></div>`;
  {const gp=ph.querySelector('.gpt');if(gp)gp.onclick=()=>{try{GURU.onPoint();}catch(e){}};}
  ph.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const e=b.dataset.e;__entPass=true;
