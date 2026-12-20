@@ -31,22 +31,30 @@ var IC='<span class="eau-ic"><svg viewBox="0 0 24 24" fill="none" stroke="curren
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function ord(n){var a=[],i;for(i=1;i<n;i+=2)a.push(i);for(i=0;i<n;i+=2)a.push(i);return a;}
 function btn(attr,t){return '<button type="button" class="eau" '+attr+' data-t="'+esc(t)+'">'+IC+esc(t)+'</button>';}
-/* 鳴らす：音の部品は1つだけ作り、src を替えて使い回す（oto.js の決まり）。鳴っているボタン cur・残りの音 Q・帯 */
-var A=ktAudio_(),cur=null,Q=[],tot=0,done=0,T=0,TB=0,gen=0;
-function lab(b,on){b.classList.toggle('on',on);b.innerHTML=on?'■ 止める':IC+esc(b.getAttribute('data-t'));
-  var r=b.nextElementSibling;
-  if(on){if(!r||!r.classList.contains('eau-bar')){r=document.createElement('div');r.className='eau-bar';r.innerHTML='<i></i>';b.after(r);}r.firstChild.style.width='0%';}
-  else if(r&&r.classList.contains('eau-bar'))r.remove();}
-function stop(){gen++;clearTimeout(T);clearInterval(TB);try{A.pause();}catch(e){}if(cur)lab(cur,false);cur=null;Q=[];}
-function start(b,list){var same=(cur===b);stop();if(same||!list.length)return;
-  cur=b;Q=list.slice();tot=Q.length;done=0;lab(b,true);
-  TB=setInterval(function(){if(!cur)return;var p=0;try{p=(isFinite(A.duration)&&A.duration>0)?A.currentTime/A.duration:0;}catch(e){}
-    var r=cur.nextElementSibling;if(r&&r.firstChild)r.firstChild.style.width=Math.round(Math.min(1,(done+p)/tot)*100)+'%';},200);
-  nxt();}
-function nxt(){var s=Q.shift();if(!s){stop();return;}var g=gen;A.src='../'+s;
-  A.play().catch(function(e){if(g===gen&&!(e&&e.name==='AbortError'))stop();});}
-function fin(){if(!cur)return;done++;var g=gen;T=setTimeout(function(){if(g===gen)nxt();},500);}
-A.addEventListener('ended',fin);A.addEventListener('error',fin);   /* 読めない音は飛ばして次へ */
+/* 鳴らす：音の部品は1つだけ作り、src を替えて使い回す（oto.js の決まり）。鳴っているボタン cur・流す音の並び L・今の番号 k
+   2026-12-20 23:16 川上さん「推奨で」（質問A ア・B ア）：帯は「音の長さ」を先に読んでおき、全体の秒数で進める（前は1つ終わるたびに帯が先へ飛んで戻った）。
+   ［全部を続けて聞く］は止めると「続きから聞く」になり、帯は止めた位置のまま。もう一度押すと続きから。最後まで聞いたら元の字に戻る */
+var A=ktAudio_(),GAP=0.5,DUR={},cur=null,ALL=null,RES=null,L=[],k=0,inGap=false,gapT=0,SK=0,T=0,TB=0,gen=0;   /* gapT＝音と音の間が始まった時刻・SK＝次の音の頭が読めるまでの位置（前の音の位置を使わない） */
+function dur(s){if(s in DUR)return;DUR[s]=0;var a=ktAudio_();a.preload='metadata';a.addEventListener('loadedmetadata',function(){DUR[s]=isFinite(a.duration)?a.duration:0;});a.src='../'+s;}
+function total(){var t=0;L.forEach(function(x){t+=DUR[x]||0;});return t+GAP*Math.max(0,L.length-1);}
+function past(){var t=0;for(var i=0;i<k;i++)t+=(DUR[L[i]]||0)+GAP;if(inGap)t+=(DUR[L[k]]||0)+Math.min(GAP,(Date.now()-gapT)/1000);else if(SK>=0)t+=SK;else{try{t+=A.currentTime||0;}catch(e){}}return t;}
+function bar(b,make){var r=b.nextElementSibling;if(r&&r.classList.contains('eau-bar'))return r;if(!make)return null;r=document.createElement('div');r.className='eau-bar';r.innerHTML='<i></i>';b.after(r);return r;}
+function draw(){if(!cur)return;var r=bar(cur,true),t=total(),p=t>0?past()/t:0;r.firstChild.style.width=Math.round(Math.max(0,Math.min(1,p))*100)+'%';}
+function lab(b,on,t){if(t)b.setAttribute('data-t',t);b.classList.toggle('on',on);b.innerHTML=on?'■ 止める':IC+esc(b.getAttribute('data-t'));}
+function halt(){gen++;clearTimeout(T);clearInterval(TB);try{A.pause();}catch(e){}if(!cur)return;
+  if(cur===ALL){RES={k:inGap?k+1:k,t:inGap?0:(SK>=0?SK:(A.currentTime||0))};draw();lab(cur,false,'続きから聞く');}   /* 帯は止めた位置のまま残す */
+  else{lab(cur,false);var r=bar(cur);if(r)r.remove();}
+  cur=null;inGap=false;}
+function fin(b){if(b===ALL){RES=null;lab(b,false,'全部を続けて聞く');}else lab(b,false);var r=bar(b);if(r)r.remove();}
+function start(b,list){var same=(cur===b);halt();if(same||!list.length)return;
+  if(b!==ALL&&ALL&&!RES){var r0=bar(ALL);if(r0)r0.remove();}
+  cur=b;L=list;var off=0;k=0;if(b===ALL&&RES){k=RES.k;off=RES.t;}SK=off;
+  L.forEach(dur);lab(b,true);draw();TB=setInterval(draw,100);playK(off);}
+function playK(off){if(k>=L.length){var b=cur;halt();fin(b);return;}var g=gen;inGap=false;SK=off;A.src='../'+L[k];
+  if(off>0){var f=function(){A.removeEventListener('loadedmetadata',f);try{A.currentTime=off;}catch(e){}};A.addEventListener('loadedmetadata',f);}
+  A.play().catch(function(e){if(g===gen&&!(e&&e.name==='AbortError')){var b=cur;halt();if(b&&b!==ALL)fin(b);}});}
+function ended(){if(!cur||inGap)return;inGap=true;gapT=Date.now();var g=gen;T=setTimeout(function(){if(g!==gen)return;k++;playK(0);},GAP*1000);}
+A.addEventListener('playing',function(){SK=-1;});A.addEventListener('ended',ended);A.addEventListener('error',ended);   /* 読めない音は飛ばして次へ */
 fetch(SRC,{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(D){
   var rd=null,pv=null;D.rounds.forEach(function(r){if(r.no===no)rd=r;if(r.no===no-1)pv=r;});
   if(!rd){W.innerHTML='<div class="ng">この QR の回が見つかりません</div>';return;}
@@ -56,7 +64,7 @@ fetch(SRC,{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json();
    +rd.items.map(function(it,i){return '<div class="r"><span class="n">'+(i+1)+'</span><div class="b"><div class="en">'+esc(it.en)+'</div><div class="ja">'+esc(it.yomi?it.yomi+'　':'')+esc(it.ja)+'</div>'+btn('data-i="'+i+'"','音を聞く')+'</div></div>';}).join('')+'</div>';
   if(pv){var cm='①②③④⑤⑥⑦⑧';h+='<h2>前の回（No.'+pv.no+'）の小テストの答え</h2><button type="button" class="tg" data-tg="1">答えを隠す</button><div class="c" id="ans">'
    +ord(pv.items.length).map(function(k,j){var it=pv.items[k];return '<div class="r"><span class="n">'+cm.charAt(j)+'</span><div class="b"><div class="ja">'+esc(it.ja)+'</div><div class="en">'+esc(it.en)+'</div>'+btn('data-pv="'+k+'"','音を聞く')+'</div></div>';}).join('')+'</div>';}
-  W.innerHTML=h;
+  W.innerHTML=h;ALL=W.querySelector('[data-all]');all.forEach(dur);
   W.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
     if(b.getAttribute('data-all'))start(b,all);
     else if(b.hasAttribute('data-i'))start(b,rd.items[+b.getAttribute('data-i')].au||[]);
