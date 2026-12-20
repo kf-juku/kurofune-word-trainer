@@ -13649,7 +13649,7 @@ function ekSOne_(sid){_ekS.sel[sid]=!_ekS.sel[sid];_ekSDraw_();}
 function ekSAll_(on){_stuPickVis_(_ekSList_(),_ekS.fl).forEach(function(s){_ekS.sel[String(s.student_id)]=on?1:0;});_ekSDraw_();}
 function _ekSPicked_(){var L=_ekSList_();return L.filter(function(s){return _ekS.sel[String(s.student_id)];}).map(function(s){return {id:String(s.student_id),nm:s.name||s.nickname||''};});}
 var _prKind=null,_prWhat='renshu',_prRd={a1:true,a2:false},_prPp={},_prSelKey='';
-function prOpen_(k){if(k==='gg'){ggPrintOpen2_();return;}_ppTest=false;_prKind=k;_prWhat='renshu';_prSelKey='';ppOpen_(true);}
+function prOpen_(k){if(k==='gg'){ggPrintOpen2_();return;}_ppTest=false;_prKind=k;_prWhat=k==='ek'?'kaki':'renshu';_prSelKey='';ppOpen_(true);}
 /* カリキュラム表（2026-12-02 質問CG ア）：作ってある PDF を別のタブで開く（印刷はそのタブの印刷ボタン）。
    PDF の正本＝英検教材\カリキュラム表\20261113_英検タブ\。公開の場所＝curriculum/（push 用の bat が写す）。PDF を足したら、この表に1行足す */
 /* カリキュラム表の PDF。3つ目＝並びを決める教材（materials の display_order の順に並べる＝教材の並びの唯一の基準。手で並びを書かない 2026-12-02 川上さん「教材の順番にあわせて」）。名前は教材の名前（11-23「語順のかけはし」） */
@@ -13670,8 +13670,9 @@ function _prHasSd_(){return !!_prTangoOf_();}   /* 単語編のある教材（PR
 function _prMtOf_(){var sel=_prSelIds_();return _EKMT_.filter(function(t){return sel.indexOf(t.mid)>=0&&!t.diag;});}   /* 2026-12-19 川上さん 15:59「まとめテストと診断テストは全く目的が違う・同じところから印刷させるの意味わからない・目的別でわけるべき」＝診断テストは刷る物「診断テスト」から */
 function _prDgOf_(){var sel=_prSelIds_();return _EKMT_.filter(function(t){return sel.indexOf(t.mid)>=0&&t.diag;});}
 /* ② 刷る物：[記号, 名前, 出せるか, 出せないわけ]。並びはいつも同じ（出せないものは薄く） */
+/* 2026-12-21 川上さん 12-20 03:03 質問H ア：英検の窓（英検・かけはし・スタートダッシュ）の刷る物から練習プリントを外した。はじめの刷る物は「回の紙」。その他の教材の窓は練習プリントのまま */
 function _prKinds_(){if(_prKind!=='ek')return [['renshu','練習プリント',1,'']];var mt=_prMtOf_().length>0,sd=_prHasSd_();
-  return [['renshu','練習プリント',1,''],['kaki','回の紙',1,''],['mt','まとめテスト',mt?1:0,'選んだ教材にまとめテストがありません'],['diag','診断テスト',_prDgOf_().length?1:0,'選んだ教材に診断テストがありません'],['tango','単語の紙',sd?1:0,'選んだ教材に単語の紙がありません']];}
+  return [['kaki','回の紙',1,''],['mt','まとめテスト',mt?1:0,'選んだ教材にまとめテストがありません'],['diag','診断テスト',_prDgOf_().length?1:0,'選んだ教材に診断テストがありません'],['tango','単語の紙',sd?1:0,'選んだ教材に単語の紙がありません']];}
 /* ④ 紙：[記号, 名前, はじめの印, 出せるか]。並びはいつも同じで、選んだ刷る物で出せない紙は薄く（質問CS・11:04） */
 function _prPapers_(){var w=_prWhat,mt=_prMtOf_().length>0;
   /* 問題用紙＝②の刷る物の紙そのもの（書き込みプリント・単語の書き込みプリントもここ。質問CU） */
@@ -13684,7 +13685,7 @@ function _prPapers_(){var w=_prWhat,mt=_prMtOf_().length>0;
 function _prOn_(){return _prPapers_().filter(function(x){return x[3]&&_prPp[x[0]];}).map(function(x){return x[0];});}
 /* 教材を選び直したら、回のはじめの印を決め直す（かけはし・英検＝A-1／スタートダッシュ＝A-1・A-2 ＝質問CH） */
 function _prOnMat_(){var key=_prSelIds_().join(',');if(key===_prSelKey)return;_prSelKey=key;_prRd={a1:true,a2:(_prTangoOf_()||{}).mid==='mat-sd-eng'};   /* 回のはじめの印：スタートダッシュ＝A-1・A-2（質問CH） */
-  if(!_prKinds_().some(function(k){return k[0]===_prWhat&&k[2];}))_prWhat='renshu';_prPp={};_prPapers_().forEach(function(x){_prPp[x[0]]=!!x[2];});_hubPreApply_();}
+  if(!_prKinds_().some(function(k){return k[0]===_prWhat&&k[2];}))_prWhat=_prKind==='ek'?'kaki':'renshu';_prPp={};_prPapers_().forEach(function(x){_prPp[x[0]]=!!x[2];});_hubPreApply_();}
 function prWhat_(w){_prWhat=w;_prPp={};_prPapers_().forEach(function(x){_prPp[x[0]]=!!x[2];});try{_ppEkMtDraw_();}catch(eD){}_prDraw_();_prApplyRd_();}
 function prRd_(k){_prRd[k]=!_prRd[k];_prApplyRd_();_prDraw_();}
 function prPp_(k){_prPp[k]=!_prPp[k];_prDraw_();}
@@ -13757,7 +13758,7 @@ function ppOpen_(keep){
     _ppMats=mats.filter(function(m){return !(m.is_active===false||m.is_active==='FALSE')&&!_isGgMat_(m);}).sort(function(a,b){return (Number(a.display_order)||0)-(Number(b.display_order)||0);});
     var _all=_ppMats;if(_ppTest)_ppMats=_ppMats.filter(function(m){return String(m.content_type||'')==='worksheet';});
     else if(_prKind==='ek')_ppMats=_ppMats.filter(function(m){return String(m.content_type||'')==='eiken';});   /* 英検の窓＝かけはし・英検・スタートダッシュ（2026-12-02） */
-    else if(_prKind==='other')_ppMats=_ppMats.filter(function(m){var c=String(m.content_type||'');return c!=='eiken'&&c!=='worksheet';});
+    else _ppMats=_ppMats.filter(function(m){var c=String(m.content_type||'');return c!=='eiken'&&c!=='worksheet';});   /* その他の教材の窓と、紙の使い分けの［練習プリント］（_prKind なし）。2026-12-21 川上さん 12-20 03:03 質問H ア：英語系（英検・かけはし・スタートダッシュ＝content_type eiken）の入口から練習プリントを外す＝どちらの窓にも出さない */
     $('ppMatSearch').value='';_ppMatOpen={};
     if(_ppTest&&!_ppMats.length){$('ppMat').value='';$('ppMatList').innerHTML='<div class="pk-empty">テストのあるワークシートがありません</div>';_ppMatNow_();$('ppParts').innerHTML='';return;}
     var last=''; try{ last=localStorage.getItem(_ppTest?'kwt_pt_mat':'kwt_pp_mat')||''; }catch(e){}
