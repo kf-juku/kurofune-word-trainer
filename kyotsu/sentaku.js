@@ -47,5 +47,25 @@
     bs.forEach(function(b){b.disabled=true;});
     if(picked)picked.classList.add(ok?O:N);
     if(!ok&&isAns)bs.forEach(function(b){if(isAns(b))b.classList.add(O);});}
-  window.ktCh={fit:fit,fitAll:fitAll,vlen:vlen,html:html,mark:mark};
+  /* 2026-12-20 答える所が2つ以上ある問題（高校入試英単語300 の和訳・ぐるぐるの並べかえ◯番目）。川上さん 11:46「共通部品化できないか・ブレをなるべくなくしたい」
+       11:54「選び直しができる方がいい」12:12「上下でいい」12:04「ぐるぐるは全部解いてから採点するのでボタンは要らない」。決まりの正本＝ジョブス用/仕様書/単語教材_アプリと紙の決まり.md §9。
+     答える所ごとに段を分ける（上下）。段の頭に印（ア・イ／3番目・5番目）。段ごとに1つ選ぶ・何度でも選び直せる。○×は段ごと（問題として正解は全部合ったとき）。答え合わせのボタンは使う側が置く。
+     ktCh.rowsHtml(段の並び,o)：段＝{tag:'ア',tc:'a'|'i'（印の色）,c:[選択肢],order:[k…],kana:true（記号だけの短いボタンを1行に並べる＝並べかえ）}。o.sel＝[段ごとに選んだ k か -1]・o.ans＝[段ごとの正解の k]（渡すと答え合わせのあとの形＝押せない・○×つき）・o.hint＝[段ごとの正解の k]（先生のプレビューの「答えを出す」＝正解に色・押せるまま）・o.label(c,k,段)
+     ktCh.rows(入れ物,o)：入れ物＝rowsHtml を入れた所。o.onChange(sel)。返す {get()→sel, mark(ans)→[段ごとに正しいか]}
+     ktCh.rowsRes(行の並び)：採点のあとの一覧の行。行＝{tag:'3番目',v:'オ ask',ok:真偽}。 */
+  function rowsHtml(R,o){o=o||{};var S=o.sel||[],A=o.ans,H=o.hint;
+    return '<div class="ktr">'+R.map(function(r,i){var ks=r.order||r.c.map(function(_,k){return k;});var ok=A?(S[i]===A[i]):null;
+      return '<div class="ktr-r" data-r="'+i+'"><div class="ktr-h"><span class="ktr-t'+(r.tc?' '+r.tc:'')+'">'+r.tag+'</span><span class="ktr-m'+(A?(ok?' o':' x'):'')+'">'+(A?(ok?'○':'×'):'')+'</span></div>'
+        +(function(h){return r.kana?h.replace('<div class="ch ">','<div class="ch ktr-k">'):h;})(html(r.c,{order:ks,type:'button',cls:function(k){var c=[];if(!A&&S[i]===k)c.push('sel');if(!A&&H&&k===H[i])c.push('ok');if(A&&k===A[i])c.push('ok');if(A&&k===S[i]&&!ok)c.push('ng');return c.join(' ');},attr:function(){return A?' disabled':'';},label:o.label?function(c,k){return o.label(c,k,i);}:null}))+'</div>';}).join('')+'</div>';}
+  /* 段の中の並べ方：選択肢の数だけ横に並べてみて、どれも1行に入れば横1列、1つでも折れたら縦1列（記号だけの段 .ktr-k はそのまま）。画面に出ていないときは、いちばん長い選択肢が5字以下なら横 */
+  function fitRow(ch){if(!ch||ch.classList.contains('ktr-k'))return;var bs=[].filter.call(ch.children,function(e){return e.tagName==='BUTTON';});if(!bs.length)return;
+    ch.classList.remove('long');ch.style.gridTemplateColumns='repeat('+bs.length+',minmax(0,1fr))';
+    var one=ch.offsetWidth?!bs.some(wraps):bs.every(function(b){return vlen(b.innerHTML)<=5;});
+    if(!one){ch.style.gridTemplateColumns='';ch.classList.add('long');}}
+  function rows(box,o){o=o||{};var rs=[].slice.call(box.querySelectorAll('.ktr-r'));var S=rs.map(function(r){var b=r.querySelector('button.sel');return b?+b.dataset.k:-1;});
+    rs.forEach(function(r,i){[].forEach.call(r.querySelectorAll('.ch button'),function(b){b.onclick=function(){if(b.disabled)return;S[i]=+b.dataset.k;[].forEach.call(r.querySelectorAll('.ch button'),function(x){x.classList.toggle('sel',x===b);});if(o.onChange)o.onChange(S.slice());};});
+      try{fitRow(r.querySelector('.ch'));}catch(e){}});
+    return {get:function(){return S.slice();},mark:function(A){return rs.map(function(r,i){var ok=S[i]===A[i];[].forEach.call(r.querySelectorAll('.ch button'),function(x){var k=+x.dataset.k;x.disabled=true;x.classList.remove('sel');if(k===A[i])x.classList.add('ok');if(k===S[i]&&!ok)x.classList.add('ng');});var m=r.querySelector('.ktr-m');m.textContent=ok?'○':'×';m.className='ktr-m '+(ok?'o':'x');return ok;});}};}
+  function rowsRes(L){return '<div class="ktr-res">'+L.map(function(x){return '<div class="ktr-ln '+(x.ok?'o':'x')+'"><span class="ktr-lm">'+(x.ok?'○':'×')+'</span><span class="ktr-lt">'+x.tag+'</span><span class="ktr-lv">'+x.v+'</span></div>';}).join('')+'</div>';}
+  window.ktCh={fit:fit,fitAll:fitAll,vlen:vlen,html:html,mark:mark,rowsHtml:rowsHtml,rows:rows,rowsRes:rowsRes};
 })();

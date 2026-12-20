@@ -338,13 +338,9 @@ function mount(host,o){
       +'.tg-ny .ny-ex{margin-top:12px;background:var(--bg);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.6;text-align:left}.tg-ny .ny-ex .e{font-weight:700}.tg-ny .ny-ex .w{color:var(--sub);font-size:13px}.tg-ny .ny-ex .s{color:var(--sub);font-size:11.5px;margin-top:2px}.tg-ny .ny-ex b,.tg-ny .ny-sen b{color:var(--accent)}'
       +'.tg-ny .ny-sen{font-size:17px;line-height:1.7;margin:4px 0 6px;font-weight:600;text-align:left}.tg-ny .ny-f{margin:10px 0;font-size:16px;font-weight:700;line-height:1.8;text-align:left}'
       +'.tg-ny .ba{color:var(--accent);border-bottom:2px solid var(--accent)}.tg-ny .bi{border-bottom:2px solid var(--fix)}'
-      +'.tg-ny .wyhd{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 4px;font-size:12px;color:var(--sub);font-weight:700;text-align:left}'
-      +'.tg-ny .choice.wy{justify-content:flex-start;text-align:left}.tg-ny .wyg{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.tg-ny .wyg>span{display:flex;align-items:center}'
-      +'.tg-ny .pa,.tg-ny .pi{display:inline-block;min-width:1.6em;text-align:center;border-radius:6px;font-size:13px;font-weight:800;padding:1px 6px;margin-right:6px}'
-      +'.tg-ny .pa{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent)}.tg-ny .pi{background:var(--fix-soft);color:var(--ink);border:1px solid var(--fix)}'
       +'.tg-ny table.tb{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px}.tg-ny .tb th,.tg-ny .tb td{border:1px solid var(--line2);padding:8px 6px;text-align:center}.tg-ny .tb th{background:var(--bg);font-size:13px}.tg-ny .tb td b{font-size:18px;display:block}.tg-ny .tb small{display:block;color:var(--sub);font-size:11.5px}'
       +'.tg-ny .ny-tl{font-size:13px;margin-top:10px;background:var(--fix-soft);border:1px solid var(--fix);border-radius:8px;padding:8px 10px;line-height:1.6;text-align:left}'
-      +'.tg-ny .tg-chc.one{display:grid;grid-template-columns:1fr;gap:10px}';doc.head.appendChild(s);})();
+      +'';doc.head.appendChild(s);})();
     root.classList.add('tg-ny');
     var NYL={t:'単語テスト',m:rb('意味','いみ'),u:rb('使','つか')+'い'+rb('分','わ')+'け',l:rb('聞','き')+'いて'+rb('選','えら')+'ぶ',w:rb('和訳','わやく')};
     var A2=null;function say(list){try{if(AU){AU.pause();AU=null;}if(A2){A2.pause();A2=null;}}catch(e){}var L=list.filter(Boolean),i=0;
@@ -410,28 +406,33 @@ function mount(host,o){
     function nextStage(){var P=plan(),k=P.indexOf(st.ns);if(k+1>=P.length)finish();else stage(P[k+1]);}
     function exBox(it){return '<div class="ny-ex"><div class="e">'+hl(it.ex,it.en)+'</div><div class="w">'+esc(it.wa)+'</div><div class="s">'+esc(it.src)+'</div></div>';}
     function four(it,seed){return shuffle([it.ja].concat(shuffle(it.d,seed).slice(0,3)),seed+1);}
-    function wyLab(c){var m=/^ア (.*)・イ (.*)$/.exec(c)||['',c,''];return '<span class="wyg"><span><span class="pa">ア</span>'+esc(m[1])+'</span><span><span class="pi">イ</span>'+esc(m[2])+'</span></span>';}
     function ask(){if(!st.q.length){nextStage();return;}sv2();var q=st.q[0],html,ch,ans,one=false,seed=o.no*101+st.q.length;
       if(q.k==='m'){html='<div class="tg-q">'+esc(q.it.en)+' の'+rb('意味','いみ')+'は？</div>';ch=four(q.it,seed);ans=q.it.ja;}
       else if(q.k==='l'){html='<div class="tg-q">'+rb('聞','き')+'こえた'+rb('語','ご')+'の'+rb('意味','いみ')+'は？</div><button type="button" class="ex-spk tg-spk" data-a="au" style="margin:0 auto 10px">'+SPK2+'</button>';ch=four(q.it,seed);ans=q.it.ja;}
       else if(q.k==='t'){html='<div class="tg-q">（　）に'+rb('入','はい')+'る'+rb('語','ご')+'は？</div><div class="ny-sen">'+esc(q.t.s)+'</div>';ch=q.t.c.slice();ans=q.t.a;}
       else{var w=q.it.w;html='<div class="tg-q" style="text-align:left">'+rb('入試','にゅうし')+'の'+rb('文','ぶん')+'の'+rb('和訳','わやく')+'は？</div><div class="ny-sen">'+hl(q.it.ex,q.it.en)+'</div><div class="tg-cnt" style="text-align:left">'+esc(q.it.src)+'</div><button type="button" class="ex-spk tg-spk" data-a="au" style="margin:8px 0 0">'+SPK2+'</button>'
-        +'<div class="ny-f">'+esc(w.f).replace('（ア）','<span class="ba">（ア）</span>').replace('（イ）','<span class="bi">（イ）</span>')+'</div><div class="wyhd"><span>（ア）</span><span>（イ）</span></div>';
-        ch=[];w.a.forEach(function(x){w.b.forEach(function(y){ch.push('ア '+x+'・イ '+y);});});ch=shuffle(ch,seed);ans='ア '+w.a[0]+'・イ '+w.b[0];one=true;}
-      root.innerHTML=barN()+'<div class="card tg-card"><div class="tg-cnt" style="text-align:left">'+NYL[st.ns]+'　のこり '+st.q.length+' '+rb('問','もん')+'</div>'+html+'<div class="tg-chc'+(one?' one':'')+'">'+ch.map(function(c){return '<button type="button" class="choice'+(one?' wy':'')+'" data-v="'+esc(c)+'">'+(one?wyLab(c):'<span class="ci">'+esc(c)+'</span>')+'</button>';}).join('')+'</div><div class="tg-fb"></div><div class="ny-after"></div></div>';
+        +'<div class="ny-f">'+esc(w.f).replace('（ア）','<span class="ba">（ア）</span>').replace('（イ）','<span class="bi">（イ）</span>')+'</div>';
+        /* 2026-12-20 2か所を答える問題（共通の部品 ktCh.rowsHtml）：（ア）（イ）を別の段で選ぶ・選び直せる・［これでいい］で段ごとに○×。川上さん 11:46〜12:14（決まり＝単語教材_アプリと紙の決まり.md §9）。正解はどちらも [0] */
+        var RW=[{tag:'ア',tc:'a',c:w.a,order:shuffle(w.a.map(function(_,k){return k;}),seed)},{tag:'イ',tc:'i',c:w.b,order:shuffle(w.b.map(function(_,k){return k;}),seed+3)}];
+        ch=[];ans='ア '+w.a[0]+'・イ '+w.b[0];one='rows';}
+      root.innerHTML=barN()+'<div class="card tg-card"><div class="tg-cnt" style="text-align:left">'+NYL[st.ns]+'　のこり '+st.q.length+' '+rb('問','もん')+'</div>'+html+(one==='rows'?ktCh.rowsHtml(RW,{label:function(c){return esc(c);}})+'<button type="button" class="btn tg-btn" data-a="ok" disabled style="margin-top:4px;opacity:.45">これでいい</button>':'')+'<div class="tg-chc">'+ch.map(function(c){return '<button type="button" class="choice" data-v="'+esc(c)+'"><span class="ci">'+esc(c)+'</span></button>';}).join('')+'</div><div class="tg-fb"></div><div class="ny-after"></div></div>';
       if(!one){try{ktCh.fit(root.querySelector('.tg-chc'),'g2');}catch(e){}}
       var au=root.querySelector('[data-a=au]');if(au){var t=q.k==='w'?eAu(q.it):wAu(q.it);au.onclick=function(){say([t]);};say([t]);}
-      root.querySelectorAll('.tg-chc .choice').forEach(function(b){b.onclick=function(){var ok=b.getAttribute('data-v')===ans,key=q.k+(q.it?q.it.en:q.t.s);
-        if(!(key in st.first))st.first[key]=ok?1:0;
+      if(one==='rows'){var okb=root.querySelector('[data-a=ok]'),rw=ktCh.rows(root.querySelector('.ktr'),{onChange:function(S){var go=S.every(function(k){return k>=0;});okb.disabled=!go;okb.style.opacity=go?1:.45;}});
+        okb.onclick=function(){if(okb.disabled)return;var R2=rw.mark([0,0]),n=R2.filter(Boolean).length;okb.style.display='none';after(n===R2.length,n?'おしい！ 2つとも合って正解':'正しい語は緑のところ');};}
+      root.querySelectorAll('.tg-chc .choice').forEach(function(b){b.onclick=function(){var ok=b.getAttribute('data-v')===ans;
         root.querySelectorAll('.tg-chc .choice').forEach(function(x){x.disabled=true;if(x.getAttribute('data-v')===ans)x.classList.add('correct');});if(!ok)b.classList.add('wrong');
-        var fb=root.querySelector('.tg-fb');fb.className='tg-fb '+(ok?'ok':'ng');fb.textContent=ok?'正解！':'正しくは「'+ans+'」'+(q.k==='t'&&q.t.why?'（'+q.t.why+'）':'');
+        after(ok,'正しくは「'+ans+'」'+(q.k==='t'&&q.t.why?'（'+q.t.why+'）':''));};});
+      function after(ok,ngText){var key=q.k+(q.it?q.it.en:q.t.s);
+        if(!(key in st.first))st.first[key]=ok?1:0;
+        var fb=root.querySelector('.tg-fb');fb.className='tg-fb '+(ok?'ok':'ng');fb.textContent=ok?'正解！':ngText;
         var af=root.querySelector('.ny-after');
         if(q.k==='m'||q.k==='l'){af.innerHTML='<div class="tg-cnt" style="margin-top:10px">'+rb('小','ちい')+'さな'+rb('声','こえ')+'か'+rb('口','くち')+'の'+rb('中','なか')+'でまねしよう</div><button type="button" class="ex-spk tg-spk" data-a="au2" style="margin:12px auto 0">'+rb('例文','れいぶん')+'を'+rb('聞','き')+'く</button>'+exBox(q.it);var ea=eAu(q.it);af.querySelector('[data-a=au2]').onclick=function(){say([ea]);};say([wAu(q.it),ea]);}   /* 2026-12-18 16:17 川上さん：語の発音→例文を続けて読む */
         if(q.k==='w'){af.innerHTML='<div class="ny-ex"><div class="e" style="font-weight:600">'+esc(q.it.wa)+'</div></div>';}
         if(!ok&&q.k==='t')af.innerHTML='<div style="margin-top:10px">'+tables(q.t.grp)+'</div>';
         st.q.shift();if(!ok)st.q.push(q);
         af.insertAdjacentHTML('beforeend','<button type="button" class="btn tg-btn" data-a="nx" style="margin-top:12px">つぎへ</button>'+(ok?'':'<div class="tg-cnt" style="margin-top:6px">あとでもう'+rb('一度','いちど')+rb('出','で')+'ます</div>'));
-        af.querySelector('[data-a=nx]').onclick=ask;};});}
+        af.querySelector('[data-a=nx]').onclick=ask;}}
     function finish(){svClear();var T=st.res||[],pv=T.filter(function(r){return r.prev;}),cu=T.filter(function(r){return !r.prev;});
       var pOk=pv.filter(function(r){return r.ok;}).length,cOk=cu.filter(function(r){return r.ok;}).length,fk=Object.keys(st.first);
       var S={at:new Date().toISOString(),mode:mode,flow:'nyushi',prac:(mode==='redo'||R.testOnly)?null:{ok:fk.filter(function(k){return st.first[k];}).length,n:fk.length},
