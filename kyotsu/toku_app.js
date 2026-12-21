@@ -1017,7 +1017,7 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
   const ids=mode==='show'?__eIds(st,st.a):(__eOS[key]=__eOS[key]||__eIds(st,v));
   const H=ktNarabe.html(__eNO(o,n,ids,dis));   /* 札と枠の HTML は共通の部品（kyotsu/narabe.js）2026-12-01 番号4③ */
   if(mode==='note')return `<div class="eo"><div class="eo-bank">${H.bank}</div></div>`;
-  return `<div class="eo" data-ek="${key}"><div class="eo-slots">${H.slots}</div><div class="eo-bank">${H.bank}</div>${dis?'':'<div class="eo-hint">語をタップして並べる。枠の中の語はタップで戻る・ドラッグで入れかえ</div>'}</div>`;}
+  return `<div class="eo" data-ek="${key}"><div class="eo-slots">${H.slots}</div><div class="eo-bank">${H.bank}</div>${dis?'':`<div class="eo-hint">${__eL(o)?'文字':'語'}をタップして並べる。枠の中の${__eL(o)?'文字':'語'}はタップで戻る・ドラッグで入れかえ</div>`}</div>`;}
  const __eNO=(o,n,ids,dis)=>({p:'eo',toks:o.tok,n:n,ids:ids,post:o.post||'',chipTag:'button',slTag:'span',ak:'ec',tokAttr:'et',dis:dis});
  /* 札を押したとき：__eOS[key] を変えて、全部並んだら set(key, 英文)・途中なら set(key, undefined) */
  function __eBind(ph,find,set){ph.querySelectorAll('.eo[data-ek]').forEach(box=>{const key=box.dataset.ek,st=find(key);if(!st||!st.ord)return;const o=st.ord,n=__eNeed(o);
