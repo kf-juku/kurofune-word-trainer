@@ -8221,7 +8221,7 @@ function _ggprDoc_(j,k,cvL){   /* cvL＝入試パターンの表紙の文字（'
       if(rdp.length){document.body.removeChild(meas);return Promise.reject(new Error('番号 '+rcd+'（'+rrid+'）が、ほかの行（'+rdp.join('・')+'）と同じです。刷るのを止めました。ジョブスに伝えてください'));}
       _ggprQr_([meas],rcd,'','open',_ggprVer_(x,false,j.R));}
     if(k==='cs')_ggprQr_([meas],_ggCode_((x.rowIds||{})[j.R]||'',x.grade),'',en?'ans':'',_ggprVer_(x,true,j.R));
-    if(k==='cq'&&en&&isCt)_ggprQr_([meas],_ggCode_((x.rowIds||{})[j.R]||'',x.grade),'','listen');   /* 2026-11-17 問題用紙のリスニングの QR（リスニングがある回だけ枠がある） */
+    if(k==='cq'&&en&&isCt)_ggprQr_([meas],_ggCode_((x.rowIds||{})[j.R]||'',x.grade),'','open',_ggprVer_(x,true,j.R));   /* 2026-12-21 21:37 H：問題用紙の QR も「このテストを開く」（音だけの QR はやめる）。開くと先に音の画面（index.html shWsChoose_ の gg_ct） */   /* 2026-11-17 問題用紙のリスニングの QR（リスニングがある回だけ枠がある） */
     try{ggPaper.KX(meas);}catch(e){}
     return fr.then(function(){return new Promise(function(r){setTimeout(r,60);});}).then(function(){
       if(en)ggPaper.layoutEn(meas);else ggPaper.layout(meas);
@@ -14138,7 +14138,9 @@ function _ppTgDraw_(){var w=$('ppTgW');if(!w)return;var sel=(_ppSel&&_ppSel.leng
    +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="ppTgA">'+o+'</select>〜<select id="ppTgB">'+o+'</select>'
    +(_prKind?'':'<button type="button" class="btn-primary" style="width:auto" onclick="tgPrint_(\'print\')">🖨 単語を印刷</button><button type="button" class="btn-primary btn-outlineK" style="width:auto" onclick="tgPrint_(\'pdf\')">⬇ PDF</button>')+'<span id="ppTgSt" style="color:var(--text-muted);font-size:12px"></span></div>';  try{var _tb=$('ppTgB');if(_tb)_tb.value=String(T0.t.max||35);}catch(eTb){}   /* 2026-12-21 19:38 川上さん「デフォルトはすべてにして」（単語の紙の回）：最初は No.1〜最後の回 */
 }
-function _tgQr_(no,cls){return ktKami.qr(_tgCur.kiku+no,{cls:cls||'fs-qr',ng:'<div class="'+(cls||'fs-qr')+'">QRを作れませんでした</div>'});}   /* QR の絵＝kyotsu/kami.js（2026-12-01 番号9） */
+function _tgMid_(t){for(var k in PR_TANGO_)if(PR_TANGO_[k]===t)return k;return '';}
+function tgAppCode_(mid,no){return 'TG.'+mid+'.'+no;}   /* 2026-12-21 21:37 川上さん H「推奨でいい」：紙の QR は紙1枚に1つ・読むとアプリでその紙が開く。単語の紙と単語リストは、アプリでその回の単語を開く（行き先は ?sheet= の1つ＝fsQrHtml_。index.html の shOpen_ が TG. の番号を openTango_ へ渡す） */
+function _tgQr_(no,cls){return fsQrHtml_(tgAppCode_(_tgMid_(_tgCur),no));}   /* QR の絵＝kyotsu/kami.js（2026-12-01 番号9） */
 /* 2026-12-21 段3（川上さん 00:27「A いい」）：前の表裏2ページの形（_tgPage_・_tgPage2_・.tgpp の CSS）は消した。単語の紙は全部 _tgPageS_（書く教材）か _tgPageN_（書かない教材） */
 var _tgPDataP=null;
 /* 2026-12-09 紙の枠の下の行（係C案）：1回＝表裏2ページ＝まとまり。左＝教材と紙の名前と回 */
@@ -14205,7 +14207,7 @@ function _tgnCssOnce_(){_ktAtCssOnce_();if(document.getElementById('tgnPaperCss'
 function tgListPrint_(mid){var T0=(mid&&PR_TANGO_[mid])?{mid:mid,t:PR_TANGO_[mid]}:_prTangoOf_();if(!T0)return;var st=$('ppTgSt')||$('ppStat');var w=window.open('','_blank');if(!w){if(st)st.textContent='窓を開けませんでした（ポップアップを許可してください）';return;}
   w.document.write('<p style="font-family:sans-serif">読み込み中…</p>');
   ktJson_(T0.t.src,TANGO_V).then(function(D){var rows='',n=0;(D.rounds||[]).forEach(function(r){if(!r.items||!r.items.length)return;
-     var _qr='';try{_qr=T0.t.kiku?ktKami.qr(T0.t.kiku+r.no,{cls:'fs-qr',ng:''}):'';}catch(eQ){_qr='';}   /* 2026-12-21 20:14 川上さん「Aア」：回ごとに、その回の音のページ（単語の紙の QR と同じ）を開く QR */
+     var _qr='';try{_qr=fsQrHtml_(tgAppCode_(T0.mid,r.no));}catch(eQ){_qr='';}   /* 2026-12-21 21:37 H：アプリでその回を開く（単語の紙と同じ行き先） */   /* 2026-12-21 20:14 川上さん「Aア」：回ごとに、その回の音のページ（単語の紙の QR と同じ）を開く QR */
      rows+='<tr class="rh"><td colspan="5"><div class="rhw"><span><b>No.'+esc(String(r.no))+'</b>　'+esc(r.tip||'')+'</span>'+(_qr?'<span class="rq">'+_qr+'</span>':'')+'</div></td></tr>';
      r.items.forEach(function(it){n++;rows+='<tr><td class="ck"></td><td class="en">'+esc(it.en)+'</td><td class="yo">'+esc(it.yomi||'')+'</td><td class="ja">'+esc(it.ja)+'</td><td class="ex">'+esc(it.ex||'')+'<small>'+esc(it.wa||'')+(it.src?'（'+esc(it.src)+'）':'')+'</small></td></tr>';});});
     var css='@page{size:A4;margin:16mm 8mm 8mm 16mm}body{margin:0;font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;color:#111;font-size:9.5pt}h1{font-size:15pt;margin:0 0 1mm}.lead{font-size:9pt;margin:0 0 2mm}table{width:100%;border-collapse:collapse;table-layout:fixed}th{font-size:8pt;font-weight:700;border-bottom:1.5px solid #111;text-align:left;padding:1mm}td{border-bottom:.5px solid #9ca3af;padding:.8mm 1mm;vertical-align:top;line-height:1.3}tr{break-inside:avoid}thead{display:table-header-group}.rh td{background:#f1f5f9;border-bottom:1px solid #111;font-size:9pt;padding:1mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}.rhw{display:flex;align-items:center;justify-content:space-between;gap:4mm}.rq{width:16mm;height:16mm;flex:none;background:#fff;padding:.5mm}.rq svg{width:100%;height:100%;display:block}.ck{width:6mm}.ck::before{content:"";display:inline-block;width:3.2mm;height:3.2mm;border:1px solid #111;border-radius:1px}th.ck::before{display:none}.en{width:30mm;font-weight:700;font-size:10.5pt}.yo{width:22mm;font-size:8pt;color:#374151}.ex{font-size:8.5pt}.ex small{display:block;font-size:7.5pt;color:#4b5563}.ja{width:32mm;font-weight:700;border-left:1px dashed #6b7280;padding-left:2mm}';
