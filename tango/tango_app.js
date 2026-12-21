@@ -189,7 +189,7 @@ function mount(host,o){
     if(a>b-1)a=b-1;if(a<0)a=0;return [a,b];}
   function bar0(){var w=doc.defaultView;if(!w||!w.ktSb)return '';var p=stPos(),c=' <b>'+(p[0]+1)+'/'+p[1]+'</b>',nodes;
     if(mode==='redo')nodes=[{cls:'now',t:REDOH+c,v:p[0]/p[1]}];
-    else{var L=PREV?[rb('単語','たんご')+'<wbr>テスト'].concat(STGB):STGB,cur=PREV?(st.ph==='t'?0:st.stage+1):st.stage;nodes=L.map(function(t,k){return k<cur?{cls:'done',t:t}:(k===cur?{cls:'now',t:t+c,v:p[0]/p[1]}:{cls:'',t:t});});}
+    else{var L=PREV?[rb('単語','たんご')+'<wbr>テスト'].concat(R.testOnly?[]:STGB):STGB,cur=PREV?(st.ph==='t'?0:st.stage+1):st.stage;nodes=L.map(function(t,k){return k<cur?{cls:'done',t:t}:(k===cur?{cls:'now',t:t+c,v:p[0]/p[1]}:{cls:'',t:t});});}
     return '<div class="tg-d1">'+w.ktSb.html(nodes,{})+'</div>';}
   /* 2026-11-26 修正メモ箱「途中でやめたら続きから再開できない」：画面が変わるたびに今の場所を端末に残し、開き直したら「続きから／はじめから」を選べる（o.skey があるときだけ・14日まで・結果まで行ったら消す） */
   function sv(){if(!o.skey)return;try{st.el=Date.now()-st.t0;localStorage.setItem(o.skey,JSON.stringify({v:3,at:Date.now(),mode:mode,no:o.no,n:R.items.length,st:st}));}catch(e){}}
@@ -314,8 +314,10 @@ function mount(host,o){
     var n=st.pres.length,ok=n-st.pmiss.length;
     root.innerHTML=bar()+'<div class="card tg-card">'+head()+'<div class="tg-cnt" style="margin-top:6px">'+rb('単語','たんご')+'テストの'+rb('結果','けっか')+'（'+rb('前','まえ')+'の'+rb('回','かい')+' No.'+PREV.no+'）</div><div class="tg-two"><div><b>'+ok+'</b> / '+n+'</div></div>'
       +(ok===n?'<div class="tg-perf">全問正解！</div>':'<div class="tg-tip">まちがえた'+rb('語','ご')+'は、この'+rb('回','かい')+'の'+rb('練習','れんしゅう')+'の'+rb('最初','さいしょ')+'にもう'+rb('一度','いちど')+'出ます。No.'+PREV.no+' は'+rb('再','さい')+'テストに'+rb('入','はい')+'ります</div>')
-      +'<div class="tg-row"><button type="button" class="btn tg-btn" data-a="go">'+rb('練習','れんしゅう')+'へ</button></div></div>';
-    root.querySelector('[data-a=go]').onclick=function(){st.ph='p';st.stage=0;st.i=0;setPI();see();};}
+      +'<div class="tg-row"><button type="button" class="btn tg-btn" data-a="go">'+(R.testOnly?rb('結果','けっか')+'を'+rb('見','み')+'る':rb('練習','れんしゅう')+'へ')+'</button></div></div>';
+    /* 2026-12-21 最後の回の語のテスト（testOnly の回・単語教材_アプリと紙の決まり.md §31 行目「最後の回のあとに1回置く」＝英単語300 No.31 と同じ）：単語テストだけで終わる。練習と確かめは無い */
+    if(R.testOnly){var tp=root.querySelector('.tg-tip');if(tp)tp.innerHTML='No.'+PREV.no+' は'+rb('再','さい')+'テストに'+rb('入','はい')+'ります';}
+    root.querySelector('[data-a=go]').onclick=function(){if(R.testOnly){result();return;}st.ph='p';st.stage=0;st.i=0;setPI();see();};}
   function tq(){if(st.ti>=st.test.length){if(st.ph==='t')tRes();else result();return;}sv();var q=st.test[st.ti];
     spell(st.ti,true,q.it,function(ok,you){st.res.push({en:q.it.en,ja:q.it.ja,prev:q.prev,ok:ok?1:0,you:you||'',it:q.it});var sp=doc.createElement('button');sp.type='button';sp.className='ex-spk tg-spk';sp.innerHTML=SPK2;sp.style.display='flex';sp.style.margin='12px auto 0';sp.onclick=function(){play(q.it,base);};root.querySelector('.tg-card').appendChild(sp);var b=doc.createElement('button');b.type='button';b.className='btn tg-btn';b.style.marginTop='12px';b.innerHTML=st.ti<st.test.length-1?'つぎへ':rb('結果','けっか')+'を'+rb('見','み')+'る';b.onclick=function(){st.ti++;tq();};root.querySelector('.tg-card').appendChild(b);});}
   function result(){svClear();var pv=st.pres||[],cu=st.res,all=pv.concat(cu);
