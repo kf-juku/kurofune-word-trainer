@@ -6,6 +6,17 @@
    データ＝tango\sd_tango.json（作り方＝ジョブス用\作業\20261125_単語タブ\tango.py app）。2026-11-30 共通部品化 段4：色は土台の変数（kyotsu\\dodai.css）、カード・ボタン・選択肢・聞くボタン・語を入れる枠と札・おかしい所を知らせるは本体の部品（.card .btn .choice .ex-spk .ro-* .rp-btn）を使う＝生徒アプリ（index.html）の中で動かす。自前の CSS（.tg- で始める）は置き場所と大きさだけ。色の値をここに書かない（書き順の番号のオレンジと、青い地の上の白い字だけ別） */
 (function(){
 'use strict';
+/*KT-MDA:ここから（正＝kyotsu/mada.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
+/* kyotsu/mada.js：まだの所へ連れていく部品（2026-12-21 23:33 川上さん D「はい」・23:05「次に進めないときに、まだ答えてないやつあるよってアラートが出たり、シール剥がせてないやつあるよって分かる仕組みがあったと思うんだけど、なんでこれには入ってないの？共通部品化してないのかな」）。
+   直すのはここだけ → 道具 gyo_kumikomu.py（印 KT-MDA）。入れ先＝kyotsu/toku_app.js（ぐるぐるのシール・作図の案内）・tango/tango_app.js（単語テストの答えていない問題）。
+   前は toku_app.js の __gWrTip と WS_CSS の .gwtip にだけあった（2026-12-11 18:34 川上さん「あ」・見本＝モック\20261211_シールの案内\）。
+   ktMada.css：案内の吹き出し（.gwtip）と光らせる動き（.gwpl・2回）
+   ktMada.go(to,mark,text,after)：to まで動かす → after（無ければ to）のすぐ下に text を 2 秒出す → mark を 2 回光らせる */
+var ktMada={css:".gwtip{position:relative;margin:10px auto 2px;width:max-content;max-width:100%;background:var(--tk-ink,#1a2535);color:var(--tk-surface,#fff);font-size:13px;font-weight:700;padding:7px 12px;border-radius:10px}.gwtip:after{content:'';position:absolute;left:50%;top:-7px;margin-left:-7px;border:7px solid transparent;border-top:0;border-bottom-color:var(--tk-ink,#1a2535)}@keyframes gwpl{0%,100%{box-shadow:0 0 0 0 rgba(59,130,246,0)/*iro:予備*/}50%{box-shadow:0 0 0 6px rgba(59,130,246,.45)/*iro:予備*/}}.gwpl{animation:gwpl .5s ease-in-out 2}",
+ go:function(to,mark,text,after){try{try{to.scrollIntoView({behavior:'smooth',block:'center'});}catch(e0){}var r=to.getRootNode?to.getRootNode():document;(r.querySelectorAll?r:document).querySelectorAll('.gwtip').forEach(function(x){x.remove();});
+  var t=document.createElement('div');t.className='gwtip';t.textContent=text;(after||to).insertAdjacentElement('afterend',t);
+  if(mark){mark.classList.remove('gwpl');void mark.offsetWidth;mark.classList.add('gwpl');}setTimeout(function(){t.remove();if(mark)mark.classList.remove('gwpl');},2000);}catch(e){}}};
+/*KT-MDA:ここまで*/
 var CSS='.tg{font-family:inherit;color:var(--ink);max-width:560px;margin:0 auto;padding:4px 2px 30px}.tg *{box-sizing:border-box}'
 +'.tg-d1{margin:4px 0 10px}'
 +'.tg-card.card{padding:16px;text-align:center;margin-bottom:0}'
@@ -148,7 +159,7 @@ var ABC=(function(){
   return {G:G,layout:layout,strokes:strokes,cells:cells,drawGuide:drawGuide,drawNums:drawNums,animate:animate};
 })();
 
-function addCss(doc){if(cssDone)return;var s=doc.createElement('style');s.textContent=CSS;doc.head.appendChild(s);cssDone=true;}
+function addCss(doc){if(cssDone)return;var s=doc.createElement('style');s.textContent=CSS+ktMada.css;doc.head.appendChild(s);cssDone=true;}
 var rb=window.rb;   /* 2026-12-01 番号11：ふりがなは kyotsu/furi.js の1つ（生徒アプリの中にある） */
 var SPK='<i class="ti ti-volume"></i><span>'+rb('聞','き')+'く</span>',SPK2='<i class="ti ti-volume"></i><span>もう'+rb('一回','いっかい')+rb('聞','き')+'く</span>';
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -342,7 +353,7 @@ function mount(host,o){
      redo＝その回の10語の最初のテストだけ／testOnly の回（第30回のあと）＝前の回の10語のテストだけ。音＝語 it.au・例文 it.exau（女と男の2本から1本） */
   if(D.flow==='nyushi'){
     (function(){if(doc.getElementById('tg-ny-css'))return;var s=doc.createElement('style');s.id='tg-ny-css';s.textContent=
-      '.tg-ny .tq{padding:12px 0;border-top:1px solid var(--line);text-align:left}.tg-ny .tq-w{font-weight:800;font-size:19px;margin-bottom:8px}'
+      '.tg-ny .tq{padding:12px 12px 6px;border:1.5px solid var(--line);border-radius:14px;margin:12px 0;text-align:left}.tg-ny .tq-w{font-weight:800;font-size:19px;margin-bottom:8px}'
       +'.tg-ny .choice.sel{border-color:var(--accent);background:var(--accent-soft);font-weight:700}'
       +'.tg-ny .ny-sec{font-weight:700;text-align:left;margin-bottom:2px}.tg-ny .ny-sub{font-size:12px;color:var(--sub);text-align:left;margin-bottom:6px}'
       +'.tg-ny .ny-res{font-size:40px;font-weight:800}.tg-ny .ny-res small{font-size:16px}.tg-ny .ny-ml{text-align:left;margin-top:8px}.tg-ny .ny-ml div{display:flex;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:15px;flex-wrap:wrap}'
@@ -388,12 +399,12 @@ function mount(host,o){
       if(Q.length>np)h+=sec((mode==='redo'?'No.'+o.no+'の'+rb('語','ご'):rb('今回','こんかい')+'の'+rb('語','ご')),mode==='redo'?'全部'+rb('正解','せいかい')+'で'+rb('再','さい')+'テストから'+rb('外','はず')+'れます':'わかった'+rb('語','ご')+'は、'+rb('練習','れんしゅう')+'を'+rb('飛','と')+'ばします',np,Q.length);
       h+='<button type="button" class="btn tg-btn" data-a="mark" style="margin-top:12px"></button>';
       root.innerHTML=h;var mk=root.querySelector('[data-a=mark]');
-      function upd(){var left=st.ans.filter(function(x){return x===null;}).length;mk.disabled=left>0;mk.innerHTML=left?'全部'+rb('答','こた')+'えたら'+rb('採点','さいてん')+'できます（のこり '+left+' '+rb('問','もん')+'）':rb('採点','さいてん')+'する';}
+      function upd(){var left=st.ans.filter(function(x){return x===null;}).length;mk.disabled=false;mk.innerHTML=left?'まだの'+rb('問題','もんだい')+'へ（あと '+left+' '+rb('問','もん')+'）':rb('採点','さいてん')+'する';}   /* 2026-12-21 23:33 川上さん D：押せるままにし、まだの問題があればそこへ連れていく（ぐるぐるのシールと同じ部品 kyotsu/mada.js） */
       upd();
       root.querySelectorAll('.tq').forEach(function(w){try{ktCh.fit(w.querySelector('.tg-chc'),'g2');}catch(e){}});
       root.querySelectorAll('.tq .choice').forEach(function(b){b.onclick=function(){var w=b.closest('.tq'),i=+w.getAttribute('data-i');st.ans[i]=b.getAttribute('data-c');
         w.querySelectorAll('.choice').forEach(function(x){x.classList.toggle('sel',x===b);});upd();sv2();};});
-      mk.onclick=function(){if(!mk.disabled)mark();};}
+      mk.onclick=function(){var i=-1;for(var k=0;k<st.ans.length;k++){if(st.ans[k]===null){i=k;break;}}if(i>=0){var q=root.querySelector('.tq[data-i="'+i+'"]'),n=st.ans.filter(function(x){return x===null;}).length;if(q){ktMada.go(q,q,'まだ答えていない問題があります（あと '+n+' 問）',q.querySelector('.tq-w'));return;}}mark();};}
     function tally(){var pv=[],cu=[];st.Q.forEach(function(q,i){var ok=st.ans[i]===q.it.ja;(q.prev?pv:cu).push({en:q.it.en,ja:q.it.ja,prev:q.prev,ok:ok?1:0,you:ok?'':(st.ans[i]||''),it:q.it});});return {pv:pv,cu:cu};}
     function mark(){var T=tally();st.miss=T.cu.filter(function(r){return !r.ok;}).map(function(r){return r.en;});st.pmiss=T.pv.filter(function(r){return !r.ok;}).map(function(r){return r.en;});st.tested=true;st.res=T.pv.concat(T.cu);
       if(mode==='redo'||R.testOnly){finish();return;}sv2();

@@ -2989,6 +2989,7 @@ try{var q=location.search||'',tk='';try{tk=localStorage.getItem('kwt_token')||''
         <input id="in-pass" type="password" placeholder="パスワード" autocomplete="current-password">
         <button class="btn" id="btn-login"><span><ruby>始<rt class="uf">はじ</rt></ruby>める</span> <i class="ti ti-arrow-right"></i></button>
       </div>
+      <div id="login-oto"></div>
     </div>
   </section>
 
@@ -3372,7 +3373,7 @@ try{var q=location.search||'',tk='';try{tk=localStorage.getItem('kwt_token')||''
 <div id="ws-ov"><div class="subhead"><button class="btn-back" type="button" onclick="wsBack_()"><i class="ti ti-arrow-left"></i> <span><ruby>戻<rt class="uf">もど</rt></ruby>る</span></button><button class="btn-back ws-home" type="button" onclick="closeWs_()"><i class="ti ti-home"></i> <span>ホーム</span></button><div class="subttl" id="ws-ttl"></div><button class="rp-btn" type="button" id="ws-rp" onclick="kwtReportWs_()" style="margin-left:auto;flex:0 0 auto" aria-label="おかしい所を知らせる"><i class="ti ti-alert-triangle"></i><span><ruby>知<rt class="uf">し</rt></ruby>らせる</span></button><button class="btn-back ws-reload" type="button" id="ws-reload" onclick="wsReload_()" style="margin-left:6px;flex:0 0 auto"><i class="ti ti-refresh"></i> <span><ruby>更新<rt class="uf">こうしん</rt></ruby></span></button></div><div id="ws-host"></div></div>
 <script>
 var GAS_URL="https://script.google.com/macros/s/AKfycbwUP7g-Ki7RJbJ8g3w04E5CBorkxx-RUQF_cx_zeR0obuXYqlapTF2Fcc0IgiqgwkuLaA/exec";
-var APP_VERSION="kwt-2026-12-22b"; /* バグ報告に自動添付するアプリ版。★デプロイのたびに必ずこの日付を上げる（原因究明で「実際に動いていた版」を特定するため。2026-07-11から更新漏れで固まっていた反省）2026-07-29 */
+var APP_VERSION="kwt-2026-12-22c"; /* バグ報告に自動添付するアプリ版。★デプロイのたびに必ずこの日付を上げる（原因究明で「実際に動いていた版」を特定するため。2026-07-11から更新漏れで固まっていた反省）2026-07-29 */
 
 /* ===== バグ報告の原因究明用：JSエラーのリングバッファ＋直近レスポンス要約を常時ためる（機微情報は入れない）2026-07-29 ===== */
 window.__kwtErrs=[]; window.__kwtNet={};
@@ -3951,6 +3952,9 @@ function shPendSet_(v){ try{ if(v)sessionStorage.setItem('kwt_sheet_code',v); el
 function shPendLisGet_(){ try{ return sessionStorage.getItem('kwt_sheet_listen')==='1'; }catch(e){ return false; } }
 function shPendLisSet_(v){ try{ if(v)sessionStorage.setItem('kwt_sheet_listen','1'); else sessionStorage.removeItem('kwt_sheet_listen'); }catch(e){} }
 /* URL の ?sheet=XXXX を読んで覚え、アドレスからは消す（リロードのたびに開き直さないため） */
+/* 2026-12-21 23:15〜23:20 川上さん B「いいね、それで」：ログインせずに音だけ聞く（練習の紙だけ・テストには付けない）。置き場＝名前の確かめの画面とログインの画面。今は単語の紙（TG. の番号）だけ＝行き先は単語の音のページ tango/kiku.html。正本＝仕様書\KWT_紙の一覧.md 末尾「★QR の行き先」 */
+function shOtoUrl_(code){var m=/^TG\.(mat-[a-z0-9-]+)\.(\d{1,3})$/i.exec(String(code||''));if(!m)return '';var k=_TGK_[m[1].toLowerCase()];if(!k)return '';return 'tango/kiku.html?'+(k==='ny'?'m=ny&':'')+'r='+parseInt(m[2],10);}
+function shOtoBtn_(code){var u=shOtoUrl_(code);return u?'<a class="btn sub" style="display:flex;justify-content:center;align-items:center;gap:6px;margin-top:12px;text-decoration:none" href="'+u+'"><i class="ti ti-headphones"></i>ログインせずに音だけ聞く</a>':'';}
 function shReadUrl_(){
   try{
     var m=/[?&]sheet=([^&#]+)/.exec(location.search||'');
@@ -4031,7 +4035,7 @@ function shOpen_(){
   shMsg_('');
   btn.disabled=true; btn.innerHTML=kwtSpin(18)+'<span style="vertical-align:middle"> '+rb('読','よ')+'み'+rb('込','こ')+'み'+rb('中','ちゅう')+'…</span>';
   if(_shLisOnly){var _lc=_ekMtLocal_(v);if(_lc){btn.disabled=false;btn.innerHTML='<span>'+rb('開','ひら')+'く</span> <i class="ti ti-arrow-right"></i>';shEkMtLis_({code:_lc.code,part_id:_lc.part_id});return;}}   /* 音だけの画面はサーバーに聞かず端末で引く 2026-11-14 */
-  var _tg=/^TG\.(mat-[a-z0-9-]+)\.(\d{1,3})$/i.exec(v);if(_tg){btn.disabled=false;btn.innerHTML='<span>'+rb('開','ひら')+'く</span> <i class="ti ti-arrow-right"></i>';var _tm=_tg[1].toLowerCase(),_tn=parseInt(_tg[2],10);var _tgGo=function(M){var ok=(M||[]).some(function(c){return String(c.material_id)===_tm&&String(c.sm_status||'active')!=='inactive';});if(!ok){shDeny_({material_title:_TGNM_[_tm]||'',part_title:'No.'+_tn},v);return;}shAccAsk_(v,'<div class="sh-head"><span class="sh-code">No.'+_tn+'</span></div><div class="shw-t">'+esc(_TGNM_[_tm]||'')+'</div>',function(){openTango_(_tm,_tn,false);});};   /* 2026-12-21 22:59 川上さん「割り当ててない子でもできるようになっちゃってる（中1の大浦君でも英単語300）」：その子に割り当てている教材だけ開く（ほかの紙の QR と同じく、ちがえば shDeny_） */
+  var _tg=/^TG\.(mat-[a-z0-9-]+)\.(\d{1,3})$/i.exec(v);if(_tg){btn.disabled=false;btn.innerHTML='<span>'+rb('開','ひら')+'く</span> <i class="ti ti-arrow-right"></i>';var _tm=_tg[1].toLowerCase(),_tn=parseInt(_tg[2],10);var _tgGo=function(M){var ok=(M||[]).some(function(c){return String(c.material_id)===_tm&&String(c.sm_status||'active')!=='inactive';});if(!ok){shDeny_({material_title:_TGNM_[_tm]||'',part_title:'No.'+_tn},v);return;}shAccAsk_(v,'<div class="sh-head"><span class="sh-code">No.'+_tn+'</span></div><div class="shw-t">'+esc(_TGNM_[_tm]||'')+'</div>',function(){openTango_(_tm,_tn,false);});try{var _h2=$('sheet-step2');if(_h2)_h2.querySelector('.shw-acc').insertAdjacentHTML('beforeend',shOtoBtn_(v));}catch(eOt){}};   /* 2026-12-21 23:20 B：名前の確かめの下に［ログインせずに音だけ聞く］ */   /* 2026-12-21 22:59 川上さん「割り当ててない子でもできるようになっちゃってる（中1の大浦君でも英単語300）」：その子に割り当てている教材だけ開く（ほかの紙の QR と同じく、ちがえば shDeny_） */
     if(window._kwtMats_&&window._kwtMats_.sid&&window._kwtMats_.sid===_sqSid_())_tgGo(window._kwtMats_.m);else call({action:'student_home'}).then(function(d){if(_netNG_(d)){shMsg_(d&&d.error?esc(d.error):_NET_NG_MSG_);return;}_tgGo((d&&d.data&&d.data.materials)||[]);});return;}   /* 2026-12-21 21:37 川上さん H：単語の紙・単語リストの QR（TG.教材.回）＝名前を確かめてアプリでその回の単語を開く */
   (_qaPre_(v)||call({action:'sheet_open',code:v})).then(function(d){
     btn.disabled=false; btn.innerHTML='<span>'+rb('開','ひら')+'く</span> <i class="ti ti-arrow-right"></i>';
@@ -7651,13 +7655,13 @@ var GG_LIB_V='20261221l',_ggLibP=null,_ggApi=null;   /* 2026-11-09 ぐるぐる�
 /* 2026-11-29 共通部品化 段3：解く画面の部品を1つにする（kyotsu/toku_app.js＝ぐるぐる・章まとめテスト・まとめテスト・スタート診断テスト）。
    11-29 04:50 に test-s1 だけで本番を確かめ、そのあと全員に広げた。2026-11-30 22:0x に古い部品（guru/gg_app.js・eiken_mt/ekmt_app.js）へ戻す道（_TOKU_OFF_SID_・_tokuOn_・_ggLibTk）を消した＝全員がこの部品だけを読む。
    部品を直したら KYOTSU_V を上げる */
-var KYOTSU_V='20261221o',_tokuLibP=null;
+var KYOTSU_V='20261221p',_tokuLibP=null;
 /* ===== 英検のまとめテスト（2026-11-13・仕様書 英検タブ_… §18・川上さん 17:30 質問A・B「ア」）=====
    形はぐるぐるの章まとめテストと同じ（表紙 → 解く → 採点 → 直し・80点以上で直しが全部終われば合格・リスニングは1回押すと2回）。
    2026-11-15 川上さん「英検・架け橋とぐるぐるはもう分けてください」：データ（eiken_mt/<id>.json・記録）は英検専用。画面の部品は 2026-11-29 から kyotsu/toku_app.js の1つ（ぐるぐると同じ・決まりの核 12）。
    問題＝eiken_mt/<id>.json（シートには入れない。作る道具＝ジョブス用\道具\20261113_英検のまとめテスト\）。一覧の表＝_EKMT_（範囲の最後のパート after の次に出す）。部品を直したら EKMT_V を上げる（teacher.html と同じ値）。
    記録＝GAS の ekmt_submit・ekmt_state・ekmt_records（英検専用の受け口・quiz_results の ekmt_state 列）。行 id＝mt-eiken4-bunpo-1-A1 */
-var EKMT_V='20261221c';var TANGO_V='20261221g',_ekMtApi=null;
+var EKMT_V='20261221c';var TANGO_V='20261221h',_ekMtApi=null;
 function _ekMtLoadLibs_(){return _tokuLoad_();}   /* 2026-11-29 から、まとめテスト・スタート診断テストも解く画面の部品 kyotsu/toku_app.js の1つ（2026-11-30 22:0x に古い eiken_mt/ekmt_app.js へ戻す道を消した） */
 /* 記録をサーバーに送る（2026-11-15 ぐるぐるの ggRecBridge を英検の側に写した）。提出＝ekmt_submit、それ以外（解説を見た・ノート・類題・完了）＝ekmt_state。同じ行は順番に送る */
 /* 2026-11-15 川上さん 04:22「ア」：ぐるぐる（gg_submit）と英検のまとめテスト（ekmt_submit）の提出も、毎日学習・単元別と同じく送る前に端末にためる（_sqAdd_）。
@@ -14987,7 +14991,7 @@ function verOnReturn_(){
 })();
 verInit_();
 try{setInterval(function(){if(_verNew)verApply_();},5000);}catch(eVi){}   /* 2026-12-06 前は1分ごと＝ホームに戻って1分以内に次の教材を始めると、ずっと古い版のままだった */
-try{shReadUrl_();}catch(e){} // QRの ?sheet=XXXX を覚えてURLから消す（ログイン前でも拾う）2026-09-01
+try{shReadUrl_();}catch(e){}try{var _lo=$('login-oto');if(_lo)_lo.innerHTML=shOtoBtn_(shPendGet_());}catch(eLo){}   /* 2026-12-21 23:20 B：単語の紙の QR から来てログインしていないとき、ログインの画面に［ログインせずに音だけ聞く］ */ // QRの ?sheet=XXXX を覚えてURLから消す（ログイン前でも拾う）2026-09-01
 if(document.documentElement.classList.contains('kwt-bw'))bigWait_(true);   /* 先頭で出した読み込み中に、30秒で消える見張りを付ける */
 if(_qaGet_()){_qaLogin_();}   /* 名前入りの解答用紙の QR＝その子でログインしてから紙の画面（2026-10-20） */
 else if(_PV_&&_PV_.pid&&token){_pvStart_();}   /* 先生用プレビュー＝画面の復元をしない。openHome() の【あと】に showSub/showHomeTab が走るので、ここで分けないとホームに戻される 2026-09-09 */
