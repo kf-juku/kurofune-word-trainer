@@ -2676,7 +2676,7 @@ function drawTest(ph){if(__PAPER)return __drawPaper(ph);if(__entNeed())return __
 }
 /* ===== テストの解き方（E-36・2026-10-17 02:40 川上さん）：開始画面 → 大問ごとの画面（番号の帯で行き来・選び直せる・正誤は出さない）→ 見直し → ［提出して採点］ ===== */
 const TDKEY=()=>TKEY+'_draft';
-let TEL=0,TDRAFT=null;
+let TEL=0,TDRAFT=null,__PZ=false;   /* __PZ＝一時停止中（kyotsu/teishi.js の ktPause・2026-12-22）。テストの「残り」を進めない */
 function tDraftLoad(){try{return JSON.parse(localStorage.getItem(TDKEY())||'null');}catch(e){return null;}}
 function tDraftSave(){if(!LIVE())return;try{localStorage.setItem(TDKEY(),JSON.stringify({ans:tans.slice(),el:TEL,perm:__TP,sk:tans.__sk||undefined}));}catch(e){}__tProg();}
 function tDraftClear(){try{localStorage.removeItem(TDKEY());}catch(e){}}
@@ -2684,7 +2684,7 @@ const tJs=bi=>TFL.map((x,j)=>x.b===bi?j:-1).filter(j=>j>=0);
 const tUnans=()=>TFL.map((x,j)=>tans[j]===undefined?j:-1).filter(j=>j>=0);
 const mmss=ms=>{const s=Math.floor(Math.abs(ms)/1000);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;};
 function tTimeHtml(){const lim=(TEST.min||20)*60000,left=lim-TEL;return left>=0?`<span class="ttime">残り ${mmss(left)}</span>`:`<span class="ttime over">時間切れ ＋${mmss(-left)}</span>`;}
-setInterval(()=>{const el=document.querySelector('#ph .ttime');if(!el||!LIVE())return;TEL+=1000;el.outerHTML=tTimeHtml();if((TEL/1000)%5===0)tDraftSave();},1000);
+setInterval(()=>{const el=document.querySelector('#ph .ttime');if(!el||!LIVE()||__PZ)return;TEL+=1000;el.outerHTML=tTimeHtml();if((TEL/1000)%5===0)tDraftSave();},1000);
 var __TK=0;function __tSp(b,js){return !!(b&&b.ren&&js&&js.length>1);}   /* 2026-11-19 Oア 連問を小問ごとのページに */
 function tStrip(){const B=TEST.blocks;return `<div class="tstrip">${B.map((b,bi)=>{const js=tJs(bi),n=js.filter(j=>tans[j]!==undefined).length;if(__tSp(b,js))return js.map((j,k)=>`<button type="button" data-s="${bi+1}" data-k="${k}" class="${cur.s===bi+1&&__TK===k?'on ':''}${tans[j]!==undefined&&tans[j]!==null?'done':''}">${b.num}(${k+1})</button>`).join('');return `<button type="button" data-s="${bi+1}" class="${cur.s===bi+1?'on ':''}${n===js.length?'done':n?'part':''}">${b.num}</button>`;}).join('')}<button type="button" data-s="${B.length+1}" class="rv ${cur.s===B.length+1?'on':''}">${__RV_LAB}</button></div>`;}
 /* 2026-12-19 01:4x 英語の開始画面の「リスニングがあります。」は、音のボタン（.eau）のある問題があるときだけ出す（前は英語なら必ず出していた＝音のない回にも出た。英検3級ライティングの見本で見つけた）。12-19 12:40 直し：TFL の行は {it,st,…} なので st.q・it.q を見る（01:4x の版は x.q を見ていて、音のある回でも出なくなっていた＝英検5級の診断テストで見つけた） */
@@ -2918,7 +2918,14 @@ function __resSave(){if(!opt.resumeKey||!opt.live)return;const v=NAV[cur.n];if(!
  try{localStorage.setItem(opt.resumeKey,JSON.stringify({day:__day(),n:cur.n,i:cur.i,s:cur.s,pt:cur.pt,rv:{miss:[...RV.miss],round:RV.round},S:__S?Object.assign({},__S,{el:Date.now()-__S.t0-__S.hid}):null}));}catch(e){}}
 function __resClear(){if(!opt.resumeKey)return;try{localStorage.removeItem(opt.resumeKey);}catch(e){}}
 function __resLoad(){if(!opt.resumeKey)return null;try{const r=JSON.parse(localStorage.getItem(opt.resumeKey)||'null');if(!r||r.day!==__day()||!NAV[r.n]||NAV[r.n].test){__resClear();return null;}return r;}catch(e){return null;}}
-{let __hidAt=0;__realDoc.addEventListener('visibilitychange',()=>{if(!root.isConnected)return;if(__realDoc.hidden)__hidAt=Date.now();else if(__hidAt){const d=Date.now()-__hidAt;__hidAt=0;if(__S)__S.hid+=d;__shownAt+=d;}});}
+/* 2026-12-22 08:34 川上さん（★一時停止とヘッダーの2行）：一時停止は共通の部品 ktPause。止めている間はテストの「残り」（TEL）・パートの学習時間（__S.hid）・1問の時間（__shownAt）を進めない。音は部品が止めて続きから鳴らす。先生のプレビューは止めない */
+ {const W=window;if(W.ktPause&&opt.live&&!opt.preview){let __pzUn=W.ktPause.reg({au:true,
+   can:()=>root.isConnected&&__mv==='q'&&LIVE(),
+   where:()=>{let h='';try{const t=__realDoc.getElementById('ws-ttl');if(t&&t.textContent)h+='<div class="pz-q"><b>'+t.innerHTML+'</b></div>';const o=__rpI?__rpI():null;if(o&&o.no)h+='<div class="pz-q">'+o.no+'</div>';}catch(e){}return h;},
+   stop:()=>{__PZ=true;},
+   go:ms=>{__PZ=false;if(__S)__S.hid+=ms;__shownAt+=ms;}});
+  const __pzW=W.setInterval(()=>{if(!root.isConnected){W.clearInterval(__pzW);if(__pzUn){__pzUn();__pzUn=null;}}},2000);}}
+ {let __hidAt=0;__realDoc.addEventListener('visibilitychange',()=>{if(!root.isConnected)return;if(__realDoc.hidden)__hidAt=Date.now();else if(__hidAt){const d=Date.now()-__hidAt;__hidAt=0;if(__S)__S.hid+=d;__shownAt+=d;}});}
 {const _d0=drawPhone;drawPhone=function(){__shownAt=Date.now();const r=_d0.apply(this,arguments);if(opt.live)__resSave();return r;};}
 
 /* ===== テスト（段④ 2026-10-18）=====
