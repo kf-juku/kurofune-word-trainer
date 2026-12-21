@@ -269,6 +269,8 @@ function layoutEn(root){try{if(PP.FIT)PP.FIT(root);}catch(eF){}root.querySelecto
  root.querySelectorAll('.sheet.cta.en').forEach(sh=>{const b=sh.querySelector('.sbody');const U=[...b.children];const free=limOf(sh)-usedOf(sh);if(free>0&&U.length){const g=Math.min(free/U.length,6*3.78);U.forEach(u=>u.style.marginBottom=g+'px');}});}
 
 const CSS_EN=`
+/* 2026-12-21 22:34 川上さん「イラストがでかすぎ…紙はでかすぎる」：問題データの高さ 240px（≒63mm）を、紙ではここ1か所で 32mm までにする（本番で測った：5級の診断 10→8枚・3級 8→6枚・4級 8枚のまま・はみ出し 0） */
+.sheet .eimg img{max-height:32mm!important;max-width:60mm!important;width:auto!important;height:auto!important}
 /* 4本線（teacher.html .pp-l4 と同じ部品・線は色でなく種類で分ける：上下＝細い実線／2本目＝点線／基線＝太い実線） */
 .ggp .pp-l4{position:relative;display:inline-block;height:7mm;vertical-align:-2.1mm;border-top:0.25mm solid #444;border-bottom:0.25mm solid #444;margin:0.5mm 0}
 .ggp .pp-l4:before{content:"";position:absolute;left:0;right:0;top:33%;border-top:0.3mm dotted #444}
