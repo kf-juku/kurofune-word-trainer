@@ -159,6 +159,17 @@ var ABC=(function(){
   return {G:G,layout:layout,strokes:strokes,cells:cells,drawGuide:drawGuide,drawNums:drawNums,animate:animate};
 })();
 
+/* 2026-12-21 22:25〜22:33 川上さん（文面 OK・B OK）：単語の画面の生徒に出る文はここ1か所。教材の名前・その教材だけの段の話は書かない（「このあと」は段の名前を並べる）。決まり＝ジョブス用\仕様書\単語教材_アプリと紙の決まり.md の目的（覚え方の指導をアプリと紙の流れに任せる） */
+var TX={
+ prevHead:function(no,n){return rb('前回','ぜんかい')+' No.'+no+' の'+rb('単語','たんご')+'テスト　'+n+rb('問','もん');},
+ curHead:function(no,n){return rb('今回','こんかい')+' No.'+no+' の'+rb('語','ご')+'　'+n+rb('問','もん');},
+ curSub:function(){return rb('知','し')+'らない'+rb('語','ご')+'を'+rb('見','み')+'つけるテストです。まちがえた'+rb('語','ご')+'だけ、このあと'+rb('練習','れんしゅう')+'します。';},
+ prevMiss:function(no,m){return rb('前回','ぜんかい')+' No.'+no+' で'+rb('練習','れんしゅう')+'した'+rb('語','ご')+'を、'+m+rb('語','ご')+rb('忘','わす')+'れています。<br>1'+rb('回','かい')+rb('練習','れんしゅう')+'しただけでは、'+rb('忘','わす')+'れてしまいます。まちがえた'+rb('語','ご')+'を'+rb('紙','かみ')+'の'+rb('練習','れんしゅう')+'の'+rb('欄','らん')+'（'+rb('紙','かみ')+'がない'+rb('人','ひと')+'はノートか'+rb('単語','たんご')+'カード）に'+rb('書','か')+'いて、'+rb('次','つぎ')+'の'+rb('日','ひ')+'にもう'+rb('一度','いちど')+rb('見','み')+'よう。<br>No.'+no+' は'+rb('再','さい')+'テストに'+rb('入','はい')+'りました。';},
+ curMiss:function(){return 'まちがえた'+rb('語','ご')+'に、'+rb('紙','かみ')+'の'+rb('単語','たんご')+'リストの ✓ の'+rb('欄','らん')+'で'+rb('印','しるし')+'をつけよう。'+rb('紙','かみ')+'がない'+rb('人','ひと')+'はノートに'+rb('書','か')+'いておこう。'+rb('勘','かん')+'で'+rb('当','あ')+'たった'+rb('語','ご')+'にも'+rb('印','しるし')+'をつけて、'+rb('自分','じぶん')+'で'+rb('練習','れんしゅう')+'しておこう。';},
+ writeAll:function(){return rb('意味','いみ')+'が'+rb('分','わ')+'かっていても、'+rb('書','か')+'けるとは'+rb('限','かぎ')+'りません。'+rb('今回','こんかい')+'の'+rb('語','ご')+'は'+rb('全部','ぜんぶ')+'、'+rb('書','か')+'いて'+rb('練習','れんしゅう')+'します。';},
+ perf:function(){return rb('全問正解','ぜんもんせいかい')+'！';},
+ next:function(names){return names&&names.length?'<div class="tg-nx">このあと：'+names.join(' → ')+'</div>':'';}
+};
 function addCss(doc){if(cssDone)return;var s=doc.createElement('style');s.textContent=CSS+ktMada.css;doc.head.appendChild(s);cssDone=true;}
 var rb=window.rb;   /* 2026-12-01 番号11：ふりがなは kyotsu/furi.js の1つ（生徒アプリの中にある） */
 var SPK='<i class="ti ti-volume"></i><span>'+rb('聞','き')+'く</span>',SPK2='<i class="ti ti-volume"></i><span>もう'+rb('一回','いっかい')+rb('聞','き')+'く</span>';
@@ -306,7 +317,7 @@ function mount(host,o){
     /* 2026-11-28 修正メモ箱：1文字まちがえた時点で×にしていた＝全部の箱が埋まってから採点。入れた札は箱を押すと外せる。画面が出たら音を1回流し、［聞く］で何度でも */
     /* 2026-12-01 番号4③（質問BJ ア）：札を並べる所と動き（押す・ドラッグ・枠の外へ出す）は共通の部品（kyotsu/narabe.js の ktNarabe）。単語タブは外した所を空きのまま残す（keep）＝語の途中の空白や ' の前後がずれない */
     var NBO={p:'ro',toks:tiles,n:fill.length,ids:fill,keep:true,lay:P.fix.map(function(c){if(c&&c.pre)return {fx:c.pre,cls:'tg-fix tg-pre'};return /[A-Za-z]/.test(c)?'S':{fx:(c===' '?' ':c),cls:'tg-fix'};}),chipTag:'span',slTag:'span',ak:'s',tokAttr:'i'},NB=null;
-    root.innerHTML=bar()+'<div class="card tg-card'+(P.kind==='c'?' tg-c':'')+'">'+(test?'<div class="tg-cnt">'+((st.ph==='t'||mode==='redo')?'単語テスト　'+(st.ti+1)+' / '+st.test.length+(st.ph==='t'?'（'+rb('前','まえ')+'の'+rb('回','かい')+' No.'+PREV.no+' の'+rb('語','ご')+'・ここが'+rb('点','てん')+'になります）':''):rb('確','たし')+'かめ　'+(st.ti+1)+' / '+st.test.length+'（'+rb('今回','こんかい')+'の'+rb('語','ご')+'・'+rb('点','てん')+'にはしません）')+'</div>':'')+'<div class="tg-q">「'+esc(it.ja)+'」を'+rb('英語','えいご')+'で'+rb('書','か')+'こう'+(P.kind==='c'?'（1'+rb('文字','もじ')+'ずつ'+rb('選','えら')+'ぶ）':'（'+rb('語','ご')+'を'+rb('順','じゅん')+'に'+rb('選','えら')+'ぶ）')+'</div>'+(TT?'':'<button type="button" class="ex-spk tg-spk" data-a="au" style="margin:0 auto 6px">'+SPK+'</button>')+'<div class="ro-slots tg-slots"></div><div class="ro-bank tg-tiles"></div><div class="tg-cnt tg-sh">'+'入れた'+(P.kind==='c'?'文字':'語')+'は、箱を押すと外せる</div><div class="tg-fb"></div></div>';
+    root.innerHTML=bar()+'<div class="card tg-card'+(P.kind==='c'?' tg-c':'')+'">'+(test?'<div class="tg-cnt">'+((st.ph==='t'||mode==='redo')?(st.ph==='t'?TX.prevHead(PREV.no,st.test.length):'No.'+o.no+' の'+rb('単語','たんご')+'テスト（'+rb('再','さい')+'テスト）')+'　'+(st.ti+1)+' / '+st.test.length:rb('確','たし')+'かめ　'+(st.ti+1)+' / '+st.test.length)+'</div>':'')+'<div class="tg-q">「'+esc(it.ja)+'」を'+rb('英語','えいご')+'で'+rb('書','か')+'こう'+(P.kind==='c'?'（1'+rb('文字','もじ')+'ずつ'+rb('選','えら')+'ぶ）':'（'+rb('語','ご')+'を'+rb('順','じゅん')+'に'+rb('選','えら')+'ぶ）')+'</div>'+(TT?'':'<button type="button" class="ex-spk tg-spk" data-a="au" style="margin:0 auto 6px">'+SPK+'</button>')+'<div class="ro-slots tg-slots"></div><div class="ro-bank tg-tiles"></div><div class="tg-cnt tg-sh">'+'入れた'+(P.kind==='c'?'文字':'語')+'は、箱を押すと外せる</div><div class="tg-fb"></div></div>';
     var card=root.querySelector('.tg-card');
     if(!TT){root.querySelector('[data-a=au]').onclick=function(){play(it,base);};play(it,base);}   /* 2026-12-21 12:06 川上さん「ア」：テスト（単語テスト・再テスト）は答える前に音を鳴らさない・［聞く］も出さない。答えたあとに鳴らす（紙と手がかりをそろえる） */
     function draw(){if(done){NB.lock(true);root.querySelectorAll('.tg-tiles button').forEach(function(b){b.disabled=true;});}}
@@ -323,11 +334,11 @@ function mount(host,o){
   function startTest(){st.test=shuffle(R.items.map(function(x){return {it:x,prev:0};}),o.no*17);st.ti=0;st.res=[];tq();}
   function tRes(){st.pres=st.res;st.res=[];st.test=[];st.ti=0;st.pmiss=st.pres.filter(function(r){return !r.ok;}).map(function(r){return r.en;});sv();
     var n=st.pres.length,ok=n-st.pmiss.length;
-    root.innerHTML=bar()+'<div class="card tg-card">'+head()+'<div class="tg-cnt" style="margin-top:6px">'+rb('単語','たんご')+'テストの'+rb('結果','けっか')+'（'+rb('前','まえ')+'の'+rb('回','かい')+' No.'+PREV.no+'）</div><div class="tg-two"><div><b>'+ok+'</b> / '+n+'</div></div>'
-      +(ok===n?'<div class="tg-perf">全問正解！</div>':'<div class="tg-tip">まちがえた'+rb('語','ご')+'は、この'+rb('回','かい')+'の'+rb('練習','れんしゅう')+'の'+rb('最初','さいしょ')+'にもう'+rb('一度','いちど')+'出ます。No.'+PREV.no+' は'+rb('再','さい')+'テストに'+rb('入','はい')+'ります</div>')
+    root.innerHTML=bar()+'<div class="card tg-card">'+head()+'<div class="tg-cnt" style="margin-top:6px">'+TX.prevHead(PREV.no,n)+'</div><div class="tg-two"><div><b>'+ok+'</b> / '+n+'</div></div>'
+      +(ok===n?'<div class="tg-perf">'+TX.perf()+'</div>':'<div class="tg-tip">'+TX.prevMiss(PREV.no,n-ok)+'</div>')+(R.testOnly?'':'<div class="tg-tip" style="margin-top:8px">'+TX.writeAll()+'</div>')
       +'<div class="tg-row"><button type="button" class="btn tg-btn" data-a="go">'+(R.testOnly?rb('結果','けっか')+'を'+rb('見','み')+'る':rb('練習','れんしゅう')+'へ')+'</button></div></div>';
     /* 2026-12-21 最後の回の語のテスト（testOnly の回・単語教材_アプリと紙の決まり.md §31 行目「最後の回のあとに1回置く」＝英単語300 No.31 と同じ）：単語テストだけで終わる。練習と確かめは無い */
-    if(R.testOnly){var tp=root.querySelector('.tg-tip');if(tp)tp.innerHTML='No.'+PREV.no+' は'+rb('再','さい')+'テストに'+rb('入','はい')+'ります';}
+    
     root.querySelector('[data-a=go]').onclick=function(){if(R.testOnly){result();return;}st.ph='p';st.stage=0;st.i=0;setPI();see();};}
   function tq(){if(st.ti>=st.test.length){if(st.ph==='t')tRes();else result();return;}sv();var q=st.test[st.ti];
     spell(st.ti,true,q.it,function(ok,you){st.res.push({en:q.it.en,ja:q.it.ja,prev:q.prev,ok:ok?1:0,you:you||'',it:q.it});var sp=doc.createElement('button');sp.type='button';sp.className='ex-spk tg-spk';sp.innerHTML=SPK2;sp.style.display='flex';sp.style.margin='12px auto 0';sp.onclick=function(){play(q.it,base);};root.querySelector('.tg-card').appendChild(sp);var b=doc.createElement('button');b.type='button';b.className='btn tg-btn';b.style.marginTop='12px';b.innerHTML=st.ti<st.test.length-1?'つぎへ':rb('結果','けっか')+'を'+rb('見','み')+'る';b.onclick=function(){st.ti++;tq();};root.querySelector('.tg-card').appendChild(b);});}
@@ -353,7 +364,7 @@ function mount(host,o){
      redo＝その回の10語の最初のテストだけ／testOnly の回（第30回のあと）＝前の回の10語のテストだけ。音＝語 it.au・例文 it.exau（女と男の2本から1本） */
   if(D.flow==='nyushi'){
     (function(){if(doc.getElementById('tg-ny-css'))return;var s=doc.createElement('style');s.id='tg-ny-css';s.textContent=
-      '.tg-ny .tq{padding:12px 12px 6px;border:1.5px solid var(--line);border-radius:14px;margin:12px 0;text-align:left}.tg-ny .tq-w{font-weight:800;font-size:19px;margin-bottom:8px}'
+      '.tg-ny .tg-nx{font-size:13px;color:var(--sub);margin-top:8px}.tq{padding:12px 12px 6px;border:1.5px solid var(--line);border-radius:14px;margin:12px 0;text-align:left}.tg-ny .tq-w{font-weight:800;font-size:19px;margin-bottom:8px}'
       +'.tg-ny .choice.sel{border-color:var(--accent);background:var(--accent-soft);font-weight:700}'
       +'.tg-ny .ny-sec{font-weight:700;text-align:left;margin-bottom:2px}.tg-ny .ny-sub{font-size:12px;color:var(--sub);text-align:left;margin-bottom:6px}'
       +'.tg-ny .ny-res{font-size:40px;font-weight:800}.tg-ny .ny-res small{font-size:16px}.tg-ny .ny-ml{text-align:left;margin-top:8px}.tg-ny .ny-ml div{display:flex;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:15px;flex-wrap:wrap}'
@@ -395,8 +406,8 @@ function mount(host,o){
         for(var i=a;i<b;i++){var q=Q[i];h+='<div class="tq" data-i="'+i+'"><div class="tq-w">'+(i+1)+'. '+esc(q.it.en)+'</div><div class="tg-chc">'+q.ch.map(function(c){return '<button type="button" class="choice'+(st.ans[i]===c?' sel':'')+'" data-c="'+esc(c)+'"><span class="ci">'+esc(c)+'</span></button>';}).join('')+'</div></div>';}
         return h+'</div>';}
       var h=barN();
-      if(np)h+=sec(rb('前','まえ')+'の'+rb('回','かい')+'の'+rb('語','ご')+(PREV?'（No.'+PREV.no+'　'+esc(PREV.tip)+'）':''),'ここが'+rb('点','てん')+'になります',0,np);
-      if(Q.length>np)h+=sec((mode==='redo'?'No.'+o.no+'の'+rb('語','ご'):rb('今回','こんかい')+'の'+rb('語','ご')),mode==='redo'?'全部'+rb('正解','せいかい')+'で'+rb('再','さい')+'テストから'+rb('外','はず')+'れます':'わかった'+rb('語','ご')+'は、'+rb('練習','れんしゅう')+'を'+rb('飛','と')+'ばします',np,Q.length);
+      if(np)h+=sec(TX.prevHead(PREV?PREV.no:'',np),'',0,np);
+      if(Q.length>np)h+=sec((mode==='redo'?'No.'+o.no+' の'+rb('単語','たんご')+'テスト（'+rb('再','さい')+'テスト）　'+(Q.length-np)+rb('問','もん'):TX.curHead(o.no,Q.length-np)),mode==='redo'?rb('全部','ぜんぶ')+rb('正解','せいかい')+'で'+rb('再','さい')+'テストから'+rb('外','はず')+'れます':TX.curSub(),np,Q.length);
       h+='<button type="button" class="btn tg-btn" data-a="mark" style="margin-top:12px"></button>';
       root.innerHTML=h;var mk=root.querySelector('[data-a=mark]');
       function upd(){var left=st.ans.filter(function(x){return x===null;}).length;mk.disabled=false;mk.innerHTML=left?'まだの'+rb('問題','もんだい')+'へ（あと '+left+' '+rb('問','もん')+'）':rb('採点','さいてん')+'する';}   /* 2026-12-21 23:33 川上さん D：押せるままにし、まだの問題があればそこへ連れていく（ぐるぐるのシールと同じ部品 kyotsu/mada.js） */
@@ -411,9 +422,9 @@ function mount(host,o){
       var pOk=T.pv.filter(function(r){return r.ok;}).length,cOk=T.cu.filter(function(r){return r.ok;}).length;
       function list(L){return '<div class="ny-ml">'+L.map(function(r){return '<div><span class="'+(r.ok?'o':'x')+'">'+(r.ok?'○':'×')+'</span><b>'+esc(r.en)+'</b><span>'+esc(r.ja)+'</span>'+(r.ok?'':'<span class="y">（'+esc(r.you)+'）</span>')+'</div>';}).join('')+'</div>';}
       var h=barN();
-      if(T.pv.length)h+='<div class="card tg-card"><div class="tg-cnt">'+rb('前','まえ')+'の'+rb('回','かい')+'の'+rb('語','ご')+'</div><div class="ny-res">'+pOk+' <small>/ '+T.pv.length+'</small></div>'+(pOk===T.pv.length?'<div style="font-weight:800">'+rb('全問正解','ぜんもんせいかい')+'！</div>':'<div class="tg-tip">まちがえた'+rb('語','ご')+'があるので、No.'+PREV.no+' は'+rb('再','さい')+'テストに'+rb('入','はい')+'ります</div>')+list(T.pv)+'</div>';
-      h+='<div class="card tg-card" style="margin-top:12px"><div class="tg-cnt">'+rb('今回','こんかい')+'の'+rb('語','ご')+'</div><div class="ny-res">'+cOk+' <small>/ '+T.cu.length+'</small></div><div class="tg-tip">'+(nM()?'まちがえた '+nM()+' '+rb('語','ご')+'の'+rb('意味','いみ')+'を'+rb('練習','れんしゅう')+'しよう。そのあと、全部の'+rb('語','ご')+'で'+rb('入試','にゅうし')+'の'+rb('文','ぶん')+'の'+rb('和訳','わやく')+'をやります':'全部わかっていました。'+rb('入試','にゅうし')+'の'+rb('文','ぶん')+'の'+rb('和訳','わやく')+'に'+rb('進','すす')+'もう')+'</div>'+list(T.cu)+'</div>';
-      h+='<button type="button" class="btn tg-btn" data-a="go" style="margin-top:12px">'+(nM()?rb('意味','いみ')+'の'+rb('練習','れんしゅう')+'へ（'+nM()+' '+rb('語','ご')+'）':rb('和訳','わやく')+'へ')+'</button>';
+      if(T.pv.length)h+='<div class="card tg-card"><div class="tg-cnt">'+TX.prevHead(PREV.no,T.pv.length)+'</div><div class="ny-res">'+pOk+' <small>/ '+T.pv.length+'</small></div>'+(pOk===T.pv.length?'<div style="font-weight:800">'+TX.perf()+'</div>':'<div class="tg-tip">'+TX.prevMiss(PREV.no,T.pv.length-pOk)+'</div>')+list(T.pv)+'</div>';
+      h+='<div class="card tg-card" style="margin-top:12px"><div class="tg-cnt">'+TX.curHead(o.no,T.cu.length)+'</div><div class="ny-res">'+cOk+' <small>/ '+T.cu.length+'</small></div><div class="tg-tip">'+(cOk<T.cu.length?TX.curMiss():'<b>'+TX.perf()+'</b>')+'</div>'+list(T.cu)+TX.next(plan().slice(1).map(function(k){return NYL[k];}))+'</div>';
+      h+='<button type="button" class="btn tg-btn" data-a="go" style="margin-top:12px">'+(nM()?rb('意味','いみ')+'の'+rb('練習','れんしゅう')+'へ（'+[st.miss.length?rb('今回','こんかい')+' '+st.miss.length+rb('語','ご'):'',(st.pmiss||[]).length?rb('前回','ぜんかい')+' '+st.pmiss.length+rb('語','ご'):''].filter(Boolean).join('・')+'）':NYL[plan()[1]||'w']+'へ')+'</button>';
       root.innerHTML=h;try{root.scrollIntoView&&root.scrollIntoView();}catch(e){}root.querySelector('[data-a=go]').onclick=function(){stage(nM()?'m':'w');};}
     function qList(s){var T=todo();if(s==='m')return shuffle(pre().map(function(it){return {k:'m',it:it};}),o.no*7).concat(shuffle(T.map(function(it){return {k:'m',it:it};}),o.no*3));   /* 前の回の語を先に（12-20） */
       if(s==='u')return shuffle((R.tsukai||[]).filter(function(t){return !t.grp||missG().indexOf(t.grp)>=0;}).map(function(t){return {k:'t',t:t};}),o.no*5);

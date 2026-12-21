@@ -8,7 +8,7 @@
      o.cmb＝連続の数（2以上で出す）・o.cmbU＝「連続」の HTML・o.chip＝今の問題の形の札の HTML・o.chipCls＝札に足すクラス。 
    2026-12-15 川上さん Z（AK ア「字の大きさ」）：段の名前の字を 10.5px（今の段 12px）→ 14.5px。カードの高さは変えない。*/
 (function(){
-  if(window.ktSb&&window.ktSb.v==='20261130b')return;
+  if(window.ktSb&&window.ktSb.v==='20261222a')return;
   var CSS=[
    '.sbw{display:flex;align-items:center;gap:8px;min-height:22px}',
    '.sbar{flex:1;min-width:0;display:flex;gap:4px;align-items:stretch}',
@@ -24,7 +24,12 @@
    '.sb-s.fx .sb-p{background:var(--sb-fxtr)}.sb-s.fx .sb-p>u{background:var(--sb-fx)}',
    '.sbcmb{flex:none;white-space:nowrap;font-size:11.5px;font-weight:800;line-height:1.5;background:var(--sb-gold);color:var(--sb-cmbink,#15161a/*iro:予備*/);border-radius:999px;padding:2px 9px}',
    '.sbcmb:empty{display:none}',
-   '.sb-fuda{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--sb-sub);background:var(--sb-dn);border-radius:999px;padding:2px 9px;margin-top:4px}'
+   '.sb-fuda{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--sb-sub);background:var(--sb-dn);border-radius:999px;padding:2px 9px;margin-top:4px}',
+    '.sb-s.d .sb-k{display:none}',
+    /* 2026-12-22 00:4x 川上さん 12-21 21:45（英単語300 の写真「進捗バーがなんかずれたりおかしい」＝「3 聞いて和訳」が2行に折れ、終わった「単語テスト」が左で切れていた）：帯の幅が 640px までは今の段のほかの字を 12px に、500px までは今の段だけ名前を出し、ほかの段は番号だけにする（コンテナで 360〜700px を組んで見て決めた） */
+    '.sbw{container-type:inline-size}',
+    '@container (max-width:640px){.sb-s:not(.c){font-size:12px;padding:6px 1px}.sb-s.d::before{margin-right:2px}}',
+    '@container (max-width:500px){.sb-s:not(.c) .sb-t{display:none}.sb-s.d .sb-k{display:inline}}'
   ].join('\n');
   function html(nodes,o){o=o||{};
     var L=(nodes||[]).filter(function(n){return n&&!(n.cls==='goal'&&!n.t);});
@@ -33,12 +38,12 @@
       var st=(n.cls==='done')?'d':((n.cls==='now'||n.cls==='fx')?'c':'f');
       var t=String(n.t||''),cur=(st==='c');
       var bar=cur&&typeof n.v==='number'&&/<b[ >]/.test(t);
-      h+='<span class="sb-s '+st+(n.cls==='fx'?' fx':'')+'"'+(n.a?' '+n.a:'')+'><span class="sb-n">'+((num&&st!=='d')?'<b class="sb-k">'+(k+1)+'</b> ':'')+t+'</span>'
+      h+='<span class="sb-s '+st+(n.cls==='fx'?' fx':'')+'"'+(n.a?' '+n.a:'')+'><span class="sb-n">'+(num?'<b class="sb-k">'+(k+1)+'</b> ':'')+'<span class="sb-t">'+t+'</span></span>'
         +(bar?'<u class="sb-p"><u style="width:'+Math.round(Math.max(0,Math.min(1,n.v))*100)+'%"></u></u>':'')+'</span>';
     });
     var c=+o.cmb||0;
     return '<div class="sbw"><div class="sbar">'+h+'</div><span class="sbcmb">'+(c>=2?c+(o.cmbU||'連続'):'')+'</span></div>'
       +(o.chip?'<div><span class="sb-fuda'+(o.chipCls?' '+o.chipCls:'')+'">'+o.chip+'</span></div>':'');
   }
-  window.ktSb={v:'20261130b',css:CSS,html:html};
+  window.ktSb={v:'20261222a',css:CSS,html:html};
 })();
