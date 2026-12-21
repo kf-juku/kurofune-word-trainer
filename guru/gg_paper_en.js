@@ -79,6 +79,9 @@ const lineG=it=>`<div class="eol">${L4N(it)}${postOf(it)?`<span class="epost">${
    ps＝blocks() の位置（num＝大問の番号・k＝大問の中の何問目・n＝大問の問題の数）。大問に問題が2つ以上あれば (1)(2)… を付ける（英検の形）。1問ずつの大問は番号だけ（ぐるぐるの形）。
    o.mode：'r'＝答えを紙の右の枠に書く（ぐるぐるの1回）／'c'＝答えは解答用紙（テストの問題用紙）。o.gh＝指示文を出すか（ghOnT が決める）。o.sec＝区切りの見出し（その問題の上に出す） */
 const kindT=it=>it.pk||gKind(it);
+/* 2026-12-22 02:00 川上さん「はい、推奨で」：リスニングの問題の番号の横に印（kyotsu/kami_atama.js の ktAtLis＝ggPaper.LM）。決まり＝仕様書\KWT_紙の一覧.md「★リスニングの印」 */
+const EAU_=q=>/class="eau"/.test(String(q||''));
+const LMK=on=>on&&PP.LM?PP.LM():'';
 /* 指示文。並べかえは答え方で文が変わる：英検のまとめテスト（it.pk）＝英文を解答用紙に全部書く／ぐるぐる＝4本線（1回）か解答用紙（テスト）に書く */
 function ghT(it,mode){const k=kindT(it);
  if(k==='order'&&WR(it))return '日本語に合う英語を書きなさい。';
@@ -95,14 +98,14 @@ function itemT(it,ps,o){const k=kindT(it),mode=o.mode;const gh=o.gh?`<div class=
  const sec=o.sec||'',SA=sec?' data-sec="1"':'';
  const NO=`<div class="no${ps.k===0?'':' sub'}">${ps.k===0?ps.num:''}</div>`,SUB='<div class="no sub"></div>';
  const box=(st,lab)=>mode==='r'?anG(st,lab):'';
- if(k==='read'){const st=it.steps.map((s,si)=>`<div class="sq gst">${SUB}<div class="bd"><div class="qq">(${si+1}) ${s.s}${m2Tag(s)}</div>${chT(s.c)}</div>${box(s,`${ps.num}(${si+1})`)}</div>`).join('');
-  return `<div class="su gu" data-k="read"${SA}>${sec}<div class="sq grh">${NO}<div class="bd">${gh}<div class="erd">${qPaper(it)}</div></div></div>${st}</div>`;}
+ if(k==='read'){const st=it.steps.map((s,si)=>`<div class="sq gst">${SUB}${LMK(EAU_(s.q))}<div class="bd"><div class="qq">(${si+1}) ${s.s}${m2Tag(s)}</div>${chT(s.c)}</div>${box(s,`${ps.num}(${si+1})`)}</div>`).join('');
+  return `<div class="su gu" data-k="read"${SA}>${sec}<div class="sq grh">${NO}${LMK(EAU_(it.q))}<div class="bd">${gh}<div class="erd">${qPaper(it)}</div></div></div>${st}</div>`;}
  const sub=ps.n>1?`(${ps.k+1})`:'';
  let bd;
  if(k==='order'||k==='order2')bd=qPaper(it)+toks(it)+(mode==='r'?lineG(it):'');
  else if(k==='goku')bd=`<div class="egr">${qPaper(it)}${chT(it.c)}</div>`;   /* 語句は見出し語と選択肢を1行に */
  else bd=`<div class="gq">${qPaper(it)}${m2Tag(it)}</div>${chT(it.c,!!it.hd)}`;   /* it.hd＝選択肢は放送で読まれる（英検の第1部型・第3部型）＝記号だけ */
- return `<div class="su gu" data-k="${SEC_OF(k)}"${SA}>${sec}<div class="sq">${NO}<div class="bd">${gh}${QX(sub,bd)}</div>${k==='order'||k==='order2'?'':box(it,'')}</div></div>`;}
+ return `<div class="su gu" data-k="${SEC_OF(k)}"${SA}>${sec}<div class="sq">${NO}${LMK(EAU_(it.q)||k==='listen')}<div class="bd">${gh}${QX(sub,bd)}</div>${k==='order'||k==='order2'?'':box(it,'')}</div></div>`;}
 /* 小問の数（連問は steps の数） */
 const nqOf=rd=>rd.reduce((s,it)=>s+(it.ren?it.steps.length:1),0);
 
@@ -202,7 +205,7 @@ function ctEn(GG,id,R,kind){const o=ctOf(GG,id,R);if(!o)return '';const {c,T,rd}
  const CALLC=EK?`${c.ek.book||''} ${c.unit} ${RD(R)}`:`章まとめテスト ${c.unit} ${c.rng||''} ${RD(R)}`;
  const FL=t=>CTL(c)+'　'+t+(T.diag?'':'　'+RD(R));   /* 2026-12-09 下の行の左 */
  const secH=(si,q)=>{const s=S[si];if(!s)return '';const ls=q&&rd.some((it,i)=>SI[i]===si&&/class="eau"/.test(String(it.q||'')));
-  return `<div class="sh-sec">${s.name}<small>（${s.n}問${T.diag?'':`・各${s.pt}点`}）</small>${ls?`<span class="ls-n">🎧 音は右上の QR${kind==='w'?'':'（リスニング用）'}から聞く${EK?'（1問2回）':''}</span>`:''}</div>`;};
+  return `<div class="sh-sec">${s.name}<small>（${s.n}問${T.diag?'':`・各${s.pt}点`}）</small>${ls&&EK?`<span class="ls-n">1問につき2回まで聞けます</span>`:''}</div>`;};
  if(kind==='w'){const ON=ghOnT(rd,POS,'r',i=>SI[i]);const U=rd.map((it,i)=>itemT(it,POS[i],{mode:'r',gh:ON[i],sec:i===0||SI[i]!==SI[i-1]?secH(SI[i],true):''}));   /* 問題用紙に書く形（2026-12-20）＝通常回と同じ枠（mode 'r'）・見た目は gge */
   return `<div class="sheet ctq ctw en gge" data-r="${R}" data-id="${id}" data-call="${esc(CALLC)}">${headT(c,T,R,GN,'w',rd)}<div class="sbody">${U.join('')}</div>${FTX(id+'|'+R+'|w',FL('問題用紙'))}</div>`;}
  if(kind!=='a'){const ON=ghOnT(rd,POS,'c',i=>SI[i]);const U=rd.map((it,i)=>itemT(it,POS[i],{mode:'c',gh:ON[i],sec:i===0||SI[i]!==SI[i-1]?secH(SI[i],true):''}));
@@ -322,7 +325,7 @@ const CSS_EN=`
 .ggp .eac span{position:absolute;top:0;left:3px;font-size:10px;color:#334155}
 .ggp .cta .eol{margin:4.2mm 0 0 2mm}.ggp .cta .su.ekmany .eol{margin-top:2.4mm}   /* 2026-11-14 英検のまとめテスト40問：並べかえが6問以上なら行の間を詰めて解答用紙を1枚に */.ggp .cta .eoln{min-width:11mm;font-size:12px}
 .ggp .egr{display:flex;align-items:center;gap:3mm}.ggp .egr .eword{flex:none;width:34mm;font-size:16px}.ggp .egr .gch{flex:1;margin:0}
-.ggp .sh-sec .ls-n{font-size:11px;font-weight:700;margin-left:8px;border:1.3px solid #111;border-radius:4px;padding:0 5px;color:#111}.ggp .sh-sec small{font-weight:600;font-size:11px;margin-left:4px;color:#334155}
+.ggp .sh-sec .ls-n{display:inline-flex;align-items:center;gap:1.5mm;font-size:11px;font-weight:700;margin-left:8px;color:#111}.ggp .sh-sec .ls-n .ls-mk{margin-top:0;align-self:center}.ggp .sh-sec small{font-weight:600;font-size:11px;margin-left:4px;color:#334155}
 .ggp .sheet.blank{display:flex}
 `;
 /* ぐるぐる英語（2026-11-17 作り直し・.gge の紙だけに効く。英検のまとめテストの紙は上の CSS_EN のまま） */
