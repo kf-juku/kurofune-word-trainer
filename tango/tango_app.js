@@ -287,9 +287,10 @@ function mount(host,o){
     root.querySelectorAll('.tg-chc button').forEach(function(b){b.onclick=function(){var ok=b.textContent===it.ja;ktCh.mark(root.querySelector('.tg-chc'),b,ok,function(x){return x.textContent===it.ja;},{ok:'correct',ng:'wrong'});
       var fb=root.querySelector('.tg-fb');fb.className='tg-fb '+(ok?'ok':'ng');fb.textContent=ok?'正解！':'正しくは「'+it.ja+'」。あとでもう一度出ます';play(it,base);fin(k,ok,root.querySelector('.tg-card'));};});}
   /* 英語を書く（意味を見て1文字ずつ・フレーズは語ずつ）。test＝小テスト（1回きり） */
-  function spell(k,test,item,cb){var it=item||PI[k],P=pieces(it,1),done=false;
-    var extra=P.kind==='c'?shuffle('aeiouyrstnlmdbcgkph'.split('').filter(function(c){return P.ans.map(function(x){return x.toLowerCase();}).indexOf(c)<0;}),k+3).slice(0,3):[];
-    if(P.kind==='w'){(D.rounds||[]).some(function(r){return r.items.some(function(x){if(extra.length>=2)return true;if(x.en===it.en||!isPh(x))return false;var w=(x.en.match(/[A-Za-z']+/g)||[]).filter(function(y){return P.ans.indexOf(y)<0;});if(w[0]&&extra.indexOf(w[0])<0)extra.push(w[0]);return false;});});}
+  function spell(k,test,item,cb){var TT=test&&(st.ph==='t'||mode==='redo');   /* 2026-12-21 11:33 川上さん（KWT_共通の決まり.md 末尾・テストはヒントなし＋スタートダッシュの例外）：単語テスト・再テストは札の形のまま、最初の1文字を入れず、まぜる文字を5つ（フレーズの語は3つ）。確かめ（点にしない）と練習は今までどおり */
+    var it=item||PI[k],P=pieces(it,TT?0:1),done=false;
+    var extra=P.kind==='c'?shuffle('aeiouyrstnlmdbcgkph'.split('').filter(function(c){return P.ans.map(function(x){return x.toLowerCase();}).indexOf(c)<0;}),k+3).slice(0,TT?5:3):[];
+    if(P.kind==='w'){(D.rounds||[]).some(function(r){return r.items.some(function(x){if(extra.length>=(TT?3:2))return true;if(x.en===it.en||!isPh(x))return false;var w=(x.en.match(/[A-Za-z']+/g)||[]).filter(function(y){return P.ans.indexOf(y)<0;});if(w[0]&&extra.indexOf(w[0])<0)extra.push(w[0]);return false;});});}
     var tiles=shuffle(P.ans.concat(extra),k+11),fill=P.ans.map(function(){return null;});   /* fill[i]＝i番目の箱に入れた札の番号 */
     /* 2026-11-28 修正メモ箱：1文字まちがえた時点で×にしていた＝全部の箱が埋まってから採点。入れた札は箱を押すと外せる。画面が出たら音を1回流し、［聞く］で何度でも */
     /* 2026-12-01 番号4③（質問BJ ア）：札を並べる所と動き（押す・ドラッグ・枠の外へ出す）は共通の部品（kyotsu/narabe.js の ktNarabe）。単語タブは外した所を空きのまま残す（keep）＝語の途中の空白や ' の前後がずれない */

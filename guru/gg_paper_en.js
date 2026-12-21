@@ -31,6 +31,9 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 function strip(html,sels){const t=document.createElement('template');t.innerHTML=String(html||'');sels.forEach(s=>t.content.querySelectorAll(s).forEach(e=>e.remove()));return t.innerHTML;}
 /* L4 と blankW（書き込みの空欄）はどこからも呼ばれていなかった＝消した（2026-12-02 質問DH ア） */
 const L4B='<span class="pp-l4 blk"></span>';
+/* 2026-12-21 川上さん（KWT_共通の決まり.md 末尾・単語教材の決まり §12）：ord.paper==='write'＝語群を出さずに日本語を見て英語を書く（スタートダッシュのまとめテスト）。解答の欄は語の数（ord.nw）だけ並べ、符号（ord.post）は欄の外 */
+const WR=it=>!!(it&&it.ord&&it.ord.paper==='write');
+const L4N=it=>WR(it)?Array(Math.max(1,+it.ord.nw||1)).fill(L4B).join(''):L4B;
 /* 書いて答える紙：（　）（.ebl・wide でないもの）を4本線にする。並べかえの対話の（　　　）＝ .ebl.wide はそのまま（答えは下の4本線に書く） */
 const isDoc=it=>/class="edoc"/.test(String(it.q||''));
 /* 大問の分け方＝数学の紙・アプリの mkBlocks と同じ（連問＝1つの大問、続けて同じ g＝1つの大問） */
@@ -48,9 +51,9 @@ const wOf=t=>[...vis(t)].reduce((s,ch)=>s+(/[\u0000-\u00ff]/.test(ch)?1:2),0);/*
 const colsOf=n=>PP.chCols(n);   /* 列の候補は gg_paper.js の1つ（2026-12-02 質問DO ア） */
 function chT(c,lab){c=c||[];const col=colsOf(c.length)[0];
  return `<div class="gch" data-n="${c.length}" data-c="${col}" style="--gc:${col}">${c.map((x,i)=>`<span><b>${KANA6(i)}</b><i>${lab?'':x}</i></span>`).join('')}</div>`;}
-const toks=it=>`<div class="etk">${(it.ord&&it.ord.tok||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`;
+const toks=it=>WR(it)?'':`<div class="etk">${(it.ord&&it.ord.tok||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`;
 const postOf=it=>String(it.ord&&it.ord.post||'');
-const ansLine=(it,lab)=>`<div class="eol">${lab?`<span class="eoln">${lab}</span>`:''}${L4B}${postOf(it)?`<span class="epost">${esc(postOf(it))}</span>`:''}</div>`;
+const ansLine=(it,lab)=>`<div class="eol">${lab?`<span class="eoln">${lab}</span>`:''}${L4N(it)}${postOf(it)?`<span class="epost">${esc(postOf(it))}</span>`:''}</div>`;
 /* 問題文（紙用）：音のボタン・答え合わせのあとの所・指示文を外す */
 /* 小問の番号 (1) を左に置き、中身はその右にそろえる */
 const QX=(sub,h)=>sub?`<div class="qx"><span class="qsub">${sub}</span><div class="qc">${h}</div></div>`:`<div class="qc">${h}</div>`;
@@ -71,13 +74,14 @@ const anG=(st,lab)=>st&&st.op?`<div class="an2 op"><div class="an"><span class="
 const m2Tag=st=>st&&st.m2?'<span class="m2t">2つ選ぶ</span>':'';
 /* qG は qPaper と1字同じだった＝qPaper の1つに（2026-12-02 番号9 9-3 ③） */
 /* tokG は toks と1字同じだった＝toks の1つに（2026-12-02 番号9 9-3 ③） */
-const lineG=it=>`<div class="eol">${L4B}${postOf(it)?`<span class="epost">${esc(postOf(it))}</span>`:''}</div>`;
+const lineG=it=>`<div class="eol">${L4N(it)}${postOf(it)?`<span class="epost">${esc(postOf(it))}</span>`:''}</div>`;
 /* ===== 紙の1問（英検のまとめテスト・ぐるぐるの1回・章まとめテストで同じ1つ。2026-12-02 質問DI ア） =====
    ps＝blocks() の位置（num＝大問の番号・k＝大問の中の何問目・n＝大問の問題の数）。大問に問題が2つ以上あれば (1)(2)… を付ける（英検の形）。1問ずつの大問は番号だけ（ぐるぐるの形）。
    o.mode：'r'＝答えを紙の右の枠に書く（ぐるぐるの1回）／'c'＝答えは解答用紙（テストの問題用紙）。o.gh＝指示文を出すか（ghOnT が決める）。o.sec＝区切りの見出し（その問題の上に出す） */
 const kindT=it=>it.pk||gKind(it);
 /* 指示文。並べかえは答え方で文が変わる：英検のまとめテスト（it.pk）＝英文を解答用紙に全部書く／ぐるぐる＝4本線（1回）か解答用紙（テスト）に書く */
 function ghT(it,mode){const k=kindT(it);
+ if(k==='order'&&WR(it))return '日本語に合う英語を書きなさい。';
  if(k==='order'&&it.pk)return '日本語に合うように並べかえて、英文を全部書きなさい。'+(it.ord&&+it.ord.ex?'使わない語があります。':'');
  if(k==='order'){const where=mode==='c'?'解答用紙に':'4本線に';
   return isDlg(it)?`日本語に合うように並べかえ、【　】の英文を全部${where}書きなさい。使わない語が1つあります。`:`日本語に合うように並べかえ、英文を全部${where}書きなさい。使わない語が1つあります。`;}

@@ -1003,10 +1003,12 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
  function __eAV(st,v,cv){if(__skUse(st))return v==null?'未回答':'作図をかいた';if(__eO(st))return v==null?'未回答':__eE(v);if(__eM(st))return v==null?'未回答':String(v).split(',').map((i,n)=>(st.op?st.op[n]+'番目 ':'')+(+i<0?'—':__gCK(cv?cv(st.c[+i]):st.c[+i],+i))).join('<br>');return __gCK(cv?cv(st.c[v]):st.c[v],v);}
  const __eN=x=>String(x).replace(/\s+/g,' ').trim();
  const __eNeed=o=>o.tok.length-(+o.ex||0);
- function __eS(o,ids){let w=ids.map(i=>o.tok[i]).join(' ');w=w.charAt(0).toUpperCase()+w.slice(1);const p=o.post||'';return !p?w:/^[A-Za-z]/.test(p)?w+' '+p:w+p;}
+ /* 2026-12-21 川上さん（単語教材_アプリと紙の決まり.md §12・スタートダッシュのまとめテスト）：ord.sep===''＝文字ずつ並べる（空白でつながず、頭の字を大文字にしない＝札の字のまま）。渡さなければ今までどおり語ずつ */
+ const __eL=o=>o&&o.sep==='';
+ function __eS(o,ids){if(__eL(o))return ids.map(i=>o.tok[i]).join('')+(o.post||'');let w=ids.map(i=>o.tok[i]).join(' ');w=w.charAt(0).toUpperCase()+w.slice(1);const p=o.post||'';return !p?w:/^[A-Za-z]/.test(p)?w+' '+p:w+p;}
  function __eNorm(st,s){const c=x=>__eN(String(x).replace(/,/g,' '));if(c(s)===c(st.a)||(st.ord.alt||[]).some(x=>c(x)===c(s)))return st.a;return s;}
  const __eOS={};
- function __eIds(st,v){if(v==null)return [];const o=st.ord,p=o.post||'';let s=__eN(v);if(p&&s.endsWith(p))s=s.slice(0,s.length-p.length).trim();s=__eN(s.replace(/,/g,' '));const ids=[];
+ function __eIds(st,v){if(v==null)return [];const o=st.ord,p=o.post||'';if(__eL(o)){let s=String(v);if(p&&s.endsWith(p))s=s.slice(0,s.length-p.length);const ids=[];for(const ch of s){const k=o.tok.findIndex((t,j)=>t===ch&&!ids.includes(j));if(k<0)return [];ids.push(k);}return ids.length===__eNeed(o)?ids:[];}let s=__eN(v);if(p&&s.endsWith(p))s=s.slice(0,s.length-p.length).trim();s=__eN(s.replace(/,/g,' '));const ids=[];
   /* 2026-11-17：頭から札を当てる（長い札から・最初の語は大文字小文字を見ない・2語の札も当てる） */
   while(s.length){let best=-1,bl=0;o.tok.forEach((t,k)=>{if(ids.includes(k))return;t=__eN(String(t).replace(/,/g,' '));/* 2026-11-29 コンマ付きの札（First, など）も当てる＝答えの側はコンマを外してあるので札の側も外す */const a=ids.length?s:s.charAt(0).toLowerCase()+s.slice(1),tt=ids.length?t:t.charAt(0).toLowerCase()+t.slice(1);if((a===tt||a.startsWith(tt+' '))&&tt.length>bl){best=k;bl=tt.length;}});if(best<0)return [];ids.push(best);s=s.slice(bl).trim();}
   return ids.length===__eNeed(o)?ids:[];}
