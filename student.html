@@ -3372,7 +3372,7 @@ try{var q=location.search||'',tk='';try{tk=localStorage.getItem('kwt_token')||''
 <div id="ws-ov"><div class="subhead"><button class="btn-back" type="button" onclick="wsBack_()"><i class="ti ti-arrow-left"></i> <span><ruby>戻<rt class="uf">もど</rt></ruby>る</span></button><button class="btn-back ws-home" type="button" onclick="closeWs_()"><i class="ti ti-home"></i> <span>ホーム</span></button><div class="subttl" id="ws-ttl"></div><button class="rp-btn" type="button" id="ws-rp" onclick="kwtReportWs_()" style="margin-left:auto;flex:0 0 auto" aria-label="おかしい所を知らせる"><i class="ti ti-alert-triangle"></i><span><ruby>知<rt class="uf">し</rt></ruby>らせる</span></button><button class="btn-back ws-reload" type="button" id="ws-reload" onclick="wsReload_()" style="margin-left:6px;flex:0 0 auto"><i class="ti ti-refresh"></i> <span><ruby>更新<rt class="uf">こうしん</rt></ruby></span></button></div><div id="ws-host"></div></div>
 <script>
 var GAS_URL="https://script.google.com/macros/s/AKfycbwUP7g-Ki7RJbJ8g3w04E5CBorkxx-RUQF_cx_zeR0obuXYqlapTF2Fcc0IgiqgwkuLaA/exec";
-var APP_VERSION="kwt-2026-12-21h"; /* バグ報告に自動添付するアプリ版。★デプロイのたびに必ずこの日付を上げる（原因究明で「実際に動いていた版」を特定するため。2026-07-11から更新漏れで固まっていた反省）2026-07-29 */
+var APP_VERSION="kwt-2026-12-21i"; /* バグ報告に自動添付するアプリ版。★デプロイのたびに必ずこの日付を上げる（原因究明で「実際に動いていた版」を特定するため。2026-07-11から更新漏れで固まっていた反省）2026-07-29 */
 
 /* ===== バグ報告の原因究明用：JSエラーのリングバッファ＋直近レスポンス要約を常時ためる（機微情報は入れない）2026-07-29 ===== */
 window.__kwtErrs=[]; window.__kwtNet={};
@@ -7722,7 +7722,9 @@ function _tgRecK_(){try{return 'kwt_tgrec_c_'+(_sqSid_()||'');}catch(e){return '
 function _tgAt_(rc){var s=(rc&&rc.state)||{},m=0;[(s.last||{}).at,(s.first||{}).at,(s.redo||{}).at,(s.redo||{}).lat].forEach(function(x){if(!x)return;x=String(x);if(!/(Z|[+-]\d\d:?\d\d)$/.test(x))x+='+09:00';var t=Date.parse(x);if(t>m)m=t;});return m;}   /* 端末の at は UTC（toISOString）・サーバーの at は日本時間で時差の印なし＝数にしてくらべる */
 function _tgMerge_(loc,srv){var o={};Object.keys(srv||{}).forEach(function(k){o[k]=srv[k];});Object.keys(loc||{}).forEach(function(k){if(!o[k]||_tgAt_(loc[k])>_tgAt_(o[k]))o[k]=loc[k];});return o;}
 function _tgSaveC_(){try{var k=_tgRecK_();if(k&&_tgRec)localStorage.setItem(k,JSON.stringify(_tgRec));}catch(e){}}
-function _tgLoadRec_(fresh){if(fresh||!_tgRecP){var p=call({action:'tango_records'}).then(function(d){if(d&&d.ok&&d.data){_tgRec=_tgMerge_(_tgRec,d.data.records||{});try{var k=_tgRecK_();if(k)localStorage.setItem(k,JSON.stringify(_tgRec));}catch(eC){}}return _tgRec||{};},function(){_tgRecP=null;return _tgRec||{};});
+var _tgRecPend=false;   /* 2026-12-21 ジョブス：サーバーの返事（5〜15秒）を待つ間、端末の記録があれば一覧を先に出す（回を終えて一覧に戻ると「読み込み中」が10秒以上出ていた） */
+function _tgLoadRec_(fresh){if(!fresh&&_tgRecP&&_tgRecPend&&_tgRec){_tgRecFresh=_tgRecP;return Promise.resolve(_tgRec);}
+  if(fresh||!_tgRecP){_tgRecPend=true;var p=call({action:'tango_records'}).then(function(d){_tgRecPend=false;if(d&&d.ok&&d.data){_tgRec=_tgMerge_(_tgRec,d.data.records||{});try{var k=_tgRecK_();if(k)localStorage.setItem(k,JSON.stringify(_tgRec));}catch(eC){}}return _tgRec||{};},function(){_tgRecPend=false;_tgRecP=null;return _tgRec||{};});
   _tgRecP=p;if(!_tgRec&&!fresh){try{var k=_tgRecK_(),c=k?JSON.parse(localStorage.getItem(k)||'null'):null;if(c){_tgRec=c;_tgRecFresh=p;return Promise.resolve(c);}}catch(eL){}}}
   return _tgRecP;}
 var _tgRecFresh=null;
