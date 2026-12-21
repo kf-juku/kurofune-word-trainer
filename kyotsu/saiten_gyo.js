@@ -88,6 +88,7 @@
    '.kt-kaku svg{width:14px;height:14px}',
    '.kt-kakuw{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}',
    ".kt-kakuw span{border:1px solid var(--wr-line);background:var(--wr-sf);border-radius:6px;padding:1px 9px;font-family:Manrope,'Noto Sans JP',sans-serif;font-weight:700;font-size:16px;color:var(--wr-ink)}"
+   ,'.wr-rp{float:right;margin:0 0 4px 8px;display:inline-flex;align-items:center;gap:3px;font:inherit;font-size:11px;font-weight:700;color:var(--wr-sub);border:1px solid color-mix(in srgb,var(--wr-sub) 40%,transparent);border-radius:14px;padding:3px 8px;background:transparent;cursor:pointer;line-height:1.2}'
   ].map(function(r){return S+r;}).join('\n')
    +'\n@keyframes wrKaiIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}'
    +'\n@media (max-width:640px){'+S+'.wr-qh{flex-wrap:wrap;row-gap:6px}'+S+'.wr-qb{flex-basis:calc(100% - 6px)}}';
@@ -104,8 +105,10 @@
       var hh=off.map(function(q){return q.getBoundingClientRect().height;});
       off.forEach(function(q,i){if(!(hh[i]>0))return;q.__vzMh=q.style.minHeight;q.__vzBs=q.style.boxSizing;q.style.boxSizing='border-box';q.style.minHeight=hh[i]+'px';q.classList.add('vz-off');});},{rootMargin:'100% 0px 100% 0px'});
     root.__vzIO=io;[].forEach.call(root.querySelectorAll('.wr-q'),function(q){io.observe(q);});}catch(e){}}
+  /* 2026-12-22 03:12 川上さん決定（知らせるボタン 決まり2）：採点のあとの各問題の右上に［⚠ おかしい所を知らせる］。押すと kyotsu/shiraseru.js の window.ktRpRow（生徒アプリの中だけ。先生画面のプレビューなど ktRpRow が無い所では出さない） */
+  function RPB(){try{return (typeof window!=='undefined'&&window.ktRpRow)?'<button type="button" class="wr-rp" onclick="ktRpRow(this)"><i class="ti ti-alert-triangle"></i>おかしい<ruby>所<rt class="uf">ところ</rt></ruby>を<ruby>知<rt class="uf">し</rt></ruby>らせる</button>':'';}catch(e){return '';}}
   function row(o){
-    return '<div class="wr-q'+(o.ok?' wr-okq':'')+'"'+(o.attr?' '+o.attr:'')+'><div class="wr-qh">'+(o.ok?'<span class="wr-mk ok">○</span>':'<span class="wr-mk ng">×</span>')+'<span class="wr-no'+(/^[(（]/.test(String(o.no))?' sub':'')+'">'+o.no+'</span><div class="wr-qb">'+o.body+(o.you!=null?'<div class="wr-you"><b>× あなた</b>'+o.you+'</div>':'')+'</div></div><div class="wr-ansb"><div class="wr-hid'+(o.peel?' peel':'')+'"'+(o.hattr?' '+o.hattr:'')+'>'+o.ans+(o.stk||STK)+'</div></div></div>';
+    return '<div class="wr-q'+(o.ok?' wr-okq':'')+'"'+(o.attr?' '+o.attr:'')+'><div class="wr-qh">'+(o.ok?'<span class="wr-mk ok">○</span>':'<span class="wr-mk ng">×</span>')+'<span class="wr-no'+(/^[(（]/.test(String(o.no))?' sub':'')+'">'+o.no+'</span><div class="wr-qb">'+RPB()+o.body+(o.you!=null?'<div class="wr-you"><b>× あなた</b>'+o.you+'</div>':'')+'</div></div><div class="wr-ansb"><div class="wr-hid'+(o.peel?' peel':'')+'"'+(o.hattr?' '+o.hattr:'')+'>'+o.ans+(o.stk||STK)+'</div></div></div>';
   }
   var LONG=20,KANA='アイウエオカキクケコ';
   function wd(s){s=String(s==null?'':s).replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/\\\([\s\S]*?\\\)/g,'xxxx').replace(/<rt[^>]*>[^<]*<\/rt>/g,'').replace(/<[^>]+>/g,'').replace(/&[a-z#0-9]+;/g,'x').replace(/^\s+|\s+$/g,'');var n=0;for(var i=0;i<s.length;i++)n+=s.charCodeAt(i)>0x2e7f?2:1;return n;}

@@ -196,9 +196,14 @@ function mount(host,o){
   var REDOH=rb('再','さい')+'テスト';
   /* 2026-11-26 おかしい所を知らせる（student.html の window.kwtReport を呼ぶ。無い所＝試す画面では出さない） */
   var curItem=function(){try{if(st.ph==='t'||st.stage===5){var q=st.test[st.ti];return q&&q.it;}if(st.stage===2){return PI[st.bq&&st.bq[0]];}if(st.stage===3||st.stage===4){return PI[st.queue[0]];}return PI[st.i];}catch(e){return null;}}
-  function rpRow(){var w=doc.defaultView;return (w&&w.kwtReport)?'<div class="rp-row"><button type="button" class="rp-btn" data-rp="1"><i class="ti ti-alert-triangle"></i><span>おかしい'+rb('所','ところ')+'を'+rb('知','し')+'らせる</span></button></div>':'';}
-  root.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-rp]');if(!b)return;var w=doc.defaultView,it=curItem();if(!w||!w.kwtReport)return;
-    w.kwtReport({screen:'単語タブ（'+(D.title||'中学英語スタートダッシュ')+'）',where:(D.flow==='nyushi'?D.title+'　No.'+o.no+'　'+(st.ns||''):'中学英語スタートダッシュ　単語　No.'+o.no+'　'+(st.ph==='t'?'単語テスト':(STG[st.stage]||'')))+(mode==='redo'?'（再テスト）':''),q:it?(it.en+'／'+it.ja):'',ids:{round:o.no,stage:st.stage,en:it&&it.en}});});
+  function rpRow(){return '';}   /* 2026-12-22 03:12 川上さん決定（知らせるボタン 決まり2）：問題の上の［おかしい所を知らせる］はやめた。上の帯（#ws-ov）の［⚠ 知らせる］が window.__tgRp を呼ぶ */
+  try{doc.defaultView.__tgRp=function(){var w=doc.defaultView,it=curItem();if(!w||!w.kwtReport)return;
+    w.kwtReport({screen:'単語タブ（'+(D.title||'中学英語スタートダッシュ')+'）',where:(D.flow==='nyushi'?D.title+'　No.'+o.no+'　'+(st.ns||''):'中学英語スタートダッシュ　単語　No.'+o.no+'　'+(st.ph==='t'?'単語テスト':(STG[st.stage]||'')))+(mode==='redo'?'（再テスト）':''),q:it?(it.en+'／'+it.ja):'',ids:{round:o.no,stage:st.stage,en:it&&it.en}});};}catch(eTg){}
+  /* 2026-12-22 03:12 川上さん決定（ヘッダー 決まり4）：進み具合の帯（.tg-d1）は #ws-ov の上の帯の2行目（#ws-band）に出す＝下へ進んでも見える。
+     描くたびに root の頭に作られた帯を #ws-band へ移す（帯が無い画面では #ws-band を空に）。#ws-ov の外（試す画面）では動かない */
+  var bandMo=null;try{var syncBand=function(){var wb=doc.getElementById('ws-band');if(!wb||!(root.closest&&root.closest('#ws-ov')))return;var b=root.querySelector(':scope>.tg-d1,:scope>.tg-res>.tg-d1');wb.innerHTML='';if(b)wb.appendChild(b);};
+    bandMo=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++)if(ms[i].addedNodes&&ms[i].addedNodes.length){syncBand();return;}});bandMo.observe(root,{childList:true});}catch(eBd){}
+  var bandOff=function(){try{if(bandMo)bandMo.disconnect();var wb=doc.getElementById('ws-band');if(wb)wb.innerHTML='';if(doc.defaultView.__tgRp)doc.defaultView.__tgRp=null;}catch(e){}};
   function bar(){return bar0()+rpRow();}
   /* 進み具合＝全部の画面と同じ「名前つきの帯」（kyotsu/shinchoku.js の window.ktSb）。済んだ段は灰色・今の段は黒・段の中の進みはわくの内側の棒（2026-11-30 川上さん） */
   var STGB=[rb('見','み')+'る','なぞる',rb('見','み')+'ないで<wbr>'+rb('書','か')+'く',rb('意味','いみ'),rb('英語','えいご')+'を<wbr>'+rb('書','か')+'く',rb('確','たし')+'かめ'];
@@ -492,7 +497,7 @@ function mount(host,o){
         if(!st.tested)firstTest();else{st.res=tally();st.res=st.res.pv.concat(st.res.cu);stage(SV2.ns==='t'?(nM()?'m':'w'):SV2.ns);}};
       root.querySelector('[data-a=new]').onclick=function(){svClear();goNy();};}
     else goNy();
-    return {destroy:function(){try{if(AU)AU.pause();if(A2)A2.pause();}catch(e){}root.remove();}};
+    return {destroy:function(){try{if(AU)AU.pause();if(A2)A2.pause();}catch(e){}bandOff();root.remove();}};
   }
   function go(){if(mode==='redo'){startTest();}else if(st.ph==='t')startT();else see();}
   var SV=svLoad();
@@ -503,7 +508,7 @@ function mount(host,o){
       if(st.ph==='t'){if(st.test.length)tq();else startT();}else if(st.stage===0)see();else if(st.stage===1)trace();else if(st.stage===2)blind();else if(st.stage<5){if(st.qk)next();else startQ(st.stage===3?'m':'s');}else{if(st.test.length)tq();else startTest();}};
     root.querySelector('[data-a=new]').onclick=function(){svClear();go();};}
   else go();
-  return {destroy:function(){try{if(AU)AU.pause();}catch(e){}root.remove();}};
+  return {destroy:function(){try{if(AU)AU.pause();}catch(e){}bandOff();root.remove();}};
 }
 var api={mount:mount,pieces:pieces};
 if(typeof window!=='undefined')window.TangoApp=api;

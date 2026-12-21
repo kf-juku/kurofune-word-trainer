@@ -112,6 +112,7 @@ var ktMada={css:".gwtip{position:relative;margin:10px auto 2px;width:max-content
    '.kt-kaku svg{width:14px;height:14px}',
    '.kt-kakuw{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}',
    ".kt-kakuw span{border:1px solid var(--wr-line);background:var(--wr-sf);border-radius:6px;padding:1px 9px;font-family:Manrope,'Noto Sans JP',sans-serif;font-weight:700;font-size:16px;color:var(--wr-ink)}"
+   ,'.wr-rp{float:right;margin:0 0 4px 8px;display:inline-flex;align-items:center;gap:3px;font:inherit;font-size:11px;font-weight:700;color:var(--wr-sub);border:1px solid color-mix(in srgb,var(--wr-sub) 40%,transparent);border-radius:14px;padding:3px 8px;background:transparent;cursor:pointer;line-height:1.2}'
   ].map(function(r){return S+r;}).join('\n')
    +'\n@keyframes wrKaiIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}'
    +'\n@media (max-width:640px){'+S+'.wr-qh{flex-wrap:wrap;row-gap:6px}'+S+'.wr-qb{flex-basis:calc(100% - 6px)}}';
@@ -128,8 +129,10 @@ var ktMada={css:".gwtip{position:relative;margin:10px auto 2px;width:max-content
       var hh=off.map(function(q){return q.getBoundingClientRect().height;});
       off.forEach(function(q,i){if(!(hh[i]>0))return;q.__vzMh=q.style.minHeight;q.__vzBs=q.style.boxSizing;q.style.boxSizing='border-box';q.style.minHeight=hh[i]+'px';q.classList.add('vz-off');});},{rootMargin:'100% 0px 100% 0px'});
     root.__vzIO=io;[].forEach.call(root.querySelectorAll('.wr-q'),function(q){io.observe(q);});}catch(e){}}
+  /* 2026-12-22 03:12 川上さん決定（知らせるボタン 決まり2）：採点のあとの各問題の右上に［⚠ おかしい所を知らせる］。押すと kyotsu/shiraseru.js の window.ktRpRow（生徒アプリの中だけ。先生画面のプレビューなど ktRpRow が無い所では出さない） */
+  function RPB(){try{return (typeof window!=='undefined'&&window.ktRpRow)?'<button type="button" class="wr-rp" onclick="ktRpRow(this)"><i class="ti ti-alert-triangle"></i>おかしい<ruby>所<rt class="uf">ところ</rt></ruby>を<ruby>知<rt class="uf">し</rt></ruby>らせる</button>':'';}catch(e){return '';}}
   function row(o){
-    return '<div class="wr-q'+(o.ok?' wr-okq':'')+'"'+(o.attr?' '+o.attr:'')+'><div class="wr-qh">'+(o.ok?'<span class="wr-mk ok">○</span>':'<span class="wr-mk ng">×</span>')+'<span class="wr-no'+(/^[(（]/.test(String(o.no))?' sub':'')+'">'+o.no+'</span><div class="wr-qb">'+o.body+(o.you!=null?'<div class="wr-you"><b>× あなた</b>'+o.you+'</div>':'')+'</div></div><div class="wr-ansb"><div class="wr-hid'+(o.peel?' peel':'')+'"'+(o.hattr?' '+o.hattr:'')+'>'+o.ans+(o.stk||STK)+'</div></div></div>';
+    return '<div class="wr-q'+(o.ok?' wr-okq':'')+'"'+(o.attr?' '+o.attr:'')+'><div class="wr-qh">'+(o.ok?'<span class="wr-mk ok">○</span>':'<span class="wr-mk ng">×</span>')+'<span class="wr-no'+(/^[(（]/.test(String(o.no))?' sub':'')+'">'+o.no+'</span><div class="wr-qb">'+RPB()+o.body+(o.you!=null?'<div class="wr-you"><b>× あなた</b>'+o.you+'</div>':'')+'</div></div><div class="wr-ansb"><div class="wr-hid'+(o.peel?' peel':'')+'"'+(o.hattr?' '+o.hattr:'')+'>'+o.ans+(o.stk||STK)+'</div></div></div>';
   }
   var LONG=20,KANA='アイウエオカキクケコ';
   function wd(s){s=String(s==null?'':s).replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/\\\([\s\S]*?\\\)/g,'xxxx').replace(/<rt[^>]*>[^<]*<\/rt>/g,'').replace(/<[^>]+>/g,'').replace(/&[a-z#0-9]+;/g,'x').replace(/^\s+|\s+$/g,'');var n=0;for(var i=0;i<s.length;i++)n+=s.charCodeAt(i)>0x2e7f?2:1;return n;}
@@ -979,11 +982,23 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
   if(c==='r'){const g=__gR,m=/^r(\d)_(\d+)$/.exec(key);if(!g||!m)return null;const two=m[1]==='2',L=__gFlat(two?g.list2:g.list),A=two?g.ans2:g.ans,i=+m[2],x=L[i];if(!x)return null;g.sk=g.sk||{};
    return {st:x,get:()=>g.sk[key]||'',got:()=>g.sk[key]||'',set:v=>{g.sk[key]=v;A[i]=!v?null:(window.ktSakuzu.judge(x.sk,v).ok?x.a:-1);__gRSave();}};}
   return null;}
+ /* 2026-12-22 02:48 川上さん「推奨でいい」（作図の逃げ道・KWT_生徒アプリ.md「★知らせるボタンとテストの画面のヘッダー」7）：
+    補助ありの作図を置けても、3秒たって図が描けていなければ（canvas の大きさが0か、何も描かれていない）「作図の画面を出せなかったので…」を出し、［解き直した］を押せるようにする。
+    あとで描けたら（2秒ごと・1分まで見る）知らせを外して、かく形に戻す。逃げ道を出したら自動の知らせ（bug_reports「自動：作図の画面が出なかった」・生徒の名前つき）を1回送る。
+    元＝12-21 大浦（No.1641〜1648）。白くなる元は端末で再現していない（12-21 19:3x の ResizeObserver は元の見立ての1つ） */
+ function __skEscWatch(el,key){const t0=Date.now(),blank=()=>{const cv=el.querySelector('canvas');if(!cv||!cv.width||!cv.height||!cv.clientWidth||!cv.clientHeight)return true;try{const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;for(let i=3;i<d.length;i+=64)if(d[i])return false;return true;}catch(e){return false;}};
+  const note=()=>el.parentNode&&el.parentNode.querySelector('.skesc[data-k="'+key+'"]');
+  const tick=()=>{if(!el.isConnected)return;const b=blank(),n=note();
+   if(b&&!n&&!__skGD[key]){el.insertAdjacentHTML('beforebegin','<div class="tsd skesc" data-k="'+key+'">作図の画面を出せなかったので、ノートに解き直せば先へ進めます。</div>');__skGD[key]='esc';__skNoteBtn();
+     try{window._kwtAutoSend_&&window._kwtAutoSend_('skesc_'+key+'_'+((TEST&&TEST.part_id)||''),'作図の画面が出なかった（ノートで先へ）',{scr:'ぐるぐる・解き直し',pid:(TEST&&TEST.part_id)||'',key:key});}catch(e){}}
+   else if(!b&&n){n.remove();if(__skGD[key]==='esc'){delete __skGD[key];__skNoteBtn();}}
+   if(Date.now()-t0<60000)setTimeout(tick,2000);};
+  setTimeout(tick,3000);}
  function __skFill(){const ph=document.getElementById('ph');if(!ph||!ph.querySelector('[data-skz],[data-skg],[data-skr],[data-skm],[data-skx]'))return;const KS=window.ktSakuzu;if(!KS){__skLoad();return;}
   const each=(a,f)=>ph.querySelectorAll('['+a+']').forEach(el=>{if(el.__sk)return;el.__sk=1;const o=__skOf(el.getAttribute(a));if(!o||!KS.can(o.st.sk)){el.innerHTML='';return;}el.__skSpec=o.st.sk;try{f(el,o);}catch(e){try{console.error(e);}catch(_){}}});
   each('data-skz',(el,o)=>{el.__skM=KS.mount(el,o.st.sk,{mode:'free',value:o.get(),onChange:v=>o.set(v)});});
   /* 2026-12-15 12:33 川上さん「解き直しは作図系だけ（アプリで解かせる）」：補助ありを最後までかき終えたら印（__skGD）。全部そろうまで［解き直した］は押せない */
-  each('data-skg',(el,o)=>{const key=el.getAttribute('data-skg');let m=null;try{m=KS.mount(el,o.st.sk,{mode:'guide',onDone:()=>{__skGD[key]=1;__skNoteBtn();}});}catch(e){m=null;try{console.error(e);}catch(_){}}el.__skM=m;if(!m){__skGD[key]=1;__skNoteBtn();el.innerHTML='<div class="tsd">作図の画面を出せなかったので、ノートに解き直せば先へ進めます。</div>';}});   /* 2026-12-21 19:29 川上さん「作図の画面バグってるのにとき直ししてない判定で先に進めない」：作図の画面が出せないときは待たせない */
+  each('data-skg',(el,o)=>{const key=el.getAttribute('data-skg');let m=null;try{m=KS.mount(el,o.st.sk,{mode:'guide',onDone:()=>{__skGD[key]=1;__skNoteBtn();}});}catch(e){m=null;try{console.error(e);}catch(_){}}el.__skM=m;if(!m){__skGD[key]=1;__skNoteBtn();el.innerHTML='<div class="tsd">作図の画面を出せなかったので、ノートに解き直せば先へ進めます。</div>';}else __skEscWatch(el,key);});   /* 2026-12-21 19:29 川上さん「作図の画面バグってるのにとき直ししてない判定で先に進めない」：作図の画面が出せないときは待たせない */
   __skNoteBtn();
   each('data-skr',(el,o)=>{const v=o.got();if(v)KS.result(el,o.st.sk,v,{kai:false,mk:false});else el.innerHTML='';});
   each('data-skm',(el,o)=>KS.model(el,o.st.sk,{w:o.st.w}));
@@ -3143,17 +3158,17 @@ document.addEventListener('click',e=>{const z=document.querySelector('.gzoom');i
   const _dB=drawPhone;drawPhone=function(){const r=_dB.apply(this,arguments);__gBkPut();return r;};__gBkPut();}   /* 23:1x：はじめの1枚（表紙）はこの外側を足す前に描かれているので、足したときにも1回入れる */
  return {pvHook:function(){const _dp=drawPhone;drawPhone=function(){_dp.apply(this,arguments);try{pvAuto()}catch(e){}};},pvGo:function(k){return pvGo(k);},SCR:SCR,setShowAns:function(v){pvShowAns=!!v;},appView:function(){return appView();},cur:function(){return cur;},back:function(){if(!GURU||!opt.live||__entNeed())return false;try{if(cur.s>0&&tans.length)tDraftSave();}catch(e){}TSTEP=null;goPart(NAV.length-1);return true;},   /* 2026-12-11 19:03 川上さん「戻るを1つ前に戻るにすべき」：ぐるぐるの回の中（解く・採点のあと）から、その回の入口へ。入口にいるときは false（外の一覧へ戻す） */goList:function(){__mv='list';appView();},paperHtml:function(a){const e=sh.getElementById(a?'v-a':'v-q');return e?e.innerHTML:'';},paperBand:function(el){return __paperBand(el);},selRows:function(){return __selRows();},lfFix:function(s){try{return lfFix(s);}catch(e){return false;}},K:function(el){K(el);},arr:function(el){try{return __gArrPaper(el);}catch(e){return 0;}},mv:function(){return __mv;},goPart:function(n){return goPart(n);},testPid:function(){return TEST&&TEST.part_id||'';},
   /* 2026-11-29 共通部品化 段3 順5：［おかしい所を知らせる］に入れる「いま見ている所」。画面のまん中にいちばん近い問題（解く画面の .tsq・採点後の .wr-q）を返す。問題の無い画面（表紙・類題など）は画面の文の頭 */
-  rpInfo:__rpI=function(){try{
+  rpInfo:__rpI=function(jF){try{   /* 2026-12-22 jF＝採点のあとの行の［おかしい所を知らせる］（kyotsu/shiraseru.js ktRpRow）から、その行の番号（data-j）を渡す */
    const vh=window.innerHeight||800,strip=s=>{const d=__realDoc.createElement('div');d.innerHTML=String(s||'');return (d.textContent||'').replace(/\s+/g,' ').trim();};
    let best=null,bd=1e9;[...sh.querySelectorAll('.tsq[data-j],.wr-q[data-j]')].forEach(e=>{if(!e.offsetParent)return;const r=e.getBoundingClientRect();if(r.bottom<0||r.top>vh)return;const d=Math.abs((r.top+r.bottom)/2-vh/2);if(d<bd){bd=d;best=e;}});
    /* 2026-12-11 flj5：紙の答えを入れる画面（自動採点・○×入力）では、最後に入れたマス（なければ今のマス）の問題を送る。番号を選び直す口（pick）と、入れた答え（ans）も渡す */
    const onPaper=!best&&__PA&&__PAPER&&!!sh.querySelector('.pcx');
-   const j=best?+best.dataset.j:(onPaper?(__PLAST>=0?__PLAST:(__PCUR>=0&&__PCUR<TFL.length?__PCUR:null)):null),x=(j!=null&&typeof TFL!=='undefined'&&TFL[j])?TFL[j]:null;
+   const j=(jF!=null&&!isNaN(+jF))?+jF:best?+best.dataset.j:(onPaper?(__PLAST>=0?__PLAST:(__PCUR>=0&&__PCUR<TFL.length?__PCUR:null)):null),x=(j!=null&&typeof TFL!=='undefined'&&TFL[j])?TFL[j]:null;
    const noOf=jj=>{const y=TFL[jj];return (y&&TEST&&TEST.blocks&&TEST.blocks[y.b])?strip(String(TEST.blocks[y.b].num))+strip(__psub(y)):'';};
    const qOf=jj=>{const y=TFL[jj];return y?strip(((y.it&&y.it.q)||'')+' '+((y.st&&y.st.s)||'')).slice(0,160):'';};
    let no=x?noOf(j):'';
    const ph=sh.querySelector('.phone')||sh.querySelector('.wsbody');
-   let scr=best?(best.classList.contains('tsq')?'解く画面':'採点のあと'):(onPaper?(__PAPER==='ox'?'○×入力':'自動採点'):'');
+   let scr=(jF!=null&&!isNaN(+jF))?'採点のあと':best?(best.classList.contains('tsq')?'解く画面':'採点のあと'):(onPaper?(__PAPER==='ox'?'○×入力':'自動採点'):'');
    /* 2026-12-11 川上さん（iPad の写真）「どこがおかしい？の「」の中の文が長く、どの範囲を示しているか不明」：問題が決まらない画面（点数の画面・入口など）では、画面の字をまるごと入れない。画面の名前だけ（採点のあとは段の名前） */
    if(!best&&!onPaper){try{const ws=sh.querySelector('.wres,.sbar');if(ws&&ws.offsetParent){const L=tSteps(TSUM()),st=(TSTEP!=null)?L[TSTEP]:null;scr='採点のあと（'+(st?st.t:'点数')+'）';}else if(sh.querySelector('.tent,.tstart'))scr='始める前の画面';}catch(eS){}}
    const o={test:(TEST&&(TEST.tag||TEST.name))||'',pid:(TEST&&TEST.part_id)||'',ver:(TEST&&TEST.ver)||'',screen:scr,j:j,no:no,q:x?qOf(j):''};
