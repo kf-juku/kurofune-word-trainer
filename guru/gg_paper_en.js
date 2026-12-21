@@ -112,7 +112,7 @@ function headRound(GG,p,R,H,GN){
  const ex=(p.cover||[])[0];const ca=(!H.ny&&(p.catch||ex))?`<div class="sh-ca">${p.catch?`<b>${esc(p.catch)}</b>`:''}${ex?`<span class="sh-ex">例　${ex.q}</span>`:''}</div>`:'';
  const dots=Array.from({length:H.n},(_,i)=>`<span class="${i+1===H.k?'on':''}">${i+1}</span>`).join('');
  const ttl=H.ny?`${H.unit} <span class="mr">${H.maru}</span>`:p.kaiwa?`${H.unit} <span class="kw">会話表現</span>`:`${H.unit}${H.n>1?`<span class="sh-dots sh-di">${dots}</span>`:''}`;
- return `${AT({pno:PP.PNO(p,R),k:`${H.grade}${SJN[H.subj]||'英語'}<b>ぐるぐる</b>`,tt:ttl,ps:`${H.main}${H.sub?` <small>（${H.sub}）</small>`:''}`,lx:`${H.ny&&H.aft?`<div class="sh-dots"><i>${H.aft} が終わったら挑戦</i></div>`:''}${ca}`,rd:RD(R),rt:`${GN}問・${p.min||10}分`,qr:'QR<br>この回を開く'})}
+ return `${AT({pno:PP.PNO(p,R),...(H.ny||!PP.RTT?{k:`${H.grade}${SJN[H.subj]||'英語'}<b>ぐるぐる</b>`,tt:ttl,ps:`${H.main}${H.sub?` <small>（${H.sub}）</small>`:''}`}:PP.RTT(H,{sj:SJN[H.subj]||'英語',kx:p.kaiwa?' <span class="kw">会話表現</span>':''})),lx:`${H.ny&&H.aft?`<div class="sh-dots"><i>${H.aft} が終わったら挑戦</i></div>`:''}${ca}`,rd:RD(R),rt:`${GN}問・${p.min||10}分`,qr:'QR<br>この回を開く'})}
  ${ATF({sc:['正解',`／${GN}`]})}
  <div class="sh-ins">選ぶ問題は ア〜カ から選び、右の枠に記号を書きなさい（2つ選ぶ問題は枠に1つずつ）。並べかえは英文をノートに全部書き、聞かれた2つの位置に来る語の記号を枠に書きなさい。リスニングの音声は右上の QR から聞きます。（${p.min||10}分）</div>`;}
 
@@ -164,7 +164,7 @@ function ansItem(it,num){const k=gKind(it);const eaf=(()=>{const t=document.crea
  return `<div class="su xa"><div class="sq"><div class="no">${num}</div><div class="bd"><div class="xh">${ansOf(it)}</div>${k==='listen'?eaf:''}${wHtml(it.w,it.c)}</div></div></div>`;}
 function ansEn(GG,id,R){let rd,head,call,ftl;const p=(GG.parts||[]).find(x=>x.id===id);
  if(p){if(!p.rounds[R])return '';rd=p.rounds[R];const H=HD(GG,id);call=callG(GG,p,id,R);ftl=KYO(H)+'　解答解説　'+RD(R);
-  head=AT({k:`${H.grade}${SJN[H.subj]||'英語'}<b>ぐるぐる</b>`,tt:H.ny?'入試パターン':p.kaiwa?`${H.unit} <span class="kw">会話表現</span>`:H.unit,ps:`${H.main}${H.sub?` <small>（${H.sub}）</small>`:''}　解答解説`,rd:RD(R),rt:`${nqOf(rd)}問`});}
+  head=AT({...(H.ny||!PP.RTT?{k:`${H.grade}${SJN[H.subj]||'英語'}<b>ぐるぐる</b>`,tt:H.ny?'入試パターン':p.kaiwa?`${H.unit} <span class="kw">会話表現</span>`:H.unit,ps:`${H.main}${H.sub?` <small>（${H.sub}）</small>`:''}　解答解説`}:PP.RTT(H,{sj:SJN[H.subj]||'英語',kx:p.kaiwa?' <span class="kw">会話表現</span>':'',ps:'解答解説'})),rd:RD(R),rt:`${nqOf(rd)}問`});}
  else{const o=ctOf(GG,id,R);if(!o)return '';rd=o.rd;call=`章まとめテスト ${o.c.unit} ${o.c.rng||''} ${RD(R)}`;ftl=CTL(o.c)+'　解答解説　'+RD(R);
   head=AT({k:`${o.c.grade}${SJN[o.c.subj]||'英語'}<b>ぐるぐる</b>`,tt:`${o.c.unit} <span class="mr">${o.c.rng||''}</span>${PP.TK('章まとめテスト')}`,ttc:'tkw',ps:'解答解説',rd:RD(R),rt:`${nqOf(rd)}問・100点`});}
  const {POS}=blocks(rd);
@@ -265,7 +265,7 @@ function addRedo(first){let sh=first;while(sh.nextElementSibling&&sh.nextElement
  const b=sh.querySelector('.sbody');if(!b)return;const px=96/25.4,rem=limOf(sh)-usedOf(sh);if(rem<60*px)return;
  const n=Math.min(6,Math.floor((rem-14*px)/(8*px)));if(n<3)return;   /* 「ちょこっとだけ」＝多くて6行（約50mm） */const d=document.createElement('div');d.className='rdo';
  d.innerHTML=`<div class="rdo-h">解き直し・類題<small>（書ききれなければノートに）</small></div>`+'<div class="rdo-l"></div>'.repeat(n);b.appendChild(d);}
-function layoutEn(root){root.querySelectorAll('.sheet.sf.en.gge').forEach(layRoundG);fitCh(root);root.querySelectorAll('.sheet.ctq.en:not(.cont)').forEach(layCt);root.querySelectorAll('.sheet.ctw.en:not(.cont)').forEach(addRedo);root.querySelectorAll('.sheet.cta.en:not(.cont)').forEach(fitCa);root.querySelectorAll('.sheet.cta.en:not(.cont)').forEach(layCa);
+function layoutEn(root){try{if(PP.FIT)PP.FIT(root);}catch(eF){}root.querySelectorAll('.sheet.sf.en.gge').forEach(layRoundG);fitCh(root);root.querySelectorAll('.sheet.ctq.en:not(.cont)').forEach(layCt);root.querySelectorAll('.sheet.ctw.en:not(.cont)').forEach(addRedo);root.querySelectorAll('.sheet.cta.en:not(.cont)').forEach(fitCa);root.querySelectorAll('.sheet.cta.en:not(.cont)').forEach(layCa);
  root.querySelectorAll('.sheet.cta.en').forEach(sh=>{const b=sh.querySelector('.sbody');const U=[...b.children];const free=limOf(sh)-usedOf(sh);if(free>0&&U.length){const g=Math.min(free/U.length,6*3.78);U.forEach(u=>u.style.marginBottom=g+'px');}});}
 
 const CSS_EN=`
