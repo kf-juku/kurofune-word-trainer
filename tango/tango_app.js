@@ -166,40 +166,43 @@ function mount(host,o){
   var doc=host.ownerDocument;addCss(doc);
   var D=o.data,R=D.rounds[o.no-1],PREV=o.no>1?D.rounds[o.no-2]:null,base=o.audioBase||'';
   var mode=o.mode||'round';
-  var st={stage:mode==='redo'?5:0,i:0,first:{},queue:[],test:[],ti:0,res:[],t0:Date.now()};
+  /* 2026-12-21 10:19・10:28 川上さん（単語教材_アプリと紙の決まり.md §2・§11）：書く教材の回の流れ＝①単語テスト（前の回の語だけ・点）→ ②練習（前の回で間違えた語を頭に・今までの段を削らない＝見る→なぞる→見ないで書く→意味→英語を書く）→ ③確かめ（今回の語・点にしない）。st.ph＝'t'（はじめの単語テスト）／'p'（練習と確かめ）。再テストはその回の語の単語テストだけ */
+  var st={ph:(mode!=='redo'&&PREV)?'t':'p',stage:mode==='redo'?5:0,i:0,first:{},queue:[],test:[],ti:0,res:[],pres:[],pmiss:[],t0:Date.now()};
+  var PI=R.items;function setPI(){var P=st.pmiss||[];PI=(PREV&&P.length?PREV.items.filter(function(x){return P.indexOf(x.en)>=0;}):[]).concat(R.items);st.npre=PI.length-R.items.length;}
   var root=doc.createElement('div');root.className='tg';host.innerHTML='';host.appendChild(root);
-  var STG=['見る','なぞる','見ないで書く','意味','英語を書く','単語テスト'];   /* 2026-12-20 呼び名＝単語テスト・再テスト（単語教材_アプリと紙の決まり.md §0） */
-  var REDOH=rb('単語小','たんごしょう')+'テストのやり'+rb('直','なお')+'し';
+  var STG=['見る','なぞる','見ないで書く','意味','英語を書く','確かめ'];   /* 2026-12-20 呼び名＝単語テスト・再テスト（単語教材_アプリと紙の決まり.md §0） */
+  var REDOH=rb('再','さい')+'テスト';
   /* 2026-11-26 おかしい所を知らせる（student.html の window.kwtReport を呼ぶ。無い所＝試す画面では出さない） */
-  var curItem=function(){try{if(st.stage===5){var q=st.test[st.ti];return q&&q.it;}if(st.stage===2){return R.items[st.bq&&st.bq[0]];}if(st.stage===3||st.stage===4){return R.items[st.queue[0]];}return R.items[st.i];}catch(e){return null;}}
+  var curItem=function(){try{if(st.ph==='t'||st.stage===5){var q=st.test[st.ti];return q&&q.it;}if(st.stage===2){return PI[st.bq&&st.bq[0]];}if(st.stage===3||st.stage===4){return PI[st.queue[0]];}return PI[st.i];}catch(e){return null;}}
   function rpRow(){var w=doc.defaultView;return (w&&w.kwtReport)?'<div class="rp-row"><button type="button" class="rp-btn" data-rp="1"><i class="ti ti-alert-triangle"></i><span>おかしい'+rb('所','ところ')+'を'+rb('知','し')+'らせる</span></button></div>':'';}
   root.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-rp]');if(!b)return;var w=doc.defaultView,it=curItem();if(!w||!w.kwtReport)return;
-    w.kwtReport({screen:'単語タブ（'+(D.title||'中学英語スタートダッシュ')+'）',where:(D.flow==='nyushi'?D.title+'　No.'+o.no+'　'+(st.ns||''):'中学英語スタートダッシュ　単語　No.'+o.no+'　'+(STG[st.stage]||''))+(mode==='redo'?'（再テスト）':''),q:it?(it.en+'／'+it.ja):'',ids:{round:o.no,stage:st.stage,en:it&&it.en}});});
+    w.kwtReport({screen:'単語タブ（'+(D.title||'中学英語スタートダッシュ')+'）',where:(D.flow==='nyushi'?D.title+'　No.'+o.no+'　'+(st.ns||''):'中学英語スタートダッシュ　単語　No.'+o.no+'　'+(st.ph==='t'?'単語テスト':(STG[st.stage]||'')))+(mode==='redo'?'（再テスト）':''),q:it?(it.en+'／'+it.ja):'',ids:{round:o.no,stage:st.stage,en:it&&it.en}});});
   function bar(){return bar0()+rpRow();}
   /* 進み具合＝全部の画面と同じ「名前つきの帯」（kyotsu/shinchoku.js の window.ktSb）。済んだ段は灰色・今の段は黒・段の中の進みはわくの内側の棒（2026-11-30 川上さん） */
-  var STGB=[rb('見','み')+'る','なぞる',rb('見','み')+'ないで<wbr>'+rb('書','か')+'く',rb('意味','いみ'),rb('英語','えいご')+'を<wbr>'+rb('書','か')+'く',rb('単語','たんご')+'<wbr>'+rb('小','しょう')+'テスト'];
-  function stPos(){var n=R.items.length||1,a=0,b=n;try{
-    if(st.stage===2){a=st.bq?Math.max(0,n-st.bq.length):0;}
+  var STGB=[rb('見','み')+'る','なぞる',rb('見','み')+'ないで<wbr>'+rb('書','か')+'く',rb('意味','いみ'),rb('英語','えいご')+'を<wbr>'+rb('書','か')+'く',rb('確','たし')+'かめ'];
+  function stPos(){var n=PI.length||1,a=0,b=n;try{
+    if(st.ph==='t'){b=(st.test&&st.test.length)||n;a=st.ti||0;}
+    else if(st.stage===2){a=st.bq?Math.max(0,n-st.bq.length):0;}
     else if(st.stage===3||st.stage===4){b=st.total||n;a=Math.max(0,b-(st.queue?st.queue.length:b));}
     else if(st.stage===5){b=(st.test&&st.test.length)||n;a=st.ti||0;}
     else a=st.i||0;}catch(e){}
     if(a>b-1)a=b-1;if(a<0)a=0;return [a,b];}
   function bar0(){var w=doc.defaultView;if(!w||!w.ktSb)return '';var p=stPos(),c=' <b>'+(p[0]+1)+'/'+p[1]+'</b>',nodes;
     if(mode==='redo')nodes=[{cls:'now',t:REDOH+c,v:p[0]/p[1]}];
-    else nodes=STGB.map(function(t,k){return k<st.stage?{cls:'done',t:t}:(k===st.stage?{cls:'now',t:t+c,v:p[0]/p[1]}:{cls:'',t:t});});
+    else{var L=PREV?[rb('単語','たんご')+'<wbr>テスト'].concat(STGB):STGB,cur=PREV?(st.ph==='t'?0:st.stage+1):st.stage;nodes=L.map(function(t,k){return k<cur?{cls:'done',t:t}:(k===cur?{cls:'now',t:t+c,v:p[0]/p[1]}:{cls:'',t:t});});}
     return '<div class="tg-d1">'+w.ktSb.html(nodes,{})+'</div>';}
   /* 2026-11-26 修正メモ箱「途中でやめたら続きから再開できない」：画面が変わるたびに今の場所を端末に残し、開き直したら「続きから／はじめから」を選べる（o.skey があるときだけ・14日まで・結果まで行ったら消す） */
-  function sv(){if(!o.skey)return;try{st.el=Date.now()-st.t0;localStorage.setItem(o.skey,JSON.stringify({v:2,at:Date.now(),mode:mode,no:o.no,n:R.items.length,st:st}));}catch(e){}}
+  function sv(){if(!o.skey)return;try{st.el=Date.now()-st.t0;localStorage.setItem(o.skey,JSON.stringify({v:3,at:Date.now(),mode:mode,no:o.no,n:R.items.length,st:st}));}catch(e){}}
   function svClear(){if(!o.skey)return;try{localStorage.removeItem(o.skey);}catch(e){}}
-  function svLoad(){if(!o.skey)return null;try{var x=JSON.parse(localStorage.getItem(o.skey)||'null');if(!x||x.v!==2||x.mode!==mode||x.no!==o.no||x.n!==R.items.length||Date.now()-x.at>14*864e5)return null;var t=x.st;if(!t||typeof t.stage!=='number')return null;if(t.stage===0&&t.i===0)return null;return t;}catch(e){return null;}}
+  function svLoad(){if(!o.skey)return null;try{var x=JSON.parse(localStorage.getItem(o.skey)||'null');if(!x||x.v!==3||x.mode!==mode||x.no!==o.no||x.n!==R.items.length||Date.now()-x.at>14*864e5)return null;var t=x.st;if(!t||typeof t.stage!=='number')return null;if(t.ph!=='t'&&t.stage===0&&t.i===0&&!(t.pres&&t.pres.length))return null;if(t.ph==='t'&&!t.ti)return null;return t;}catch(e){return null;}}
   function head(){return '<div class="tg-cnt">No.'+o.no+'　'+esc(R.tip)+'</div>';}
   /* 1 見る */
-  function see(){sv();var it=R.items[st.i];
-    root.innerHTML=bar()+'<div class="card tg-card">'+head()+'<div class="tg-cnt" style="margin-top:6px">'+(st.i+1)+' / '+R.items.length+'</div><div class="tg-big'+(isPh(it)?' tg-phr':'')+'">'+esc(it.en)+'</div><div class="tg-yomi">'+esc(it.yomi)+'</div><div class="tg-ja">'+esc(it.ja)+'</div>'
-      +'<button type="button" class="ex-spk tg-spk">'+SPK+'</button>'+(it.hint?'<div class="tg-hint">'+esc(it.hint)+'</div>':'')+'</div>'
-      +'<div class="tg-row">'+(st.i>0?'<button type="button" class="btn sub tg-btn" data-a="prev">← '+rb('前','まえ')+'の'+rb('語','ご')+'</button>':'')+'<button type="button" class="btn tg-btn" data-a="next">'+(st.i<R.items.length-1?'つぎの'+rb('語','ご')+'へ':'なぞる')+'</button></div>';
+  function see(){sv();var it=PI[st.i];
+    root.innerHTML=bar()+'<div class="card tg-card">'+head()+'<div class="tg-cnt" style="margin-top:6px">'+(st.i+1)+' / '+PI.length+(st.i<(st.npre||0)?'（'+rb('前','まえ')+'の'+rb('回','かい')+'でまちがえた'+rb('語','ご')+'）':'')+'</div><div class="tg-big'+(isPh(it)?' tg-phr':'')+'">'+esc(it.en)+'</div><div class="tg-yomi">'+esc(it.yomi)+'</div><div class="tg-ja">'+esc(it.ja)+'</div>'
+      +'<button type="button" class="ex-spk tg-spk">'+SPK+'</button><div class="tg-cnt" style="margin-top:6px">'+rb('小','ちい')+'さな'+rb('声','こえ')+'か'+rb('口','くち')+'の'+rb('中','なか')+'でまねしよう</div>'+(it.hint?'<div class="tg-hint">'+esc(it.hint)+'</div>':'')+'</div>'
+      +'<div class="tg-row">'+(st.i>0?'<button type="button" class="btn sub tg-btn" data-a="prev">← '+rb('前','まえ')+'の'+rb('語','ご')+'</button>':'')+'<button type="button" class="btn tg-btn" data-a="next">'+(st.i<PI.length-1?'つぎの'+rb('語','ご')+'へ':'なぞる')+'</button></div>';
     root.querySelector('.tg-spk').onclick=function(){play(it,base);};play(it,base);
-    root.querySelector('[data-a=next]').onclick=function(){if(st.i<R.items.length-1){st.i++;see();}else{st.stage=1;st.i=0;trace();}};
+    root.querySelector('[data-a=next]').onclick=function(){if(st.i<PI.length-1){st.i++;see();}else{st.stage=1;st.i=0;trace();}};
     var p=root.querySelector('[data-a=prev]');if(p)p.onclick=function(){st.i--;see();};}
   /* 2 なぞる：うすい字を指でなぞる。字が合っているかは見ない（D15） */
   /* 4本線の書く所（なぞる・見ないで書く で同じ部品）。mode＝'trace'（うすい字と番号）／'blank'（白紙・答えを見るで重ねる） */
@@ -230,15 +233,15 @@ function mount(host,o){
   /* 2 なぞる（D15・D23・2026-11-26 15:45 川上さん）：開いたら書き順が動く（その間は［スキップ］だけ）→ 書く段＝［書き順を見る］［1つ戻す］［全部消す］［できた］。
      ［できた］は、うすい字の線の7割以上をなぞったら押せる（書き順は機械で見ない） */
   var TR_OK=0.7;
-  function trace(){sv();var it=R.items[st.i];
+  function trace(){sv();var it=PI[st.i];
     root.innerHTML=bar()+'<div class="card tg-card"><div class="tg-q">うすい'+rb('字','じ')+'を'+rb('指','ゆび')+'でなぞろう</div><div class="tg-bj">'+esc(it.ja)+'</div><button type="button" class="ex-spk tg-spk" data-a="au">'+SPK+'</button><div class="tg-tr" style="margin-top:10px"><canvas></canvas></div>'
 
       +'<div class="tg-row3" data-r="draw" hidden><button type="button" class="btn sub tg-btn" data-a="demo">'+rb('書','か')+'き'+rb('順','じゅん')+'を'+rb('見','み')+'る</button><button type="button" class="btn sub tg-btn" data-a="undo">1つ'+rb('戻','もど')+'す</button><button type="button" class="btn sub tg-btn" data-a="clr">'+rb('全部消','ぜんぶけ')+'す</button></div>'
       +'<button type="button" class="btn tg-btn" data-a="ok" hidden disabled style="margin-top:8px;width:100%">できた</button>'
-      +'<div class="tg-cnt" data-m="1" style="margin-top:8px">'+(st.i+1)+' / '+R.items.length+'　書き順を見よう（オレンジの数字は書く順番）</div></div>';
+      +'<div class="tg-cnt" data-m="1" style="margin-top:8px">'+(st.i+1)+' / '+PI.length+'　書き順を見よう（オレンジの数字は書く順番）</div></div>';
     var q=function(x){return root.querySelector(x);},okB=q('[data-a=ok]');
     function mode(m){q('[data-r=draw]').hidden=m==='demo';okB.hidden=m==='demo';
-      q('[data-m="1"]').textContent=(st.i+1)+' / '+R.items.length+'　'+(m==='demo'?(first?'まず書き順を見よう（オレンジの数字は書く順番）':'書き順を見よう（さわると止まる）'):'うすい字の上を、書き順どおりになぞろう');}
+      q('[data-m="1"]').textContent=(st.i+1)+' / '+PI.length+'　'+(m==='demo'?(first?'まず書き順を見よう（オレンジの数字は書く順番）':'書き順を見よう（さわると止まる）'):'うすい字の上を、書き順どおりになぞろう');}
     function upd(c){okB.disabled=c<TR_OK;okB.textContent=c<0?'うすい字の上だけをなぞろう（1つ戻す・全部消す）':c<TR_OK?'できた（もう少しなぞろう）':'できた';}
     var first=true;   /* 2026-11-26 15:54 川上さん「スキップいらんか」＝最初の1回は最後まで見せる（さわっても止まらない）。［書き順を見る］で見直すときはさわると止まる */
     var P=pad(q('canvas'),it.en,'trace',{lock:function(){return first;},onDemoEnd:function(){first=false;mode('draw');},onInk:function(c){upd(c);}});mode('demo');P.demo();
@@ -246,11 +249,11 @@ function mount(host,o){
     q('[data-a=undo]').onclick=function(){P.undo();};
     q('[data-a=clr]').onclick=function(){P.clear();};
     q('[data-a=au]').onclick=function(){play(it,base);};   /* 2026-12-15 19:22 川上さん「V ア」：なぞるにも［聞く］（押したときだけ鳴らす） */
-    okB.onclick=function(){if(okB.disabled)return;P.stop();if(st.i<R.items.length-1){st.i++;trace();}else{st.stage=2;st.bq=null;blind();}};}
+    okB.onclick=function(){if(okB.disabled)return;P.stop();if(st.i<PI.length-1){st.i++;trace();}else{st.stage=2;st.bq=null;blind();}};}
   /* 3 見ないで書く（D24）：日本語と音だけで、4本線に指で書く → ［答えを見る］で書き順の線を重ねる → 自分で「できた／まちがえた」。まちがえた語は最後にもう一度。記録は1周目の「できた」の数 */
-  function blind(){if(!st.bq){st.bq=shuffle(R.items.map(function(x,k){return k;}));st.bf={};}sv();   /* 2026-11-28 修正メモ箱：数字など仲間の語が順番どおりだと答えが読める＝なぞったあとは順を混ぜる */
+  function blind(){if(!st.bq){st.bq=shuffle(PI.map(function(x,k){return k;}));st.bf={};}sv();   /* 2026-11-28 修正メモ箱：数字など仲間の語が順番どおりだと答えが読める＝なぞったあとは順を混ぜる */
     if(!st.bq.length){st.stage=3;startQ('m');return;}
-    var k=st.bq[0],it=R.items[k];
+    var k=st.bq[0],it=PI[k];
     root.innerHTML=bar()+'<div class="card tg-card"><div class="tg-q">'+rb('英語','えいご')+'を'+rb('見','み')+'ないで'+rb('書','か')+'いてみよう</div><div class="tg-bj">'+esc(it.ja)+'</div><button type="button" class="ex-spk tg-spk" data-a="au">'+SPK+'</button>'
       +'<div class="tg-tr" style="margin-top:10px"><canvas></canvas></div><div class="tg-ans"></div>'
       +'<div class="tg-row3" data-r="1"><button type="button" class="btn sub tg-btn" data-a="undo">1つ'+rb('戻','もど')+'す</button><button type="button" class="btn sub tg-btn" data-a="clr">'+rb('全部消','ぜんぶけ')+'す</button><button type="button" class="btn tg-btn" data-a="see">'+rb('答','こた')+'えを'+rb('見','み')+'る</button></div>'
@@ -270,13 +273,13 @@ function mount(host,o){
     root.querySelector('[data-a=ok]').onclick=function(){judge(true);};
     root.querySelector('[data-a=ng]').onclick=function(){judge(false);};}
   /* 3・4 練習：まちがえたら最後にもう一度（全部正解になるまで）。記録は1周目 */
-  function startQ(kind){st.qk=kind;st.queue=shuffle(R.items.map(function(x,k){return k;}));st.done=0;st.total=R.items.length;next();}
+  function startQ(kind){st.qk=kind;st.queue=shuffle(PI.map(function(x,k){return k;}));st.done=0;st.total=PI.length;next();}
   function next(){sv();if(!st.queue.length){if(st.qk==='m'){st.stage=4;startQ('s');}else{st.stage=5;startTest();}return;}
     var k=st.queue[0];if(st.qk==='m')mean(k);else spell(k,false);}
   function fin(k,ok,el){var key=st.qk+k,firstTime=!(key in st.first);if(firstTime)st.first[key]=ok?1:0;
     st.queue.shift();if(!ok)st.queue.push(k);
-    var b=doc.createElement('button');b.type='button';b.className='btn tg-btn';b.textContent='つぎへ';b.style.marginTop='12px';b.onclick=next;var sp=doc.createElement('button');sp.type='button';sp.className='ex-spk tg-spk';sp.innerHTML=SPK2;sp.style.display='flex';sp.style.margin='12px auto 0';sp.onclick=function(){play(R.items[k],base);};el.appendChild(sp);el.appendChild(b);}
-  function mean(k){var it=R.items[k],pool=R.items.map(function(x){return x.ja;});var ch=[it.ja];shuffle(pool,k+7).forEach(function(j){if(ch.length<4&&ch.indexOf(j)<0)ch.push(j);});
+    var b=doc.createElement('button');b.type='button';b.className='btn tg-btn';b.textContent='つぎへ';b.style.marginTop='12px';b.onclick=next;var sp=doc.createElement('button');sp.type='button';sp.className='ex-spk tg-spk';sp.innerHTML=SPK2;sp.style.display='flex';sp.style.margin='12px auto 0';sp.onclick=function(){play(PI[k],base);};el.appendChild(sp);el.appendChild(b);}
+  function mean(k){var it=PI[k],pool=PI.map(function(x){return x.ja;});var ch=[it.ja];shuffle(pool,k+7).forEach(function(j){if(ch.length<4&&ch.indexOf(j)<0)ch.push(j);});
     (D.rounds||[]).forEach(function(r){r.items.forEach(function(x){if(ch.length<4&&ch.indexOf(x.ja)<0&&r.no!==R.no&&r.kind===R.kind)ch.push(x.ja);});});ch=shuffle(ch);
     root.innerHTML=bar()+'<div class="card tg-card"><div class="tg-q">'+esc(it.en)+' の'+rb('意味','いみ')+'は？</div><button type="button" class="ex-spk tg-spk" style="margin:0 0 10px">'+SPK+'</button><div class="tg-chc">'+ktCh.html(ch,{wrap:false,noK:true,type:'button',base:'choice',label:function(c){return '<span class="ci">'+esc(c)+'</span>';}})+'</div><div class="tg-fb"></div></div>';
     root.querySelector('.tg-spk').onclick=function(){play(it,base);};
@@ -284,14 +287,14 @@ function mount(host,o){
     root.querySelectorAll('.tg-chc button').forEach(function(b){b.onclick=function(){var ok=b.textContent===it.ja;ktCh.mark(root.querySelector('.tg-chc'),b,ok,function(x){return x.textContent===it.ja;},{ok:'correct',ng:'wrong'});
       var fb=root.querySelector('.tg-fb');fb.className='tg-fb '+(ok?'ok':'ng');fb.textContent=ok?'正解！':'正しくは「'+it.ja+'」。あとでもう一度出ます';play(it,base);fin(k,ok,root.querySelector('.tg-card'));};});}
   /* 英語を書く（意味を見て1文字ずつ・フレーズは語ずつ）。test＝小テスト（1回きり） */
-  function spell(k,test,item,cb){var it=item||R.items[k],P=pieces(it,1),done=false;
+  function spell(k,test,item,cb){var it=item||PI[k],P=pieces(it,1),done=false;
     var extra=P.kind==='c'?shuffle('aeiouyrstnlmdbcgkph'.split('').filter(function(c){return P.ans.map(function(x){return x.toLowerCase();}).indexOf(c)<0;}),k+3).slice(0,3):[];
     if(P.kind==='w'){(D.rounds||[]).some(function(r){return r.items.some(function(x){if(extra.length>=2)return true;if(x.en===it.en||!isPh(x))return false;var w=(x.en.match(/[A-Za-z']+/g)||[]).filter(function(y){return P.ans.indexOf(y)<0;});if(w[0]&&extra.indexOf(w[0])<0)extra.push(w[0]);return false;});});}
     var tiles=shuffle(P.ans.concat(extra),k+11),fill=P.ans.map(function(){return null;});   /* fill[i]＝i番目の箱に入れた札の番号 */
     /* 2026-11-28 修正メモ箱：1文字まちがえた時点で×にしていた＝全部の箱が埋まってから採点。入れた札は箱を押すと外せる。画面が出たら音を1回流し、［聞く］で何度でも */
     /* 2026-12-01 番号4③（質問BJ ア）：札を並べる所と動き（押す・ドラッグ・枠の外へ出す）は共通の部品（kyotsu/narabe.js の ktNarabe）。単語タブは外した所を空きのまま残す（keep）＝語の途中の空白や ' の前後がずれない */
     var NBO={p:'ro',toks:tiles,n:fill.length,ids:fill,keep:true,lay:P.fix.map(function(c){if(c&&c.pre)return {fx:c.pre,cls:'tg-fix tg-pre'};return /[A-Za-z]/.test(c)?'S':{fx:(c===' '?' ':c),cls:'tg-fix'};}),chipTag:'span',slTag:'span',ak:'s',tokAttr:'i'},NB=null;
-    root.innerHTML=bar()+'<div class="card tg-card'+(P.kind==='c'?' tg-c':'')+'">'+(test?'<div class="tg-cnt">単語テスト　'+(st.ti+1)+' / '+st.test.length+(st.nPrev?(st.ti<st.nPrev?'（前回）':'（今回）'):'')+'</div>':'')+'<div class="tg-q">「'+esc(it.ja)+'」を'+rb('英語','えいご')+'で'+rb('書','か')+'こう'+(P.kind==='c'?'（1'+rb('文字','もじ')+'ずつ'+rb('選','えら')+'ぶ）':'（'+rb('語','ご')+'を'+rb('順','じゅん')+'に'+rb('選','えら')+'ぶ）')+'</div><button type="button" class="ex-spk tg-spk" data-a="au" style="margin:0 auto 6px">'+SPK+'</button><div class="ro-slots tg-slots"></div><div class="ro-bank tg-tiles"></div><div class="tg-cnt tg-sh">'+'入れた'+(P.kind==='c'?'文字':'語')+'は、箱を押すと外せる</div><div class="tg-fb"></div></div>';
+    root.innerHTML=bar()+'<div class="card tg-card'+(P.kind==='c'?' tg-c':'')+'">'+(test?'<div class="tg-cnt">'+((st.ph==='t'||mode==='redo')?'単語テスト　'+(st.ti+1)+' / '+st.test.length+(st.ph==='t'?'（'+rb('前','まえ')+'の'+rb('回','かい')+' No.'+PREV.no+' の'+rb('語','ご')+'・ここが'+rb('点','てん')+'になります）':''):rb('確','たし')+'かめ　'+(st.ti+1)+' / '+st.test.length+'（'+rb('今回','こんかい')+'の'+rb('語','ご')+'・'+rb('点','てん')+'にはしません）')+'</div>':'')+'<div class="tg-q">「'+esc(it.ja)+'」を'+rb('英語','えいご')+'で'+rb('書','か')+'こう'+(P.kind==='c'?'（1'+rb('文字','もじ')+'ずつ'+rb('選','えら')+'ぶ）':'（'+rb('語','ご')+'を'+rb('順','じゅん')+'に'+rb('選','えら')+'ぶ）')+'</div><button type="button" class="ex-spk tg-spk" data-a="au" style="margin:0 auto 6px">'+SPK+'</button><div class="ro-slots tg-slots"></div><div class="ro-bank tg-tiles"></div><div class="tg-cnt tg-sh">'+'入れた'+(P.kind==='c'?'文字':'語')+'は、箱を押すと外せる</div><div class="tg-fb"></div></div>';
     var card=root.querySelector('.tg-card');
     root.querySelector('[data-a=au]').onclick=function(){play(it,base);};play(it,base);
     function draw(){if(done){NB.lock(true);root.querySelectorAll('.tg-tiles button').forEach(function(b){b.disabled=true;});}}
@@ -303,23 +306,29 @@ function mount(host,o){
       else{fb.textContent=ok?'正解！':'正しくは '+it.en+'。あとでもう一度出ます';play(it,base);fin(k,ok,card);}}
     NBO.onChange=function(S){fill=S;if(!done&&fill.indexOf(null)<0)judge();};
     NB=ktNarabe.mount(root.querySelector('.tg-slots'),root.querySelector('.tg-tiles'),NBO);}
-  /* 5 小テスト：前の回の5語（順を変えて先に）＋その回の5語（D17）。やり直しも同じ10問 */
-  function startTest(){var pv=PREV?shuffle(PREV.items.map(function(x){return {it:x,prev:1};}),o.no*31):[],cu=shuffle(R.items.map(function(x){return {it:x,prev:0};}),o.no*17);
-    st.test=pv.concat(cu);st.nPrev=pv.length;st.ti=0;st.res=[];tq();}
-  function tq(){if(st.ti>=st.test.length){result();return;}sv();var q=st.test[st.ti];
+  /* はじめの単語テスト（前の回の語だけ）と、5 確かめ（今回の語・点にしない）。再テストもその回の語だけ（2026-12-21 §2・§11） */
+  function startT(){st.ph='t';st.test=shuffle(PREV.items.map(function(x){return {it:x,prev:1};}),o.no*31);st.ti=0;st.res=[];tq();}
+  function startTest(){st.test=shuffle(R.items.map(function(x){return {it:x,prev:0};}),o.no*17);st.ti=0;st.res=[];tq();}
+  function tRes(){st.pres=st.res;st.res=[];st.test=[];st.ti=0;st.pmiss=st.pres.filter(function(r){return !r.ok;}).map(function(r){return r.en;});sv();
+    var n=st.pres.length,ok=n-st.pmiss.length;
+    root.innerHTML=bar()+'<div class="card tg-card">'+head()+'<div class="tg-cnt" style="margin-top:6px">'+rb('単語','たんご')+'テストの'+rb('結果','けっか')+'（'+rb('前','まえ')+'の'+rb('回','かい')+' No.'+PREV.no+'）</div><div class="tg-two"><div><b>'+ok+'</b> / '+n+'</div></div>'
+      +(ok===n?'<div class="tg-perf">全問正解！</div>':'<div class="tg-tip">まちがえた'+rb('語','ご')+'は、この'+rb('回','かい')+'の'+rb('練習','れんしゅう')+'の'+rb('最初','さいしょ')+'にもう'+rb('一度','いちど')+'出ます。No.'+PREV.no+' は'+rb('再','さい')+'テストに'+rb('入','はい')+'ります</div>')
+      +'<div class="tg-row"><button type="button" class="btn tg-btn" data-a="go">'+rb('練習','れんしゅう')+'へ</button></div></div>';
+    root.querySelector('[data-a=go]').onclick=function(){st.ph='p';st.stage=0;st.i=0;setPI();see();};}
+  function tq(){if(st.ti>=st.test.length){if(st.ph==='t')tRes();else result();return;}sv();var q=st.test[st.ti];
     spell(st.ti,true,q.it,function(ok,you){st.res.push({en:q.it.en,ja:q.it.ja,prev:q.prev,ok:ok?1:0,you:you||'',it:q.it});var sp=doc.createElement('button');sp.type='button';sp.className='ex-spk tg-spk';sp.innerHTML=SPK2;sp.style.display='flex';sp.style.margin='12px auto 0';sp.onclick=function(){play(q.it,base);};root.querySelector('.tg-card').appendChild(sp);var b=doc.createElement('button');b.type='button';b.className='btn tg-btn';b.style.marginTop='12px';b.innerHTML=st.ti<st.test.length-1?'つぎへ':rb('結果','けっか')+'を'+rb('見','み')+'る';b.onclick=function(){st.ti++;tq();};root.querySelector('.tg-card').appendChild(b);});}
-  function result(){svClear();var pv=st.res.filter(function(r){return r.prev;}),cu=st.res.filter(function(r){return !r.prev;});
-    var pOk=pv.filter(function(r){return r.ok;}).length,cOk=cu.filter(function(r){return r.ok;}).length,allOk=st.res.every(function(r){return r.ok;});
+  function result(){svClear();var pv=st.pres||[],cu=st.res,all=pv.concat(cu);
+    var pOk=pv.filter(function(r){return r.ok;}).length,cOk=cu.filter(function(r){return r.ok;}).length,allOk=all.every(function(r){return r.ok;});
     var fk=Object.keys(st.first),pr={ok:fk.filter(function(k){return st.first[k];}).length,n:fk.length};
-    var _bf=st.bf||{},_bk=Object.keys(_bf);var S={at:new Date().toISOString(),mode:mode,blind:mode==='redo'?null:{ok:_bk.filter(function(x){return _bf[x];}).length,n:_bk.length},prac:mode==='redo'?null:pr,test:{prev:{ok:pOk,n:pv.length,miss:pv.filter(function(r){return !r.ok;}).map(function(r){return r.en;})},cur:{ok:cOk,n:cu.length,miss:cu.filter(function(r){return !r.ok;}).map(function(r){return r.en;})}},allOk:allOk?1:0};
-    var miss=st.res.filter(function(r){return !r.ok;});
+    var _bf=st.bf||{},_bk=Object.keys(_bf);var S={at:new Date().toISOString(),mode:mode,blind:mode==='redo'?null:{ok:_bk.filter(function(x){return _bf[x];}).length,n:_bk.length},prac:mode==='redo'?null:pr,test:{prev:{ok:pOk,n:pv.length,miss:pv.filter(function(r){return !r.ok;}).map(function(r){return r.en;}),no:PREV&&pv.length?PREV.no:null},cur:{ok:cOk,n:cu.length,miss:cu.filter(function(r){return !r.ok;}).map(function(r){return r.en;})}},allOk:allOk?1:0};
+    var miss=all.filter(function(r){return !r.ok;});
     S.ms=Date.now()-st.t0;
-    if(o.onResult){try{if(o.onDone)o.onDone(S);}catch(e){}o.onResult(S,{round:R,no:o.no,mode:mode,res:st.res.map(function(r){return {en:r.en,ja:r.ja,prev:r.prev,ok:r.ok,you:r.you,au:(r.it&&r.it.au)||[],hint:(r.it&&r.it.hint)||''};}),base:base});return;}
+    if(o.onResult){try{if(o.onDone)o.onDone(S);}catch(e){}o.onResult(S,{round:R,no:o.no,mode:mode,kaku:D.kaku?1:0,res:all.map(function(r){return {en:r.en,ja:r.ja,prev:r.prev,ok:r.ok,you:r.you,au:(r.it&&r.it.au)||[],hint:(r.it&&r.it.hint)||''};}),base:base});return;}
     root.innerHTML='<div class="tg-res">'+(mode==='redo'?'<div class="tg-st"><span class="c">再テスト</span></div>':bar())+'<div class="card tg-card">'+head()+(allOk?'<div class="tg-perf">全問正解！</div>':'')
       +'<div class="tg-two">'+(pv.length?'<div><div class="k">前の回の語</div><b>'+pOk+'</b> / '+pv.length+'</div>':'')+'<div><div class="k">'+(pv.length?'この回の語':'単語テスト')+'</div><b>'+cOk+'</b> / '+cu.length+'</div></div>'
       +(mode==='redo'?(allOk?'<div class="tg-tip">この回は再テストから外れます</div>':'<div class="tg-tip">まちがえた語を見直して、もう一度やってみよう</div>'):'')+'</div>'
       +'<div class="tg-teach">先生に見せよう<small>'+(miss.length?'まちがえた語を一緒に確かめよう':'点を見てもらおう')+'</small></div>'
-      +(miss.length?'<div class="tg-ml">'+miss.map(function(r){return '<div><span class="x">×</span><span class="a">'+esc(r.en)+'</span><span>'+esc(r.ja)+'</span><span class="y">'+(r.prev?'前の回':'この回')+'</span></div>';}).join('')+'</div>':'')
+      +(miss.length?'<div class="tg-ml">'+miss.map(function(r){return '<div><span class="x">×</span><span class="a">'+esc(r.en)+'</span><span>'+esc(r.ja)+'</span><span class="y">'+(r.prev?'前の回':'確かめ')+'</span></div>';}).join('')+'</div>':'')
       +'<div class="tg-row"><button type="button" class="btn tg-btn" data-a="close">一覧にもどる</button></div></div>';
     root.querySelector('[data-a=close]').onclick=function(){if(o.onClose)o.onClose();};
     try{if(o.onDone)o.onDone(S);}catch(e){}}
@@ -455,13 +464,13 @@ function mount(host,o){
     else goNy();
     return {destroy:function(){try{if(AU)AU.pause();if(A2)A2.pause();}catch(e){}root.remove();}};
   }
-  function go(){if(mode==='redo'){startTest();}else see();}
+  function go(){if(mode==='redo'){startTest();}else if(st.ph==='t')startT();else see();}
   var SV=svLoad();
-  if(SV){var where=(mode==='redo'?'再テスト':(SV.stage+1)+' '+STG[SV.stage])+(SV.stage===5?'（'+((SV.ti||0)+1)+'問目）':SV.stage<2?'（'+((SV.i||0)+1)+'語目）':'');
+  if(SV){var where=(mode==='redo'?'再テスト':SV.ph==='t'?'単語テスト':STG[SV.stage])+((SV.ph==='t'||SV.stage===5)?'（'+((SV.ti||0)+1)+'問目）':SV.stage<2?'（'+((SV.i||0)+1)+'語目）':'');
     root.innerHTML='<div class="card tg-card" style="text-align:center">'+head()+'<div style="font-size:17px;font-weight:700;margin:14px 0 6px">'+rb('前回','ぜんかい')+'の'+rb('続','つづ')+'きがあります</div><div style="color:var(--sub);margin-bottom:16px">'+esc(where)+'</div>'
       +'<button type="button" class="btn tg-btn" data-a="cont">'+rb('続','つづ')+'きから'+rb('始','はじ')+'める</button><button type="button" class="btn sub tg-btn" data-a="new" style="margin-top:10px">はじめからやる</button></div>';
-    root.querySelector('[data-a=cont]').onclick=function(){st=SV;st.t0=Date.now()-(SV.el||0);st.first=st.first||{};st.queue=st.queue||[];st.test=st.test||[];st.res=st.res||[];
-      if(st.stage===0)see();else if(st.stage===1)trace();else if(st.stage===2)blind();else if(st.stage<5){if(st.qk)next();else startQ(st.stage===3?'m':'s');}else{if(st.test.length)tq();else startTest();}};
+    root.querySelector('[data-a=cont]').onclick=function(){st=SV;st.t0=Date.now()-(SV.el||0);st.first=st.first||{};st.queue=st.queue||[];st.test=st.test||[];st.res=st.res||[];st.pres=st.pres||[];st.pmiss=st.pmiss||[];setPI();
+      if(st.ph==='t'){if(st.test.length)tq();else startT();}else if(st.stage===0)see();else if(st.stage===1)trace();else if(st.stage===2)blind();else if(st.stage<5){if(st.qk)next();else startQ(st.stage===3?'m':'s');}else{if(st.test.length)tq();else startTest();}};
     root.querySelector('[data-a=new]').onclick=function(){svClear();go();};}
   else go();
   return {destroy:function(){try{if(AU)AU.pause();}catch(e){}root.remove();}};
