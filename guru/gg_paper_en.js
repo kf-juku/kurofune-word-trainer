@@ -112,8 +112,7 @@ function headRound(GG,p,R,H,GN){
  const ex=(p.cover||[])[0];const ca=(!H.ny&&(p.catch||ex))?`<div class="sh-ca">${p.catch?`<b>${esc(p.catch)}</b>`:''}${ex?`<span class="sh-ex">例　${ex.q}</span>`:''}</div>`:'';
  const dots=Array.from({length:H.n},(_,i)=>`<span class="${i+1===H.k?'on':''}">${i+1}</span>`).join('');
  const ttl=H.ny?`${H.unit} <span class="mr">${H.maru}</span>`:p.kaiwa?`${H.unit} <span class="kw">会話表現</span>`:`${H.unit}${H.n>1?`<span class="sh-dots sh-di">${dots}</span>`:''}`;
- return `${AT({pno:PP.PNO(p,R),...(H.ny||!PP.RTT?{k:`${H.grade}${SJN[H.subj]||'英語'}<b>ぐるぐる</b>`,tt:ttl,ps:`${H.main}${H.sub?` <small>（${H.sub}）</small>`:''}`}:PP.RTT(H,{sj:SJN[H.subj]||'英語',kx:p.kaiwa?' <span class="kw">会話表現</span>':''})),lx:`${H.ny&&H.aft?`<div class="sh-dots"><i>${H.aft} が終わったら挑戦</i></div>`:''}${ca}`,rd:RD(R),rt:`${GN}問・${p.min||10}分`,qr:'QR',qrc:'op'})}
- ${ATF({sc:['正解',`／${GN}`]})}
+ return `${AT({pno:PP.PNO(p,R),...(H.ny||!PP.RTT?{k:`${H.grade}${SJN[H.subj]||'英語'}<b>ぐるぐる</b>`,tt:ttl,ps:`${H.main}${H.sub?` <small>（${H.sub}）</small>`:''}`}:PP.RTT(H,{sj:SJN[H.subj]||'英語',kx:p.kaiwa?' <span class="kw">会話表現</span>':''})),lx:`${H.ny&&H.aft?`<div class="sh-dots"><i>${H.aft} が終わったら挑戦</i></div>`:''}${ca}`,rd:RD(R),rt:`${GN}問・${p.min||10}分`,qr:'QR',qrc:'op',f:{sc:['正解',`／${GN}`]}})}
  <div class="sh-ins">選ぶ問題は ア〜カ から選び、右の枠に記号を書きなさい（2つ選ぶ問題は枠に1つずつ）。並べかえは英文をノートに全部書き、聞かれた2つの位置に来る語の記号を枠に書きなさい。リスニングの音声は右上の QR から聞きます。（${p.min||10}分）</div>`;}
 
 function roundEn(GG,id,R){const p=(GG.parts||[]).find(x=>x.id===id);if(!p||!p.rounds[R])return '';const rd=p.rounds[R];
@@ -184,15 +183,15 @@ const chMax=rd=>Math.max(4,...rd.map(it=>it.ren?Math.max(0,...it.steps.filter(s=
 function headT(c,T,R,GN,kind,rd){const EK=!!c.ek,EKM=EK&&!T.diag?String(c.unit||'').match(/^まとめテスト([①-⑳]?)（(.*)）$/):null,EKZ=EK&&!T.diag?String(c.unit||'').match(/^全体テスト（(.*)）$/):null,   /* 2026-12-21 全体テスト（単語教材の最後）は「まとめテスト」と出さない */
  lis=hasEau(T),A=`ア〜${KANA[chMax(rd)-1]||'エ'}`;
  const anyOp=rd.some(it=>it.op||(it.steps||[]).some(s=>s.op)),anyM2=rd.some(it=>it.m2||(it.steps||[]).some(s=>s.m2)),anyOrd=rd.some(it=>kindT(it)==='order');
- const h=AT({k:EK?(T.diag?'':esc(c.ek.book||'')):`${c.grade}${SJN[c.subj]||'英語'}<b>ぐるぐる</b>`,tt:`${EK?(T.diag?esc(c.ek.book||c.unit):esc(EKM?EKM[2]:EKZ?EKZ[1]:c.unit)):`${c.unit} <span class="mr">${c.rng||''}</span>`}${PP.TK(T.diag?'診断テスト':EKZ?'全体テスト':EK?'まとめテスト'+(EKM?EKM[1]:''):'章まとめテスト')}`,ttc:'tkw',ps:kind==='a'?'解答用紙':'問題用紙',rd:T.diag?null:RD(R),rt:`${GN}問・${T.min||30}分${T.diag?'':'・100点'}`,qr:kind==='w'||kind==='a'||lis?(kind==='w'?'QR':kind==='a'?'QR<br>このテストを開く':'QR<br>音声を聞く'):null,qrc:kind==='w'?'op aw':kind==='a'?'big':''});   /* 2026-12-21 20:15 川上さん「診断テストですが、QR直ってなくない?」：問題用紙に書く形の QR もぐるぐるの通常回と同じ op（23mm・字なし・番号は右） */   /* 解答用紙＝このテストを開く QR（答え合わせ）／問題用紙＝リスニングがあるときだけ音の QR（11-13 川上さん「ア」）。QR は teacher.html の ekMtPrint_・ぐるぐるの窓が入れる */
+ const h=AT({k:EK?(T.diag?'':esc(c.ek.book||'')):`${c.grade}${SJN[c.subj]||'英語'}<b>ぐるぐる</b>`,tt:`${EK?(T.diag?esc(c.ek.book||c.unit):esc(EKM?EKM[2]:EKZ?EKZ[1]:c.unit)):`${c.unit} <span class="mr">${c.rng||''}</span>`}${PP.TK(T.diag?'診断テスト':EKZ?'全体テスト':EK?'まとめテスト'+(EKM?EKM[1]:''):'章まとめテスト')}`,ttc:'tkw',ps:kind==='a'?'解答用紙':'問題用紙',rd:T.diag?null:RD(R),rt:`${GN}問・${T.min||30}分${T.diag?'':'・100点'}`,qr:kind==='w'||kind==='a'||lis?(kind==='w'?'QR':kind==='a'?'QR<br>このテストを開く':'QR<br>音声を聞く'):null,qrc:kind==='w'?'op aw':kind==='a'?'big':'',f:{sc:[T.diag?'正解':'点数',T.diag?'／'+GN:'／100']}});   /* 2026-12-21 20:42 名前の欄は頭の中（kami_atama.js ktAtH の f） */   /* 2026-12-21 20:15 川上さん「診断テストですが、QR直ってなくない?」：問題用紙に書く形の QR もぐるぐるの通常回と同じ op（23mm・字なし・番号は右） */   /* 解答用紙＝このテストを開く QR（答え合わせ）／問題用紙＝リスニングがあるときだけ音の QR（11-13 川上さん「ア」）。QR は teacher.html の ekMtPrint_・ぐるぐるの窓が入れる */
  const pt=T.diag?`<div class="sh-pt">${(T.items||[]).length}問／制限時間：${T.min||30}分</div>`:`<div class="sh-pt">配点：${T.wpt||('各'+(T.pt||ptOf(rd[0])||5)+'点')}（100点満点${EK?'・80点で合格':''}）／制限時間：${T.min||30}分</div>`;   /* 2026-11-24 スタート診断は配点と合格を出さない */
  /* 答え方の文：テストに入っている問題の形（2つ選ぶ m2・番目を答える op・英文を書く並べかえ）で決める */
  const P=[`選ぶ問題は記号（${A}）を`];if(anyM2)P.push('2つ選ぶ問題は記号を2つ');if(anyOp)P.push('並べかえは聞かれた2つの位置に来る語の記号を');
  /* 2026-12-20 川上さん 16:36「T ア」（12-19 18:35 B・12-20 03:03）：英検・かけはし・スタートダッシュのまとめテストと診断テストは、問題用紙に答えを書く形（ぐるぐる英語の通常回の問題用紙と同じ）。答え合わせの QR は問題用紙の頭 */
  if(kind==='w'){const ins=`答えは、問題の右の枠に書きなさい。${anyM2?'2つ選ぶ問題は枠に1つずつ書きなさい。':''}${anyOp?'並べかえは、聞かれた2つの位置（◯番目・◯番目）に来る語の記号を、枠の左と右に書きなさい。':''}${anyOrd?'英文を書く並べかえは、4本線に英文を全部書きなさい。':''}${lis?'リスニングの問題は、右上の QR から音を聞きます（1問につき2回流れます）。':''}解き終わったら、${lis?'同じ':'右上の'} QR から答えを入れます。`;   /* 2026-12-20 17:14 川上さん「QR 分ける意味あるんだっけ？今ある設計を活用」＝通常回の紙と同じく QR は1つ（開くと音の画面 → ［答えを入れる］＝index.html shLisDraw_ の o.go） */
-  return h+`${ATF({sc:[T.diag?'正解':'点数',T.diag?'／'+GN:'／100']})}${pt}<div class="sh-ins">${ins}</div>`;}
+  return h+`${pt}<div class="sh-ins">${ins}</div>`;}
  if(kind==='a'){const ins=(anyM2||anyOp)?`選ぶ問題は記号（${A}）を枠に書きなさい。${anyM2?'2つ選ぶ問題は枠に1つずつ書きなさい。':''}${anyOp?'並べかえは、聞かれた2つの位置（◯番目・◯番目）に来る語の記号を、枠の左と右に書きなさい。':''}${anyOrd?'並べかえは英文を全部書きなさい。':''}`:(anyOrd?`選ぶ問題は記号（${A}）を、並べかえは英文を全部、書きなさい。`:`選ぶ問題は記号（${A}）を書きなさい。`);
-  return h+`${ATF({sc:[T.diag?'正解':'点数',T.diag?'／'+GN:'／100']})}${pt}<div class="sh-ins">${ins}</div>`;}
+  return h+`${pt}<div class="sh-ins">${ins}</div>`;}
  return h+pt+`<div class="sh-ins">答えはすべて解答用紙に書きなさい。${anyM2||anyOp?P.join('、')+'書きなさい。':''}${lis?(EK?'リスニングの問題は、右上の「リスニング用 QR」から音を聞きます（1問につき2回流れます）。':'リスニングの音声は右上の QR から聞きます。'):''}</div>`;}
 /* 区切り：英検は it.sec（スタート診断は大問ごと）・ぐるぐるは T.secs の問題の数。返すのは 問題ごとの区切りの番号 SI と区切りの中身 S（name・pt・n＝小問の数） */
 function secsT(c,T,rd,BK){const S=[],SI=[];
