@@ -372,7 +372,7 @@ var CSS='.skz{touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select
 +'.skz-sub{display:flex;gap:6px;align-items:center;margin-bottom:6px;min-height:40px}.skz-sub button{flex:1;padding:7px 2px;border:1px solid var(--dash,#d1d5db);background:var(--surface,#fff);border-radius:999px;font-size:13px;color:var(--sub,#6b7280)}'
 +'.skz-sub button.on{background:var(--accent,#005AFF);border-color:var(--accent,#005AFF);color:#fff;font-weight:700}.skz-sub .ar{flex:none;color:var(--sub,#9ca3af);font-size:12px}'
 +'.skz-now{background:#111827;color:#fff;border-radius:10px;padding:8px 12px;margin-bottom:8px;font-size:14px;line-height:1.5;min-height:58px;display:flex;align-items:center;gap:8px}.skz-now b{flex:none;background:#fff;color:#111827;border-radius:6px;padding:1px 8px;font-size:13px}'
-+'.skz-cvw{position:relative;width:100%;max-width:520px;margin:0 auto;aspect-ratio:340/300;border:1px solid #d1d5db;border-radius:10px;background:#fff;touch-action:pinch-zoom;overflow:hidden}.skz-cvw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pinch-zoom}'
++'.skz-cvw{position:relative;width:100%;max-width:min(520px,max(200px,calc((100vh - 490px) * 340 / 300)));max-width:min(520px,max(200px,calc((100dvh - 490px) * 340 / 300)));margin:0 auto;aspect-ratio:340/300;border:1px solid #d1d5db;border-radius:10px;background:#fff;touch-action:pinch-zoom;overflow:hidden}.skz-cvw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pinch-zoom}'
 +'.skz-row{display:flex;gap:8px;margin-top:10px}.skz-row button{flex:1;padding:10px 4px;font-size:14px;border:1px solid var(--dash,#d1d5db);background:var(--surface,#fff);border-radius:10px}.skz-row button.go{background:var(--ink,#111827);color:var(--surface,#fff);border-color:var(--ink,#111827);font-weight:700}'
 +'.skz-res{font-size:14px;color:var(--ink,#111827);text-align:left}.skz-res .mk{font-size:26px;font-weight:800;line-height:1.3}.skz-res .mk.o{color:var(--ok,#178050)}.skz-res .mk.x{color:var(--ng,#d13a22)}'
 +'.skz-res canvas{display:block;width:100%;max-width:300px;aspect-ratio:340/300;border:1px solid #d1d5db;border-radius:8px;background:#fff;margin:6px 0}'
@@ -523,7 +523,7 @@ function drawFinger(g,p,down){g.save();if(down){g.fillStyle='rgba(0,90,255,.2)';
   if(FINGER&&FINGER.complete&&FINGER.naturalWidth){var h=80,w=h*FINGER.naturalWidth/FINGER.naturalHeight;g.drawImage(FINGER,p[0]-w*0.368,p[1]-1,w,h);}g.restore();}
 /* ---- 再生の部品（解説・使い方で同じものを使う）：ops＝[{d:長さms, cap:字, f:function(g,K,t 0..1)}]・base(g,K)＝下の図・done(g,K,i)＝i 手目まで終わった絵 ---- */
 var PCSS='.skp{margin:6px 0}'
-+'.skp-cv{position:relative;width:100%;max-width:520px;aspect-ratio:340/300;border:1px solid #d1d5db;border-radius:10px;background:#fff;overflow:hidden}.skp-cv canvas{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;border:0!important;margin:0!important;border-radius:0!important}'
++'.skp-cv{position:relative;width:100%;margin:0 auto;max-width:min(520px,max(200px,calc((100vh - 460px) * 340 / 300)));max-width:min(520px,max(200px,calc((100dvh - 460px) * 340 / 300)));aspect-ratio:340/300;border:1px solid #d1d5db;border-radius:10px;background:#fff;overflow:hidden}.skp-cv canvas{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;border:0!important;margin:0!important;border-radius:0!important}'
 
 +'.skp-bub{position:relative;background:#fff;border:2px solid #111827;border-radius:14px;padding:5px 10px;font-size:14.5px;line-height:1.6;color:#111827;box-shadow:0 2px 8px rgba(0,0,0,.12);pointer-events:none}'
 +'.skp-bubw{min-height:calc(14.5px*1.6*2 + 14px);margin-bottom:10px;display:flex;align-items:flex-end}.skp-bubw .skp-bub{flex:1}'
@@ -537,6 +537,7 @@ var PCSS='.skp{margin:6px 0}'
 function pcss(el){var d=root.document,r=el.getRootNode?el.getRootNode():d,host=(r&&r!==d&&r.appendChild)?r:d.head;if(host.querySelector('style[data-skp]'))return;var s=d.createElement('style');s.setAttribute('data-skp','1');s.textContent=PCSS;host.appendChild(s);}
 /* 説明は図の上の吹き出し。字は解説のなぞりと同じ（1字 120 ミリ秒・金の下線）。なぞり終わってから図が動く */
 var TRACE_MS=120;
+/* 2026-12-21 19:46 川上さん「作図とその操作となにやってるなの吹き出しが1画面に入らない」（iPad 縦の写真）：図の大きさを画面の高さから決める（図のほかの部分＝かく画面 357px・再生 309px を 12-21 に測った。上の見出しと合わせて、かく画面は高さ−490px・再生は高さ−460px。いちばん小さくて 200px）。 */
 /* 2026-12-21 19:2x 川上さん「すべて直して」（大浦明志さんの知らせ No.1641〜1648：中1 平面図形① A教室 問題6 の作図）：再生の帯の class を tr→sktr。toku_app.js の tbind が ph.querySelectorAll('.tr') で解説の行を集めるので、作図の再生の帯も拾って .trh が無くて止まり、解説が開けなくなっていた（No.1644 のエラー）。あわせて再生のボタンを「前の手順」「次の手順」に（問題の［次へ］と取りちがえないため） */
 function player(el,spec,opt){opt=opt||{};pcss(el);var ops=spec.ops,i=opt.start==null?ops.length:opt.start,el0=0,run=false,one=false,last=0,raf=null,g,K,cv,kcs=[],bi=-2;
   var PL=spec.plan&&spec.plan.items&&spec.plan.items.length?spec.plan:null;

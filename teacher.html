@@ -7865,7 +7865,7 @@ function toastH(m){_ktToast_(m,true);}
    回・［確かめる］・章まとめを開いたときに、そのパートの行だけ gg_preview_part で読む（gg_shell.js の opt.loadParts → ggFillWords）。読んだパートはこの窓を閉じるまで覚えておく */
 var TANGO_V='20261221g';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
 var GG_LIB_V='20261221f',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
-var KYOTSU_V='20261221i';
+var KYOTSU_V='20261221j';
 /* 2026-11-04 13:31 ぐるぐるの教材の名前の横：できたパート n / m（ふつうのパート）。n が 0 なら［準備中］も出す */
 function _ggDoneTag_(m){
   if(typeof m.gg_np!=='number')return m.gg_ready===false?'<span class="mgprep" title="問題の入っている回がまだありません">準備中</span>':'';
@@ -13694,20 +13694,21 @@ function _prDgOf_(){var sel=_prSelIds_();return _EKMT_.filter(function(t){return
 /* ② 刷る物：[記号, 名前, 出せるか, 出せないわけ]。並びはいつも同じ（出せないものは薄く） */
 /* 2026-12-21 川上さん 12-20 03:03 質問H ア：英検の窓（英検・かけはし・スタートダッシュ）の刷る物から練習プリントを外した。はじめの刷る物は「回の紙」。その他の教材の窓は練習プリントのまま */
 function _prKinds_(){if(_prKind!=='ek')return [['renshu','練習プリント',1,'']];var mt=_prMtOf_().length>0,sd=_prHasSd_();
-  return [['kaki','回の紙',1,''],['mt','まとめテスト',mt?1:0,'選んだ教材にまとめテストがありません'],['diag','診断テスト',_prDgOf_().length?1:0,'選んだ教材に診断テストがありません'],['tango','単語の紙',sd?1:0,'選んだ教材に単語の紙がありません']];}
+  var _kk=_prSelIds_().some(function(m){return !(PR_TANGO_[m]&&PR_TANGO_[m].only);});   /* 2026-12-21 19:42 川上さん「回の紙って何がでてくるの？」：英単語300 は回の紙が無い（パートは単語タブの回だけ）＝薄くする */
+  return [['kaki','回の紙',_kk?1:0,'選んだ教材に回の紙がありません（単語の紙だけの教材です）'],['mt','まとめテスト',mt?1:0,'選んだ教材にまとめテストがありません'],['diag','診断テスト',_prDgOf_().length?1:0,'選んだ教材に診断テストがありません'],['tango','単語の紙',sd?1:0,'選んだ教材に単語の紙がありません']];}
 /* ④ 紙：[記号, 名前, はじめの印, 出せるか]。並びはいつも同じで、選んだ刷る物で出せない紙は薄く（質問CS・11:04） */
 function _prPapers_(){var w=_prWhat,mt=_prMtOf_().length>0;
   /* 問題用紙＝②の刷る物の紙そのもの（書き込みプリント・単語の書き込みプリントもここ。質問CU） */
   /* 2026-12-20 T ア：まとめテスト・診断テストは問題用紙に書く形＝紙は 問題用紙（共通の QR）／問題用紙（名前入り）。前の 解答用紙（名前なし・名前入り）は外した */
   var tst=w==='mt'||w==='diag';
   var all=[['q',tst?'問題用紙（共通の QR）':'問題用紙',1,true],['a','解答解説',1,w==='renshu'],
-    ['n','問題用紙（名前入り）',0,tst],['mt','まとめテストを順番どおりに入れる',1,w==='kaki'&&mt]];
+    ['n','問題用紙（名前入り）',0,tst],['mt','まとめテストを順番どおりに入れる',1,(w==='kaki'||w==='tango')&&mt]];   /* 2026-12-21 19:42 川上さん「単語の紙　まとめテストが外せないのなんで？？」：単語の紙でも外せるように（はじめは入れる＝12-19 §61 の決まりのまま） */
   if(_prKind!=='ek')all=all.filter(function(x){return x[0]==='q'||x[0]==='a';});
   return all;}
 function _prOn_(){return _prPapers_().filter(function(x){return x[3]&&_prPp[x[0]];}).map(function(x){return x[0];});}
 /* 教材を選び直したら、回のはじめの印を決め直す（かけはし・英検＝A-1／スタートダッシュ＝A-1・A-2 ＝質問CH） */
 function _prOnMat_(){var key=_prSelIds_().join(',');if(key===_prSelKey)return;_prSelKey=key;_prRd={a1:true,a2:(_prTangoOf_()||{}).mid==='mat-sd-eng'};   /* 回のはじめの印：スタートダッシュ＝A-1・A-2（質問CH） */
-  if(!_prKinds_().some(function(k){return k[0]===_prWhat&&k[2];}))_prWhat=_prKind==='ek'?'kaki':'renshu';_prPp={};_prPapers_().forEach(function(x){_prPp[x[0]]=!!x[2];});_hubPreApply_();}
+  if(!_prKinds_().some(function(k){return k[0]===_prWhat&&k[2];}))_prWhat=_prKind==='ek'?((_prKinds_().filter(function(k){return k[2];})[0]||['kaki'])[0]):'renshu';_prPp={};_prPapers_().forEach(function(x){_prPp[x[0]]=!!x[2];});_hubPreApply_();}
 function prWhat_(w){_prWhat=w;_prPp={};_prPapers_().forEach(function(x){_prPp[x[0]]=!!x[2];});try{_ppEkMtDraw_();}catch(eD){}_prDraw_();_prApplyRd_();}
 function prRd_(k){_prRd[k]=!_prRd[k];_prApplyRd_();_prDraw_();}
 function prPp_(k){_prPp[k]=!_prPp[k];_prDraw_();}
@@ -14125,7 +14126,7 @@ var TG_KIKU_URL_='https://kf-juku.github.io/kurofune-word-trainer/tango/kiku.htm
    中身＝src の JSON（{rounds:[{no,tip,kind,words…}]}・生徒アプリの単語タブと同じ）・kiku＝回の音と小テストの答えの QR の行き先・name＝紙の上の名前。
    ★英検の英単語なども「スタートダッシュと同じにする」ときは、ここに1行足す（紙の組み方 _tgPageS_・_tgPageN_ はそのまま使う） */
 var PR_TANGO_={'mat-sd-eng':{name:'中学英語スタートダッシュ　単語',src:'tango/sd_tango.json',kiku:TG_KIKU_URL_,form:'s'},   /* 2026-12-21 段3：書く教材の新しい形（_tgPageS_・1回＝片面1ページ）。前の表裏の形（_tgPage_・_tgPage2_）は使わなくなる */
-  'mat-ny-eng':{name:'高校入試英単語300',src:'tango/nyushi_tango.json',kiku:'https://kf-juku.github.io/kurofune-word-trainer/tango/kiku.html?m=ny&r=',form:'n',max:30}};   /* 2026-12-20 E ア：高校入試英単語300 の単語の紙（新しい形＝_tgPageN_・1回＝片面1ページ） */
+  'mat-ny-eng':{name:'高校入試英単語300',src:'tango/nyushi_tango.json',kiku:'https://kf-juku.github.io/kurofune-word-trainer/tango/kiku.html?m=ny&r=',form:'n',max:30,only:1}};   /* only＝単語の紙だけの教材（回の紙が無い・2026-12-21 19:42） */   /* 2026-12-20 E ア：高校入試英単語300 の単語の紙（新しい形＝_tgPageN_・1回＝片面1ページ） */
 var _tgCur=PR_TANGO_['mat-sd-eng'];
 function _prTangoOf_(){var sel=(_ppSel&&_ppSel.length)?_ppSel:[$('ppMat').value];for(var i=0;i<sel.length;i++)if(PR_TANGO_[sel[i]])return {mid:sel[i],t:PR_TANGO_[sel[i]]};return null;}
 function _tgOrd_(n){var a=[],i;for(i=1;i<n;i+=2)a.push(i);for(i=0;i<n;i+=2)a.push(i);return a;}   /* 習った順と変える（2・4・1・3・5番目…）。kiku.html と同じ式 */
@@ -14214,7 +14215,7 @@ function tgPrint_(how){var st=_prKind?$('ppStat'):$('ppTgSt'),a=+$('ppTgA').valu
   /* 2026-12-21 単語教材_アプリと紙の決まり.md §61（12-19 22:43〜22:48）：まとめテスト・全体テストの A教室は単語の紙の冊子の中に順番どおり入れる（No.5 の次に「まとめテスト①（No.1〜5）」）。
      入れる場所＝_EKMT_ の after（tg-sd-eng-05 など）。組むのは英検のまとめテストと同じ ekMtPrint_('build')＝問題用紙の形と QR は同じ */
   var _mtMid=T0?T0.mid:'',_mtPre=_mtMid==='mat-ny-eng'?'tg-ny-eng-':'tg-sd-eng-',_mtAt={};
-  var _mtT=_EKMT_.filter(function(t){var m=new RegExp('^'+_mtPre+'(\\d+)$').exec(String(t.after||''));return t.mid===_mtMid&&!t.diag&&m&&+m[1]>=a&&+m[1]<=b;});
+  var _mtT=(_prKind&&_prWhat==='tango'&&_prPp&&_prPp.mt===false)?[]:_EKMT_.filter(function(t){var m=new RegExp('^'+_mtPre+'(\\d+)$').exec(String(t.after||''));return t.mid===_mtMid&&!t.diag&&m&&+m[1]>=a&&+m[1]<=b;});   /* 2026-12-21 19:42：④の「まとめテストを順番どおりに入れる」を外したら入れない */
   _mtT.forEach(function(t){(_mtAt[t.after]=_mtAt[t.after]||[]).push(t.id+'-A1');});
   _tgPDataP.then(function(D){return (_mtT.length?ekMtPrint_('build',false,null,_mtT.map(function(t){return t.id+'-A1';})):Promise.resolve([])).then(function(L){var pg={};(L||[]).forEach(function(x){pg[x.rid]=x.pages;});return [D,pg];});}).then(function(DP){var D=DP[0],MP=DP[1],nMt=0;var host=$('printArea');host.innerHTML='';var n=0,NW=true,over=[];
     if(NW){_tgnCssOnce_();var meas=document.createElement('div');meas.style.cssText='position:absolute;left:-99999px;top:0';document.body.appendChild(meas);}
