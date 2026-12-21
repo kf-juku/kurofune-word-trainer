@@ -484,7 +484,7 @@ function mount(el,sk,opt){css(el);opt=opt||{};var P=prob(sk);if(!P){el.innerHTML
   $('.skz-tc').onclick=function(){S.tool='c';say('');ui();draw();};$('.skz-tr').onclick=function(){S.tool='r';say('');ui();draw();};
   [].forEach.call(el.querySelectorAll('.skz-sub button'),function(b){b.onclick=function(){if(S.done)return;var k=b.getAttribute('data-c');if(k!=='n'&&!S.needle){say('先に、針を置く点を押す。');return;}if(k==='a'&&S.r==null){S.cm='o';say('先に、開きを決める。');ui();return;}S.cm=k;say('');ui();draw();};});
   $('.skz-undo').onclick=undo;$('.skz-redo').onclick=function(){start('');out();};var fb=$('.skz-fin');if(fb)fb.onclick=check;
-  var onRs=function(){if(!cv.isConnected){root.removeEventListener('resize',onRs);return;}fit();};root.addEventListener('resize',onRs);
+  var onRs=function(){if(!cv.isConnected){root.removeEventListener('resize',onRs);return;}fit();};root.addEventListener('resize',onRs);try{if(root.ResizeObserver){var _ro=new root.ResizeObserver(function(){if(!cv.isConnected){_ro.disconnect();return;}fit();});_ro.observe(cv.parentNode);}}catch(eRo){}   /* 2026-12-21 19:29 川上さん（解き直しの作図の画面が白いまま・写真）：幅0のときに置かれた画面は window の resize が来るまで描かれなかった。入れ物の大きさが変わったら描く */
   start(mode==='guide'?'':opt.value);fit();
   /* ［？ 使い方］：その問題で使わない作図で、指の動きを見せる。初めての1回は自動で開く（この端末に印を残す） */
   var hb=$('.skz-howb');function howOpen(){var w=$('.skz-hw');w.innerHTML='<div class="skz-howbox"><div class="hh"><span>作図の使い方</span><button type="button">とじる</button></div><div class="hwp"></div></div>';w.querySelector('.hh button').onclick=function(){w.innerHTML='';};howto(w.querySelector('.hwp'),sk);try{root.localStorage.setItem('ktSkzHow1','1');}catch(e){}}
@@ -568,7 +568,7 @@ function player(el,spec,opt){opt=opt||{};pcss(el);var ops=spec.ops,i=opt.start==
   $('.b0').onclick=function(){stop();i=0;el0=0;paint();};
   $('.bp').onclick=function(){stop();if(el0===0)i=Math.max(0,i-1);el0=0;one=true;go();};
   $('.bn').onclick=function(){stop();if(el0>0||i>=ops.length){}else{}if(el0>0){i++;el0=0;}if(i>=ops.length){paint();return;}one=true;go();};
-  var onRs=function(){if(!cv.isConnected){root.removeEventListener('resize',onRs);return;}bi=-2;fit();};root.addEventListener('resize',onRs);
+  var onRs=function(){if(!cv.isConnected){root.removeEventListener('resize',onRs);return;}bi=-2;fit();};root.addEventListener('resize',onRs);try{if(root.ResizeObserver){var _ro=new root.ResizeObserver(function(){if(!cv.isConnected){_ro.disconnect();return;}fit();});_ro.observe(cv.parentNode);}}catch(eRo){}   /* 2026-12-21 19:29 川上さん（解き直しの作図の画面が白いまま・写真）：幅0のときに置かれた画面は window の resize が来るまで描かれなかった。入れ物の大きさが変わったら描く */
   fit();if(root.requestAnimationFrame)root.requestAnimationFrame(function(){bi=-2;fit();if(opt.auto)play();});
   return {play:play,stop:stop};}
 
@@ -760,7 +760,7 @@ function gMount(el,s,opt){css(el);opt=opt||{};var X=gxf(s),N=s.src.length,mode=o
   var hb=$('.skz-howb');function howOpen(){var w=$('.skz-hw');w.innerHTML='<div class="skz-howbox"><div class="hh"><span>方眼の使い方</span><button type="button">とじる</button></div><div class="hwp"></div></div>';w.querySelector('.hh button').onclick=function(){w.innerHTML='';};gHow(w.querySelector('.hwp'),s);try{root.localStorage.setItem('ktSkzHowG1','1');}catch(e){}}
   if(hb){hb.onclick=howOpen;var seen='1';try{seen=root.localStorage.getItem('ktSkzHowG1');}catch(e){}if(!seen&&opt.howAuto!==false)howOpen();}
   if(mode==='free'&&opt.value)rebuild(gParse(s,opt.value));
-  var onRs=function(){if(!cv.isConnected){root.removeEventListener('resize',onRs);return;}fit();};root.addEventListener('resize',onRs);ui();fit();if(root.requestAnimationFrame)root.requestAnimationFrame(fit);
+  var onRs=function(){if(!cv.isConnected){root.removeEventListener('resize',onRs);return;}fit();};root.addEventListener('resize',onRs);try{if(root.ResizeObserver){var _ro=new root.ResizeObserver(function(){if(!cv.isConnected){_ro.disconnect();return;}fit();});_ro.observe(cv.parentNode);}}catch(eRo){}   /* 2026-12-21 19:29 川上さん（解き直しの作図の画面が白いまま・写真）：幅0のときに置かれた画面は window の resize が来るまで描かれなかった。入れ物の大きさが変わったら描く */ui();fit();if(root.requestAnimationFrame)root.requestAnimationFrame(fit);
   return {value:function(){return gSer(A);},judge:function(){return gJudge(s,gSer(A));},reset:function(){$('.skz-redo').onclick();},fit:fit};}
 /* 結果：丸バツ・ちがう所・生徒の図（緑＝正しい・赤＝ちがう）・解説の正しい図のかき方 */
 function gResult(el,s,v,o){css(el);o=o||{};var J=gJudge(s,v),A=gParse(s,v);
@@ -946,7 +946,7 @@ function tkMount(el,s,opt){css(el);opt=opt||{};var P=tkProb(s);if(!P){el.innerHT
   var hb=$('.skz-howb');function howOpen(){var w=$('.skz-hw');w.innerHTML='<div class="skz-howbox"><div class="hh"><span>平行な直線のひき方</span><button type="button">とじる</button></div><div class="hwp"></div></div>';w.querySelector('.hh button').onclick=function(){w.innerHTML='';};tkHow(w.querySelector('.hwp'));try{root.localStorage.setItem('ktSkzHowT1','1');}catch(e){}}
   if(hb){hb.onclick=howOpen;var seen='1';try{seen=root.localStorage.getItem('ktSkzHowT1');}catch(e){}if(!seen&&opt.howAuto!==false)howOpen();}
   if(mode==='free'&&opt.value)A=tkParse(opt.value);
-  var onRs=function(){if(!cv.isConnected){root.removeEventListener('resize',onRs);return;}fit();};root.addEventListener('resize',onRs);ui();fit();if(root.requestAnimationFrame)root.requestAnimationFrame(fit);
+  var onRs=function(){if(!cv.isConnected){root.removeEventListener('resize',onRs);return;}fit();};root.addEventListener('resize',onRs);try{if(root.ResizeObserver){var _ro=new root.ResizeObserver(function(){if(!cv.isConnected){_ro.disconnect();return;}fit();});_ro.observe(cv.parentNode);}}catch(eRo){}   /* 2026-12-21 19:29 川上さん（解き直しの作図の画面が白いまま・写真）：幅0のときに置かれた画面は window の resize が来るまで描かれなかった。入れ物の大きさが変わったら描く */ui();fit();if(root.requestAnimationFrame)root.requestAnimationFrame(fit);
   return {value:function(){return tkSer(A);},judge:function(){return tkJudge(s,tkSer(A));},reset:function(){$('.skz-redo').onclick();},fit:fit};}
 function tkResult(el,s,v,o){css(el);o=o||{};var P=tkProb(s),J=tkJudge(s,v),A=tkParse(v);if(!P){el.innerHTML='';return J;}
   el.innerHTML='<div class="skz-res">'+(o.mk===false?'':'<div class="mk '+(J.ok?'o':'x')+'">'+(J.ok?'◯ 正解':'✕ 不正解')+'</div>')+(J.ok?'':'<div class="h">ちがう所</div><ul class="why">'+J.why.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>')

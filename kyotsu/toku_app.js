@@ -967,7 +967,7 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
   const each=(a,f)=>ph.querySelectorAll('['+a+']').forEach(el=>{if(el.__sk)return;el.__sk=1;const o=__skOf(el.getAttribute(a));if(!o||!KS.can(o.st.sk)){el.innerHTML='';return;}el.__skSpec=o.st.sk;try{f(el,o);}catch(e){try{console.error(e);}catch(_){}}});
   each('data-skz',(el,o)=>{el.__skM=KS.mount(el,o.st.sk,{mode:'free',value:o.get(),onChange:v=>o.set(v)});});
   /* 2026-12-15 12:33 川上さん「解き直しは作図系だけ（アプリで解かせる）」：補助ありを最後までかき終えたら印（__skGD）。全部そろうまで［解き直した］は押せない */
-  each('data-skg',(el,o)=>{const key=el.getAttribute('data-skg');el.__skM=KS.mount(el,o.st.sk,{mode:'guide',onDone:()=>{__skGD[key]=1;__skNoteBtn();}});});
+  each('data-skg',(el,o)=>{const key=el.getAttribute('data-skg');let m=null;try{m=KS.mount(el,o.st.sk,{mode:'guide',onDone:()=>{__skGD[key]=1;__skNoteBtn();}});}catch(e){m=null;try{console.error(e);}catch(_){}}el.__skM=m;if(!m){__skGD[key]=1;__skNoteBtn();el.innerHTML='<div class="tsd">作図の画面を出せなかったので、ノートに解き直せば先へ進めます。</div>';}});   /* 2026-12-21 19:29 川上さん「作図の画面バグってるのにとき直ししてない判定で先に進めない」：作図の画面が出せないときは待たせない */
   __skNoteBtn();
   each('data-skr',(el,o)=>{const v=o.got();if(v)KS.result(el,o.st.sk,v,{kai:false,mk:false});else el.innerHTML='';});
   each('data-skm',(el,o)=>KS.model(el,o.st.sk,{w:o.st.w}));
