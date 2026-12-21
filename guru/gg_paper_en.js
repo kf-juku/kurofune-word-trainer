@@ -112,7 +112,7 @@ function headRound(GG,p,R,H,GN){
  const ex=(p.cover||[])[0];const ca=(!H.ny&&(p.catch||ex))?`<div class="sh-ca">${p.catch?`<b>${esc(p.catch)}</b>`:''}${ex?`<span class="sh-ex">例　${ex.q}</span>`:''}</div>`:'';
  const dots=Array.from({length:H.n},(_,i)=>`<span class="${i+1===H.k?'on':''}">${i+1}</span>`).join('');
  const ttl=H.ny?`${H.unit} <span class="mr">${H.maru}</span>`:p.kaiwa?`${H.unit} <span class="kw">会話表現</span>`:`${H.unit}${H.n>1?`<span class="sh-dots sh-di">${dots}</span>`:''}`;
- return `${AT({pno:PP.PNO(p,R),...(H.ny||!PP.RTT?{k:`${H.grade}${SJN[H.subj]||'英語'}<b>ぐるぐる</b>`,tt:ttl,ps:`${H.main}${H.sub?` <small>（${H.sub}）</small>`:''}`}:PP.RTT(H,{sj:SJN[H.subj]||'英語',kx:p.kaiwa?' <span class="kw">会話表現</span>':''})),lx:`${H.ny&&H.aft?`<div class="sh-dots"><i>${H.aft} が終わったら挑戦</i></div>`:''}${ca}`,rd:RD(R),rt:`${GN}問・${p.min||10}分`,qr:'QR',qrc:'sm'})}
+ return `${AT({pno:PP.PNO(p,R),...(H.ny||!PP.RTT?{k:`${H.grade}${SJN[H.subj]||'英語'}<b>ぐるぐる</b>`,tt:ttl,ps:`${H.main}${H.sub?` <small>（${H.sub}）</small>`:''}`}:PP.RTT(H,{sj:SJN[H.subj]||'英語',kx:p.kaiwa?' <span class="kw">会話表現</span>':''})),lx:`${H.ny&&H.aft?`<div class="sh-dots"><i>${H.aft} が終わったら挑戦</i></div>`:''}${ca}`,rd:RD(R),rt:`${GN}問・${p.min||10}分`,qr:'QR',qrc:'op'})}
  ${ATF({sc:['正解',`／${GN}`]})}
  <div class="sh-ins">選ぶ問題は ア〜カ から選び、右の枠に記号を書きなさい（2つ選ぶ問題は枠に1つずつ）。並べかえは英文をノートに全部書き、聞かれた2つの位置に来る語の記号を枠に書きなさい。リスニングの音声は右上の QR から聞きます。（${p.min||10}分）</div>`;}
 
