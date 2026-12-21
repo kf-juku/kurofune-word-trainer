@@ -17,7 +17,7 @@ var ktMada={css:".gwtip{position:relative;margin:10px auto 2px;width:max-content
   var t=document.createElement('div');t.className='gwtip';t.textContent=text;(after||to).insertAdjacentElement('afterend',t);
   if(mark){mark.classList.remove('gwpl');void mark.offsetWidth;mark.classList.add('gwpl');}setTimeout(function(){t.remove();if(mark)mark.classList.remove('gwpl');},2000);}catch(e){}}};
 /*KT-MDA:ここまで*/
-var CSS='.tg{font-family:inherit;color:var(--ink);max-width:560px;margin:0 auto;padding:4px 2px 30px}.tg *{box-sizing:border-box}'
+var CSS='.tg .ny-res{font-size:40px;font-weight:800}.tg .ny-res small{font-size:16px}.tg .ny-ml{text-align:left;margin-top:8px}.tg .ny-ml div{display:flex;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:15px;flex-wrap:wrap}.tg .ny-ml .x{color:var(--ng);font-weight:800}.tg .ny-ml .o{color:var(--ok);font-weight:800}.tg .ny-ml .y{color:var(--sub);font-size:13px}.tg .tg-nx{font-size:13px;color:var(--sub);margin-top:8px}.tg{font-family:inherit;color:var(--ink);max-width:560px;margin:0 auto;padding:4px 2px 30px}.tg *{box-sizing:border-box}'
 +'.tg-d1{margin:4px 0 10px}'
 +'.tg-card.card{padding:16px;text-align:center;margin-bottom:0}'
 +'.tg-cnt{font-size:12px;color:var(--sub)}.tg-tip{font-size:13px;margin-top:2px}.tg-big{font-size:44px;font-weight:800;margin:10px 0 4px;word-break:break-word;line-height:1.15}.tg-big.tg-phr{font-size:30px}'
@@ -334,9 +334,8 @@ function mount(host,o){
   function startTest(){st.test=shuffle(R.items.map(function(x){return {it:x,prev:0};}),o.no*17);st.ti=0;st.res=[];tq();}
   function tRes(){st.pres=st.res;st.res=[];st.test=[];st.ti=0;st.pmiss=st.pres.filter(function(r){return !r.ok;}).map(function(r){return r.en;});sv();
     var n=st.pres.length,ok=n-st.pmiss.length;
-    root.innerHTML=bar()+'<div class="card tg-card">'+head()+'<div class="tg-cnt" style="margin-top:6px">'+TX.prevHead(PREV.no,n)+'</div><div class="tg-two"><div><b>'+ok+'</b> / '+n+'</div></div>'
-      +(ok===n?'<div class="tg-perf">'+TX.perf()+'</div>':'<div class="tg-tip">'+TX.prevMiss(PREV.no,n-ok)+'</div>')+(R.testOnly?'':'<div class="tg-tip" style="margin-top:8px">'+TX.writeAll()+'</div>')
-      +'<div class="tg-row"><button type="button" class="btn tg-btn" data-a="go">'+(R.testOnly?rb('結果','けっか')+'を'+rb('見','み')+'る':rb('練習','れんしゅう')+'へ')+'</button></div></div>';
+    root.innerHTML=bar()+resCards({pv:st.pres,pno:PREV.no,cu:null,wa:!R.testOnly,next:R.testOnly?[]:STGB.map(function(x){return x.replace(/<wbr>/g,'');})})
+      +'<div class="tg-row"><button type="button" class="btn tg-btn" data-a="go" style="margin-top:12px">'+(R.testOnly?rb('結果','けっか')+'を'+rb('見','み')+'る':rb('練習','れんしゅう')+'へ')+'</button></div>';   /* 2026-12-22 結果は resCards（英単語300 と同じ） */
     /* 2026-12-21 最後の回の語のテスト（testOnly の回・単語教材_アプリと紙の決まり.md §31 行目「最後の回のあとに1回置く」＝英単語300 No.31 と同じ）：単語テストだけで終わる。練習と確かめは無い */
     
     root.querySelector('[data-a=go]').onclick=function(){if(R.testOnly){result();return;}st.ph='p';st.stage=0;st.i=0;setPI();see();};}
@@ -362,13 +361,20 @@ function mount(host,o){
      流れ＝最初のテスト（前の回10語＋今回10語・6択・全部答えてから採点）→ 意味（まちがえた今回の語・4択）→ 使い分け（組の語をまちがえたとき・表→問題）
            → 聞いて選ぶ（まちがえた語のうち放送に出た語）→ 和訳（今回の10語全部・2か所ちがいの4択）→ 結果（onResult）
      redo＝その回の10語の最初のテストだけ／testOnly の回（第30回のあと）＝前の回の10語のテストだけ。音＝語 it.au・例文 it.exau（女と男の2本から1本） */
+  /* 2026-12-21 22:33 川上さん B「OK」（単語テストの画面と結果の画面を1つの関数に・全部の単語教材で使う）：単語テストの結果はここ1か所。
+     書く教材（スタートダッシュ）も書かない教材（英単語300）もこれを呼ぶ。ちがいは c.cu（今回の語もテストしたか）と c.wa（書く教材＝全部の語を書いて練習）だけ。文は TX */
+  function resCards(c){
+    function list(L){return '<div class="ny-ml">'+L.map(function(r){return '<div><span class="'+(r.ok?'o':'x')+'">'+(r.ok?'○':'×')+'</span><b>'+esc(r.en)+'</b><span>'+esc(r.ja)+'</span>'+(r.ok||!r.you?'':'<span class="y">（'+esc(r.you)+'）</span>')+'</div>';}).join('')+'</div>';}
+    function ok(L){return L.filter(function(r){return r.ok;}).length;}
+    var h='',pv=c.pv||[],cu=c.cu,nx=TX.next(c.next||[])+(c.wa?'<div class="tg-tip" style="margin-top:8px">'+TX.writeAll()+'</div>':'');
+    if(pv.length){var a=ok(pv);h+='<div class="card tg-card"><div class="tg-cnt">'+TX.prevHead(c.pno,pv.length)+'</div><div class="ny-res">'+a+' <small>/ '+pv.length+'</small></div>'+(a===pv.length?'<div class="tg-perf">'+TX.perf()+'</div>':'<div class="tg-tip">'+TX.prevMiss(c.pno,pv.length-a)+'</div>')+list(pv)+(cu?'':nx)+'</div>';}
+    if(cu){var b=ok(cu);h+='<div class="card tg-card" style="margin-top:12px"><div class="tg-cnt">'+TX.curHead(c.cno,cu.length)+'</div><div class="ny-res">'+b+' <small>/ '+cu.length+'</small></div><div class="tg-tip">'+(b<cu.length?TX.curMiss():'<b>'+TX.perf()+'</b>')+'</div>'+list(cu)+nx+'</div>';}
+    return h;}
   if(D.flow==='nyushi'){
     (function(){if(doc.getElementById('tg-ny-css'))return;var s=doc.createElement('style');s.id='tg-ny-css';s.textContent=
-      '.tg-ny .tg-nx{font-size:13px;color:var(--sub);margin-top:8px}.tq{padding:12px 12px 6px;border:1.5px solid var(--line);border-radius:14px;margin:12px 0;text-align:left}.tg-ny .tq-w{font-weight:800;font-size:19px;margin-bottom:8px}'
+      '.tq{padding:12px 12px 6px;border:1.5px solid var(--line);border-radius:14px;margin:12px 0;text-align:left}.tg-ny .tq-w{font-weight:800;font-size:19px;margin-bottom:8px}'
       +'.tg-ny .choice.sel{border-color:var(--accent);background:var(--accent-soft);font-weight:700}'
       +'.tg-ny .ny-sec{font-weight:700;text-align:left;margin-bottom:2px}.tg-ny .ny-sub{font-size:12px;color:var(--sub);text-align:left;margin-bottom:6px}'
-      +'.tg-ny .ny-res{font-size:40px;font-weight:800}.tg-ny .ny-res small{font-size:16px}.tg-ny .ny-ml{text-align:left;margin-top:8px}.tg-ny .ny-ml div{display:flex;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:15px;flex-wrap:wrap}'
-      +'.tg-ny .ny-ml .x{color:var(--ng);font-weight:800}.tg-ny .ny-ml .o{color:var(--ok);font-weight:800}.tg-ny .ny-ml .y{color:var(--sub);font-size:13px}'
       +'.tg-ny .ny-ex{margin-top:12px;background:var(--bg);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.6;text-align:left}.tg-ny .ny-ex .e{font-weight:700}.tg-ny .ny-ex .w{color:var(--sub);font-size:13px}.tg-ny .ny-ex .s{color:var(--sub);font-size:11.5px;margin-top:2px}.tg-ny .ny-ex b,.tg-ny .ny-sen b{color:var(--accent)}'
       +'.tg-ny .ny-sen{font-size:17px;line-height:1.7;margin:4px 0 6px;font-weight:600;text-align:left}.tg-ny .ny-f{margin:10px 0;font-size:16px;font-weight:700;line-height:1.8;text-align:left}'
       +'.tg-ny .ba{color:var(--accent);border-bottom:2px solid var(--accent)}.tg-ny .bi{border-bottom:2px solid var(--fix)}'
@@ -419,11 +425,8 @@ function mount(host,o){
     function tally(){var pv=[],cu=[];st.Q.forEach(function(q,i){var ok=st.ans[i]===q.it.ja;(q.prev?pv:cu).push({en:q.it.en,ja:q.it.ja,prev:q.prev,ok:ok?1:0,you:ok?'':(st.ans[i]||''),it:q.it});});return {pv:pv,cu:cu};}
     function mark(){var T=tally();st.miss=T.cu.filter(function(r){return !r.ok;}).map(function(r){return r.en;});st.pmiss=T.pv.filter(function(r){return !r.ok;}).map(function(r){return r.en;});st.tested=true;st.res=T.pv.concat(T.cu);
       if(mode==='redo'||R.testOnly){finish();return;}sv2();
-      var pOk=T.pv.filter(function(r){return r.ok;}).length,cOk=T.cu.filter(function(r){return r.ok;}).length;
-      function list(L){return '<div class="ny-ml">'+L.map(function(r){return '<div><span class="'+(r.ok?'o':'x')+'">'+(r.ok?'○':'×')+'</span><b>'+esc(r.en)+'</b><span>'+esc(r.ja)+'</span>'+(r.ok?'':'<span class="y">（'+esc(r.you)+'）</span>')+'</div>';}).join('')+'</div>';}
       var h=barN();
-      if(T.pv.length)h+='<div class="card tg-card"><div class="tg-cnt">'+TX.prevHead(PREV.no,T.pv.length)+'</div><div class="ny-res">'+pOk+' <small>/ '+T.pv.length+'</small></div>'+(pOk===T.pv.length?'<div style="font-weight:800">'+TX.perf()+'</div>':'<div class="tg-tip">'+TX.prevMiss(PREV.no,T.pv.length-pOk)+'</div>')+list(T.pv)+'</div>';
-      h+='<div class="card tg-card" style="margin-top:12px"><div class="tg-cnt">'+TX.curHead(o.no,T.cu.length)+'</div><div class="ny-res">'+cOk+' <small>/ '+T.cu.length+'</small></div><div class="tg-tip">'+(cOk<T.cu.length?TX.curMiss():'<b>'+TX.perf()+'</b>')+'</div>'+list(T.cu)+TX.next(plan().slice(1).map(function(k){return NYL[k];}))+'</div>';
+      h+=resCards({pv:T.pv,pno:PREV?PREV.no:'',cu:T.cu,cno:o.no,next:plan().slice(1).map(function(k){return NYL[k];})});   /* 2026-12-22 結果は resCards（スタートダッシュと同じ） */
       h+='<button type="button" class="btn tg-btn" data-a="go" style="margin-top:12px">'+(nM()?rb('意味','いみ')+'の'+rb('練習','れんしゅう')+'へ（'+[st.miss.length?rb('今回','こんかい')+' '+st.miss.length+rb('語','ご'):'',(st.pmiss||[]).length?rb('前回','ぜんかい')+' '+st.pmiss.length+rb('語','ご'):''].filter(Boolean).join('・')+'）':NYL[plan()[1]||'w']+'へ')+'</button>';
       root.innerHTML=h;try{root.scrollIntoView&&root.scrollIntoView();}catch(e){}root.querySelector('[data-a=go]').onclick=function(){stage(nM()?'m':'w');};}
     function qList(s){var T=todo();if(s==='m')return shuffle(pre().map(function(it){return {k:'m',it:it};}),o.no*7).concat(shuffle(T.map(function(it){return {k:'m',it:it};}),o.no*3));   /* 前の回の語を先に（12-20） */
