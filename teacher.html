@@ -7990,7 +7990,7 @@ var _g2={mids:[],D:{},what:'rd',rd:{A1:1},pp:{q:1,a:0,s:1,cv:1},nm:{},sel:{},fl:
    ⑤この後に印刷の画面がいくつ開くか・部数の知らせ（ydkh・12-08 質問B）⑥［選んだものをリセット］（m3x2）。教材ごとの読み込みは _g2.D[mid]（ggBuildData）。刷るときに教材ごとに部品を組み直す（_g2Mount_） */
 function ggPrintOpen2_(){var m=$('ggPr2Modal');if(!window.__hubOpening){_hub=null;_hubDecoOff_();_g2.hubOnly=null;}
   if(!m){document.body.insertAdjacentHTML('beforeend','<div class="modal-back" id="ggPr2Modal"><div class="modal" style="max-width:none;width:min(96vw,1040px);position:relative;">'
-    +'<button type="button" class="ggpr-x" onclick="closeModal(\'ggPr2Modal\')" aria-label="閉じる">×</button><h3 style="margin-bottom:8px;">🔁 ぐるぐるの紙</h3><div class="err" id="g2Err"></div>'
+    +'<h3 style="margin-bottom:8px;">🔁 ぐるぐるの紙</h3><div class="err" id="g2Err"></div>'
     +'<div class="pp-cols"><div class="pp-cl"><div class="pr-h"><b>1</b>教材<small>（何冊でも）</small></div><input class="pk-search2" id="g2Search" placeholder="教材名で探す" oninput="_g2Mats_()" autocomplete="off"><div class="pk-list pp-mlist" id="g2MatList"></div></div>'
     +'<div class="pp-cr"><div id="g2Body"><div style="color:var(--text-muted)">左の一覧から教材を選ぶと、刷る物と回が出ます</div></div><div id="g2Stat" class="ggpr-stat"></div></div></div>'
     +'<div class="modal-actions" style="align-items:center;"><button class="btn-ghost" type="button" onclick="g2Reset_()">選んだものをリセット</button><span style="flex:1;"></span><div id="g2Kw"></div></div>'   /* 2026-12-06 20:23 川上さん「Oア」：練習プリントの窓（ppModal の ppReset_）と同じ下の段・同じ場所・同じ名前 */
@@ -9294,6 +9294,8 @@ function ensureModalCloseX_(){
   }catch(e){}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensureModalCloseX_);else ensureModalCloseX_();
+/* 2026-12-21 19:00 川上さん「右上の×ないのなんで？共通部品化してませんか？」：あとから JS で作る窓（印刷する紙を選ぶ prHubModal・ぐるぐるの紙 ggPr2Modal・自動割り当て ggAgModal・カリキュラム表 crModal）は、読み込みのときの1回に間に合わず、それぞれ自前の×（.ggpr-x・スクロールすると一緒に流れて見えなくなる）を持っていた。自前の×を外し、窓が足されたら共通の×（.m-closebar・上に貼りつく）を入れる */
+try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var a=ms[i].addedNodes;for(var j=0;j<a.length;j++){var n=a[j];if(n.nodeType===1&&(n.classList.contains('modal-back')||(n.querySelector&&n.querySelector('.modal-back')))){ensureModalCloseX_();return;}}}}).observe(document.body,{childList:true});}catch(eMo){}
 
 /* Esc で開いているモーダルを閉じる 2026-08-17 */
 document.addEventListener('keydown',function(e){
@@ -9413,7 +9415,7 @@ function idcResolve_(btn,id,choice){
 var _ggAg={plan:null,busy:false};
 function ggAgOpen_(){var m=$('ggAgModal');
   if(!m){document.body.insertAdjacentHTML('beforeend','<div class="modal-back" id="ggAgModal"><div class="modal" style="max-width:none;width:min(96vw,640px);position:relative;">'
-    +'<button type="button" class="ggpr-x" onclick="closeModal(\'ggAgModal\')" aria-label="閉じる">×</button><h3 style="margin-bottom:6px;">🔄 教材を自動割り当ての設定どおりに入れる</h3>'
+    +'<h3 style="margin-bottom:6px;">🔄 教材を自動割り当ての設定どおりに入れる</h3>'
     +'<div style="color:var(--text-muted);line-height:1.7;margin-bottom:10px">まだ割り当てていない本だけ足します。外してある割り当ては戻しません。<br>足す本は、設定の「教材の自動割り当て」で ON にしたものです（毎朝6時台にも同じものを足します）。</div>'
     +'<div class="err" id="ggAgErr"></div><div id="ggAgBody"></div><div id="ggAgDone"></div>'
     +'<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px"><button class="btn-primary btn-outlineK" style="width:auto" onclick="closeModal(\'ggAgModal\')">やめる</button><button class="btn-primary" style="width:auto" id="ggAgGo" onclick="ggAgGo_()" disabled>割り当てる</button></div></div></div>');m=$('ggAgModal');}
@@ -13606,14 +13608,14 @@ function _hubRows_(){var K=_hubEk_('mat-eiken5-kakehashi'),S=_hubEk_('mat-sd-eng
     {n:'語順のかけはし',set:[K.cr,K.kaki,K.tg],ps:[K.kaki,K.mt,K.dg,K.cr,K.tg]},
     {n:'中学英語スタートダッシュ',set:[S.kaki,S.tg,S.cr],ps:[S.kaki,S.mt,S.dg,S.tg,S.cr]}];
   [['英検5級','mat-eiken5-unit-01'],['英検4級','mat-eiken4-bunpo'],['英検3級','mat-eiken3-bunpo']].forEach(function(x){var E=_hubEk_(x[1]);E.tg.dis=1;R.push({n:x[0],sm:'編は窓で選べます',set:[E.cr,E.tg],ps:[E.kaki,E.mt,E.dg,E.cr,E.tg]});});
-  R.push({n:'高校入試英単語300',set:[N.tg],ps:[N.tg,N.mt]});
+  R.push({n:'高校入試英単語300',set:[N.tg],ps:[N.tg,N.mt,{t:'tl',mid:'mat-ny-eng',n:'単語リスト（全部の語）'}]});   /* 2026-12-21 19:02 川上さん「最初の表みたいな印刷欄に単語リストおくべきだろ」：表から直に別の窓で印刷（単語の紙の窓のボタンは外した） */
   R.push({g:'その他の教材'});
   R.push({n:'単元別・確認テスト',sm:'理科・社会・英単語など',ps:[{t:'other',n:'練習プリント',pp:{q:1,a:0}},{t:'other',n:'解答解説',pp:{q:0,a:1}}]});
   return R;}
 var _hub=null,_hubP=[];   /* _hub＝基本セットの進み {n:名前, steps:[紙], i:今} */
 function _hubCrUrl_(mid){var x=CR_PDF_.filter(function(r){return r[2]===mid;})[0];return x?'curriculum/'+encodeURIComponent(x[1]):'';}
 function prHubOpen_(){var m=$('prHubModal');
-  if(!m){document.body.insertAdjacentHTML('beforeend','<div class="modal-back" id="prHubModal"><div class="modal hub-m" style="position:relative;"><button type="button" class="ggpr-x" onclick="closeModal(\'prHubModal\')" aria-label="閉じる">×</button><h3 style="margin-bottom:8px;">🖨 印刷する紙を選ぶ</h3><div id="prHubBody"></div><div style="margin-top:6px;text-align:right"><button class="btn-ghost" type="button" onclick="closeModal(\'prHubModal\');pgOpen_()">紙の使い分け</button></div></div></div>');m=$('prHubModal');}
+  if(!m){document.body.insertAdjacentHTML('beforeend','<div class="modal-back" id="prHubModal"><div class="modal hub-m" style="position:relative;"><h3 style="margin-bottom:8px;">🖨 印刷する紙を選ぶ</h3><div id="prHubBody"></div><div style="margin-top:6px;text-align:right"><button class="btn-ghost" type="button" onclick="closeModal(\'prHubModal\');pgOpen_()">紙の使い分け</button></div></div></div>');m=$('prHubModal');}
   _hub=null;_hubDecoOff_();_hubP=[];var h='<div class="hub-pn"><div class="hub-ph">👤 生徒ごとの紙（生徒を選んで刷る・名前入り）</div><div class="hub-r"><div class="hub-bs">'
     +HUB_STU_.map(function(s){return '<button type="button" class="hub-p'+(s[2]?' main':'')+'" onclick="hubStu_(\''+s[0]+'\')">'+esc(s[1])+'</button>';}).join('')+'</div></div></div>'
     +'<div class="hub-pn"><div class="hub-ph">📚 教材ごとの紙</div>';
@@ -13628,7 +13630,7 @@ function hubGo_(i){var p=_hubP[i];if(!p||p.dis)return;_hub=null;_hubOpen_(p);}
 function hubSet_(ri){var r=_hubRows_()[ri];if(!r||!r.set)return;var st=r.set.filter(function(p){return !(p.dis||(p.t==='cr'&&!_hubCrUrl_(p.mid)));});if(!st.length)return;
   _hub={n:r.n,all:r.set,steps:st,i:0};_hubOpen_(st[0]);}
 /* 紙1つを今の窓で開く（窓は作り直さない） */
-function _hubOpen_(p){if(p.t==='cr'){var u=_hubCrUrl_(p.mid);if(u)window.open(u,'_blank','noopener');if(_hub)_hubNext_();return;}
+function _hubOpen_(p){if(p.t==='tl'){tgListPrint_(p.mid);return;}if(p.t==='cr'){var u=_hubCrUrl_(p.mid);if(u)window.open(u,'_blank','noopener');if(_hub)_hubNext_();return;}
   closeModal('prHubModal');window.__hubOpening=1;
   try{if(p.t==='gg'){ggPrintOpen2_();_g2.what=p.w;_g2.rd={A1:1};_g2.pp=JSON.parse(JSON.stringify(p.pp));_g2.nm=JSON.parse(JSON.stringify(p.nm||{}));_g2.hubOnly=p.only||null;_g2.hubDone={};_g2.off={};_g2Draw_();_hubDeco_('ggPr2Modal');}
     else if(p.t==='ek'){var same=$('ppModal').classList.contains('show')&&_prKind==='ek'&&_prSelIds_().indexOf(p.mid)>=0;
@@ -13677,7 +13679,7 @@ var CR_PDF_=[['語順のかけはし','20261113_かけはし_カリキュラム�
   ['英検5級','20261113_英検5級_カリキュラム表とチェックプリント.pdf','mat-eiken5-unit-01'],['英検4級','20261113_英検4級_カリキュラム表とチェックプリント.pdf','mat-eiken4-bunpo'],['英検3級','20261113_英検3級_カリキュラム表とチェックプリント.pdf','mat-eiken3-bunpo']];
 function _crSorted_(){var by={};(bulkMaterials||[]).forEach(function(m){by[String(m.id)]=m;});return _sortByDord_(CR_PDF_.map(function(x){var m=by[x[2]]||{};return {id:x[2],display_order:m.display_order,_x:x};})).map(function(r){return r._x;});}   /* 並べるのは _sortByDord_（教材の並びの唯一の基準） */
 function crOpen_(){var m=$('crModal');
-  if(!m){document.body.insertAdjacentHTML('beforeend','<div class="modal-back" id="crModal"><div class="modal" style="max-width:520px;position:relative;"><button type="button" class="ggpr-x" onclick="closeModal(\'crModal\')" aria-label="閉じる">×</button>'
+  if(!m){document.body.insertAdjacentHTML('beforeend','<div class="modal-back" id="crModal"><div class="modal" style="max-width:520px;position:relative;">'
     +'<h3 style="margin-bottom:6px;">📅 カリキュラム表</h3><div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">カリキュラム表とチェックプリントの PDF です。押すと別のタブで開きます。印刷はそのタブの印刷ボタンから。</div>'
     +'<div class="cr-list" id="crList"></div></div></div>');m=$('crModal');}
   /* 並びは教材の一覧（display_order）で決める＝一覧がまだ無ければ読んでから並べ直す（ぐるぐるの窓 _g2 と同じ読み方）2026-12-02 */
@@ -14132,7 +14134,6 @@ function _ppTgDraw_(){var w=$('ppTgW');if(!w)return;var sel=(_ppSel&&_ppSel.leng
   var o='';for(var i=1;i<=(T0.t.max||35);i++)o+='<option value="'+i+'">No.'+i+'</option>';
   w.style.display=(_prKind&&_prWhat!=='tango')?'none':'';w.innerHTML='<div class="pp-pth">'+(_prKind?'<span class="pr-h" style="display:inline-flex;margin:0 6px 0 0"><b>3</b>回</span>':'単語の書き込みプリント')+'<span style="font-weight:400;color:var(--text-muted);margin-left:6px">'+(T0.t.form?'1回＝A4 片面1ページ（書き写す欄・単語リスト・練習用テスト）':'1回＝A4 表裏1枚（表＝前の回の単語テストと練習・裏＝見ないで書く）。両面で印刷')+'</span></div>'
    +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="ppTgA">'+o+'</select>〜<select id="ppTgB">'+o+'</select>'
-   +(T0.mid==='mat-ny-eng'?'<button type="button" class="btn-primary btn-outlineK" style="width:auto" onclick="tgListPrint_()" title="300語を回の順に並べた一覧（✓・英語・読み｜意味・入試に出た文）。別の窓で開いて印刷">📋 単語リスト（全部の語）</button>':'')
    +(_prKind?'':'<button type="button" class="btn-primary" style="width:auto" onclick="tgPrint_(\'print\')">🖨 単語を印刷</button><button type="button" class="btn-primary btn-outlineK" style="width:auto" onclick="tgPrint_(\'pdf\')">⬇ PDF</button>')+'<span id="ppTgSt" style="color:var(--text-muted);font-size:12px"></span></div>';}
 function _tgQr_(no,cls){return ktKami.qr(_tgCur.kiku+no,{cls:cls||'fs-qr',ng:'<div class="'+(cls||'fs-qr')+'">QRを作れませんでした</div>'});}   /* QR の絵＝kyotsu/kami.js（2026-12-01 番号9） */
 /* 2026-12-21 段3（川上さん 00:27「A いい」）：前の表裏2ページの形（_tgPage_・_tgPage2_・.tgpp の CSS）は消した。単語の紙は全部 _tgPageS_（書く教材）か _tgPageN_（書かない教材） */
@@ -14197,7 +14198,7 @@ function _tgnCssOnce_(){_ktAtCssOnce_();if(document.getElementById('tgnPaperCss'
    +'.pp-pg.tgs.z1 .pp-l4.blk:not(.pp-wl){height:9mm;margin:1mm 0}.pp-pg.tgs.z1 .tgn-tr i{font-size:5.7mm}.pp-pg.tgs.z3 .pp-l4.blk:not(.pp-wl){height:8.5mm;margin:0.6mm 0}.pp-pg.tgs.z3 .tgn-tr i{font-size:5.4mm}';   /* 4本線の高さは練習プリントと同じ 10mm（.pp-pg .pp-l4.blk）。入らない回だけ z1・z3 で低くし、うすい字も合わせて小さく（3本目の太い線＝下から 34% に字の下を合わせる） */document.head.appendChild(st);}
 /* 2026-12-21 18:19 川上さん「単語リスト　印刷画面においてよ」（17:58「イ」＝列は ✓・英語・読み｜意味・入試に出た文）：高校入試英単語300 の全部の語の一覧。
    見本＝KWT 直下 20261221_見本_高校入試英単語300_単語リスト.html と同じ形。別の窓に組んで印刷（1回1ページの単語の紙とは別の紙なので printArea を使わない） */
-function tgListPrint_(){var T0=_prTangoOf_();if(!T0)return;var st=$('ppTgSt')||$('ppStat');var w=window.open('','_blank');if(!w){if(st)st.textContent='窓を開けませんでした（ポップアップを許可してください）';return;}
+function tgListPrint_(mid){var T0=(mid&&PR_TANGO_[mid])?{mid:mid,t:PR_TANGO_[mid]}:_prTangoOf_();if(!T0)return;var st=$('ppTgSt')||$('ppStat');var w=window.open('','_blank');if(!w){if(st)st.textContent='窓を開けませんでした（ポップアップを許可してください）';return;}
   w.document.write('<p style="font-family:sans-serif">読み込み中…</p>');
   ktJson_(T0.t.src,TANGO_V).then(function(D){var rows='',n=0;(D.rounds||[]).forEach(function(r){if(!r.items||!r.items.length)return;
      rows+='<tr class="rh"><td colspan="5"><b>No.'+esc(String(r.no))+'</b>　'+esc(r.tip||'')+'</td></tr>';
