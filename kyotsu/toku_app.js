@@ -1040,7 +1040,7 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
   return WD1(nodes.concat([WD1G]));}
  /* 採点後のバー（2026-11-01 採点画面を統一ルールにする）：要件定義 18:12「本物どおりあとの段まで」＝本番のテストの段（丸つけ・解説・解き直し・類題）＋最後の旗を「完了」。
     前は前に 表紙・ぐるぐる を済みで足していた（§4 11:29・14:47 の古い行）。統一の見本（gg1）に無いのでやめた */
- function GBAR2(nodes){return WD1(nodes.map(x=>x.t==='ノートに解き直し'?Object.assign({},x,{t:'解き直し'}):x));}
+ function GBAR2(nodes){return WD1(nodes.map(x=>/に解き直し$/.test(String(x.t||''))?Object.assign({},x,{t:'解き直し'}):x));}   /* 2026-12-21 17:27 川上さん「ア」：上の札は短く「解き直し」（社員の報告：まとめテストで札の字が重なって読めない）。まとめテストも GBAR2 を通す */
  function __gPeekBtn(){return '';}
  function __gCover(ph){const g=GURU,R=TEST.ver||'A';
   const ex=__gCvEx(g.cover);
@@ -2492,7 +2492,7 @@ function drawTRes(ph,ok,ov){const T=TEST,R=TSUM(),S=TSR(),L=tSteps(R),pp=S.paper
  if(__tGoRead){__tGoRead=false;const j=L.findIndex(x=>x.k==='read');if(j>=0)TSTEP=j;}
  if(TSTEP===null||TSTEP>L.length){const i=L.findIndex(x=>!x.done&&!x.opt);TSTEP=i<0?L.length:i;}
  const at=TSTEP,st=L[at];
- const bar=(GURU?GBAR2:WD1)(L.map((x,i)=>({cls:i===at?'now':x.done?'done':'',ic:x.ic,t:(i===at&&x.k==='read'&&!x.opt)?`解説 <b>${x.c}</b>`:x.t,v:(i===at&&x.k==='read'&&!x.opt&&/^(\d+)\/(\d+)$/.test(String(x.c)))?(+RegExp.$1)/Math.max(1,+RegExp.$2):0})).concat((GURU&&at<L.length&&L.every(x=>x.done||x.opt))?[{t:'完了'}]:[]));   /* 2026-11-30 ゴールの四角はやめた。全部終わったあとに前の段を見返しているときだけ「完了」を出す（押すと完了の画面へ戻る） */
+ const bar=GBAR2(L.map((x,i)=>({cls:i===at?'now':x.done?'done':'',ic:x.ic,t:(i===at&&x.k==='read'&&!x.opt)?`解説 <b>${x.c}</b>`:x.t,v:(i===at&&x.k==='read'&&!x.opt&&/^(\d+)\/(\d+)$/.test(String(x.c)))?(+RegExp.$1)/Math.max(1,+RegExp.$2):0})).concat((GURU&&at<L.length&&L.every(x=>x.done||x.opt))?[{t:'完了'}]:[]));   /* 2026-11-30 ゴールの四角はやめた。全部終わったあとに前の段を見返しているときだけ「完了」を出す（押すと完了の画面へ戻る） */
  const head=GURU?'':`<div class="trs"><div class="score">${GURU?`${ok}<span> / ${TFL.length}問 正解</span>`:`${__eGot(ok,T)}点 <span>／100点</span>`}</div>${__tDelta(__eGot(ok,T))}${ov?`<div class="tover">時間切れ（制限時間を ${mmss(ov)} こえた）</div>`:''}${ok===TFL.length?'<div class="okm" style="text-align:center">全問正解！おめでとう</div>':''}</div>`;
  const no=at+1,card=(t,d,body,btn)=>`<div class="tstep tcur"><div class="tsh"><span class="tsno">${no}</span>${t}</div>${d?`<div class="tsd">${d}</div>`:''}${body||''}${btn||''}</div>`;
  /* ①を飛ばしたときは、なぜ飛ばしたかを1行で */
@@ -2958,8 +2958,10 @@ function __drawPaper(ph){const T=TEST,ox=__PAPER==='ox',B=T.blocks;__tPerm(null)
   h.innerHTML=x?`いま入れる所：<b>${DN(TEST.blocks[x.b].num)} ${__psub(x)}</b>${!ox&&__eM(x.st)?`　<span class="pm2">${x.st.op?`${x.st.op[0]}番目→${x.st.op[1]}番目の順に押す${(__eMS['p'+__PCUR]||[]).filter(v=>v>=0).length===1?'（あと1つ）':''}`:`2つ選ぶ${(__eMS['p'+__PCUR]||[]).length===1?'（あと1つ）':''}`}</span>`:''}`:'全部のマスに入った。解答用紙と見比べてから採点しよう';K(h);
   if(!keepO){const po=ph.querySelector('.ppo'),pk=ph.querySelector('.ppk');if(po&&pk){if(!ox&&x&&__skUse(x.st)){po.style.display='';pk.style.display='none';__skPU=()=>upd(false,true);po.innerHTML='<div class="tsd">解答用紙にかいた作図を、同じようにかこう</div>'+__skH('z','p'+__PCUR);}
    else if(!ox&&x&&x.st.ord){po.style.display='';pk.style.display='none';
-   po.innerHTML=__eUI(x.st,'p'+__PCUR,typeof __PA[__PCUR]==='string'?__PA[__PCUR]:undefined,'');
-   __eBind(po,k=>TFL[+k.slice(1)].st,(k,v)=>{const j=+k.slice(1);__PA[j]=v;__PLAST=j;__pdSave();if(v!==undefined&&j===__PCUR){__PCUR=__pnext(__PCUR);setTimeout(()=>upd(true),0);}else upd(true,true);});}
+   po.innerHTML=__eUI(x.st,'p'+__PCUR,typeof __PA[__PCUR]==='string'?__PA[__PCUR]:undefined,'')+'<button type="button" class="next sub ppnx" style="margin-top:8px">次の問題へ</button>';
+   /* 2026-12-21 17:27 川上さん「ア」（社員の報告：並べかえで最後の語を入れると同時に次の問題が出て、正しく入れたか確かめられない）：全部埋まってもこのマスに残り、［次の問題へ］で進む */
+   {const nx=po.querySelector('.ppnx');if(nx)nx.onclick=()=>{__PCUR=__pnext(__PCUR);upd(true);};}
+   __eBind(po,k=>TFL[+k.slice(1)].st,(k,v)=>{const j=+k.slice(1);__PA[j]=v;__PLAST=j;__pdSave();upd(true,true);});}
    else{po.style.display='none';po.innerHTML='';pk.style.display='';}}}
   ph.querySelector('.tvh').innerHTML=u?`<span class="tvu">まだ ${u}問</span>`:'<span class="tvok">全部入れた</span>';
   if(scroll){const c=ph.querySelector('.pcx.cur');if(c)__pshow(c,ph.querySelector('.ppad'));}};
@@ -3025,8 +3027,10 @@ function __drawEntry(ph){const T=TEST,S=(TSTATE&&TSTATE.got!=null)?TSTATE:null,H
  const v=T.ver||'',nx=v&&v!==(GURU?'C2':TEST.vers?TEST.vers[TEST.vers.length-1]:'C')?NEXTV(v):'';
  const ask=GURU?(S?'もう一度解く':'解く　答え合わせのしかたを選ぶ'):(S&&T.diag)?(String(T.name||'スタート診断').replace(/テスト$/,'')+'テストをもう一度受ける'):S?(v?`<span class="ent-v">${VD(v)}</span>をもう一度受ける`:'このテストをもう一度受ける'):'答え合わせのしかたを選ぶ';
  const sub=GURU?'':(S&&T.diag)?'<p class="ent-sub">新しい回として記録し、学習するパートを出し直します。今の結果は「前回」として残ります。</p>':S?`<p class="ent-sub">${v?(nx?`次の ${VD(nx)} ではなく、同じ ${VD(v)} のテストをもう一度受けます。`:`同じ ${VD(v)} のテストをもう一度受けます。`):'同じテストをもう一度受けます。'}新しい回として記録し、今の点数は「前回」として残ります。</p>`:'';
+ /* 2026-12-21 17:27 川上さん「ア」（社員の報告：クロトレから離れると解答の画面に戻れない・一覧から開くと○×の画面になる）：この端末に入れている途中の答え（__pdSave）があれば、上に［〇〇の途中から］ */
+ let pdh='';if(opt.live&&LIVE()){['sym','ox'].forEach(m=>{try{const d=JSON.parse(localStorage.getItem(TKEY+'_pd_'+m)||'null');if(d&&Array.isArray(d.a)&&d.n===TFL.length){const n=d.a.filter(v=>v!==null).length;if(n)pdh+=`<button type="button" class="ent-big" data-e="${m}">${m==='sym'?'自動採点':'○×入力'}の途中から（${n}／${TFL.length}問）</button>`;}}catch(e){}});}
  const card=(k,t,d,a,w)=>`<button type="button" class="ent-c${w?' wide':''}" data-e="${k}">${__eic(k)}<b>${t}</b><small>${d}</small><span class="ent-act">${a}</span></button>`;
- ph.innerHTML=`<div class="phone tent${GURU?' gent':''}"><div class="prog"><span class="tag X">${T.tag||T.name}</span>${GURU?'　'+__gPN():''}</div>${GURU?__gEntHead():''}${top}<div class="ent-ask">${ask}</div>${sub}<div class="ent-go">`
+ ph.innerHTML=`<div class="phone tent${GURU?' gent':''}"><div class="prog"><span class="tag X">${T.tag||T.name}</span>${GURU?'　'+__gPN():''}</div>${GURU?__gEntHead():''}${top}${pdh}<div class="ent-ask">${ask}</div>${sub}<div class="ent-go">`
   +card('app','クロトレで解く','このタブレット・スマホで問題を解く',GURU?'解きはじめる':'テストを始める',true)
   +(false?'':card('sym','自動採点','紙に書いた記号を入れる','採点する')
   +card('ox','○×入力','丸付けが終わった紙の○×を入れる','結果を入力する'))+`</div></div>`;
