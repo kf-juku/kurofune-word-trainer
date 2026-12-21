@@ -6660,7 +6660,7 @@ function _ekMtFill_(list){
     var dgH=Dg.length?'<div class="ekdg-box"></div>':(hasDg?'<div class="t-sub" style="margin:2px 0 8px">'+esc(dgT)+'：まだ受けていません</div>':'');
     if(!L.length){sl.innerHTML=dgH+'<div class="t-sub" style="margin:2px 0 8px">まとめテスト：まだ受けていません</div>';if(Dg.length)_ekDgFill_(sl.querySelector('.ekdg-box'),Dg[0]);return;}
     sl.innerHTML=dgH+'<table class="sd2-tbl ab-tbl" style="margin-bottom:10px"><thead><tr><th>まとめテスト</th><th>点</th><th>合否</th><th>日付</th><th>かかった時間</th><th>まちがえた問題</th></tr></thead><tbody>'
-      +L.map(function(e,i){var x=e.ekmt||{},r=Number(e.latest_rate);var pf=x.pass?'<span class="ab-c ok">合格</span>':(r>=80?'<span class="ab-c tr">80点以上・直し途中</span>':'<span class="ab-c no">不合格</span>');
+      +L.map(function(e,i){var x=e.ekmt||{},r=(typeof x.got==='number')?x.got:Number(e.latest_rate);   /* 2026-12-21 川上さん 15:09「今直す」：40問（1問2.5点）は latest_rate が整数で 7.5 が 8 に見えた＝点は記録の got を出す */var pf=x.pass?'<span class="ab-c ok">合格</span>':(r>=80?'<span class="ab-c tr">80点以上・直し途中</span>':'<span class="ab-c no">不合格</span>');
         return '<tr><td class="nm">'+esc(_ekMtTitle_(e.part_id))+(e.attempt_count>1?' <span class="t-sub">'+e.attempt_count+'回目</span>':'')+'</td><td class="num"><b>'+(isNaN(r)?'-':r)+'</b>点</td><td>'+pf+'</td><td class="mt">'+esc(e.last_date||'')+'</td><td class="mt">'+_ekMtMin_(x.el)+'</td><td class="mt" data-mi="'+i+'">…</td></tr>';}).join('')+'</tbody></table>';
     if(Dg.length)_ekDgFill_(sl.querySelector('.ekdg-box'),Dg[0]);
     L.forEach(function(e,i){_ekMtMiss_(e).then(function(m){var c=sl.querySelector('[data-mi="'+i+'"]');if(c)c.textContent=(typeof m==='string')?m:(m.length?m.join('・')+'番':'なし');},function(){var c=sl.querySelector('[data-mi="'+i+'"]');if(c)c.textContent='読めませんでした';});});
@@ -7845,7 +7845,7 @@ function toastH(m){_ktToast_(m,true);}
    ノートの書き方の絵は guru/img/gg/*.svg（画面に出たときに読む）。部品を直したら GG_LIB_V を上げる
    2026-11-02 段3 速くした：開いたときは［中身］の最初の material_preview の返事（ぐるぐるは words を読まない＝parts の行と表紙の説明だけ）で一覧を出す（ggBuildData の lazy）。
    回・［確かめる］・章まとめを開いたときに、そのパートの行だけ gg_preview_part で読む（gg_shell.js の opt.loadParts → ggFillWords）。読んだパートはこの窓を閉じるまで覚えておく */
-var TANGO_V='20261221e';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
+var TANGO_V='20261221f';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
 var GG_LIB_V='20261221b',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
 var KYOTSU_V='20261221b';
 /* 2026-11-04 13:31 ぐるぐるの教材の名前の横：できたパート n / m（ふつうのパート）。n が 0 なら［準備中］も出す */
