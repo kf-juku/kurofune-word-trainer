@@ -3334,7 +3334,7 @@ function loadCancelled_(){ return !!_LOAD_CANCEL; }
 /* 2026-12-21 川上さん 15:19「印刷ボタンを押すと PDF を組み始めちゃう。間違えてたくさん選んだときにキャンセルしたい」：紙を組む間は、まん中の読み込みの窓に［やめる］を出す（ぐるぐる・回の紙・まとめテスト・単語の紙で同じ）。押したら次の回の前で止め、印刷の画面も開かない */
 function prBusy_(t){ loadCancelReset_(); showLoading(t||'紙を組んでいます…',true); }
 function prCut_(){ if(loadCancelled_()) throw new Error('__prcut'); }
-function prCutOf_(e){ var c=(e&&e.message==='__prcut')||loadCancelled_(); if(c)loadCancelReset_(); return c; }   /* やめたあとは印を戻す（残すと次の印刷が黙って止まる） */
+function prCutOf_(e){ var c=(e&&e.message==='__prcut')||loadCancelled_(); if(c){loadCancelReset_();window.__prAfter=null;} return c; }   /* やめたあとは印を戻す（残すと次の印刷が黙って止まる） */
 function showLoading(text,cancelable){
   var t=$('loadingText');if(t)t.textContent=text||'保存中…';
   var c=$('loadingCancel');if(c)c.style.display=cancelable?'':'none';
@@ -14043,7 +14043,7 @@ function _ppMakeMulti_(how,opt){   /* opt＝テストを単体で印刷（2026-1
   var kind=/_a$/.test(how)?'a':(/_s$/.test(how)?'s':(/_w$/.test(how)?'w':'q')),dir=$('ppDir').value,sel=(opt.sel||_ppSel).slice();   /* w＝書き込みプリント 2026-11-12 */
   _ppBusy=true;_ppStop=false;$('ppErr').textContent='';window.__ppDone=null;$('ppStopB').style.display='';prBusy_('紙を組んでいます…');
   var btns=$('ppModal').querySelectorAll('.pp-outs button,#ptBox button');for(var i=0;i<btns.length;i++)btns[i].disabled=true;
-  var fin=function(msg){_ppBusy=false;$('ppStopB').style.display='none';try{hideLoading();}catch(eH){}if(_ppStop||loadCancelled_()){_ppStop=false;loadCancelReset_();msg='やめました';}for(var j=0;j<btns.length;j++)btns[j].disabled=false;if(msg!=null)$('ppStat').textContent=msg;};
+  var fin=function(msg){_ppBusy=false;$('ppStopB').style.display='none';try{hideLoading();}catch(eH){}if(_ppStop||loadCancelled_()){_ppStop=false;loadCancelReset_();window.__prAfter=null;msg='やめました';}for(var j=0;j<btns.length;j++)btns[j].disabled=false;if(msg!=null)$('ppStat').textContent=msg;};
   var knm=kind==='a'?'解答解説':(kind==='s'?'解答用紙':(kind==='w'?'書き込みプリント':'問題用紙')),groups=[];
   /* 組の印（2026-10-19 川上さん 14:51）：選んだ教材・範囲・英単語の向きから作る3文字。問題用紙と解答解説の下に刷り、同じ選び方で刷ったか紙で分かる */
   /* 範囲がまだ読み込み中（＝全部）と、全部にチェックは同じ印にする（読み込みの途中で押しても、あとで押しても同じ紙なので） */
