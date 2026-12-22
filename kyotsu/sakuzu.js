@@ -485,7 +485,7 @@ function Rul(c){var R={v:null,tp:null,h:[]},dn=null,pv=null,gr=null,mv=false;
     if(!v)return;if(dist(v.p,v.q)<20){c.say('線が短い。');return;}if(R.v)R.h.push(R.v);R.v=v;R.tp=null;c.say('');};
   R.undo=function(){if(!R.busy())return false;R.tp=null;R.v=R.h.pop()||null;return true;};
   R.draw=function(g,K){var v=pv||R.v;if(v)rulDraw(g,K,v,{knob:!pv||!!gr});if(R.tp){g.setLineDash([]);g.strokeStyle='#111827';g.lineWidth=2.5;g.beginPath();g.arc(R.tp[0],R.tp[1],8,0,7);g.stroke();}};
-  R.txt=function(){return R.v?['定規を当てる','真ん中を持つと平行に動き、端を持つと向きが変わる。']:R.tp?['定規を当てる','通したい点を、もう1つ押す。']:['定規を当てる','通したい2つの点を順に押す。指を動かして当ててもよい。'];};
+  R.txt=function(){return R.v?['定規を当てる','真ん中を持つと動き、端を持つと傾く。']:R.tp?['定規を当てる','通したい点を、もう1つ押す。']:['定規を当てる','通したい2つの点を、順に押す。'];};
   R.ui=function(el,on){var x=el.querySelector('.skz-rs');[].forEach.call(x.querySelectorAll('button'),function(b){var k=b.getAttribute('data-r');b.className=!on?'':k==='p'?'on':(R.v?'go':'');b.style.opacity=(on&&!R.v&&k!=='p')?0.45:1;});};
   R.wire=function(el,fire,ok){[].forEach.call(el.querySelectorAll('.skz-rs button'),function(b){b.onclick=function(){if(!ok())return;var k=b.getAttribute('data-r');
     if(k==='p')c.say('');else if(!R.v)c.say('先に、定規を当てる。');else{fire(R.v);return;}c.upd();};});};
