@@ -481,6 +481,8 @@ const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト
    if(tk!==LDTOK)return;go();})
   .catch(e=>{if(tk!==LDTOK)return;try{window.__kwtCaught&&window.__kwtCaught('ぐるぐるの問題を開く',e);}catch(_){}   /* 2026-12-11 画面に出したエラーも知らせに入れる（index.html の __kwtCaught・先生画面には無いので何もしない） */
   M.innerHTML=`${BACKB}<div class="card"><div class="cv-note" style="margin:0;color:var(--tk-ng-ink)">問題を読めませんでした（${esc_(e&&e.message||e)}）。もう一度、左の一覧から開いてください。</div></div>`;bindHome();});}
+ let KEKKA=0;   /* 2026-12-22 学習履歴：open・openCt の3つ目の引数 {kekka:1}＝入口を出さず前の結果から開く（解く画面の部品の toKekka）。1回だけ */
+ const KK=o=>{if(KEKKA){KEKKA=0;o.toKekka=1;}return o;};
  function openRound(id,R){const p=P_(id);if(!p)return;if(p.grade)GR=p.grade;if(SJS.includes(SJ_(p)))SUBJ=SJ_(p);VIEW='ws';SEL=id;CUR_R=R;drawLeft();inpart(true);API=null;withData('part',id,null,()=>openRound_(id,R));}
  function openRound_(id,R){const p=P_(id);if(!p)return;if(p.grade)GR=p.grade;VIEW='ws';SEL=id;CUR_R=R;drawLeft();inpart(true);
   const items=CL(p.rounds[R]);
@@ -498,7 +500,7 @@ const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト
   if(PV)Object.assign(o,{preview:true});
   else{Object.assign(o,{live:true,resumeKey:PFX+'res_'+id+R});if(opt.resFx)o.resFx=(lv,x)=>{try{opt.resFx(lv,x);}catch(e){}};
    if(opt.onRecord||opt.tstateOf)Object.assign(o,{tstate:tGet(id,R),onTestSubmit:(pid,S,res)=>onRec('round',id,R,rowId,key,S,true,res),onTestState:(pid,S)=>onRec('round',id,R,rowId,key,S,false)});}
-  API=ggMount(host,D,o);appImp(host,!!p.imp,'part');   /* 2026-11-03 ぐるぐる 重要マーク ◆（表紙・帯・完了） */
+  API=ggMount(host,D,KK(o));appImp(host,!!p.imp,'part');   /* 2026-11-03 ぐるぐる 重要マーク ◆（表紙・帯・完了） */
   host.addEventListener('click',()=>setTimeout(()=>{if(VIEW==='ws'&&SEL===id)drawLeft();},400));}
  /* ===== 章まとめテスト（1単元に 基礎・利用。A-1・A-2・B-1・B-2。1回20問前後・80点で合格）。解く画面・採点・合格・直しは ws_app と同じ（opt.guru なし） ===== */
  const CT_RS=['A1','A2','B1','B2'];
@@ -540,7 +542,7 @@ const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト
   const o={backList:NOL?null:toList,katexCss:KCSS,dark:isDark(),book:c.grade+ctSN(c)+' '+c.unit,shuffle:false,innerBack:false,tkey:ctKey(c.id,R),startPid:T.part_id,en:SJ_(c)==='en',audioBase:opt.audioBase,
    rangePass:()=>{const r=CT_RS.find(x=>{const S=ctGet(c.id,x);return S&&S.pass;});return r?RD(r):null;}};
   if(PV)o.preview=true;else Object.assign(o,{live:true,tstate:ctGet(c.id,R),onTestSubmit:(pid,S,res)=>ctOnState(c,R,S,true,res),onTestState:(pid,S)=>ctOnState(c,R,S,false)});
-  return ggMount(host,{UNIT_TITLE:c.ut,PATS:[],TEST:T,POOL:pool,BACKN:nm},o);}
+  return ggMount(host,{UNIT_TITLE:c.ut,PATS:[],TEST:T,POOL:pool,BACKN:nm},KK(o));}
  function openCt(id,R){const c=CT_(id);if(!c)return;R=c.rounds[R]?R:CT_RS.find(x=>c.rounds[x]);if(c.grade)GR=c.grade;if(SJS.includes(SJ_(c)))SUBJ=SJ_(c);VIEW='ct';SEL=id;CUR_R=R;drawLeft();inpart(true);API=null;withData('ct',id,R,()=>openCt_(id,R));}
  function openCt_(id,R){const c=CT_(id);if(!c)return;R=c.rounds[R]?R:CT_RS.find(x=>c.rounds[x]);if(c.grade)GR=c.grade;VIEW='ct';SEL=id;CUR_R=R;
   {const o=OPEN.get('ch')||DEF_CH();if(!o.includes(id)){o.push(id);OPEN.set('ch',o);}const ob=OPEN.get('bk')||DEF_BK();if(!ob.includes(c.ukey)){ob.push(c.ukey);OPEN.set('bk',ob);}}
@@ -562,9 +564,9 @@ const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト
  /* 2026-12-12 ホームの一覧の元（noList のとき index.html が描く）：本（単元）ごとに、パート・入試パターン・章まとめテストの行を一覧と同じ順で。回の状態の読み方は上の rState・ctState の1つ（一覧と解く画面で同じ） */
  const rMod=(id,rs)=>{const st=rs.map(R=>hasR(id,R)?rState(id,R):null),all=st.every(x=>!x||x.k==='done'),nx=rs.find((R,i)=>st[i]&&st[i].k!=='done')||null,nw=rs.find((R,i)=>st[i]&&st[i].k==='fx')||nx;
   return rs.map((R,i)=>{const x=st[i];if(!x)return {R,lab:RD(R),k:'soon'};const pt=x.S?Math.round((x.S.got||0)/GPTof(id)):null;
-   return {R,lab:RD(R),k:x.k,txt:x.k==='done'?'できた '+pt+'/'+GNof(id)+'問':x.k==='fx'?pt+'/'+GNof(id)+'問':'',sm:x.k==='fx'?'解き直しの途中':'',nw:!all&&R===nw,nwl:!all&&R===nw?(x.k==='fx'?'続きから':'つぎ'):''};});};
+   return {R,lab:RD(R),k:x.k,at:x.S?x.S.at||'':'',txt:x.k==='done'?'できた '+pt+'/'+GNof(id)+'問':x.k==='fx'?pt+'/'+GNof(id)+'問':'',sm:x.k==='fx'?'解き直しの途中':'',nw:!all&&R===nw,nwl:!all&&R===nw?(x.k==='fx'?'続きから':'つぎ'):''};});};
  const cMod=c=>{const rs=CT_RS.filter(R=>c.rounds[R]),sts=rs.map(R=>ctState(c,R)),ps=rs.find((R,i)=>sts[i].k==='pass'),nx=rs[sts.findIndex(x=>x.k==='fx'||x.k==='mada')]||rs[sts.findIndex(x=>x.k!=='pass')]||rs[0];
-  return rs.map((R,i)=>{const x=sts[i];return {R,lab:RD(R),k:x.k,txt:x.k==='pass'?'できた '+x.S.got+'点':x.k==='mada'?'':x.S.got+'点',sm:x.k==='fx'?'解き直しの途中':x.k==='done'?'直し済み':'',nw:!ps&&R===nx,nwl:!ps&&R===nx?(x.k==='fx'?'続きから':'つぎ'):''};});};
+  return rs.map((R,i)=>{const x=sts[i];return {R,lab:RD(R),k:x.k,at:x.S?x.S.at||'':'',txt:x.k==='pass'?'できた '+x.S.got+'点':x.k==='mada'?'':x.S.got+'点',sm:x.k==='fx'?'解き直しの途中':x.k==='done'?'直し済み':'',nw:!ps&&R===nx,nwl:!ps&&R===nx?(x.k==='fx'?'続きから':'つぎ'):''};});};
  function model(){const NY=GG.ny||[];
   return BOOKS().map(b=>{const rows=[];
    b.parts.forEach((p,pi)=>{const x=NMS(p.name),kg=b.parts.slice(0,pi).filter(y=>!y.kaiwa).length;
@@ -576,7 +578,7 @@ const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト
  /* 前に解いた所（2026-11-26 修正メモ箱「前にやったところの続きから開いてる状態にしてほしい」の focusLast と同じ決め方）：その学年・教科でいちばん新しく解いたパート。A教室・A宿題まで終わっていれば次のパート */
  function lastAt(g,sj){const sv=SUBJ;SUBJ=sj;try{const p=LASTP(g);if(!p)return null;let id=p.id;if(['A1','A2'].every(R=>!hasR(id,R)||rState(id,R).k==='done')){const u=GG.units.find(v=>v.parts.some(x=>x.id===id));if(u){const k=u.parts.findIndex(x=>x.id===id);let nx=u.parts[k+1];if(!nx){const us=GG.units.filter(v=>v.grade===u.grade&&SJ_(v)===SJ_(u));const nu=us[us.indexOf(u)+1];nx=nu&&nu.parts[0];}if(nx&&P_(nx.id)&&P_(nx.id).ready)id=nx.id;}}return id;}finally{SUBJ=sv;}}
  render();
- return {render,model,lastAt,prefetchNext,prefetch,open:(id,R)=>{try{const bk=BOOKS().find(b=>b.parts.some(x=>x.id===id));const ob=OPEN.get('bk')||DEF_BK();if(bk&&!ob.includes(bk.key)){ob.push(bk.key);OPEN.set('bk',ob);}const oc=OPEN.get('ch')||DEF_CH();if(!oc.includes(id)){oc.push(id);OPEN.set('ch',oc);}}catch(e){}openRound(id,R||nextR(id));},   /* 2026-11-17 外から開いたとき（［更新］のあと・紙の QR）その単元の本も開く＝左の一覧に選んだパートが出る */openCt:(id,R)=>openCt(id,R),state:()=>({SEL,VIEW,CUR_R,GR,FLT}),back:()=>{try{if(API&&API.back&&API.back())return true;}catch(e){}if(NOL)return false;if(SEL||VIEW==='ct'){SEL=null;VIEW='cover';CUR_R=null;render();return true;}return false;},   /* 2026-12-11 川上さん：上の［戻る］は1つ前へ（回の中→回の入口→ぐるぐるの一覧→ホーム） */app:()=>API,paperLoad,paperMount,
+ return {render,model,lastAt,prefetchNext,prefetch,open:(id,R,x)=>{KEKKA=(x&&x.kekka)?1:0;try{const bk=BOOKS().find(b=>b.parts.some(x=>x.id===id));const ob=OPEN.get('bk')||DEF_BK();if(bk&&!ob.includes(bk.key)){ob.push(bk.key);OPEN.set('bk',ob);}const oc=OPEN.get('ch')||DEF_CH();if(!oc.includes(id)){oc.push(id);OPEN.set('ch',oc);}}catch(e){}openRound(id,R||nextR(id));},   /* 2026-11-17 外から開いたとき（［更新］のあと・紙の QR）その単元の本も開く＝左の一覧に選んだパートが出る */openCt:(id,R,x)=>{KEKKA=(x&&x.kekka)?1:0;openCt(id,R);},state:()=>({SEL,VIEW,CUR_R,GR,FLT}),back:()=>{try{if(API&&API.back&&API.back())return true;}catch(e){}if(NOL)return false;if(SEL||VIEW==='ct'){SEL=null;VIEW='cover';CUR_R=null;render();return true;}return false;},   /* 2026-12-11 川上さん：上の［戻る］は1つ前へ（回の中→回の入口→ぐるぐるの一覧→ホーム） */app:()=>API,paperLoad,paperMount,
   destroy:()=>{API=null;sh.innerHTML='';if(PV)Object.keys(localStorage).filter(k=>/^ggpv_/.test(k)).forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});}};
 };
 /* 記録をサーバーに送る形（2026-11-02 段3・生徒にはまだ出していない＝student.html はまだ使っていない）

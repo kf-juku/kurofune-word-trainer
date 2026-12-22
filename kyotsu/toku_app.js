@@ -2921,7 +2921,7 @@ function __resLoad(){if(!opt.resumeKey)return null;try{const r=JSON.parse(localS
 /* 2026-12-22 08:34 川上さん（★一時停止とヘッダーの2行）：一時停止は共通の部品 ktPause。止めている間はテストの「残り」（TEL）・パートの学習時間（__S.hid）・1問の時間（__shownAt）を進めない。音は部品が止めて続きから鳴らす。先生のプレビューは止めない */
  {const W=window;if(W.ktPause&&opt.live&&!opt.preview){let __pzUn=W.ktPause.reg({au:true,
    can:()=>root.isConnected&&__mv==='q'&&LIVE(),
-   where:()=>{let h='';try{const t=__realDoc.getElementById('ws-ttl');if(t&&t.textContent)h+='<div class="pz-q"><b>'+t.innerHTML+'</b></div>';const o=__rpI?__rpI():null;if(o&&o.no)h+='<div class="pz-q">'+o.no+'</div>';}catch(e){}return h;},
+   where:()=>{let h='';try{const t=__realDoc.getElementById('ws-ttl');if(t&&t.textContent)h+='<div class="pz-q"><b>'+t.innerHTML+'</b></div>';const o=__rpI?__rpI():null;if(o&&o.test&&!(t&&t.textContent.indexOf(o.test)>=0))h+='<div class="pz-q">'+__he(o.test)+'</div>';if(o&&o.no)h+='<div class="pz-q"><ruby>問題<rt class="uf">もんだい</rt></ruby> <b>'+__he(o.no)+'</b></div>';}catch(e){}return h;}   /* 2026-12-22 どこ＝教材・パートと回・何問目（前は教材の名前だけ） */,
    stop:()=>{__PZ=true;},
    go:ms=>{__PZ=false;if(__S)__S.hid+=ms;__shownAt+=ms;}});
   const __pzW=W.setInterval(()=>{if(!root.isConnected){W.clearInterval(__pzW);if(__pzUn){__pzUn();__pzUn=null;}}},2000);}}
@@ -3059,6 +3059,8 @@ const __EIC={app:'<path d="M5 4a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v16a1 1 0 0 1 -1 
  ox:'<path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M9 12l2 2l4 -4"/>'};
 const __eic=k=>`<svg class="ent-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${__EIC[k]}</svg>`;
 function __drawEntry(ph){const T=TEST,S=(TSTATE&&TSTATE.got!=null)?TSTATE:null,H=opt.entryHead||null;
+ /* 2026-12-22 学習履歴：opt.toKekka＝入口を出さず、前の結果（表紙の［前回の解説を見る］・［続きから］の先）を最初に開く。1回だけ（そのあとの「もう一度解く」などは今までどおり） */
+ if(opt.toKekka&&S){opt.toKekka=0;__entPass=true;TFRESH=false;TSTEP=null;if(!T.diag&&__entSteps(S).every(x=>x[1]))__tGoRead=true;return drawTest(ph);}
  let top='';
  if(H&&H.code)top+=`<div class="ent-h"><span class="ent-cd">${__he(H.code)}</span></div>`;
  if(H&&H.who)top+=`<div class="ent-who"><b>${__he(H.who)}</b>さんとして記録します。</div>`;
