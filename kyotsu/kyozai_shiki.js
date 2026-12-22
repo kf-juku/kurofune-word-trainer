@@ -112,3 +112,5 @@ function kaiNa(r){r=String(r==null?'':r);return KAI_NA_[r]||r;}
 function kaiTx(s){return String(s==null?'':s).replace(/(^|[^A-Za-z0-9])([ABC])-([12])(?![0-9A-Za-z])/g,function(m,p,l,n){return p+l+(n==='1'?'教室':'宿題');});}
 function kaiStrip(s){return String(s==null?'':s).replace(/\s*(?:[ABC]-?[12]|[ABC](?:教室|宿題))\s*$/,'');}
 function kaiKeyOf(s){var m=String(s==null?'':s).match(/([ABC])(?:-?([12])|(教室|宿題))\s*$/);return m?m[1]+(m[2]||(m[3]==='教室'?'1':'2')):'';}
+/* 2026-12-22 22:20 川上さん「読みのアクセント太字」：単語の読みの、いちばん強く読む所を太字で出す（全部の単語教材・紙とアプリで同じ）。it.ya＝読みの強い所を * ではさんだ形（例 インフォ*メイ*ション）。1拍の語（price など）は ya が無い＝太字なし */
+function ktYomiB(it){var e=function(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');};if(!it)return '';return it.ya?e(it.ya).replace(/\*([^*]+)\*/g,'<b>$1</b>'):e(it.yomi);}

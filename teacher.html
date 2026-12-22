@@ -42,7 +42,7 @@ function __mhPE(o){try{if(typeof _kwtPushErr==='function')_kwtPushErr(o);}catch(
    var a=[];roots.slice(0,3).forEach(function(r){var n=0;[].slice.call(r.querySelectorAll('h1,h2,h3,[class*=ttl],[class*=title]')).some(function(x){if(x.getClientRects().length){var tx=String(x.textContent||'').replace(/\s+/g,' ').trim();if(tx){a.push(tx.slice(0,24));n++;}}return n>=2;});});return a.slice(0,4).join(' / ')||undefined;}catch(_){return undefined;}}
  var INH=null,INHT=0;function inHeadC(){var n=Date.now();if(INH===null||n-INHT>5000){INHT=n;INH=inHead()||'';}return INH||undefined;}   /* 2026-12-06 見出しを探すのは押した直後と5秒に1回（毎秒さがすと、そのたびに画面の並べ直しが走ることがある） */
  function hbDay(){try{return todayStr_();}catch(e){return new Date().toISOString().slice(0,10);}}
- function pend(){var n=0,old=0,oa='',now=Date.now(),l=[];for(var k in PEND){n++;var w=now-PEND[k].t;if(w>=old){old=w;oa=PEND[k].a;}if(l.length<10)l.push(PEND[k].a+':'+Math.round(w/1000));}return {n:n,oldMs:old,oldA:oa,l:l,fin:FIN.slice(-8)};}
+ function pend(){var n=0,old=0,oa='',now=Date.now(),l=[];for(var k in PEND){n++;var w=now-PEND[k].t;if(w>=old){old=w;oa=PEND[k].a;}if(l.length<10)l.push(PEND[k].a+':'+Math.round(w/1000));}var bz;try{bz=window.ktBusyInfo_?ktBusyInfo_():undefined;}catch(_b){}return {n:n,oldMs:old,oldA:oa,l:l,fin:FIN.slice(-8),bz:bz};}   /* bz＝混み待ち（送らずに待たせている通信。2026-12-22 23:13 Lア） */
  /* 2026-12-03 止まった画面の手がかりを足す（川上さん「最近頻発してて直す必要がある」）：返事待ちの通信を全部（l＝種類:秒）・終わった通信の最後の8つ（fin＝種類:ミリ秒:ok）・押したあと押した所の処理が終わったか（taps の3つ目 1＝終わった）・止まったときに動いていた関数（kwt_hb_fn）・開いていた確認の窓（kwt_hb_dlg） */
  /* 2026-12-06 要素の字を、字の節 30 個・n 字までで取る。textContent は中の字を全部つなぐので、広い所（画面全体など）を押すと 5〜14 ミリ秒（PC）かかっていた＝スクロールの始まりごとに重い */
  window.__mhTxt=function(el,n){try{if(!el)return '';if(el.tagName==='INPUT'&&(el.type==='password'||/pass|pin|pw/i.test((el.id||'')+' '+(el.name||'')+' '+(el.autocomplete||''))))return '';/* 2026-12-22 パスワードの欄を押すと、入っている字が知らせの記録（taps）に残っていた。パスワードの欄の字は取らない */if(el.value&&typeof el.value==='string')return el.value.slice(0,n||20);var s='',c=0,w=document.createTreeWalker(el,4);while(c++<30&&s.length<(n||20)+8&&w.nextNode())s+=w.currentNode.nodeValue;return s.replace(/\s+/g,' ').trim().slice(0,n||20);}catch(e){return '';}};window.__mhTxt.__kw=1;
@@ -4929,6 +4929,8 @@ function kaiNa(r){r=String(r==null?'':r);return KAI_NA_[r]||r;}
 function kaiTx(s){return String(s==null?'':s).replace(/(^|[^A-Za-z0-9])([ABC])-([12])(?![0-9A-Za-z])/g,function(m,p,l,n){return p+l+(n==='1'?'教室':'宿題');});}
 function kaiStrip(s){return String(s==null?'':s).replace(/\s*(?:[ABC]-?[12]|[ABC](?:教室|宿題))\s*$/,'');}
 function kaiKeyOf(s){var m=String(s==null?'':s).match(/([ABC])(?:-?([12])|(教室|宿題))\s*$/);return m?m[1]+(m[2]||(m[3]==='教室'?'1':'2')):'';}
+/* 2026-12-22 22:20 川上さん「読みのアクセント太字」：単語の読みの、いちばん強く読む所を太字で出す（全部の単語教材・紙とアプリで同じ）。it.ya＝読みの強い所を * ではさんだ形（例 インフォ*メイ*ション）。1拍の語（price など）は ya が無い＝太字なし */
+function ktYomiB(it){var e=function(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');};if(!it)return '';return it.ya?e(it.ya).replace(/\*([^*]+)\*/g,'<b>$1</b>'):e(it.yomi);}
 /*KT-KS:ここまで*/
 /*KT-YK:ここから（正＝kyotsu/yomikomi.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
 /* 読み込み中の表示（全部の画面で1つ）＝回る小さい印＋「〇〇を読み込み中…」。2026-12-01 共通部品化 3-c。
@@ -4983,10 +4985,14 @@ try{if(typeof window!=='undefined'){window.ktLoadHtml_=ktLoadHtml_;window.ktAdop
    o.waitMaxMs    （2026-12-09 23:40 川上さん「推奨で」＝案1）読むだけの通信（o.busyRead）が、時間切れ・通信が切れた・返事の形がおかしい・サーバーが混んで断った
                   （ktTransient_）で終わったとき、失敗を返さずに「混んでいる」に入り、戻ったら読み直す。最初に送ってからこの時間をこえたら失敗を返す（無ければ今までどおりすぐ返す）。
                   目的＝教材が開けない・ホームで選べない を起こさない（川上さん 12-09 22:13・23:28）。すぐ送り直すと同じ秒に送り直しが集まって詰まりを大きくする（12-09 18:29 の実行数）ので、ping で戻ったのを確かめてから送る
+   o.noWait(b)    混んでいる間も待たせずにすぐ送り、失敗したら読み直しを待たずにすぐ返す通信（2026-12-22 23:13 川上さん「Lア」）。ログインに使う。わけ：12-22 18:55 共用の iPad で、前の通信の時間切れのあとログインが送られないまま 63 秒止まり、画面を開き直した（田渕和さん）
+   ktBusyInfo_()  混み待ちの今（見張りの知らせに入れる）：on・sec＝混み待ちに入ってからの秒・ping＝最後の ping のミリ秒（-1＝返らない）・hold＝送らずに待たせている通信（名前:秒）
 直したら KWT 直下で python3 ジョブス用/道具/共通部品化/gyo_kumikomu.py kumikomu（印 KT-TS）。 */
 function ktSleep_(ms){return new Promise(function(r){setTimeout(r,ms);});}
 function ktGasBad_(d){if(!d||typeof d!=='object')return true;return !!(d.ok===true&&d.data&&typeof d.data==='object'&&d.data.method==='GET'&&d.data.service);}
-var KT_BUSY_={on:false,wait:0,wt:[],fly:{},probing:false};
+var KT_BUSY_={on:false,wait:0,wt:[],fly:{},probing:false,at:0,ping:0,hold:{},hn:0};
+function ktHold_(b){var i=++KT_BUSY_.hn;KT_BUSY_.hold[i]={a:String((b&&b.action)||''),t:Date.now()};return function(){delete KT_BUSY_.hold[i];};}
+function ktBusyInfo_(){var n=Date.now(),h=[];for(var k in KT_BUSY_.hold){if(h.length<10)h.push(KT_BUSY_.hold[k].a+':'+Math.round((n-KT_BUSY_.hold[k].t)/1000));}if(!KT_BUSY_.on&&!h.length)return undefined;return {on:KT_BUSY_.on?1:0,sec:KT_BUSY_.at?Math.round((n-KT_BUSY_.at)/1000):0,ping:KT_BUSY_.ping,hold:h};}
 function ktBusyNow_(){return KT_BUSY_.on;}
 function ktBusyWait_(){return KT_BUSY_.on?new Promise(function(r){KT_BUSY_.wt.push(r);}):Promise.resolve();}
 function ktBusyOff_(){KT_BUSY_.on=false;KT_BUSY_.wait=0;var w=KT_BUSY_.wt;KT_BUSY_.wt=[];w.forEach(function(r){setTimeout(r,Math.floor(Math.random()*3000));});}   /* 待たせていた分は 0〜3 秒ずらして送る（一斉に出さない） */
@@ -4997,20 +5003,20 @@ function ktBusyProbe_(url,o){
   setTimeout(function(){
     var t0=Date.now();
     ktGasRaw_(url,o.probeBody||{action:'ping'},{timeoutMs:o.probeOkMs||6000},1).then(function(d){
-      KT_BUSY_.probing=false;
+      KT_BUSY_.probing=false;KT_BUSY_.ping=(d&&d.ok)?Date.now()-t0:-1;
       if(d&&d.ok&&Date.now()-t0<(o.probeOkMs||6000))ktBusyOff_();else ktBusyProbe_(url,o);
-    },function(){KT_BUSY_.probing=false;ktBusyProbe_(url,o);});
+    },function(){KT_BUSY_.probing=false;KT_BUSY_.ping=-1;ktBusyProbe_(url,o);});
   },w);
 }
 var KT_TR_RE_=/^(timeout|network|bad_reply)$|通信に失敗|locked|timed out|Service|too many|同時に/i;
 function ktTransient_(d){return !!(d&&d.ok===false&&(d._kt_tr||KT_TR_RE_.test(String(d.error||''))));}
-function ktBusyOn_(url,o){if(KT_BUSY_.on)return;KT_BUSY_.on=true;KT_BUSY_.wait=0;ktBusyProbe_(url,o);}
+function ktBusyOn_(url,o){if(KT_BUSY_.on)return;KT_BUSY_.on=true;KT_BUSY_.at=Date.now();KT_BUSY_.ping=0;KT_BUSY_.wait=0;ktBusyProbe_(url,o);}
 function ktGas_(url,b,o,_try){
   o=o||{};_try=_try||1;
   if(_try===1&&(o.sameKey||o.busyRead)){
     var key=null;try{key=o.sameKey?o.sameKey(b):null;}catch(e){key=null;}
     if(key&&KT_BUSY_.fly[key])return KT_BUSY_.fly[key];
-    var rd=false;try{rd=!!(o.busyRead&&o.busyRead(b));}catch(e){rd=false;}
+    var rd=false;try{rd=!!(o.busyRead&&o.busyRead(b))&&!(o.noWait&&o.noWait(b));}catch(e){rd=false;}
     var lim=o.busyMs||34000;
     var send=function(){
       var t0=Date.now();
@@ -5019,10 +5025,10 @@ function ktGas_(url,b,o,_try){
     };
     var maxW=(rd&&o.waitMaxMs)||0,t00=Date.now();
     var att=function(){return send().then(function(d){
-      if(maxW&&ktTransient_(d)&&Date.now()-t00<maxW){ktBusyOn_(url,o);try{if(o.onBusy)o.onBusy(b);}catch(e){}return Promise.race([ktBusyWait_(),ktSleep_(Math.max(0,maxW-(Date.now()-t00)))]).then(att);}   /* 戻らないまま waitMaxMs をこえたら、もう1回だけ送って、その答えを返す（通信が切れたままでも、くるくるを終わらせる） */
+      if(maxW&&ktTransient_(d)&&Date.now()-t00<maxW){ktBusyOn_(url,o);try{if(o.onBusy)o.onBusy(b);}catch(e){}var rl=ktHold_(b);return Promise.race([ktBusyWait_(),ktSleep_(Math.max(0,maxW-(Date.now()-t00)))]).then(function(){rl();return att();});}   /* 戻らないまま waitMaxMs をこえたら、もう1回だけ送って、その答えを返す（通信が切れたままでも、くるくるを終わらせる） */
       return d;});};
     var p;
-    if(rd&&KT_BUSY_.on){try{if(o.onBusy)o.onBusy(b);}catch(e){}p=ktBusyWait_().then(att);}else p=att();
+    if(rd&&KT_BUSY_.on){try{if(o.onBusy)o.onBusy(b);}catch(e){}var rl0=ktHold_(b);p=ktBusyWait_().then(function(){rl0();return att();});}else p=att();
     if(key){KT_BUSY_.fly[key]=p;var cl=function(){if(KT_BUSY_.fly[key]===p)delete KT_BUSY_.fly[key];};p.then(cl,cl);}
     return p;
   }
@@ -5072,7 +5078,7 @@ function ktSb_(url,key,fn,arg,timeoutMs){
     },ng);
   }catch(e){return Promise.resolve(ng());}
 }
-try{if(typeof window!=='undefined'){window.ktBusyNow_=ktBusyNow_;window.ktGas_=ktGas_;window.ktJson_=ktJson_;window.ktBeacon_=ktBeacon_;window.ktSb_=ktSb_;}}catch(e){}
+try{if(typeof window!=='undefined'){window.ktBusyNow_=ktBusyNow_;window.ktBusyInfo_=ktBusyInfo_;window.ktGas_=ktGas_;window.ktJson_=ktJson_;window.ktBeacon_=ktBeacon_;window.ktSb_=ktSb_;}}catch(e){}
 /*KT-TS:ここまで*/
 /*KT-BM:ここから（正＝kyotsu/ban_mihari.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
 /* kyotsu/ban_mihari.js：開いたままの古いページを見つけて「新しい版があります［読み直す］」を出す。自動では読み直さない（先生が押す）。
@@ -7873,9 +7879,9 @@ function toastH(m){_ktToast_(m,true);}
    ノートの書き方の絵は guru/img/gg/*.svg（画面に出たときに読む）。部品を直したら GG_LIB_V を上げる
    2026-11-02 段3 速くした：開いたときは［中身］の最初の material_preview の返事（ぐるぐるは words を読まない＝parts の行と表紙の説明だけ）で一覧を出す（ggBuildData の lazy）。
    回・［確かめる］・章まとめを開いたときに、そのパートの行だけ gg_preview_part で読む（gg_shell.js の opt.loadParts → ggFillWords）。読んだパートはこの窓を閉じるまで覚えておく */
-var TANGO_V='20261222b';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
+var TANGO_V='20261222e';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
 var GG_LIB_V='20261222c',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
-var KYOTSU_V='20261222i';
+var KYOTSU_V='20261222k';
 /* 2026-11-04 13:31 ぐるぐるの教材の名前の横：できたパート n / m（ふつうのパート）。n が 0 なら［準備中］も出す */
 function _ggDoneTag_(m){
   if(typeof m.gg_np!=='number')return m.gg_ready===false?'<span class="mgprep" title="問題の入っている回がまだありません">準備中</span>':'';
@@ -14161,7 +14167,7 @@ function _tgOrd_(n){var a=[],i;for(i=1;i<n;i+=2)a.push(i);for(i=0;i<n;i+=2)a.pus
 function _ppTgDraw_(){var w=$('ppTgW');if(!w)return;var sel=(_ppSel&&_ppSel.length)?_ppSel:[$('ppMat').value];
   var T0=_prTangoOf_();if(_ppTest||!T0){w.style.display='none';w.innerHTML='';return;}
   var o='';for(var i=1;i<=(T0.t.max||35);i++)o+='<option value="'+i+'">No.'+i+'</option>';
-  w.style.display=(_prKind&&_prWhat!=='tango')?'none':'';w.innerHTML='<div class="pp-pth">'+(_prKind?'<span class="pr-h" style="display:inline-flex;margin:0 6px 0 0"><b>3</b>回</span>':'単語の書き込みプリント')+'<span style="font-weight:400;color:var(--text-muted);margin-left:6px">'+(T0.t.form?'1回＝A4 片面1ページ（書き写す欄・単語リスト・練習用テスト）':'1回＝A4 表裏1枚（表＝前の回の単語テストと練習・裏＝見ないで書く）。両面で印刷')+'</span></div>'
+  w.style.display=(_prKind&&_prWhat!=='tango')?'none':'';w.innerHTML='<div class="pp-pth">'+(_prKind?'<span class="pr-h" style="display:inline-flex;margin:0 6px 0 0"><b>3</b>回</span>':'単語の書き込みプリント')+'<span style="font-weight:400;color:var(--text-muted);margin-left:6px">'+(T0.t.form?'1回＝A4 片面1ページ（間違えた語の練習・単語リスト・練習用テスト）':'1回＝A4 表裏1枚（表＝前の回の単語テストと練習・裏＝見ないで書く）。両面で印刷')+'</span></div>'
    +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="ppTgA">'+o+'</select>〜<select id="ppTgB">'+o+'</select>'
    +(_prKind?'':'<button type="button" class="btn-primary" style="width:auto" onclick="tgPrint_(\'print\')">🖨 単語を印刷</button><button type="button" class="btn-primary btn-outlineK" style="width:auto" onclick="tgPrint_(\'pdf\')">⬇ PDF</button>')+'<span id="ppTgSt" style="color:var(--text-muted);font-size:12px"></span></div>';  try{var _tb=$('ppTgB');if(_tb)_tb.value=String(T0.t.max||35);}catch(eTb){}   /* 2026-12-21 19:38 川上さん「デフォルトはすべてにして」（単語の紙の回）：最初は No.1〜最後の回 */
 }
@@ -14173,7 +14179,7 @@ var _tgPDataP=null;
 /* 2026-12-09 紙の枠の下の行（係C案）：1回＝表裏2ページ＝まとまり。左＝教材と紙の名前と回 */
 function _tgKwFt_(rd){return '<div class="kw-ft tg-ft" data-kw-g="tg|'+esc(_tgCur.src)+'|'+esc(String(rd.no))+'"><span class="kw-l">'+esc(_tgCur.name)+(_tgCur.form?'　単語の紙　No.':'の書き込みプリント　No.')+esc(String(rd.no))+'</span><span class="kw-c"></span><span class="kw-r"></span></div>';}
 /* ===== 単語の紙（新しい形・2026-12-20 正本＝仕様書\単語教材_アプリと紙の決まり.md §4・見本＝KWT 直下 20261220_見本_高校入試英単語300_単語の紙.html）=====
-   1回＝A4 片面1ページ。頭（No.・回の名前・名前・音の QR）／① 前の回でまちがえた語を書き写す（10語＝1行に2語×5行・12-20 18:10 川上さん E ア「1ページに入れてほしい」）／
+   1回＝A4 片面1ページ。頭（No.・回の名前・名前・音の QR）／① 前の回で間違えた語を書いて練習する箱（12-22 22:20）／
    ② 単語リスト（✓・英語・読み・入試に出た文と和訳と出典・意味は右端）／③ 練習用テスト（英語→意味・順を変える＝_tgOrd_）。
    書く教材（スタートダッシュ・教科書英単語）＝_tgPageS_（form 's'・2026-12-21 段3）。書かない教材（高校入試英単語300）＝_tgPageN_（form 'n'） */
 function _tgnBold_(ex,en){try{var w=String(en||'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');if(!w)return esc(ex);var re=new RegExp('\\b('+w+')(\\w*)','i'),m=re.exec(String(ex||''));if(!m&&/\s/.test(en)){var w1=w.split(/\\s|\s/)[0];m=new RegExp('\\b('+w1+')(\\w*)','i').exec(String(ex||''));}if(!m)return esc(ex);   /* 語句が形を変えて出たとき（took part in など）は最初の語だけ太字 */
@@ -14181,38 +14187,39 @@ function _tgnBold_(ex,en){try{var w=String(en||'').replace(/[.*+?^${}()|[\]\\]/g
 /* 単語の紙の頭（教材名・No.・回の名前・語の数・音の QR・月日名前）＝紙の頭の部品 ktAtH（kyotsu/kami_atama.js）。2026-12-20 20:39 川上さん「Aア」。前は自前の .tgn-h で QR が右の端にあった（40mm の決まりに反していた）。書く教材・書かない教材で同じ */
 /* 2026-12-21 20:10 川上さん「揃えて」：単語の紙・練習プリントの QR も ぐるぐるの通常回と同じ形（has op＝23mm・上の字なし） */
 function _tgnHead_(rd){return '<div class="ggp">'+ktAtH({cls:'gm',k:esc(_tgCur.name),tt:'No.'+rd.no,ps:esc(rd.tip),rt:rd.items.length+'語',qr:_tgQr_(rd.no,'fs-qr'),qrc:'has op',f:{}})+'</div>';}
-/* ① 前の回でまちがえた語を書き写す欄（全教材・§4）。行の数＝1回の語の数÷2（1行に2語） */
-function _tgnCpHtml_(rd){var cr='<tr><td class="tgn-cpe"></td><td class="tgn-cpj"></td><td class="tgn-cpe"></td><td class="tgn-cpj"></td></tr>',cpN=Math.ceil(rd.items.length/2);
-  return '<div class="tgn-s">① 前の回でまちがえた語を書き写そう <span class="tgn-sm">英語と意味を青ペンで（アプリの「先生に見せよう」に出た語）</span></div><table class="tgn-tb tgn-cp">'+new Array(cpN+1).join(cr)+'</table>';}
+/* ① 前の回で間違えた語を書いて練習する箱（全教材・§4）。2026-12-22 22:20 川上さん：表をやめて四角の箱に・いちばん上に例を1行（その教材で最初に出る短い語を4回）・最低10回・青ペン。22:32「Iア　例も最後に……と続いてる感だそう」＝見出しに「続きはノートに」・例の最後に「……」。箱の高さは _tgnFit_ が紙の余りぶん伸ばす */
+function _tgnCpHtml_(D,rd){var x=null;(D.rounds||[]).some(function(r){return (r.items||[]).some(function(i){if(!/\s/.test(i.en)&&String(i.en).length<=8&&String(i.ja).length<=5){x=i;return true;}return false;});});x=x||rd.items[0];var w='<b>'+esc(x.en)+'</b> '+esc(x.ja);
+  return '<div class="tgn-s">① 前の回で間違えた語を書いて練習しよう（最低10回） <span class="tgn-sm">青ペンで・続きはノートに</span></div><div class="tgn-bx"><div class="tgn-rei"><span>例</span>'+[w,w,w,w].join('　')+'　……</div></div>';}
 /* 書く教材（スタートダッシュ・教科書英単語）の単語の紙（2026-12-21 段3・川上さん 12-20 18:51「Yア」＝全部の語を書く）。§4：✓欄と例文は無い・② 単語リストと書く練習（なぞる → 見ないで書く）・③ 練習用テスト（日本語→英語・順を変える）。
    頭・① 書き写す・折れ線・下の行・1ページに入れる詰め方（_tgnFit_）は書かない教材（_tgPageN_）と同じ部品。4本線＝.pp-l4（練習プリントと同じ）。フレーズの回は英語が長いので、なぞる線と書く線を縦に2本 */
 function _tgPageS_(D,rd){var o=_tgOrd_(rd.items.length),ph=rd.kind==='フレーズ',tr=function(en){return '<span class="pp-l4 blk tgn-tr"><i>'+esc(en)+'</i></span>';},ln='<span class="pp-l4 blk"></span>';
-  var h=_tgnHead_(rd)+_tgnCpHtml_(rd);
+  var h=_tgnHead_(rd)+_tgnCpHtml_(D,rd);
   h+='<div class="tgn-s">② 単語リストと書く練習 <span class="tgn-sm">QR で音を聞いて小さな声でまねする → うすい字をなぞる → 英語を手でかくして、見ないで書く。意味は右の欄</span></div>';
   if(ph)h+='<table class="tgn-tb tgn-sw ph"><tr><th class="tgn-en">英語・読み</th><th>上の線でなぞる・下の線に見ないで書く</th><th class="tgn-ja">意味</th></tr>'
-    +rd.items.map(function(it){return '<tr><td class="tgn-en"><b>'+esc(it.en)+'</b><div class="tgn-ym">'+esc(it.yomi||'')+'</div></td><td>'+tr(it.en)+ln+'</td><td class="tgn-ja">'+esc(it.ja)+'</td></tr>';}).join('')+'</table>';
+    +rd.items.map(function(it){return '<tr><td class="tgn-en"><b>'+esc(it.en)+'</b><div class="tgn-ym">'+ktYomiB(it)+'</div></td><td>'+tr(it.en)+ln+'</td><td class="tgn-ja">'+esc(it.ja)+'</td></tr>';}).join('')+'</table>';
   else h+='<table class="tgn-tb tgn-sw"><tr><th class="tgn-en">英語・読み</th><th>なぞる</th><th>見ないで書く</th><th class="tgn-ja">意味</th></tr>'
-    +rd.items.map(function(it){return '<tr><td class="tgn-en"><b>'+esc(it.en)+'</b><div class="tgn-ym">'+esc(it.yomi||'')+'</div></td><td>'+tr(it.en)+'</td><td>'+ln+'</td><td class="tgn-ja">'+esc(it.ja)+'</td></tr>';}).join('')+'</table>';
+    +rd.items.map(function(it){return '<tr><td class="tgn-en"><b>'+esc(it.en)+'</b><div class="tgn-ym">'+ktYomiB(it)+'</div></td><td>'+tr(it.en)+'</td><td>'+ln+'</td><td class="tgn-ja">'+esc(it.ja)+'</td></tr>';}).join('')+'</table>';
   var hs=rd.items.filter(function(it){return it.hint;});if(hs.length)h+='<div class="tgn-hint">'+hs.map(function(it){return '<div><b>'+esc(it.en)+'</b>：'+esc(it.hint)+'</div>';}).join('')+'</div>';
   h+='<div class="tgn-fold"><span>折れ線</span></div>';
-  h+='<div class="tgn-s">③ 練習用テスト <span class="tgn-sm">日本語を見て英語を書こう（記録しない）。折れ線で折って上をかくしてから。答えは上のリスト</span></div><table class="tgn-tb tgn-st'+(ph?' ph':'')+'">'
+  h+='<div class="tgn-s">③ 練習用テスト <span class="tgn-sm">日本語を見て英語を書こう。折れ線で折って、上のリストをかくす</span></div><table class="tgn-tb tgn-st'+(ph?' ph':'')+'">'
    +o.map(function(k,j){return '<tr><td class="tgn-tn">'+(j+1)+'</td><td class="tgn-tj">'+esc(rd.items[k].ja)+'</td><td>'+ln+'</td></tr>';}).join('')+'</table>';
   var pg=document.createElement('div');pg.className='pp-pg tgn tgs';pg.innerHTML='<div class="tgn-in">'+h+'</div>';return pg;}
 function _tgPageN_(D,rd){var o=_tgOrd_(rd.items.length),half=Math.ceil(o.length/2);
   var h=_tgnHead_(rd);
-  h+=_tgnCpHtml_(rd);
+  h+=_tgnCpHtml_(D,rd);
   h+='<div class="tgn-s">② 単語リスト <span class="tgn-sm">アプリの単語テストで分からなかった語に青ペンで✓。✓の語は声に出して3回。意味は手か下敷きでかくして言えるか確かめる</span></div>'
    +'<table class="tgn-tb tgn-wl"><tr><th class="tgn-ck">✓</th><th class="tgn-en">英語</th><th class="tgn-ym">読み</th><th class="tgn-ex">入試に出た文</th><th class="tgn-ja">意味</th></tr>'
-   +rd.items.map(function(it){return '<tr><td class="tgn-ck"></td><td class="tgn-en"><b>'+esc(it.en)+'</b></td><td class="tgn-ym">'+esc(it.yomi||'')+'</td><td class="tgn-ex">'
+   +rd.items.map(function(it){return '<tr><td class="tgn-ck"></td><td class="tgn-en"><b>'+esc(it.en)+'</b></td><td class="tgn-ym">'+ktYomiB(it)+'</td><td class="tgn-ex">'
      +(it.ex?'<div class="tgn-exe">'+_tgnBold_(it.ex,it.en)+'</div><div class="tgn-exw">'+esc(it.wa||'')+(it.src?'<span class="tgn-src">（'+esc(it.src)+'）</span>':'')+'</div>':'')+'</td><td class="tgn-ja">'+esc(it.ja)+'</td></tr>';}).join('')+'</table>';
   h+='<div class="tgn-fold"><span>折れ線</span></div>';   /* 2026-12-20 18:24 川上さん「点線の折れ線入れるべき。折れ線って文字も書いて」＝ここで折って上のリストをかくす（§4「テストのときは上を折るか手・下敷きで隠す」） */
-  h+='<div class="tgn-s">③ 練習用テスト <span class="tgn-sm">英語を見て意味を書こう（記録しない）。折れ線で折って上のリストをかくしてから。答えは上のリスト</span></div><table class="tgn-tb tgn-ts">';
+  h+='<div class="tgn-s">③ 練習用テスト <span class="tgn-sm">英語を見て意味を書こう。折れ線で折って、上のリストをかくす</span></div><table class="tgn-tb tgn-ts">';
   for(var i=0;i<half;i++){var a=o[i],b=o[i+half];h+='<tr><td class="tgn-tn">'+(i+1)+'</td><td class="tgn-te">'+esc(rd.items[a].en)+'</td><td class="tgn-tw"></td>'
     +(b!=null?'<td class="tgn-tn">'+(i+1+half)+'</td><td class="tgn-te">'+esc(rd.items[b].en)+'</td><td class="tgn-tw"></td>':'<td></td><td></td><td></td>')+'</tr>';}
   h+='</table>';var pg=document.createElement('div');pg.className='pp-pg tgn';pg.innerHTML='<div class="tgn-in">'+h+'</div>';return pg;}
 /* 1ページに入れる（12-20 E ア）：行の高さ・すき間の順に詰める（字の大きさは変えない＝KWT 共通の決まり）。それでも入らなければ data-over を付けて窓に出す */
 function _tgnFit_(pg){var inn=pg.querySelector('.tgn-in'),ft=pg.querySelector('.kw-ft');var lim=function(){return pg.clientHeight-(ft?ft.offsetHeight:0)-inn.offsetTop-4;};   /* .tgn-in は伸ばさない（flex:none）＝高さ＝中身の高さ */
-  var L=['','z1','z2','z3'];for(var i=0;i<L.length;i++){if(L[i])pg.classList.add(L[i]);if(inn.offsetHeight<=lim())return true;}
+  var L=['','z1','z2','z3'];for(var i=0;i<L.length;i++){if(L[i])pg.classList.add(L[i]);if(inn.offsetHeight<=lim()){var bx=pg.querySelector('.tgn-bx'),am=Math.floor(lim()-inn.offsetHeight)-2;if(bx&&am>0)bx.style.height=(bx.offsetHeight+am)+'px';return true;}}
+  var b2=pg.querySelector('.tgn-bx'),ov=Math.ceil(inn.offsetHeight-lim());if(b2&&ov>0&&b2.offsetHeight-ov>=66){b2.style.height=(b2.offsetHeight-ov)+'px';if(inn.offsetHeight<=lim()+1)return true;}   /* 字がとても多い回は、箱を 18mm まで低くして入れる */
   pg.setAttribute('data-over',String(Math.round(inn.offsetHeight-lim())));return false;}
 function _ktAtCssOnce_(){if(document.getElementById('ktAtCss'))return;var st=document.createElement('style');st.id='ktAtCss';st.textContent=_kamiScope_(String(ktAtCSS).replace(/\/\*[\s\S]*?\*\//g,''),'ggp');document.head.appendChild(st);}   /* 2026-12-20 紙の頭の CSS（kyotsu/kami_atama.js）を、ggPaper を読まない紙（単語の紙など）にも入れる。ggPaper の紙と同じく .ggp の中だけに効かせる */
 function _tgnCssOnce_(){_ktAtCssOnce_();if(document.getElementById('tgnPaperCss'))return;var st=document.createElement('style');st.id='tgnPaperCss';
@@ -14220,11 +14227,11 @@ function _tgnCssOnce_(){_ktAtCssOnce_();if(document.getElementById('tgnPaperCss'
    +''
    +'.tgn-s{font-weight:800;font-size:10.5pt;margin:3mm 0 1mm}.tgn-sm{font-weight:400;font-size:8.5pt;color:#444/*iro:紙*/}'
    +'.tgn-tb{width:100%;border-collapse:collapse;table-layout:fixed}.tgn-tb td,.tgn-tb th{border:0.25mm solid #888/*iro:紙*/;padding:0.6mm 1.5mm;vertical-align:middle}.tgn-tb td{white-space:normal}.tgn-tb .tgn-ex{overflow-wrap:break-word}.tgn-tb th{font-size:8.5pt;background:#f3f3f3/*iro:紙*/;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
-   +'.tgn-cp td{height:7mm}.tgn-cpe{width:22%}.tgn-cpj{width:28%}'
+   +'.tgn-bx{height:36mm;border:0.35mm solid #555/*iro:紙*/;border-radius:1.5mm;padding:1mm 2mm;box-sizing:border-box;overflow:hidden}.tgn-rei{font-size:9.5pt;color:#777/*iro:紙*/;white-space:nowrap;overflow:hidden;line-height:1.5}.tgn-rei>span{display:inline-block;font-size:7.5pt;border:0.2mm solid #999/*iro:紙*/;border-radius:0.8mm;padding:0 1mm;margin-right:2mm;line-height:1.35}.tgn-rei b{font-family:Arial,Helvetica,sans-serif;font-weight:400}.tgn-tb .tgn-ym b,.tgn-tb .tgn-en .tgn-ym b{font-weight:800;color:#000/*iro:紙*/;font-size:inherit;font-family:inherit;white-space:nowrap}'
    +'.tgn-wl .tgn-ck{width:6mm}.tgn-wl .tgn-en{width:33mm}.tgn-wl .tgn-en b{font-size:12.5pt;font-family:Arial,Helvetica,sans-serif}.tgn-wl .tgn-ym{width:20mm;font-size:8.5pt}.tgn-wl .tgn-ja{width:30mm;font-size:10pt;border-left:0.5mm solid #111/*iro:紙*/}'
    +'.tgn-exe{font-family:Arial,Helvetica,sans-serif;font-size:9.5pt;line-height:1.25}.tgn-exe b{text-decoration:underline}.tgn-exw{font-size:8pt;color:#333/*iro:紙*/;line-height:1.3}.tgn-src{color:#666/*iro:紙*/;font-size:7.5pt}'
    +'.tgn-fold{display:flex;align-items:center;gap:2mm;margin:2.5mm 0 0;font-size:8pt;color:#555/*iro:紙*/}.tgn-fold:before,.tgn-fold:after{content:"";flex:1;border-top:0.4mm dashed #555/*iro:紙*/}.tgn-ts td{height:7.5mm}.tgn-tn{width:6mm;text-align:center;font-size:8.5pt;padding-left:0!important;padding-right:0!important}.tgn-te{width:36mm;font-family:Arial,Helvetica,sans-serif;font-size:11pt;font-weight:700}'
-   +'.tgn.z1 .tgn-cp td{height:5.5mm}.tgn.z1 .tgn-ts td{height:6.5mm}.tgn.z1 .tgn-s{margin:2mm 0 0.8mm}.tgn.z2 .tgn-exw,.tgn.z2 .tgn-exe{line-height:1.12}.tgn.z2 .tgn-tb td{padding-top:0.4mm;padding-bottom:0.4mm}.tgn.z3 .tgn-s{margin:1.4mm 0 0.6mm}.tgn.z3 .tgn-cp td{height:5mm}'
+   +'.tgn.z1 .tgn-bx{height:30mm}.tgn.z1 .tgn-ts td{height:6.5mm}.tgn.z1 .tgn-s{margin:2mm 0 0.8mm}.tgn.z2 .tgn-exw,.tgn.z2 .tgn-exe{line-height:1.12}.tgn.z2 .tgn-tb td{padding-top:0.4mm;padding-bottom:0.4mm}.tgn.z3 .tgn-s{margin:1.4mm 0 0.6mm}.tgn.z3 .tgn-bx{height:26mm}'
    +'.tgn-tr{overflow:hidden}.tgn-tr i{position:absolute;left:1.5mm;bottom:calc(34% - 1.3mm);font-style:normal;font-family:Arial,Helvetica,sans-serif;font-size:6.3mm;line-height:1;color:#bdbdbd/*iro:紙*/;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
    +'.tgn-sw .tgn-en{width:30mm}.tgn-sw.ph .tgn-en{width:42mm}.tgn-sw .tgn-en b{font-size:12.5pt;font-family:Arial,Helvetica,sans-serif}.tgn-sw .tgn-ym{font-size:8pt;color:#333/*iro:紙*/;margin-top:0.3mm}.tgn-sw .tgn-ja{width:30mm;font-size:9.5pt;border-left:0.5mm solid #111/*iro:紙*/}'
    +'.tgn-hint{margin-top:1.2mm;font-size:8.5pt;line-height:1.45}.tgn-hint b{font-family:Arial,Helvetica,sans-serif}.tgn-st .tgn-tj{width:58mm;font-size:10pt}.tgn-st.ph .tgn-tj{width:50mm}'
@@ -14236,8 +14243,8 @@ function tgListPrint_(mid){var T0=(mid&&PR_TANGO_[mid])?{mid:mid,t:PR_TANGO_[mid
   ktJson_(T0.t.src,TANGO_V).then(function(D){var rows='',n=0;(D.rounds||[]).forEach(function(r){if(!r.items||!r.items.length)return;
      var _qr='';try{_qr=fsQrHtml_(tgAppCode_(T0.mid,r.no));}catch(eQ){_qr='';}   /* 2026-12-21 21:37 H：アプリでその回を開く（単語の紙と同じ行き先） */   /* 2026-12-21 20:14 川上さん「Aア」：回ごとに、その回の音のページ（単語の紙の QR と同じ）を開く QR */
      rows+='<tr class="rh"><td colspan="5"><div class="rhw"><span><b>No.'+esc(String(r.no))+'</b>　'+esc(r.tip||'')+'</span>'+(_qr?'<span class="rq">'+_qr+'</span>':'')+'</div></td></tr>';
-     r.items.forEach(function(it){n++;rows+='<tr><td class="ck"></td><td class="en">'+esc(it.en)+'</td><td class="yo">'+esc(it.yomi||'')+'</td><td class="ja">'+esc(it.ja)+'</td><td class="ex">'+esc(it.ex||'')+'<small>'+esc(it.wa||'')+(it.src?'（'+esc(it.src)+'）':'')+'</small></td></tr>';});});
-    var css='@page{size:A4;margin:16mm 8mm 8mm 16mm}body{margin:0;font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;color:#111;font-size:9.5pt}h1{font-size:15pt;margin:0 0 1mm}.lead{font-size:9pt;margin:0 0 2mm}table{width:100%;border-collapse:collapse;table-layout:fixed}th{font-size:8pt;font-weight:700;border-bottom:1.5px solid #111;text-align:left;padding:1mm}td{border-bottom:.5px solid #9ca3af;padding:.8mm 1mm;vertical-align:top;line-height:1.3}tr{break-inside:avoid}thead{display:table-header-group}.rh td{background:#f1f5f9;border-bottom:1px solid #111;font-size:9pt;padding:1mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}.rhw{display:flex;align-items:center;justify-content:space-between;gap:4mm}.rq{width:16mm;height:16mm;flex:none;background:#fff;padding:.5mm}.rq svg{width:100%;height:100%;display:block}.ck{width:6mm}.ck::before{content:"";display:inline-block;width:3.2mm;height:3.2mm;border:1px solid #111;border-radius:1px}th.ck::before{display:none}.en{width:30mm;font-weight:700;font-size:10.5pt}.yo{width:22mm;font-size:8pt;color:#374151}.ex{font-size:8.5pt}.ex small{display:block;font-size:7.5pt;color:#4b5563}.ja{width:32mm;font-weight:700;border-left:1px dashed #6b7280;padding-left:2mm}';
+     r.items.forEach(function(it){n++;rows+='<tr><td class="ck"></td><td class="en">'+esc(it.en)+'</td><td class="yo">'+ktYomiB(it)+'</td><td class="ja">'+esc(it.ja)+'</td><td class="ex">'+esc(it.ex||'')+'<small>'+esc(it.wa||'')+(it.src?'（'+esc(it.src)+'）':'')+'</small></td></tr>';});});
+    var css='@page{size:A4;margin:16mm 8mm 8mm 16mm}body{margin:0;font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;color:#111;font-size:9.5pt}h1{font-size:15pt;margin:0 0 1mm}.lead{font-size:9pt;margin:0 0 2mm}table{width:100%;border-collapse:collapse;table-layout:fixed}th{font-size:8pt;font-weight:700;border-bottom:1.5px solid #111;text-align:left;padding:1mm}td{border-bottom:.5px solid #9ca3af;padding:.8mm 1mm;vertical-align:top;line-height:1.3}tr{break-inside:avoid}thead{display:table-header-group}.rh td{background:#f1f5f9;border-bottom:1px solid #111;font-size:9pt;padding:1mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}.rhw{display:flex;align-items:center;justify-content:space-between;gap:4mm}.rq{width:16mm;height:16mm;flex:none;background:#fff;padding:.5mm}.rq svg{width:100%;height:100%;display:block}.ck{width:6mm}.ck::before{content:"";display:inline-block;width:3.2mm;height:3.2mm;border:1px solid #111;border-radius:1px}th.ck::before{display:none}.en{width:30mm;font-weight:700;font-size:10.5pt}.yo{width:22mm;font-size:8pt;color:#374151}.yo b{font-weight:800;color:#111;white-space:nowrap}.ex{font-size:8.5pt}.ex small{display:block;font-size:7.5pt;color:#4b5563}.ja{width:32mm;font-weight:700;border-left:1px dashed #6b7280;padding-left:2mm}';
     var nm=String(T0.t.name||'');var h='<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+_rpToday().replace(/-/g,'')+'_'+esc(nm)+'_単語リスト</title><style>'+css+'</style></head><body><h1>'+esc(nm)+'　単語リスト</h1><div class="lead">分からない語の□に✓。点線から右（意味と入試に出た文）を手か下敷きでかくして確かめよう。（全'+n+'語）</div><table><thead><tr><th class="ck">✓</th><th class="en">英語</th><th class="yo">読み</th><th class="ja">意味</th><th class="ex">入試に出た文</th></tr></thead><tbody>'+rows+'</tbody></table></body></html>';
     w.document.open();w.document.write(h);w.document.close();if(st)st.textContent='単語リスト '+n+'語を別の窓に出しました';setTimeout(function(){try{w.focus();w.print();}catch(e){}},700);
   })['catch'](function(e){try{w.close();}catch(e2){}if(st)st.textContent='単語リストを組めませんでした：'+String(e&&e.message||e);});}

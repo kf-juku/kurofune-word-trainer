@@ -41,7 +41,7 @@ function __mhPE(o){try{if(typeof _kwtPushErr==='function')_kwtPushErr(o);}catch(
    var a=[];roots.slice(0,3).forEach(function(r){var n=0;[].slice.call(r.querySelectorAll('h1,h2,h3,[class*=ttl],[class*=title]')).some(function(x){if(x.getClientRects().length){var tx=String(x.textContent||'').replace(/\s+/g,' ').trim();if(tx){a.push(tx.slice(0,24));n++;}}return n>=2;});});return a.slice(0,4).join(' / ')||undefined;}catch(_){return undefined;}}
  var INH=null,INHT=0;function inHeadC(){var n=Date.now();if(INH===null||n-INHT>5000){INHT=n;INH=inHead()||'';}return INH||undefined;}   /* 2026-12-06 見出しを探すのは押した直後と5秒に1回（毎秒さがすと、そのたびに画面の並べ直しが走ることがある） */
  function hbDay(){try{return todayStr_();}catch(e){return new Date().toISOString().slice(0,10);}}
- function pend(){var n=0,old=0,oa='',now=Date.now(),l=[];for(var k in PEND){n++;var w=now-PEND[k].t;if(w>=old){old=w;oa=PEND[k].a;}if(l.length<10)l.push(PEND[k].a+':'+Math.round(w/1000));}return {n:n,oldMs:old,oldA:oa,l:l,fin:FIN.slice(-8)};}
+ function pend(){var n=0,old=0,oa='',now=Date.now(),l=[];for(var k in PEND){n++;var w=now-PEND[k].t;if(w>=old){old=w;oa=PEND[k].a;}if(l.length<10)l.push(PEND[k].a+':'+Math.round(w/1000));}var bz;try{bz=window.ktBusyInfo_?ktBusyInfo_():undefined;}catch(_b){}return {n:n,oldMs:old,oldA:oa,l:l,fin:FIN.slice(-8),bz:bz};}   /* bz＝混み待ち（送らずに待たせている通信。2026-12-22 23:13 Lア） */
  /* 2026-12-03 止まった画面の手がかりを足す（川上さん「最近頻発してて直す必要がある」）：返事待ちの通信を全部（l＝種類:秒）・終わった通信の最後の8つ（fin＝種類:ミリ秒:ok）・押したあと押した所の処理が終わったか（taps の3つ目 1＝終わった）・止まったときに動いていた関数（kwt_hb_fn）・開いていた確認の窓（kwt_hb_dlg） */
  /* 2026-12-06 要素の字を、字の節 30 個・n 字までで取る。textContent は中の字を全部つなぐので、広い所（画面全体など）を押すと 5〜14 ミリ秒（PC）かかっていた＝スクロールの始まりごとに重い */
  window.__mhTxt=function(el,n){try{if(!el)return '';if(el.tagName==='INPUT'&&(el.type==='password'||/pass|pin|pw/i.test((el.id||'')+' '+(el.name||'')+' '+(el.autocomplete||''))))return '';/* 2026-12-22 パスワードの欄を押すと、入っている字が知らせの記録（taps）に残っていた。パスワードの欄の字は取らない */if(el.value&&typeof el.value==='string')return el.value.slice(0,n||20);var s='',c=0,w=document.createTreeWalker(el,4);while(c++<30&&s.length<(n||20)+8&&w.nextNode())s+=w.currentNode.nodeValue;return s.replace(/\s+/g,' ').trim().slice(0,n||20);}catch(e){return '';}};window.__mhTxt.__kw=1;
@@ -796,6 +796,8 @@ function kaiNa(r){r=String(r==null?'':r);return KAI_NA_[r]||r;}
 function kaiTx(s){return String(s==null?'':s).replace(/(^|[^A-Za-z0-9])([ABC])-([12])(?![0-9A-Za-z])/g,function(m,p,l,n){return p+l+(n==='1'?'教室':'宿題');});}
 function kaiStrip(s){return String(s==null?'':s).replace(/\s*(?:[ABC]-?[12]|[ABC](?:教室|宿題))\s*$/,'');}
 function kaiKeyOf(s){var m=String(s==null?'':s).match(/([ABC])(?:-?([12])|(教室|宿題))\s*$/);return m?m[1]+(m[2]||(m[3]==='教室'?'1':'2')):'';}
+/* 2026-12-22 22:20 川上さん「読みのアクセント太字」：単語の読みの、いちばん強く読む所を太字で出す（全部の単語教材・紙とアプリで同じ）。it.ya＝読みの強い所を * ではさんだ形（例 インフォ*メイ*ション）。1拍の語（price など）は ya が無い＝太字なし */
+function ktYomiB(it){var e=function(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');};if(!it)return '';return it.ya?e(it.ya).replace(/\*([^*]+)\*/g,'<b>$1</b>'):e(it.yomi);}
 /*KT-KS:ここまで*/
 /*KT-YK:ここから（正＝kyotsu/yomikomi.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
 /* 読み込み中の表示（全部の画面で1つ）＝回る小さい印＋「〇〇を読み込み中…」。2026-12-01 共通部品化 3-c。
@@ -850,10 +852,14 @@ try{if(typeof window!=='undefined'){window.ktLoadHtml_=ktLoadHtml_;window.ktAdop
    o.waitMaxMs    （2026-12-09 23:40 川上さん「推奨で」＝案1）読むだけの通信（o.busyRead）が、時間切れ・通信が切れた・返事の形がおかしい・サーバーが混んで断った
                   （ktTransient_）で終わったとき、失敗を返さずに「混んでいる」に入り、戻ったら読み直す。最初に送ってからこの時間をこえたら失敗を返す（無ければ今までどおりすぐ返す）。
                   目的＝教材が開けない・ホームで選べない を起こさない（川上さん 12-09 22:13・23:28）。すぐ送り直すと同じ秒に送り直しが集まって詰まりを大きくする（12-09 18:29 の実行数）ので、ping で戻ったのを確かめてから送る
+   o.noWait(b)    混んでいる間も待たせずにすぐ送り、失敗したら読み直しを待たずにすぐ返す通信（2026-12-22 23:13 川上さん「Lア」）。ログインに使う。わけ：12-22 18:55 共用の iPad で、前の通信の時間切れのあとログインが送られないまま 63 秒止まり、画面を開き直した（田渕和さん）
+   ktBusyInfo_()  混み待ちの今（見張りの知らせに入れる）：on・sec＝混み待ちに入ってからの秒・ping＝最後の ping のミリ秒（-1＝返らない）・hold＝送らずに待たせている通信（名前:秒）
 直したら KWT 直下で python3 ジョブス用/道具/共通部品化/gyo_kumikomu.py kumikomu（印 KT-TS）。 */
 function ktSleep_(ms){return new Promise(function(r){setTimeout(r,ms);});}
 function ktGasBad_(d){if(!d||typeof d!=='object')return true;return !!(d.ok===true&&d.data&&typeof d.data==='object'&&d.data.method==='GET'&&d.data.service);}
-var KT_BUSY_={on:false,wait:0,wt:[],fly:{},probing:false};
+var KT_BUSY_={on:false,wait:0,wt:[],fly:{},probing:false,at:0,ping:0,hold:{},hn:0};
+function ktHold_(b){var i=++KT_BUSY_.hn;KT_BUSY_.hold[i]={a:String((b&&b.action)||''),t:Date.now()};return function(){delete KT_BUSY_.hold[i];};}
+function ktBusyInfo_(){var n=Date.now(),h=[];for(var k in KT_BUSY_.hold){if(h.length<10)h.push(KT_BUSY_.hold[k].a+':'+Math.round((n-KT_BUSY_.hold[k].t)/1000));}if(!KT_BUSY_.on&&!h.length)return undefined;return {on:KT_BUSY_.on?1:0,sec:KT_BUSY_.at?Math.round((n-KT_BUSY_.at)/1000):0,ping:KT_BUSY_.ping,hold:h};}
 function ktBusyNow_(){return KT_BUSY_.on;}
 function ktBusyWait_(){return KT_BUSY_.on?new Promise(function(r){KT_BUSY_.wt.push(r);}):Promise.resolve();}
 function ktBusyOff_(){KT_BUSY_.on=false;KT_BUSY_.wait=0;var w=KT_BUSY_.wt;KT_BUSY_.wt=[];w.forEach(function(r){setTimeout(r,Math.floor(Math.random()*3000));});}   /* 待たせていた分は 0〜3 秒ずらして送る（一斉に出さない） */
@@ -864,20 +870,20 @@ function ktBusyProbe_(url,o){
   setTimeout(function(){
     var t0=Date.now();
     ktGasRaw_(url,o.probeBody||{action:'ping'},{timeoutMs:o.probeOkMs||6000},1).then(function(d){
-      KT_BUSY_.probing=false;
+      KT_BUSY_.probing=false;KT_BUSY_.ping=(d&&d.ok)?Date.now()-t0:-1;
       if(d&&d.ok&&Date.now()-t0<(o.probeOkMs||6000))ktBusyOff_();else ktBusyProbe_(url,o);
-    },function(){KT_BUSY_.probing=false;ktBusyProbe_(url,o);});
+    },function(){KT_BUSY_.probing=false;KT_BUSY_.ping=-1;ktBusyProbe_(url,o);});
   },w);
 }
 var KT_TR_RE_=/^(timeout|network|bad_reply)$|通信に失敗|locked|timed out|Service|too many|同時に/i;
 function ktTransient_(d){return !!(d&&d.ok===false&&(d._kt_tr||KT_TR_RE_.test(String(d.error||''))));}
-function ktBusyOn_(url,o){if(KT_BUSY_.on)return;KT_BUSY_.on=true;KT_BUSY_.wait=0;ktBusyProbe_(url,o);}
+function ktBusyOn_(url,o){if(KT_BUSY_.on)return;KT_BUSY_.on=true;KT_BUSY_.at=Date.now();KT_BUSY_.ping=0;KT_BUSY_.wait=0;ktBusyProbe_(url,o);}
 function ktGas_(url,b,o,_try){
   o=o||{};_try=_try||1;
   if(_try===1&&(o.sameKey||o.busyRead)){
     var key=null;try{key=o.sameKey?o.sameKey(b):null;}catch(e){key=null;}
     if(key&&KT_BUSY_.fly[key])return KT_BUSY_.fly[key];
-    var rd=false;try{rd=!!(o.busyRead&&o.busyRead(b));}catch(e){rd=false;}
+    var rd=false;try{rd=!!(o.busyRead&&o.busyRead(b))&&!(o.noWait&&o.noWait(b));}catch(e){rd=false;}
     var lim=o.busyMs||34000;
     var send=function(){
       var t0=Date.now();
@@ -886,10 +892,10 @@ function ktGas_(url,b,o,_try){
     };
     var maxW=(rd&&o.waitMaxMs)||0,t00=Date.now();
     var att=function(){return send().then(function(d){
-      if(maxW&&ktTransient_(d)&&Date.now()-t00<maxW){ktBusyOn_(url,o);try{if(o.onBusy)o.onBusy(b);}catch(e){}return Promise.race([ktBusyWait_(),ktSleep_(Math.max(0,maxW-(Date.now()-t00)))]).then(att);}   /* 戻らないまま waitMaxMs をこえたら、もう1回だけ送って、その答えを返す（通信が切れたままでも、くるくるを終わらせる） */
+      if(maxW&&ktTransient_(d)&&Date.now()-t00<maxW){ktBusyOn_(url,o);try{if(o.onBusy)o.onBusy(b);}catch(e){}var rl=ktHold_(b);return Promise.race([ktBusyWait_(),ktSleep_(Math.max(0,maxW-(Date.now()-t00)))]).then(function(){rl();return att();});}   /* 戻らないまま waitMaxMs をこえたら、もう1回だけ送って、その答えを返す（通信が切れたままでも、くるくるを終わらせる） */
       return d;});};
     var p;
-    if(rd&&KT_BUSY_.on){try{if(o.onBusy)o.onBusy(b);}catch(e){}p=ktBusyWait_().then(att);}else p=att();
+    if(rd&&KT_BUSY_.on){try{if(o.onBusy)o.onBusy(b);}catch(e){}var rl0=ktHold_(b);p=ktBusyWait_().then(function(){rl0();return att();});}else p=att();
     if(key){KT_BUSY_.fly[key]=p;var cl=function(){if(KT_BUSY_.fly[key]===p)delete KT_BUSY_.fly[key];};p.then(cl,cl);}
     return p;
   }
@@ -939,7 +945,7 @@ function ktSb_(url,key,fn,arg,timeoutMs){
     },ng);
   }catch(e){return Promise.resolve(ng());}
 }
-try{if(typeof window!=='undefined'){window.ktBusyNow_=ktBusyNow_;window.ktGas_=ktGas_;window.ktJson_=ktJson_;window.ktBeacon_=ktBeacon_;window.ktSb_=ktSb_;}}catch(e){}
+try{if(typeof window!=='undefined'){window.ktBusyNow_=ktBusyNow_;window.ktBusyInfo_=ktBusyInfo_;window.ktGas_=ktGas_;window.ktJson_=ktJson_;window.ktBeacon_=ktBeacon_;window.ktSb_=ktSb_;}}catch(e){}
 /*KT-TS:ここまで*/
 /*KT-BM:ここから（正＝kyotsu/ban_mihari.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
 /* kyotsu/ban_mihari.js：開いたままの古いページを見つけて「新しい版があります［読み直す］」を出す。自動では読み直さない（先生が押す）。

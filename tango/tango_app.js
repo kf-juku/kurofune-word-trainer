@@ -21,7 +21,7 @@ var CSS='.tg .ny-res{font-size:40px;font-weight:800}.tg .ny-res small{font-size:
 +'.tg-d1{margin:4px 0 10px}'
 +'.tg-card.card{padding:16px;text-align:center;margin-bottom:0}'
 +'.tg-cnt{font-size:12px;color:var(--sub)}.tg-tip{font-size:13px;margin-top:2px}.tg-big{font-size:44px;font-weight:800;margin:10px 0 4px;word-break:break-word;line-height:1.15}.tg-big.tg-phr{font-size:30px}'
-+'.tg-yomi{font-size:16px;color:var(--sub)}.tg-ja{font-size:20px;font-weight:700;margin-top:4px}'
++'.tg-yomi{font-size:16px;color:var(--sub)}.tg-yomi b{font-weight:800;color:var(--ink)}.tg-ja{font-size:20px;font-weight:700;margin-top:4px}'
 +'.tg-hint{margin-top:12px;font-size:14px;background:var(--fix-soft);border:1px solid var(--fix);border-radius:8px;padding:9px;text-align:left;line-height:1.6}'
 +'.tg .tg-spk{margin-top:10px}'
 +'.tg-row{display:flex;gap:8px;margin-top:14px}.tg .tg-btn{flex:1;margin:0}.tg .tg-btn:disabled{background:var(--chip);color:var(--sub);border-color:transparent;cursor:default;opacity:1}.tg .tg-btn[hidden],.tg-row3[hidden]{display:none}'
@@ -231,7 +231,7 @@ function mount(host,o){
   function head(){return '<div class="tg-cnt">No.'+o.no+'　'+esc(R.tip)+'</div>';}
   /* 1 見る */
   function see(){sv();var it=PI[st.i];
-    root.innerHTML=bar()+'<div class="card tg-card">'+head()+'<div class="tg-cnt" style="margin-top:6px">'+(st.i+1)+' / '+PI.length+(st.i<(st.npre||0)?'（'+rb('前','まえ')+'の'+rb('回','かい')+'でまちがえた'+rb('語','ご')+'）':'')+'</div><div class="tg-big'+(isPh(it)?' tg-phr':'')+'">'+esc(it.en)+'</div><div class="tg-yomi">'+esc(it.yomi)+'</div><div class="tg-ja">'+esc(it.ja)+'</div>'
+    root.innerHTML=bar()+'<div class="card tg-card">'+head()+'<div class="tg-cnt" style="margin-top:6px">'+(st.i+1)+' / '+PI.length+(st.i<(st.npre||0)?'（'+rb('前','まえ')+'の'+rb('回','かい')+'でまちがえた'+rb('語','ご')+'）':'')+'</div><div class="tg-big'+(isPh(it)?' tg-phr':'')+'">'+esc(it.en)+'</div><div class="tg-yomi">'+(typeof ktYomiB==='function'?ktYomiB(it):esc(it.yomi))+'</div><div class="tg-ja">'+esc(it.ja)+'</div>'
       +'<button type="button" class="ex-spk tg-spk">'+SPK+'</button><div class="tg-cnt" style="margin-top:6px">'+rb('小','ちい')+'さな'+rb('声','こえ')+'か'+rb('口','くち')+'の'+rb('中','なか')+'でまねしよう</div>'+(it.hint?'<div class="tg-hint">'+esc(it.hint)+'</div>':'')+'</div>'
       +'<div class="tg-row">'+(st.i>0?'<button type="button" class="btn sub tg-btn" data-a="prev">← '+rb('前','まえ')+'の'+rb('語','ご')+'</button>':'')+'<button type="button" class="btn tg-btn" data-a="next">'+(st.i<PI.length-1?'つぎの'+rb('語','ご')+'へ':'なぞる')+'</button></div>';
     root.querySelector('.tg-spk').onclick=function(){play(it,base);};play(it,base);

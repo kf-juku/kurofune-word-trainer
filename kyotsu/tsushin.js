@@ -20,10 +20,14 @@
    o.waitMaxMs    （2026-12-09 23:40 川上さん「推奨で」＝案1）読むだけの通信（o.busyRead）が、時間切れ・通信が切れた・返事の形がおかしい・サーバーが混んで断った
                   （ktTransient_）で終わったとき、失敗を返さずに「混んでいる」に入り、戻ったら読み直す。最初に送ってからこの時間をこえたら失敗を返す（無ければ今までどおりすぐ返す）。
                   目的＝教材が開けない・ホームで選べない を起こさない（川上さん 12-09 22:13・23:28）。すぐ送り直すと同じ秒に送り直しが集まって詰まりを大きくする（12-09 18:29 の実行数）ので、ping で戻ったのを確かめてから送る
+   o.noWait(b)    混んでいる間も待たせずにすぐ送り、失敗したら読み直しを待たずにすぐ返す通信（2026-12-22 23:13 川上さん「Lア」）。ログインに使う。わけ：12-22 18:55 共用の iPad で、前の通信の時間切れのあとログインが送られないまま 63 秒止まり、画面を開き直した（田渕和さん）
+   ktBusyInfo_()  混み待ちの今（見張りの知らせに入れる）：on・sec＝混み待ちに入ってからの秒・ping＝最後の ping のミリ秒（-1＝返らない）・hold＝送らずに待たせている通信（名前:秒）
 直したら KWT 直下で python3 ジョブス用/道具/共通部品化/gyo_kumikomu.py kumikomu（印 KT-TS）。 */
 function ktSleep_(ms){return new Promise(function(r){setTimeout(r,ms);});}
 function ktGasBad_(d){if(!d||typeof d!=='object')return true;return !!(d.ok===true&&d.data&&typeof d.data==='object'&&d.data.method==='GET'&&d.data.service);}
-var KT_BUSY_={on:false,wait:0,wt:[],fly:{},probing:false};
+var KT_BUSY_={on:false,wait:0,wt:[],fly:{},probing:false,at:0,ping:0,hold:{},hn:0};
+function ktHold_(b){var i=++KT_BUSY_.hn;KT_BUSY_.hold[i]={a:String((b&&b.action)||''),t:Date.now()};return function(){delete KT_BUSY_.hold[i];};}
+function ktBusyInfo_(){var n=Date.now(),h=[];for(var k in KT_BUSY_.hold){if(h.length<10)h.push(KT_BUSY_.hold[k].a+':'+Math.round((n-KT_BUSY_.hold[k].t)/1000));}if(!KT_BUSY_.on&&!h.length)return undefined;return {on:KT_BUSY_.on?1:0,sec:KT_BUSY_.at?Math.round((n-KT_BUSY_.at)/1000):0,ping:KT_BUSY_.ping,hold:h};}
 function ktBusyNow_(){return KT_BUSY_.on;}
 function ktBusyWait_(){return KT_BUSY_.on?new Promise(function(r){KT_BUSY_.wt.push(r);}):Promise.resolve();}
 function ktBusyOff_(){KT_BUSY_.on=false;KT_BUSY_.wait=0;var w=KT_BUSY_.wt;KT_BUSY_.wt=[];w.forEach(function(r){setTimeout(r,Math.floor(Math.random()*3000));});}   /* 待たせていた分は 0〜3 秒ずらして送る（一斉に出さない） */
@@ -34,20 +38,20 @@ function ktBusyProbe_(url,o){
   setTimeout(function(){
     var t0=Date.now();
     ktGasRaw_(url,o.probeBody||{action:'ping'},{timeoutMs:o.probeOkMs||6000},1).then(function(d){
-      KT_BUSY_.probing=false;
+      KT_BUSY_.probing=false;KT_BUSY_.ping=(d&&d.ok)?Date.now()-t0:-1;
       if(d&&d.ok&&Date.now()-t0<(o.probeOkMs||6000))ktBusyOff_();else ktBusyProbe_(url,o);
-    },function(){KT_BUSY_.probing=false;ktBusyProbe_(url,o);});
+    },function(){KT_BUSY_.probing=false;KT_BUSY_.ping=-1;ktBusyProbe_(url,o);});
   },w);
 }
 var KT_TR_RE_=/^(timeout|network|bad_reply)$|通信に失敗|locked|timed out|Service|too many|同時に/i;
 function ktTransient_(d){return !!(d&&d.ok===false&&(d._kt_tr||KT_TR_RE_.test(String(d.error||''))));}
-function ktBusyOn_(url,o){if(KT_BUSY_.on)return;KT_BUSY_.on=true;KT_BUSY_.wait=0;ktBusyProbe_(url,o);}
+function ktBusyOn_(url,o){if(KT_BUSY_.on)return;KT_BUSY_.on=true;KT_BUSY_.at=Date.now();KT_BUSY_.ping=0;KT_BUSY_.wait=0;ktBusyProbe_(url,o);}
 function ktGas_(url,b,o,_try){
   o=o||{};_try=_try||1;
   if(_try===1&&(o.sameKey||o.busyRead)){
     var key=null;try{key=o.sameKey?o.sameKey(b):null;}catch(e){key=null;}
     if(key&&KT_BUSY_.fly[key])return KT_BUSY_.fly[key];
-    var rd=false;try{rd=!!(o.busyRead&&o.busyRead(b));}catch(e){rd=false;}
+    var rd=false;try{rd=!!(o.busyRead&&o.busyRead(b))&&!(o.noWait&&o.noWait(b));}catch(e){rd=false;}
     var lim=o.busyMs||34000;
     var send=function(){
       var t0=Date.now();
@@ -56,10 +60,10 @@ function ktGas_(url,b,o,_try){
     };
     var maxW=(rd&&o.waitMaxMs)||0,t00=Date.now();
     var att=function(){return send().then(function(d){
-      if(maxW&&ktTransient_(d)&&Date.now()-t00<maxW){ktBusyOn_(url,o);try{if(o.onBusy)o.onBusy(b);}catch(e){}return Promise.race([ktBusyWait_(),ktSleep_(Math.max(0,maxW-(Date.now()-t00)))]).then(att);}   /* 戻らないまま waitMaxMs をこえたら、もう1回だけ送って、その答えを返す（通信が切れたままでも、くるくるを終わらせる） */
+      if(maxW&&ktTransient_(d)&&Date.now()-t00<maxW){ktBusyOn_(url,o);try{if(o.onBusy)o.onBusy(b);}catch(e){}var rl=ktHold_(b);return Promise.race([ktBusyWait_(),ktSleep_(Math.max(0,maxW-(Date.now()-t00)))]).then(function(){rl();return att();});}   /* 戻らないまま waitMaxMs をこえたら、もう1回だけ送って、その答えを返す（通信が切れたままでも、くるくるを終わらせる） */
       return d;});};
     var p;
-    if(rd&&KT_BUSY_.on){try{if(o.onBusy)o.onBusy(b);}catch(e){}p=ktBusyWait_().then(att);}else p=att();
+    if(rd&&KT_BUSY_.on){try{if(o.onBusy)o.onBusy(b);}catch(e){}var rl0=ktHold_(b);p=ktBusyWait_().then(function(){rl0();return att();});}else p=att();
     if(key){KT_BUSY_.fly[key]=p;var cl=function(){if(KT_BUSY_.fly[key]===p)delete KT_BUSY_.fly[key];};p.then(cl,cl);}
     return p;
   }
@@ -109,4 +113,4 @@ function ktSb_(url,key,fn,arg,timeoutMs){
     },ng);
   }catch(e){return Promise.resolve(ng());}
 }
-try{if(typeof window!=='undefined'){window.ktBusyNow_=ktBusyNow_;window.ktGas_=ktGas_;window.ktJson_=ktJson_;window.ktBeacon_=ktBeacon_;window.ktSb_=ktSb_;}}catch(e){}
+try{if(typeof window!=='undefined'){window.ktBusyNow_=ktBusyNow_;window.ktBusyInfo_=ktBusyInfo_;window.ktGas_=ktGas_;window.ktJson_=ktJson_;window.ktBeacon_=ktBeacon_;window.ktSb_=ktSb_;}}catch(e){}
