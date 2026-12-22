@@ -1340,7 +1340,7 @@ function ktHsEx(c,L){if(!ktHsNY(c)){const e=(c||[])[0];return e?`<div class="gcx
  function __gRWrList(L,A,R,SN_){const ng=[],okk=[];L.forEach((x,i)=>(R[i].o?okk:ng).push(i));let h='<div class="wres wr-in">';
   if(ng.length)h+='<div class="wr-sec">'+ng.map(i=>__gRWrRow(L,A,R,SN_,i,false)).join('')+'</div>';
   else h+='<div class="wr-sec"><div class="wr-allok">まちがえた問題はありません</div></div>';
-  if(okk.length)h+=`<div class="wr-sec"><button type="button" class="wr-fold"><span class="wr-mk ok">○</span>正解した問題 <span class="wr-num">${okk.length}</span>問<span class="wr-c">${__WR_DOWN}</span></button><div class="wr-fl"><div class="wr-bkr"><button type="button" class="wr-bk">全部はがす</button></div>${okk.map(i=>__gRWrRow(L,A,R,SN_,i,true)).join('')}</div></div>`;
+  if(okk.length)h+='<div class="wr-sec">'+__wrFold(__wrOkH(okk.length),okk.map(i=>()=>__gRWrRow(L,A,R,SN_,i,true)),'',1)+'</div>';
   return h+'</div>';}
  function bindRdr(ph){ph.querySelectorAll('details.rdr').forEach(d=>d.addEventListener('toggle',()=>{if(d.open&&!d.dataset.k){K(d);d.dataset.k=1;}}));}
  function __gRedoResHtml(res,open){if(!res||!res.length)return '';const n=res.filter(r=>r.o).length;   /* 類題の結果の一覧（ぐるぐる・まとめテストで1つ。2026-12-01 番号5 質問BS ア）。記録＝ぐるぐる {ty,k,o,p,r,w}／まとめテスト {id,h,k,o,p}（前の記録もこのまま読む） */
@@ -2284,6 +2284,20 @@ function __aaOf(it){if(!__AA||!it)return '';if(/eau/.test(String(it.q||'')))retu
 function __aaBtn(it){const u=__aaOf(it);return u?`<button type="button" class="wr-au" data-wau="${u}">🔊 音を聞く</button>`:'';}
 /* 2026-11-30 段4（質問W の C・D）：小問が2つ以上ある大問（同じ指示文の組・1つの本文に小問が続く問題）は、大問の番号と指示文・本文を、その大問の最初の行の上に1回だけ出す（まちがえた問題・正解した問題の段ごと）。行には小問の番号（札の1回だけ）と小問の中身だけ */
 let __wrSeenB={};
+/* 2026-12-22 川上さん 11:23「正解した問題のトグルの反応がめっちゃ悪い」：たたんだ一覧（.wr-fold の下の .wr-fl）は、前は開く前から全部の問題を作って画面に置いていた（診断テストは 60 問ぶん＝採点の画面の部品の大半）。
+   いまは開いたときに作る：押したら先に矢印を変えて「読み込み中」を出し、6問ずつ足す。rows＝1問ぶんの HTML を返す関数の並び。結びつけは __wrTBind → __wfBind。診断・まとめテスト・ぐるぐる・類題で同じ1つ */
+let __WF={},__WFn=0;
+function __wrFold(head,rows,cls,bk){const id=++__WFn;__WF[id]=rows;return `<button type="button" class="wr-fold${cls?' '+cls:''}" data-wf="${id}">${head}<span class="wr-c">${__WR_DOWN}</span></button><div class="wr-fl">${bk?'<div class="wr-bkr"><button type="button" class="wr-bk">全部はがす</button></div>':''}</div>`;}
+const __wrOkH=n=>`<span class="wr-mk ok">○</span>正解した問題 <span class="wr-num">${n}</span>問`;
+function __wrTFns(js,okm){const B={};return js.map(j=>()=>{const sv=__wrSeenB;__wrSeenB=B;try{return __wrTBlk(j)+__wrTRow(j,okm);}finally{__wrSeenB=sv;}});}
+function __wfBind(ph){
+ ph.querySelectorAll('.wr-fold[data-wf]').forEach(b=>{const fl=b.nextElementSibling,rows=__WF[b.dataset.wf]||[];delete __WF[b.dataset.wf];let k=-1;const bk=fl.querySelector('.wr-bk');let all=false;
+  const more=()=>{if(!b.isConnected)return;const wt=fl.querySelector('.wr-ld');const t=__realDoc.createElement('div');let h='';for(const e=Math.min(rows.length,k+6);k<e;k++)h+=rows[k]();t.innerHTML=h;
+   const N=[...t.children];N.forEach(n=>fl.insertBefore(n,wt));N.forEach(n=>{K(n);__wrAuB(n);n.querySelectorAll('.wr-hid').forEach(e=>{e.classList.add('lz');if(all)e.classList.add('peel');e.onclick=()=>e.classList.toggle('peel');});});
+   if(k<rows.length){setTimeout(more,30);return;}
+   if(wt)wt.remove();try{ktGyo.vz(ph);}catch(x){}try{__mzDeco();}catch(x){}};
+  b.onclick=()=>{const on=fl.classList.toggle('on');b.querySelector('.wr-c').innerHTML=on?__WR_UP:__WR_DOWN;if(!on||k>=0)return;k=0;const w=__realDoc.createElement('div');w.className='wr-ld tsd';w.textContent='読み込み中…';fl.appendChild(w);requestAnimationFrame(()=>setTimeout(more,0));};
+  if(bk)bk.onclick=()=>{all=!all;fl.querySelectorAll('.wr-hid').forEach(e=>e.classList.toggle('peel',all));bk.textContent=all?'全部隠す':'全部はがす';};});}
 const __wrTGrp=b=>!!((b.grp&&b.items.length>1)||b.ren);
 function __wrTBlk(j){const x=TFL[j],b=TEST.blocks[x.b];if(!__wrTGrp(b)||__wrSeenB[x.b])return '';__wrSeenB[x.b]=1;return `<div class="wr-bh${b.ren?' r':''}">${DN(b.num)}<div class="wr-bhq">${b.grp?b.head:x.it.q}</div></div>`;}
 function __wrTRows(js,okm){__wrSeenB={};return js.map(j=>__wrTBlk(j)+__wrTRow(j,okm)).join('');}
@@ -2294,19 +2308,18 @@ function __wrTList(){const ng=[],ok=[];TFL.forEach((x,j)=>(tans[j]===x.st.a?ok:n
  let h='<div class="wres wr-in">';
  if(ng.length)h+=`<div class="wr-sec">`+__wrTRows(ng,false)+'</div>';
  else h+=`<div class="wr-sec"><div class="wr-allok">まちがえた問題はありません</div></div>`;
- if(ok.length)h+=`<div class="wr-sec"><button type="button" class="wr-fold"><span class="wr-mk ok">○</span>正解した問題 <span class="wr-num">${ok.length}</span>問<span class="wr-c">${__WR_DOWN}</span></button><div class="wr-fl"><div class="wr-bkr"><button type="button" class="wr-bk">全部はがす</button></div>${__wrTRows(ok,true)}</div></div>`;
+ if(ok.length)h+='<div class="wr-sec">'+__wrFold(__wrOkH(ok.length),__wrTFns(ok,true),'',1)+'</div>';
  return h+'</div>';}
+function __wrAuB(ph){ph.querySelectorAll('.wr-au').forEach(b=>b.onclick=e=>{e.stopPropagation();try{if(window.__wrAuEl)window.__wrAuEl.pause();const _L=String(b.dataset.wau).split('|');const a=ktAudio_(_L[Math.floor(Math.random()*_L.length)]);window.__wrAuEl=a;const p=a.play();if(p&&p.catch)p.catch(()=>{});}catch(x){}});}
 function __wrTBind(ph){
  try{if(window.ktGyo&&ktGyo.lz)ktGyo.lz(ph);if(window.ktGyo&&ktGyo.vz)ktGyo.vz(ph);}catch(eLz){}   /* 2026-12-17 川上さん 11:12「ア」：はがしていないシールの下を画面から外す（iPad で指で触るたびの止まりを短くする・正＝kyotsu\saiten_gyo.js lz） */
- ph.querySelectorAll('.wr-au').forEach(b=>b.onclick=e=>{e.stopPropagation();try{if(window.__wrAuEl)window.__wrAuEl.pause();const _L=String(b.dataset.wau).split('|');const a=ktAudio_(_L[Math.floor(Math.random()*_L.length)]);window.__wrAuEl=a;const p=a.play();if(p&&p.catch)p.catch(()=>{});}catch(x){}});
+ __wrAuB(ph);
  ph.querySelectorAll('.wr-q[data-j] .wr-hid').forEach(e=>e.onclick=()=>{if(GURU&&e.classList.contains('peel'))return;e.classList.toggle('peel');if(!e.classList.contains('peel'))return;const j=+e.closest('.wr-q').dataset.j;if(TSEEN[j])return;
   const my=++TRACE_RUN;traceEls([...e.querySelectorAll('.trw .we,.trw .wn,.trw .wt,.trw .eql,.trw .eqr')],my,6000).then(done=>{
    /* 別のシールをはがして途中で止まった・途中で貼り直した＝「見た」にせず、シールを貼り直して読み直してもらう */
    if(!GURU&&(!done||!e.classList.contains('peel'))){if(!TSEEN[j])e.classList.remove('peel');return;}
    if(tans[j]!==TFL[j].st.a){TSEEN[j]=1;const s=e.querySelector('.wr-seen');if(s)s.hidden=false;tbind(ph);if(GURU||TEST.lb)__gWrUpd(ph);}});});
- ph.querySelectorAll('.wr-fl .wr-hid').forEach(e=>e.onclick=()=>e.classList.toggle('peel'));
- const fd=ph.querySelector('.wr-fold');if(fd)fd.onclick=()=>{const a=fd.nextElementSibling;a.classList.toggle('on');fd.querySelector('.wr-c').innerHTML=a.classList.contains('on')?__WR_UP:__WR_DOWN;};
- const bk=ph.querySelector('.wr-bk');if(bk)bk.onclick=()=>{const hs=[...ph.querySelectorAll('.wr-fl .wr-hid')],all=hs.every(e=>e.classList.contains('peel'));hs.forEach(e=>e.classList.toggle('peel',!all));bk.textContent=all?'全部はがす':'全部隠す';};}
+ __wfBind(ph);}
 /* 先生に見せる解説の一覧（2026-10-21 川上さん「先生が1つの画面で、何点か・どこをまちがえたか・解説を一緒に追う」）。大問ごとに問題文を1回、その下に小問ごとの○×・あなたの答え・正解・［解説］ */
 const TEACH='<div class="teach"><b>先生に見せよう</b><small>先生を呼んで、この画面で一緒に、まちがえた問題の解説を確かめよう。</small></div>';
 
@@ -2581,18 +2594,16 @@ function drawDiag(ph,ok,ov){const G=TEST.diag,{S,A,learn}=__dgState(),n=TFL.leng
  h+=G.secs.map((s,si)=>{const q=A.sec[si];return `<div class="dg-sec"><div class="dg-sh"><span class="dg-sn">${si+1}　${s.name}</span><span class="dg-ss ${q.pass?'ok':'ng'}">${q.sc}/${q.tot}</span></div>`
   +s.parts.map(p=>{const l=learn.has(p),here=p===first;return `<div class="dg-pr" data-p="${p}"><span class="dg-no">No.${p}</span><span class="dg-nm">${__dgNm(p)}${adj[p]?'<span class="dg-tm">先生</span>':''}</span><span class="dg-ox">${A.got[p]||0}/${A.cnt[p]||0}</span><span class="dg-pill ${l?(here?'here':'lr'):'ps'}">${l?(here?'ここから':'学習する'):'診断で合格'}</span></div>`;}).join('')+'</div>';}).join('');
  h+=`<div class="wres wr-in"><div class="wr-sec dg-rv"><div class="wr-sh">飛ばすパートでまちがえた問題 <span class="wr-num">${up.length}</span>問</div>${up.length?`<p class="wr-ss">先生と1問ずつ確かめよう。シールをタップすると答えが出る。</p>`+__wrTRows(up,false):'<div class="wr-allok">ありません</div>'}</div>`;
- if(dn.length)h+=`<div class="wr-sec"><button type="button" class="wr-fold dg-fold"><span class="wr-mk ng">×</span>これから習う所のまちがい <span class="wr-num">${dn.length}</span>問<span class="dg-fs">パートで習います</span><span class="wr-c">${__WR_DOWN}</span></button><div class="wr-fl">${__wrTRows(dn,false)}</div></div>`;
+ if(dn.length)h+='<div class="wr-sec">'+__wrFold(`<span class="wr-mk ng">×</span>これから習う所のまちがい <span class="wr-num">${dn.length}</span>問<span class="dg-fs">パートで習います</span>`,__wrTFns(dn,false),'dg-fold',0)+'</div>';
  const okj=TFL.map((x,j)=>__dgOk(j)?j:-1).filter(j=>j>=0);
- if(okj.length)h+=`<div class="wr-sec"><button type="button" class="wr-fold dg-okf"><span class="wr-mk ok">○</span>正解した問題 <span class="wr-num">${okj.length}</span>問<span class="wr-c">${__WR_DOWN}</span></button><div class="wr-fl"><div class="wr-bkr"><button type="button" class="wr-bk">全部はがす</button></div>${__wrTRows(okj,true)}</div></div>`;   /* 2026-11-26 決まり E16 */
+ if(okj.length)h+='<div class="wr-sec">'+__wrFold(__wrOkH(okj.length),__wrTFns(okj,true),'dg-okf',1)+'</div>';   /* 2026-11-26 決まり E16 */
  h+=`<button type="button" class="next dgnx gwrnx"></button></div>`;
  ph.innerHTML=`<div class="phone tres"><div class="prog"><span class="tag X">${TEST.tag||TEST.name}</span></div>${h}</div>`;
  K(ph);tbind(ph);__wrTBind(ph);
  ph.querySelectorAll('.wr-q[data-j]').forEach(q=>{if(TSEEN[+q.dataset.j]){const e=q.querySelector('.wr-hid');if(e)e.classList.add('peel');}});
- const fo=ph.querySelector('.dg-okf');if(fo)fo.onclick=()=>{const a=fo.nextElementSibling;a.classList.toggle('on');fo.querySelector('.wr-c').innerHTML=a.classList.contains('on')?__WR_UP:__WR_DOWN;};
- const fd=ph.querySelector('.dg-fold');if(fd)fd.onclick=()=>{const a=fd.nextElementSibling;a.classList.toggle('on');fd.querySelector('.wr-c').innerHTML=a.classList.contains('on')?__WR_UP:__WR_DOWN;};
  const nb=ph.querySelector('.dgnx');
  const left=()=>[...ph.querySelectorAll('.dg-rv .wr-q[data-j]')].filter(q=>!TSEEN[+q.dataset.j]);
- const upd=()=>{const L=left();nb.textContent=L.length?__gLeftT(L.length):(first?`No.${first} を開く`:'閉じる');nb.classList.toggle('left',!!L.length);
+ let nt='';const upd=()=>{const L=left(),t=L.length?__gLeftT(L.length):(first?`No.${first} を開く`:'閉じる');if(t!==nt){nt=t;nb.textContent=t;nb.classList.toggle('left',!!L.length);}   /* 2026-12-22 変わったときだけ書く（前は 0.5 秒ごとに毎回書き直し、そのたびにふりがなと並べ直しが走っていた） */
   if(!L.length&&!S.dg.ok){S.dg.ok=1;if(LIVE()&&TSTATE)tSave();}};
  upd();const tm=setInterval(()=>{if(!nb.isConnected){clearInterval(tm);return;}upd();},500);
  nb.onclick=()=>{const L=left();if(L.length){try{L[0].scrollIntoView({behavior:'smooth',block:'center'});}catch(x){}return;}
