@@ -104,7 +104,7 @@ function itemT(it,ps,o){const k=kindT(it),mode=o.mode;const gh=o.gh?`<div class=
  let bd;
  if(k==='order'||k==='order2')bd=qPaper(it)+toks(it)+(mode==='r'?lineG(it):'');
  else if(k==='goku')bd=`<div class="egr">${qPaper(it)}${chT(it.c)}</div>`;   /* 語句は見出し語と選択肢を1行に */
- else bd=`<div class="gq">${qPaper(it)}${m2Tag(it)}</div>${chT(it.c,!!it.hd)}`;   /* it.hd＝選択肢は放送で読まれる（英検の第1部型・第3部型）＝記号だけ */
+ else bd=`<div class="gq">${qPaper(it)}${m2Tag(it)}</div>${chT(it.c,!!it.hd&&(it.c||[]).every((x,i)=>String(x)===KANA6(i)))}`;   /* 記号だけ出すのは、選択肢が放送で読まれる問題（it.hd で、選択肢の中身も記号だけ）。2026-12-22 17:41 川上さんの写真：診断テストの、選択肢を紙で読む形（英文と質問を聞く）にも hd が付いていて、紙に選択肢が出ていなかった */
  return `<div class="su gu" data-k="${SEC_OF(k)}"${SA}>${sec}<div class="sq">${NO}${LMK(EAU_(it.q)||k==='listen')}<div class="bd">${gh}${QX(sub,bd)}</div>${k==='order'||k==='order2'?'':box(it,'')}</div></div>`;}
 /* 小問の数（連問は steps の数） */
 const nqOf=rd=>rd.reduce((s,it)=>s+(it.ren?it.steps.length:1),0);
