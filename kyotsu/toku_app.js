@@ -997,9 +997,13 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
    else if(!b&&n){n.remove();if(__skGD[key]==='esc'){delete __skGD[key];__skNoteBtn();}}
    if(Date.now()-t0<60000)setTimeout(tick,2000);};
   setTimeout(tick,3000);}
+ /* 2026-12-22 川上さん 20:32（横向きの作図がせまい）：作図の問題を開いたとき、図の下が画面から出ていたら、出ている分だけ上へ送る（問題の番号の帯が隠れない所まで）。1つの入れ物につき1回だけ */
+ function __skSee(el){const go=()=>{try{if(!el.isConnected)return;const cv=el.querySelector('.skz-cvw'),ph=document.getElementById('ph'),st=ph&&ph.querySelector('.tstrip');if(!cv||!st)return;
+   let n=el,sc=null;while(n){const p=n.parentNode||n.host;n=p&&p.nodeType===11?p.host:p;if(n&&n.nodeType===1&&n.scrollHeight>n.clientHeight+4&&/auto|scroll/.test(getComputedStyle(n).overflowY)){sc=n;break;}}
+   if(!sc)return;const R=sc.getBoundingClientRect(),d=Math.min(cv.getBoundingClientRect().bottom+10-Math.min(R.bottom,innerHeight),st.getBoundingClientRect().top-R.top-6);if(d>2)sc.scrollTop+=d;}catch(e){}};requestAnimationFrame(()=>requestAnimationFrame(go));}
  function __skFill(){const ph=document.getElementById('ph');if(!ph||!ph.querySelector('[data-skz],[data-skg],[data-skr],[data-skm],[data-skx]'))return;const KS=window.ktSakuzu;if(!KS){__skLoad();return;}
   const each=(a,f)=>ph.querySelectorAll('['+a+']').forEach(el=>{if(el.__sk)return;el.__sk=1;const o=__skOf(el.getAttribute(a));if(!o||!KS.can(o.st.sk)){el.innerHTML='';return;}el.__skSpec=o.st.sk;try{f(el,o);}catch(e){try{console.error(e);}catch(_){}}});
-  each('data-skz',(el,o)=>{el.__skM=KS.mount(el,o.st.sk,{mode:'free',value:o.get(),onChange:v=>o.set(v)});});
+  each('data-skz',(el,o)=>{el.__skM=KS.mount(el,o.st.sk,{mode:'free',value:o.get(),onChange:v=>o.set(v),onUndo:()=>{const k=String(el.getAttribute('data-skz')||'');if(k.charAt(0)==='t'){const j=+k.slice(1);(tans.__ud=tans.__ud||{})[j]=(tans.__ud[j]||0)+1;}}});__skSee(el);});
   /* 2026-12-15 12:33 川上さん「解き直しは作図系だけ（アプリで解かせる）」：補助ありを最後までかき終えたら印（__skGD）。全部そろうまで［解き直した］は押せない */
   each('data-skg',(el,o)=>{const key=el.getAttribute('data-skg');let m=null;try{m=KS.mount(el,o.st.sk,{mode:'guide',onDone:()=>{__skGD[key]=1;__skNoteBtn();}});}catch(e){m=null;try{console.error(e);}catch(_){}}el.__skM=m;if(!m){__skGD[key]=1;__skNoteBtn();el.innerHTML='<div class="tsd">作図の画面を出せなかったので、ノートに解き直せば先へ進めます。</div>';}else __skEscWatch(el,key);});   /* 2026-12-21 19:29 川上さん「作図の画面バグってるのにとき直ししてない判定で先に進めない」：作図の画面が出せないときは待たせない */
   __skNoteBtn();
@@ -2692,21 +2696,25 @@ function drawTest(ph){if(__PAPER)return __drawPaper(ph);if(__entNeed())return __
  if(cur.i===0&&cur.s===0&&!tans.length&&!TFRESH&&LIVE()&&TSTATE){__tPerm(TSTATE.perm||null);__tMarkFix();tans=TSTATE.ans.map(a=>a===null?undefined:a);TSEEN=Object.assign({},TSTATE.seen);cur.i=TFL.length;cur.loaded=true;}
  if(cur.i>=TFL.length){const ok=TFL.filter((x,j)=>tans[j]===x.st.a).length;const ov=cur.loaded&&TSTATE?(TSTATE.over||0):(window._ggTOver||0);
   if(!cur.loaded){TSUM();TSTEP=null;TLOC={v:2,note:false,mark:false,paper:''};}
-  if(!cur.loaded&&LIVE()){__tNew=true;__mzFresh=true;TSTATE={prev:(TSTATE&&TSTATE.got!=null?TSTATE.got:null),got:__eGot(ok,T),ans:tans.slice(),sk:(tans.__sk&&Object.keys(tans.__sk).length)?Object.assign({},tans.__sk):undefined,seen:{},redo:false,nq:REDO_PLAN.length,over:window._ggTOver||0,el:TEL||0,perm:__TP,paper:__tPaperMode||'',at:new Date().toLocaleString('ja-JP'),v:2,note:false,mark:false};TFRESH=false;cur.loaded=true;tSave();}
+  if(!cur.loaded&&LIVE()){__tNew=true;__mzFresh=true;TSTATE={prev:(TSTATE&&TSTATE.got!=null?TSTATE.got:null),got:__eGot(ok,T),ans:tans.slice(),sk:(tans.__sk&&Object.keys(tans.__sk).length)?Object.assign({},tans.__sk):undefined,seen:{},redo:false,nq:REDO_PLAN.length,over:window._ggTOver||0,el:TEL||0,tj:__tjOut(tans.__tj),ud:__tjOut(tans.__ud),perm:__TP,paper:__tPaperMode||'',at:new Date().toLocaleString('ja-JP'),v:2,note:false,mark:false};TFRESH=false;cur.loaded=true;tSave();}
   cur.loaded=true;drawTRes(ph,ok,ov);return}
  return drawTestTaking(ph);
 }
 /* ===== テストの解き方（E-36・2026-10-17 02:40 川上さん）：開始画面 → 大問ごとの画面（番号の帯で行き来・選び直せる・正誤は出さない）→ 見直し → ［提出して採点］ ===== */
 const TDKEY=()=>TKEY+'_draft';
 let TEL=0,TDRAFT=null,__PZ=false;   /* __PZ＝一時停止中（kyotsu/teishi.js の ktPause・2026-12-22）。テストの「残り」を進めない */
+/* 2026-12-22 21:17 川上さん「Dア」：1問ごとの時間（秒）＝tj・作図の［1つ戻す］［最初から］の回数＝ud を記録に残す。{小問の番号:数}。
+   小問が何問もある大問を1画面で出しているときは、その大問のいちばん前の小問に入れる。見直し・答えの一覧の画面の時間は入れない（全体の時間 el には入る）。サーバーは kwtGAS.gs の ggStateClean_ が受ける */
+function __tjAdd(){try{const js=tJs(cur.s-1);if(cur.s<1||!js.length)return;const b=TEST.blocks[cur.s-1],j=__tSp(b,js)?js[Math.min(__TK,js.length-1)]:js[0];(tans.__tj=tans.__tj||{})[j]=(tans.__tj[j]||0)+1;}catch(e){}}
+function __tjOut(o){return o&&Object.keys(o).length?Object.assign({},o):undefined;}
 function tDraftLoad(){try{return JSON.parse(localStorage.getItem(TDKEY())||'null');}catch(e){return null;}}
-function tDraftSave(){if(!LIVE())return;try{localStorage.setItem(TDKEY(),JSON.stringify({ans:tans.slice(),el:TEL,perm:__TP,sk:tans.__sk||undefined}));}catch(e){}__tProg();}
+function tDraftSave(){if(!LIVE())return;try{localStorage.setItem(TDKEY(),JSON.stringify({ans:tans.slice(),el:TEL,perm:__TP,sk:tans.__sk||undefined,tj:__tjOut(tans.__tj),ud:__tjOut(tans.__ud)}));}catch(e){}__tProg();}
 function tDraftClear(){try{localStorage.removeItem(TDKEY());}catch(e){}}
 const tJs=bi=>TFL.map((x,j)=>x.b===bi?j:-1).filter(j=>j>=0);
 const tUnans=()=>TFL.map((x,j)=>tans[j]===undefined?j:-1).filter(j=>j>=0);
 const mmss=ms=>{const s=Math.floor(Math.abs(ms)/1000);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;};
 function tTimeHtml(){const lim=(TEST.min||20)*60000,left=lim-TEL;return left>=0?`<span class="ttime">残り ${mmss(left)}</span>`:`<span class="ttime over">時間切れ ＋${mmss(-left)}</span>`;}
-setInterval(()=>{const el=document.querySelector('#ph .ttime');if(!el||!LIVE()||__PZ)return;TEL+=1000;el.outerHTML=tTimeHtml();if((TEL/1000)%5===0)tDraftSave();},1000);
+setInterval(()=>{const el=document.querySelector('#ph .ttime');if(!el||!LIVE()||__PZ)return;TEL+=1000;__tjAdd();el.outerHTML=tTimeHtml();if((TEL/1000)%5===0)tDraftSave();},1000);
 var __TK=0;function __tSp(b,js){return !!(b&&b.ren&&js&&js.length>1);}   /* 2026-11-19 Oア 連問を小問ごとのページに */
 function tStrip(){const B=TEST.blocks;return `<div class="tstrip">${B.map((b,bi)=>{const js=tJs(bi),n=js.filter(j=>tans[j]!==undefined).length;if(__tSp(b,js))return js.map((j,k)=>`<button type="button" data-s="${bi+1}" data-k="${k}" class="${cur.s===bi+1&&__TK===k?'on ':''}${tans[j]!==undefined&&tans[j]!==null?'done':''}">${b.num}(${k+1})</button>`).join('');return `<button type="button" data-s="${bi+1}" class="${cur.s===bi+1?'on ':''}${n===js.length?'done':n?'part':''}">${b.num}</button>`;}).join('')}<button type="button" data-s="${B.length+1}" class="rv ${cur.s===B.length+1?'on':''}">${__RV_LAB}</button></div>`;}
 /* 2026-12-19 01:4x 英語の開始画面の「リスニングがあります。」は、音のボタン（.eau）のある問題があるときだけ出す（前は英語なら必ず出していた＝音のない回にも出た。英検3級ライティングの見本で見つけた）。12-19 12:40 直し：TFL の行は {it,st,…} なので st.q・it.q を見る（01:4x の版は x.q を見ていて、音のある回でも出なくなっていた＝英検5級の診断テストで見つけた） */
@@ -2718,7 +2726,7 @@ function drawTestTaking(ph){const T=TEST,B=T.blocks,show=!LIVE();
   <table class="tsinfo"><tr><th>問題</th><td>${GURU&&__EN?TFL.length+'問':GURU?TFL.length+(GURU.hd&&GURU.hd.aft?'問（基礎 5問・入試の形 '+(TFL.length-5)+'問）':'問（'+__gKb()+'）'):(T.diag?TFL.length+'問':B.length+'題（小問 '+TFL.length+'問）')}</td></tr>${(GURU||T.diag)?'':`<tr><th>配点</th><td>${T.wpt?T.wpt:'各'+T.pt+'点'}（100点満点）</td></tr>`}<tr><th>制限時間</th><td>${T.min||20}分</td></tr></table>
   ${__EN?(TFL.some(x=>/class="eau[ "]/.test(String((x.st||{}).q||'')+String((x.it||{}).q||'')))?'<ul class="tsl"><li>リスニングがあります。</li><li>ノートと鉛筆を用意しよう。</li></ul>':'<ul class="tsl"><li>ノートと鉛筆を用意しよう。</li></ul>'):'<ul class="tsl"><li>ノートと鉛筆を用意しよう。</li><li>計算はノートに書いてから答えを選ぼう。</li></ul>'}${GURU&&GURU.noteSvg?`<div class="gnr"><div class="gnrh">ノートの書き方</div><div class="gnri"><div class="gnrs" role="img" aria-label="ノートの例：左で解き、右側はあけておく">${GURU.noteSvg.start}</div><ol class="gnrl"><li>＝は縦にそろえる</li><li>途中式は1行ずつ書く</li><li>分数は2行で書く</li><li><b>右側は少しあけておく</b><span>たて線を1本引く。まちがえた問題を、あとでここに解き直す</span></li></ol></div></div>`:""}
   ${d?`<div class="tsd">前の続きがあります（答えた問題 ${d.ans.filter(a=>a!==undefined&&a!==null).length} / ${TFL.length}・${mmss(d.el)} 経過）</div><button class="next" data-a="cont">続きから</button> <button class="next sub" data-a="new">はじめから</button>`:`<button class="next tsgo" data-a="new">準備ができたらスタート</button>`}</div></div>`;
-  ph.querySelectorAll('[data-a]').forEach(bt=>bt.onclick=()=>{if(bt.dataset.a==='cont'){tans=d.ans.map(a=>a===null?undefined:a);if(d.sk)tans.__sk=d.sk;TEL=d.el;__tPerm(d.perm||null);}else{tans=[];TEL=0;tDraftClear();__tPerm('new');}cur.s=1;if(opt.live&&opt.onTestStart){try{opt.onTestStart(TEST.part_id);}catch(e){}}drawPhone();});K(ph);return;}
+  ph.querySelectorAll('[data-a]').forEach(bt=>bt.onclick=()=>{if(bt.dataset.a==='cont'){tans=d.ans.map(a=>a===null?undefined:a);if(d.sk)tans.__sk=d.sk;if(d.tj)tans.__tj=d.tj;if(d.ud)tans.__ud=d.ud;TEL=d.el;__tPerm(d.perm||null);}else{tans=[];TEL=0;tDraftClear();__tPerm('new');}cur.s=1;if(opt.live&&opt.onTestStart){try{opt.onTestStart(TEST.part_id);}catch(e){}}drawPhone();});K(ph);return;}
  /* 見直し */
  if(cur.s===B.length+1){const un=tUnans();
   const rows=TFL.map((x,j)=>{const b=B[x.b];const lab=b.ren?`${DN(b.num)}${SN(x.k)}`:b.grp?`${DN(b.num)}${SNB(b,x.k)}`:DN(b.num);const a=tans[j];
