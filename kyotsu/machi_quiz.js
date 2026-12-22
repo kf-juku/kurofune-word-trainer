@@ -67,6 +67,8 @@ var WQ_=[
 {id:'h10',c:'人物',q:'黄熱病の研究のためアフリカへ行き、1928年にガーナで亡くなった医学者は？',ch:['志賀潔','野口英世','北里柴三郎','高峰譲吉'],a:1,x:'野口英世（福島県出身）。アメリカのロックフェラー医学研究所で研究し、黄熱病の病原体を探して中南米とアフリカへ行った。',pl:'ガーナ（アフリカ）'},
 {id:'h11',c:'人物',q:'1949年にノーベル物理学賞を受けた、京都大学の物理学者は？',ch:['朝永振一郎','野口英世','湯川秀樹','北里柴三郎'],a:2,x:'湯川秀樹。受賞したとき、京都大学理学部の教授だった。',pl:'京都府'}
 ];
+/* 2026-12-22 修正メモ箱 h0sd「固有名詞なんだから学年に関わらず読み方を入れるべきでは？」：地名・人名・機関の名前は、学年に関係なく読みを出す（rt.uf ではないので中学生にも出る）。問題を足したら、ここにも足す */
+var WQ_YOMI_={'大日本帝国憲法':'だいにほんていこくけんぽう','東京専門学校':'とうきょうせんもんがっこう','同志社英学校':'どうししゃえいがっこう','第一国立銀行':'だいいちこくりつぎんこう','北里柴三郎':'きたさとしばさぶろう','北里研究所':'きたさとけんきゅうしょ','与謝野晶子':'よさのあきこ','新渡戸稲造':'にとべいなぞう','朝永振一郎':'ともながしんいちろう','岩倉使節団':'いわくらしせつだん','女子英学塾':'じょしえいがくじゅく','津田塾大学':'つだじゅくだいがく','立憲政友会':'りっけんせいゆうかい','立憲改進党':'りっけんかいしんとう','早稲田大学':'わせだだいがく','札幌農学校':'さっぽろのうがっこう','国土交通省':'こくどこうつうしょう','国土地理院':'こくどちりいん','農林水産省':'のうりんすいさんしょう','豪州統計局':'ごうしゅうとうけいきょく','猪苗代湖':'いなわしろこ','屈斜路湖':'くっしゃろこ','十和田湖':'とわだこ','奥穂高岳':'おくほたかだけ','石狩平野':'いしかりへいや','関東平野':'かんとうへいや','濃尾平野':'のうびへいや','越後平野':'えちごへいや','与那国島':'よなぐにじま','波照間島':'はてるまじま','沖ノ鳥島':'おきのとりしま','神奈川県':'かながわけん','和歌山県':'わかやまけん','日本海溝':'にほんかいこう','千島海溝':'ちしまかいこう','南極大陸':'なんきょくたいりく','渋沢栄一':'しぶさわえいいち','野口英世':'のぐちひでよ','福沢諭吉':'ふくざわゆきち','津田梅子':'つだうめこ','樋口一葉':'ひぐちいちよう','夏目漱石':'なつめそうせき','伊藤博文':'いとうひろぶみ','黒田清隆':'くろだきよたか','山県有朋':'やまがたありとも','大隈重信':'おおくましげのぶ','吉田松陰':'よしだしょういん','加藤高明':'かとうたかあき','板垣退助':'いたがきたいすけ','中江兆民':'なかえちょうみん','緒方洪庵':'おがたこうあん','内村鑑三':'うちむらかんぞう','岡倉天心':'おかくらてんしん','高峰譲吉':'たかみねじょうきち','湯川秀樹':'ゆかわひでき','松下村塾':'しょうかそんじゅく','慶應義塾':'けいおうぎじゅく','京都大学':'きょうとだいがく','国際連盟':'こくさいれんめい','破傷風菌':'はしょうふうきん','世界銀行':'せかいぎんこう','信濃川':'しなのがわ','北上川':'きたかみがわ','利根川':'とねがわ','石狩川':'いしかりがわ','天塩川':'てしおがわ','木曽川':'きそがわ','最上川':'もがみがわ','霞ヶ浦':'かすみがうら','琵琶湖':'びわこ','浜名湖':'はまなこ','摩周湖':'ましゅうこ','田沢湖':'たざわこ','赤石岳':'あかいしだけ','槍ヶ岳':'やりがたけ','富士山':'ふじさん','間ノ岳':'あいのだけ','乗鞍岳':'のりくらだけ','沖縄島':'おきなわじま','国後島':'くなしりとう','佐渡島':'さどしま','択捉島':'えとろふとう','淡路島':'あわじしま','屋久島':'やくしま','礼文島':'れぶんとう','利尻島':'りしりとう','南鳥島':'みなみとりしま','石垣島':'いしがきじま','西表島':'いりおもてじま','北海道':'ほっかいどう','青森県':'あおもりけん','岩手県':'いわてけん','秋田県':'あきたけん','山形県':'やまがたけん','福島県':'ふくしまけん','茨城県':'いばらきけん','群馬県':'ぐんまけん','埼玉県':'さいたまけん','千葉県':'ちばけん','東京都':'とうきょうと','新潟県':'にいがたけん','富山県':'とやまけん','福井県':'ふくいけん','山梨県':'やまなしけん','長野県':'ながのけん','岐阜県':'ぎふけん','静岡県':'しずおかけん','愛知県':'あいちけん','滋賀県':'しがけん','大阪府':'おおさかふ','鳥取県':'とっとりけん','島根県':'しまねけん','岡山県':'おかやまけん','香川県':'かがわけん','愛媛県':'えひめけん','高知県':'こうちけん','熊本県':'くまもとけん','沖縄県':'おきなわけん','深谷市':'ふかやし','自治区':'じちく','北極海':'ほっきょくかい','太平洋':'たいへいよう','大西洋':'たいせいよう','紫式部':'むらさきしきぶ','犬養毅':'いぬかいつよし','桂太郎':'かつらたろう','新島襄':'にいじまじょう','志賀潔':'しがきよし','東京駅':'とうきょうえき','武士道':'ぶしどう','黄熱病':'おうねつびょう','外務省':'がいむしょう','中海':'なかうみ','北岳':'きただけ','関東':'かんとう','対馬':'つしま','父島':'ちちじま','本州':'ほんしゅう','九州':'きゅうしゅう','四国':'しこく','函館':'はこだて','京都':'きょうと','中国':'ちゅうごく','海溝':'かいこう','海淵':'かいえん','原敬':'はらたかし','国連':'こくれん'};
 (function(){
  var CSS='#wq-ov{position:fixed;inset:0;z-index:9050;display:flex;align-items:flex-start;justify-content:center;padding:12vh 12px 12px;background:rgba(15,23,42,.38);overflow:auto}'
   +'#wq-ov .wq{width:min(420px,100%);border:1.5px solid var(--line2,var(--line));border-radius:16px;background:var(--surface);color:var(--ink);overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.18)}'
@@ -78,18 +80,20 @@ var WQ_=[
   +'#wq-ov .wq-go{display:block;width:100%;border:0;border-radius:12px;padding:13px;font:inherit;font-size:16px;font-weight:800;background:var(--accent);color:#fff;cursor:pointer}'
   +'#wq-ov .wq-hr .wq-nm{margin:8px 0 0}'
   +'#wq-ov .wq-b{padding:14px}#wq-ov .wq-c{display:inline-block;font-size:12px;font-weight:700;color:var(--sub);border:1px solid var(--line);border-radius:99px;padding:1px 9px;margin-bottom:6px}'
-  +'#wq-ov .wq-q{font-size:17px;font-weight:800;margin:2px 0 12px;line-height:1.5}'
+  +'#wq-ov .wq-q{font-size:17px;font-weight:800;margin:2px 0 12px;line-height:1.9}#wq-ov rt.wq-y{'+(typeof KT_FURI_LOOK==='string'?KT_FURI_LOOK:'font-size:.55em')+'}'
   +'#wq-ov .wq-ch{display:grid;grid-template-columns:1fr 1fr;gap:8px}'
   +'#wq-ov .wq-ch button{border:1.5px solid var(--line2,var(--line));background:var(--surface);color:var(--ink);border-radius:12px;padding:12px 8px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}'
   +'#wq-ov .wq-ch button.ok{border-color:var(--ok-line,var(--ok));background:var(--ok-soft);color:var(--ok-ink,var(--ok))}'
   +'#wq-ov .wq-ch button.ng{border-color:var(--ng-line,var(--ng));background:var(--ng-soft);color:var(--ng-ink,var(--ng))}'
-  +'#wq-ov .wq-r{margin-top:12px;border-radius:12px;padding:10px 12px;background:var(--ok-soft);font-size:13.5px;line-height:1.6}'
+  +'#wq-ov .wq-r{margin-top:12px;border-radius:12px;padding:10px 12px;background:var(--ok-soft);font-size:13.5px;line-height:2}'
   +'#wq-ov .wq-r.ng{background:var(--ng-soft)}#wq-ov .wq-r b{display:block;font-size:15px;color:var(--ok-ink,var(--ok))}#wq-ov .wq-r.ng b{color:var(--ng-ink,var(--ng))}'
   +'#wq-ov .wq-skip{margin-top:10px;font-size:12px;color:var(--sub);text-align:right}'
   +'#wq-ov .wq-more{display:block;margin:10px 0 0 auto;border:1.5px solid var(--line2,var(--line));background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 14px;font:inherit;font-size:14px;font-weight:800;cursor:pointer}';
  var ov=null,iv=null,last='',Q=null,ans=-1,ord=null,seen={};
  var R=function(a,b){try{return (typeof rb==='function')?rb(a,b):a;}catch(e){return a;}};
  function esc_(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+ var YR=new RegExp(Object.keys(WQ_YOMI_).sort(function(a,b){return b.length-a.length;}).join('|'),'g');
+ function yo_(s){return esc_(s).replace(YR,function(k){return '<ruby>'+k+'<rt class="wq-y">'+WQ_YOMI_[k]+'</rt></ruby>';});}
  function css(){if(document.getElementById('wq-css'))return;var s=document.createElement('style');s.id='wq-css';s.textContent=CSS;(document.head||document.body).appendChild(s);}
  /* 2026-12-12 害のある不具合（毎日の点検 6回目・教羽健太 12-11 23:12〜 ほか）：要点カードの回は #step-label が display:none になるだけで印が残り、isConnected だけを見ていたので「読み込み中…」のまま止まっていた＝見えている印だけ数える */
  /* 2026-12-12 15:5x 川上さん「ぐるぐるの教材一覧開くときはでなかった」：ぐるぐる・解く画面は切り離した中（shadowRoot）に描くので、document から印が見えず、
@@ -103,10 +107,10 @@ var WQ_=[
  var NM='<span class="wq-nm"><i class="ti ti-bulb"></i><span>'+R('待','ま')+'ち'+R('時間','じかん')+'クイズ</span></span>';
  function head(ready){return ready?'<div class="wq-hr"><button type="button" class="wq-go">'+R('準備','じゅんび')+'ができました　'+R('始','はじ')+'める</button>'+NM+'</div>'
    :'<div class="wq-h">'+spin()+'<span class="wq-st">'+R('読','よ')+'み'+R('込','こ')+'み'+R('中','ちゅう')+'…</span>'+NM+'<button type="button" class="wq-x" aria-label="とじる">とじる</button></div>';}   /* 2026-12-12：読み込み中でも［とじる］を必ず出す（印の消し忘れがまたあっても生徒が止まらない） */
- function body(){var h='<div class="wq-b"><span class="wq-c">'+esc_(Q.c)+'</span><div class="wq-q">'+esc_(Q.q)+'</div><div class="wq-ch">'
-   +ord.map(function(i){var cl=ans<0?'':(i===Q.a?'ok':(i===ans?'ng':''));return '<button type="button" data-i="'+i+'" class="'+cl+'">'+(ans>=0&&i===Q.a?'○ ':'')+esc_(Q.ch[i])+'</button>';}).join('')+'</div>';
+ function body(){var h='<div class="wq-b"><span class="wq-c">'+esc_(Q.c)+'</span><div class="wq-q">'+yo_(Q.q)+'</div><div class="wq-ch">'
+   +ord.map(function(i){var cl=ans<0?'':(i===Q.a?'ok':(i===ans?'ng':''));return '<button type="button" data-i="'+i+'" class="'+cl+'">'+(ans>=0&&i===Q.a?'○ ':'')+yo_(Q.ch[i])+'</button>';}).join('')+'</div>';
    h+=ans<0?'<div class="wq-skip">'+R('答','こた')+'えなくても、'+R('準備','じゅんび')+'ができたら'+R('始','はじ')+'められます</div>'
-     :'<div class="wq-r'+(ans===Q.a?'':' ng')+'"><b>'+(ans===Q.a?'正解！ ':R('正解','せいかい')+'は ')+esc_(Q.ch[Q.a])+'</b>'+esc_(Q.x)+'</div>';
+     :'<div class="wq-r'+(ans===Q.a?'':' ng')+'"><b>'+(ans===Q.a?'正解！ ':R('正解','せいかい')+'は ')+yo_(Q.ch[Q.a])+'</b>'+yo_(Q.x)+'</div>';
    if(ans>=0&&!ready)h+='<button type="button" class="wq-more">もう1'+R('問','もん')+'</button>';   /* 2026-12-11 20:32 川上さん「読み込みが長いなら何問か出しても良いかも」：答えたあと、まだ読み込み中なら次の問題へ（読み込みが終わったら出さない＝［始める］だけ） */
    return h+'</div>';}
  var ready=false;

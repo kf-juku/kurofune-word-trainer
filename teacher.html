@@ -7875,7 +7875,7 @@ function toastH(m){_ktToast_(m,true);}
    回・［確かめる］・章まとめを開いたときに、そのパートの行だけ gg_preview_part で読む（gg_shell.js の opt.loadParts → ggFillWords）。読んだパートはこの窓を閉じるまで覚えておく */
 var TANGO_V='20261222b';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
 var GG_LIB_V='20261222b',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
-var KYOTSU_V='20261222g';
+var KYOTSU_V='20261222h';
 /* 2026-11-04 13:31 ぐるぐるの教材の名前の横：できたパート n / m（ふつうのパート）。n が 0 なら［準備中］も出す */
 function _ggDoneTag_(m){
   if(typeof m.gg_np!=='number')return m.gg_ready===false?'<span class="mgprep" title="問題の入っている回がまだありません">準備中</span>':'';
@@ -13881,10 +13881,11 @@ function _ppWsLayout_(api,kind,picked,xp,xref,fit,cut){   /* fit＝ページ分�
   shs.forEach(function(e,i){e.style.page='auto';if(i)e.style.breakBefore='column';});
   var L0=src.getBoundingClientRect().left+16;PW=190*MM-32; /* 1段の幅＝紙の幅（左右 16px の余白の内側） */
   var pgOf=function(x){return Math.max(0,Math.floor((x-L0+GAP/2)/(PW+GAP)));};
+  if(isA){_ppWsYaRe_(src,api);_ppWsYaBox_(src);}
   if(isA)_ppWsGaps_(src,COLH,function(x){var p=pgOf(x);return p*2+((x-L0-p*(PW+GAP))>PW/2?1:0);});
   /* 矢印の絵の高さが、段組みに流したあとの式の高さと合わない式だけ、矢印を描き直す（流す前は浮いた箱で式が折り返していて、流したあとは折り返さないことがある。
      前は流す前の形のまま描いていたので、「符号をかえる」などの字が式の下にずれ、ページの下に出ていた。全部を描き直すと遅いので、合わない式だけ 2026-12-04） */
-  if(api.arr){var _gh=[].filter.call(src.querySelectorAll('.garh'),function(h){var s=h.querySelector(':scope>svg.garsv');return s&&Math.abs(parseFloat(s.getAttribute('height'))-h.getBoundingClientRect().height)>2;});_gh.forEach(function(h){api.arr(h);});}
+  _ppWsYaRe_(src,api);
   var isCol=function(e){return parseInt(getComputedStyle(e).columnCount,10)>1;};
   var rectsOf=function(n){if(n.nodeType===1)return [].slice.call(n.getClientRects());var r=document.createRange();r.selectNodeContents(n);return [].slice.call(r.getClientRects());};
   var leaves=[];
@@ -13959,11 +13960,27 @@ function _ppWsLayout_(api,kind,picked,xp,xref,fit,cut){   /* fit＝ページ分�
    ・公式の箱（右に浮かせる .gbox）が、中の式の幅のせいで段の半分より広くなったときは、浮かせずに、説明している式の下に置く（前は箱が広がり、となりの式の段がせまくなって縦に積まれ、まちがいの箱も細くなって下で切れていた）。
    ・箱の中身・表が段より広いときは、段に入るまで小さくする（式の幅を直すときと同じ、0.6 倍まで）。
    ・まちがいの箱が、右に浮いた箱にはさまれて段の 8 割よりせまくなるときは、浮いた箱の下から始める */
+/* 2026-12-22 修正メモ箱 8ng7「文字かさなってる」（中2 1次関数② の解説の紙）：矢印の札（両方に ×(−2) など）が右に浮いた箱の字に重なる・箱のとなりで分数の式や矢印の付いた式が折り返して重なるときは、
+   その箱を浮かせず、式の下（.gdesk の外なら今の所）に置いて、矢印を描き直す。段に流す前（_ppWsBoxFit_）と、流したあと（段の幅が左右の余白のぶんせまくなるため）の2回見る。
+   測った数＝数学の解答解説 2,309 ページで札が箱に重なる 158 → 直したあとは changelog 12-22 */
+function _ppWsYaRe_(src,api){if(api.arr){var _gh=[].filter.call(src.querySelectorAll('.garh'),function(h){var s=h.querySelector(':scope>svg.garsv');return s&&Math.abs(parseFloat(s.getAttribute('height'))-h.getBoundingClientRect().height)>2;});_gh.forEach(function(h){api.arr(h);});}}
+function _ppWsYaBox_(src){
+  var X=function(p,q){return Math.min(p.right,q.right)-Math.max(p.left,q.left)>-3&&Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top)>0;};
+  for(var t=0;t<4;t++){var hit=[];
+    var G=[].filter.call(src.querySelectorAll('.garsv .gart'),function(e){return !e.closest('.gbox');}).map(function(e){return e.getBoundingClientRect();});
+    var W=[].filter.call(src.querySelectorAll('.we .katex-html,.eqr .katex-html,.eqc .katex-html,.garh .katex-html'),function(k){if(k.closest('.gbox')||!(k.querySelector('.mfrac')||k.closest('.garh')))return false;var b=[].map.call(k.querySelectorAll(':scope>.base'),function(e){return e.getBoundingClientRect();}).filter(function(z){return z.width;});for(var i=1;i<b.length;i++)if(b[i].left<b[i-1].left-2&&b[i].top>b[i-1].top)return true;return false;}).map(function(k){return k.getBoundingClientRect();});
+    [].slice.call(src.querySelectorAll('.gbox')).forEach(function(b){var cs=getComputedStyle(b);if(cs.display==='none'||cs.float==='none')return;var z=b.getBoundingClientRect(),pa=b.parentElement.getBoundingClientRect();
+      if(G.some(function(g){return X(g,z);})||W.some(function(w){return w.left<z.left&&w.left>=pa.left-2&&Math.min(w.bottom,z.bottom)-Math.max(w.top,z.top)>2;}))hit.push(b);});
+    if(!hit.length)break;
+    hit.forEach(function(b){b.style.float='none';b.style.maxWidth='100%';b.style.width='fit-content';b.style.margin='6px 0';if(b.parentElement.classList.contains('gdesk'))b.parentElement.appendChild(b);});
+    if(window.ktArr)hit.forEach(function(b){[].forEach.call((b.closest('.dv,.qi')||b.parentElement).querySelectorAll('.garh'),function(h){try{ktArr.draw(h);}catch(e){}});});}
+}
 function _ppWsBoxFit_(src){
   [].slice.call(src.querySelectorAll('.gbox')).forEach(function(b){var cs=getComputedStyle(b);if(cs.display==='none')return;var pa=b.parentElement,cw=pa?pa.clientWidth:0;if(!cw)return;
     if(cs.float!=='none'&&b.getBoundingClientRect().width>cw*0.5){b.style.float='none';b.style.maxWidth='100%';b.style.width='fit-content';b.style.margin='6px 0';}
     var w=b.scrollWidth;if(w>cw+1)b.style.zoom=Math.max(0.6,cw/w).toFixed(3);
     if(b.style.float==='none'&&pa.classList.contains('gdesk'))pa.appendChild(b);});   /* 浮かせない箱は、説明している式の下に置く（画面の決まり 44③ と同じ向き） */
+  _ppWsYaBox_(src);
   [].slice.call(src.querySelectorAll('.wtb')).forEach(function(w){var cw=w.clientWidth,sw=w.scrollWidth;if(cw&&sw>cw+1)w.style.zoom=Math.max(0.6,cw/sw).toFixed(3);});   /* 表が段より広いときは段に入るまで小さくする */
   [].slice.call(src.querySelectorAll('.gwm')).forEach(function(g){var pa=g.parentElement;if(!pa||getComputedStyle(g).display==='none')return;if(g.getBoundingClientRect().width<pa.clientWidth*0.8)g.style.clear='both';});
 }
