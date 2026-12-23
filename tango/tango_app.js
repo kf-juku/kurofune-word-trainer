@@ -199,17 +199,15 @@ function mount(host,o){
   function rpRow(){return '';}   /* 2026-12-22 03:12 川上さん決定（知らせるボタン 決まり2）：問題の上の［おかしい所を知らせる］はやめた。上の帯（#ws-ov）の［⚠ 知らせる］が window.__tgRp を呼ぶ */
   try{doc.defaultView.__tgRp=function(){var w=doc.defaultView,it=curItem();if(!w||!w.kwtReport)return;
     w.kwtReport({screen:'単語タブ（'+(D.title||'中学英語スタートダッシュ')+'）',where:(D.flow==='nyushi'?D.title+'　No.'+o.no+'　'+(st.ns||''):'中学英語スタートダッシュ　単語　No.'+o.no+'　'+(st.ph==='t'?'単語テスト':(STG[st.stage]||'')))+(mode==='redo'?'（再テスト）':''),q:it?(it.en+'／'+it.ja):'',ids:{round:o.no,stage:st.stage,en:it&&it.en}});};}catch(eTg){}
-  /* 2026-12-22 03:12 川上さん決定（ヘッダー 決まり4）：進み具合の帯（.tg-d1）は #ws-ov の上の帯の2行目（#ws-band）に出す＝下へ進んでも見える。
-     描くたびに root の頭に作られた帯を #ws-band へ移す（帯が無い画面では #ws-band を空に）。#ws-ov の外（試す画面）では動かない */
-  var bandMo=null;try{var syncBand=function(){var wb=doc.getElementById('ws-band');if(!wb||!(root.closest&&root.closest('#ws-ov')))return;var b=root.querySelector(':scope>.tg-d1,:scope>.tg-res>.tg-d1');wb.innerHTML='';if(b)wb.appendChild(b);};
-    bandMo=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++)if(ms[i].addedNodes&&ms[i].addedNodes.length){syncBand();return;}});bandMo.observe(root,{childList:true});}catch(eBd){}
+  /* 進み具合の帯（.tg-d1）を上に残す＝共通部品 kyotsu/nokoru.js（2026-12-23。前はここで #ws-band へ移していた）。描くたびに、いまの帯を部品に渡す */
+  var bandMo=null;try{var NK=doc.defaultView.ktNokoru;if(NK){bandMo=new MutationObserver(function(){NK.tome(root.querySelector(':scope>.tg-d1,:scope>.tg-res>.tg-d1'));});bandMo.observe(root,{childList:true});}}catch(eBd){}
   /* 2026-12-22 08:34 川上さん（★一時停止とヘッダーの2行）：一時停止は共通の部品 ktPause。止めていた時間は st.t0 に足して、かかった時間に数えない。音は部品が止めて続きから鳴らす */
   var pzUn=null;try{var W0=doc.defaultView;if(W0&&W0.ktPause)pzUn=W0.ktPause.reg({au:true,
     can:function(){return root.isConnected&&!!(root.closest&&root.closest('#ws-ov'));},   /* #ws-ov の外（試す画面）では止めない */
     where:function(){return '<div class="pz-q"><b>'+(D.flow==='nyushi'?esc(D.title)+'　No.'+o.no:'中学英語スタートダッシュ　単語　No.'+o.no)+'</b></div>';},
     stop:function(){},
     go:function(ms){st.t0+=ms;}});}catch(ePz){}
-  var bandOff=function(){try{if(pzUn){pzUn();pzUn=null;}}catch(e){}try{if(bandMo)bandMo.disconnect();var wb=doc.getElementById('ws-band');if(wb)wb.innerHTML='';if(doc.defaultView.__tgRp)doc.defaultView.__tgRp=null;}catch(e){}};
+  var bandOff=function(){try{if(pzUn){pzUn();pzUn=null;}}catch(e){}try{if(bandMo)bandMo.disconnect();if(doc.defaultView.__tgRp)doc.defaultView.__tgRp=null;}catch(e){}};
   function bar(){return bar0()+rpRow();}
   /* 進み具合＝全部の画面と同じ「名前つきの帯」（kyotsu/shinchoku.js の window.ktSb）。済んだ段は灰色・今の段は黒・段の中の進みはわくの内側の棒（2026-11-30 川上さん） */
   var STGB=[rb('見','み')+'る','なぞる',rb('見','み')+'ないで<wbr>'+rb('書','か')+'く',rb('意味','いみ'),rb('英語','えいご')+'を<wbr>'+rb('書','か')+'く',rb('確','たし')+'かめ'];
