@@ -51,7 +51,7 @@ const wOf=t=>[...vis(t)].reduce((s,ch)=>s+(/[\u0000-\u00ff]/.test(ch)?1:2),0);/*
 const colsOf=n=>PP.chCols(n);   /* 列の候補は gg_paper.js の1つ（2026-12-02 質問DO ア） */
 function chT(c,lab){c=c||[];const col=colsOf(c.length)[0];
  return `<div class="gch" data-n="${c.length}" data-c="${col}" style="--gc:${col}">${c.map((x,i)=>`<span><b>${KANA6(i)}</b><i>${lab?'':x}</i></span>`).join('')}</div>`;}
-const toks=it=>WR(it)?'':`<div class="etk">${(it.ord&&it.ord.tok||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`;
+const toks=it=>WR(it)?'':`<div class="etk">${ktNaraFx_(it.ord&&it.ord.pre)}${(it.ord&&it.ord.tok||[]).map(t=>`<span>${esc(t)}</span>`).join('')}${ktNaraFx_(it.ord&&it.ord.post)}</div>`;   /* ktNaraFx_＝決まっている語（kyotsu/kyozai_shiki.js・2026-12-23） */
 const postOf=it=>String(it.ord&&it.ord.post||'');
 const ansLine=(it,lab)=>`<div class="eol">${lab?`<span class="eoln">${lab}</span>`:''}${L4N(it)}${postOf(it)?`<span class="epost">${esc(postOf(it))}</span>`:''}</div>`;
 /* 問題文（紙用）：音のボタン・答え合わせのあとの所・指示文を外す */

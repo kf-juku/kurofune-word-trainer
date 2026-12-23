@@ -120,7 +120,8 @@ var WQ_YOMI_={'大日本帝国憲法':'だいにほんていこくけんぽう',
    [].forEach.call(ov.querySelectorAll('.wq-ch button'),function(b){b.onclick=function(){if(ans>=0)return;ans=+b.getAttribute('data-i');draw();};});}
  function shuf(){ord=[0,1,2,3].slice(0,Q.ch.length);for(var i=ord.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=ord[i];ord[i]=ord[j];ord[j]=t;}}
  function close(){if(iv){clearInterval(iv);iv=null;}if(ov&&ov.parentNode)ov.parentNode.removeChild(ov);ov=null;}
- function show(){if(ov)return;try{hostsScan();}catch(eH){HS=[];}if(!loading())return;Q=pick();if(!Q)return;css();ans=-1;ready=false;shuf();
+ /* 2026-12-23 18:58 川上さん「Aア」：読み直しで解いていた画面に戻るとき（生徒アプリの _wsResume_ が window.__ktNoMq＝出さない期限の時刻を置く）は出さない＝すぐ問題に戻す */
+ function show(){if(ov||Date.now()<(window.__ktNoMq||0))return;try{hostsScan();}catch(eH){HS=[];}if(!loading())return;Q=pick();if(!Q)return;css();ans=-1;ready=false;shuf();
    ov=document.createElement('div');ov.id='wq-ov';document.body.appendChild(ov);draw();
    iv=setInterval(function(){var r=!loading();if(r!==ready){ready=r;draw();}},300);}
  /* 読み込み中の所に置く印。0.7 秒たっても残っていたら箱を出す */
