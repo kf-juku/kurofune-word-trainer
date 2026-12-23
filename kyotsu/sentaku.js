@@ -25,6 +25,12 @@
     for(var i=0;i<R.length;i++)for(var j=i+1;j<R.length;j++){if(R[j].top>=R[i].bottom-1||R[i].top>=R[j].bottom-1)return true;}
     return false;
   }
+  /* 図だけの選択肢（ア の字の下に図1つ）。2026-12-23 22:23 川上さん「Aア」：ア の字と図が上下に並ぶのを「折れている」と見て、いつも1列にしていた（中3 y=ax²④ の料金のグラフ＝6つが縦に 1,090px）。
+     図だけのときは、2列にしても図が縮まない（1列のときの幅の 97% 以上ある）なら2列。縮むとき（スマホなど）は1列のまま */
+  function figs(bs){var o=[];for(var i=0;i<bs.length;i++){var g=[].filter.call(bs[i].querySelectorAll('svg,img'),function(e){return !(e.closest&&e.closest('.katex'))&&!(e.parentNode.closest&&e.parentNode.closest('svg'));});if(g.length!==1)return null;
+      var c=bs[i].cloneNode(true);[].forEach.call(c.querySelectorAll('svg,img'),function(e){e.remove();});if(c.textContent.replace(/\s/g,'').length>2)return null;o.push(g[0]);}return o;}
+  function figTwo(box,mode,bs,G){set2(box,mode,false);var a=G.map(function(e){return e.getBoundingClientRect().width;});set2(box,mode,true);
+    return G.every(function(e,i){var w=e.getBoundingClientRect().width;return a[i]>0&&w>=a[i]*0.97;})&&!bs.some(function(b){return b.scrollWidth>b.clientWidth+1;});}
   function set2(box,mode,two){if(mode==='g2')box.classList.toggle('g2',two);else box.classList.toggle('long',!two);}
   /* 2026-12-07 21:1x iPad の止まり：字（フォント）を読み終えたら並べ直す所が、字の読み込みが「終わった」と出ないまま ready だけ先に済んでいると、fit → ready.then → fit … が画面に戻らずに回り続けた（12-07 19:33・20:53 の iPad の解析データ＝イベントのあとページの JavaScript が回り続け、メモリが増える。Chromium で status を 'loading' のまま・ready を済みにすると前の書き方は止まり、この書き方は止まらないことを確かめた）。並べ直しは1つの入れ物につき1回だけ・画面に戻ってから（setTimeout）にする。__ktFw は戻さない */
   function fit(box,mode){
@@ -33,7 +39,7 @@
     var had=box.hasAttribute('class');
     set2(box,mode,true);
     if(!box.offsetWidth){set2(box,mode,bs.every(function(b){return vlen(b.innerHTML)<=10;}));}
-    else set2(box,mode,!bs.some(wraps));
+    else{var G=figs(bs);set2(box,mode,G?figTwo(box,mode,bs,G):!bs.some(wraps));}
     if(!had&&!box.className)box.removeAttribute('class');   /* 試しに付けた印の跡（空の class）を残さない */
     try{if(document.fonts&&document.fonts.status!=='loaded'&&!box.__ktFw){box.__ktFw=1;document.fonts.ready.then(function(){setTimeout(function(){if(box.isConnected)fit(box,mode);},0);});}}catch(e){}
   }
