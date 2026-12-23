@@ -386,7 +386,7 @@ function mount(host,o){
       '.tq{padding:12px 12px 6px;border:1.5px solid var(--line);border-radius:14px;margin:12px 0;text-align:left}.tg-ny .tq-w{font-weight:800;font-size:19px;margin-bottom:8px}'
       +'.tg-ny .choice.sel{border-color:var(--accent);background:var(--accent-soft);font-weight:700}'
       +'.tg-ny .ny-sec{font-weight:700;text-align:left;margin-bottom:2px}.tg-ny .ny-sub{font-size:12px;color:var(--sub);text-align:left;margin-bottom:6px}'
-      +'.tg-ny .ny-ex{margin-top:12px;background:var(--bg);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.6;text-align:left}.tg-ny .ny-ex .e{font-weight:700}.tg-ny .ny-ex .w{color:var(--sub);font-size:13px}.tg-ny .ny-ex .s{color:var(--sub);font-size:11.5px;margin-top:2px}.tg-ny .ny-ex b,.tg-ny .ny-sen b{color:var(--accent)}'
+      +'.tg-ny .ny-ex{margin-top:12px;background:var(--bg);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.6;text-align:left}.tg-ny .ny-ex .e{font-weight:700}.tg-ny .ny-ex .w{color:var(--sub);font-size:13px}.tg-ny .ny-ex .h{font-size:13px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.tg-ny .ny-ex .s{color:var(--sub);font-size:11.5px;margin-top:2px}.tg-ny .ny-ex b,.tg-ny .ny-sen b{color:var(--accent)}'
       +'.tg-ny .ny-sen{font-size:17px;line-height:1.7;margin:4px 0 6px;font-weight:600;text-align:left}.tg-ny .ny-f{margin:10px 0;font-size:16px;font-weight:700;line-height:1.8;text-align:left}'
       +'.tg-ny .ba{color:var(--accent);border-bottom:2px solid var(--accent)}.tg-ny .bi{border-bottom:2px solid var(--fix)}'
       +'.tg-ny table.tb{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px}.tg-ny .tb th,.tg-ny .tb td{border:1px solid var(--line2);padding:8px 6px;text-align:center}.tg-ny .tb th{background:var(--bg);font-size:13px}.tg-ny .tb td b{font-size:18px;display:block}.tg-ny .tb small{display:block;color:var(--sub);font-size:11.5px}'
@@ -398,7 +398,7 @@ function mount(host,o){
       function one(){if(i>=L.length)return;var a=ktAudio_(base+L[i++]);A2=a;try{a.addEventListener('ended',one);}catch(e){}a.play().catch(function(){});}one();}
     function pick(a){return (a&&a.length)?a[Math.floor(Math.random()*a.length)]:null;}
     function wAu(it){return pick(it.au);}function eAu(it){return pick(it.exau);}
-    function hl(ex,en){var t=esc(ex),w=String(en).replace(/ ～ing$/,'').replace(/^bored \/ boring$/,'bored|boring').replace(/one's/,"(?:my|your|his|her|our|their|one's)");
+    function hl(ex,en){var t=esc(ex),w=ktTgKey(en).replace(/^bored \/ boring$/,'bored|boring').replace(/one's/,"(?:my|your|his|her|our|their|one's)");
       try{var re=new RegExp('\\b('+w.split(' ').join('\\s+')+'[a-z]*)\\b','i');return t.replace(re,'<b>$1</b>');}catch(e){return t;}}
     var TEST=mode==='redo'?{prev:[],cur:R.items}:(R.testOnly?{prev:PREV?PREV.items:[],cur:[]}:{prev:PREV?PREV.items:[],cur:R.items});
     st={ns:'t',ans:null,Q:null,miss:[],tested:false,q:[],first:{},t0:Date.now()};
@@ -453,7 +453,7 @@ function mount(host,o){
       if(s==='u'){root.innerHTML=barN()+'<div class="card tg-card">'+tables()+'</div><button type="button" class="btn tg-btn" data-a="go" style="margin-top:12px">'+rb('問題','もんだい')+'へ</button>';root.querySelector('[data-a=go]').onclick=ask;return;}
       ask();}
     function nextStage(){var P=plan(),k=P.indexOf(st.ns);if(k+1>=P.length)finish();else stage(P[k+1]);}
-    function exBox(it){return '<div class="ny-ex"><div class="e">'+hl(it.ex,it.en)+'</div><div class="w">'+esc(it.wa)+'</div><div class="s">'+esc(it.src)+'</div></div>';}
+    function exBox(it){return '<div class="ny-ex"><div class="e">'+hl(it.ex,it.en)+'</div><div class="w">'+esc(it.wa)+'</div><div class="s">'+esc(it.src)+'</div>'+(it.hint?'<div class="h">'+esc(it.hint)+'</div>':'')+'</div>';}   /* 2026-12-23 it.hint＝語の解説（ある語だけ。欄は単語の紙と同じ）。川上さん「解説には入れたい」 */
     function four(it,seed){return shuffle([it.ja].concat(shuffle(it.d,seed).slice(0,3)),seed+1);}
     function ask(){if(!st.q.length){nextStage();return;}sv2();var q=st.q[0],html,ch,ans,one=false,seed=o.no*101+st.q.length;
       if(q.k==='m'||q.k==='k'){html='<div class="tg-q">'+esc(q.it.en)+' の'+rb('意味','いみ')+'は？</div>';ch=four(q.it,seed);ans=q.it.ja;}

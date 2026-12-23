@@ -4934,6 +4934,8 @@ function kaiStrip(s){return String(s==null?'':s).replace(/\s*(?:[ABC]-?[12]|[ABC
 function kaiKeyOf(s){var m=String(s==null?'':s).match(/([ABC])(?:-?([12])|(教室|宿題))\s*$/);return m?m[1]+(m[2]||(m[3]==='教室'?'1':'2')):'';}
 /* 2026-12-22 22:20 川上さん「読みのアクセント太字」：単語の読みの、いちばん強く読む所を太字で出す（全部の単語教材・紙とアプリで同じ）。it.ya＝読みの強い所を * ではさんだ形（例 インフォ*メイ*ション）。1拍の語（price など）は ya が無い＝太字なし */
 function ktYomiB(it){var e=function(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');};if(!it)return '';return it.ya?e(it.ya).replace(/\*([^*]+)\*/g,'<b>$1</b>'):e(it.yomi);}
+/* 2026-12-23 熟語の単語（be glad that ～・be interested in など）を例文の中で太字にするときの探す字：頭の be と終わりの「～」「～ing」を外す（例文では I'm・became に変わるため）。単語のアプリ（tango_app.js）と単語の紙（teacher.html）で同じ */
+function ktTgKey(en){return String(en==null?'':en).replace(/^be (?=\S+ )/,'').replace(/ ～(ing)?$/,'');}
 /*KT-KS:ここまで*/
 /*KT-YK:ここから（正＝kyotsu/yomikomi.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
 /* 読み込み中の表示（全部の画面で1つ）＝回る小さい印＋「〇〇を読み込み中…」。2026-12-01 共通部品化 3-c。
@@ -7886,7 +7888,7 @@ function toastH(m){_ktToast_(m,true);}
    ノートの書き方の絵は guru/img/gg/*.svg（画面に出たときに読む）。部品を直したら GG_LIB_V を上げる
    2026-11-02 段3 速くした：開いたときは［中身］の最初の material_preview の返事（ぐるぐるは words を読まない＝parts の行と表紙の説明だけ）で一覧を出す（ggBuildData の lazy）。
    回・［確かめる］・章まとめを開いたときに、そのパートの行だけ gg_preview_part で読む（gg_shell.js の opt.loadParts → ggFillWords）。読んだパートはこの窓を閉じるまで覚えておく */
-var TANGO_V='20261222e';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
+var TANGO_V='20261223a';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
 var GG_LIB_V='20261223b',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
 var KYOTSU_V='20261223c';
 /* 2026-11-04 13:31 ぐるぐるの教材の名前の横：できたパート n / m（ふつうのパート）。n が 0 なら［準備中］も出す */
@@ -14189,7 +14191,7 @@ function _tgKwFt_(rd){return '<div class="kw-ft tg-ft" data-kw-g="tg|'+esc(_tgCu
    1回＝A4 片面1ページ。頭（No.・回の名前・名前・音の QR）／① 前の回で間違えた語を書いて練習する箱（12-22 22:20）／
    ② 単語リスト（✓・英語・読み・入試に出た文と和訳と出典・意味は右端）／③ 練習用テスト（英語→意味・順を変える＝_tgOrd_）。
    書く教材（スタートダッシュ・教科書英単語）＝_tgPageS_（form 's'・2026-12-21 段3）。書かない教材（高校入試英単語300）＝_tgPageN_（form 'n'） */
-function _tgnBold_(ex,en){try{var w=String(en||'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');if(!w)return esc(ex);var re=new RegExp('\\b('+w+')(\\w*)','i'),m=re.exec(String(ex||''));if(!m&&/\s/.test(en)){var w1=w.split(/\\s|\s/)[0];m=new RegExp('\\b('+w1+')(\\w*)','i').exec(String(ex||''));}if(!m)return esc(ex);   /* 語句が形を変えて出たとき（took part in など）は最初の語だけ太字 */
+function _tgnBold_(ex,en){try{en=ktTgKey(en);var w=String(en||'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');if(!w)return esc(ex);var re=new RegExp('\\b('+w+')(\\w*)','i'),m=re.exec(String(ex||''));if(!m&&/\s/.test(en)){var w1=w.split(/\\s|\s/)[0];m=new RegExp('\\b('+w1+')(\\w*)','i').exec(String(ex||''));}if(!m)return esc(ex);   /* 語句が形を変えて出たとき（took part in など）は最初の語だけ太字 */
   return esc(ex.slice(0,m.index))+'<b>'+esc(m[0])+'</b>'+esc(ex.slice(m.index+m[0].length));}catch(e){return esc(ex);}}
 /* 単語の紙の頭（教材名・No.・回の名前・語の数・音の QR・月日名前）＝紙の頭の部品 ktAtH（kyotsu/kami_atama.js）。2026-12-20 20:39 川上さん「Aア」。前は自前の .tgn-h で QR が右の端にあった（40mm の決まりに反していた）。書く教材・書かない教材で同じ */
 /* 2026-12-21 20:10 川上さん「揃えて」：単語の紙・練習プリントの QR も ぐるぐるの通常回と同じ形（has op＝23mm・上の字なし） */
@@ -14199,6 +14201,7 @@ function _tgnCpHtml_(D,rd){var x=null;(D.rounds||[]).some(function(r){return (r.
   return '<div class="tgn-s">① 前の回で間違えた語を書いて練習しよう（最低10回） <span class="tgn-sm">青ペンで・続きはノートに</span></div><div class="tgn-bx"><div class="tgn-rei"><span>例</span>'+[w,w,w,w].join('　')+'　……</div></div>';}
 /* 書く教材（スタートダッシュ・教科書英単語）の単語の紙（2026-12-21 段3・川上さん 12-20 18:51「Yア」＝全部の語を書く）。§4：✓欄と例文は無い・② 単語リストと書く練習（なぞる → 見ないで書く）・③ 練習用テスト（日本語→英語・順を変える）。
    頭・① 書き写す・折れ線・下の行・1ページに入れる詰め方（_tgnFit_）は書かない教材（_tgPageN_）と同じ部品。4本線＝.pp-l4（練習プリントと同じ）。フレーズの回は英語が長いので、なぞる線と書く線を縦に2本 */
+function _tgnHint_(rd){var hs=rd.items.filter(function(it){return it.hint;});return hs.length?'<div class="tgn-hint">'+hs.map(function(it){return '<div><b>'+esc(it.en)+'</b>：'+esc(it.hint)+'</div>';}).join('')+'</div>':'';}   /* 語の解説（it.hint）。書く教材・書かない教材の紙で同じ（2026-12-23） */
 function _tgPageS_(D,rd){var o=_tgOrd_(rd.items.length),ph=rd.kind==='フレーズ',tr=function(en){return '<span class="pp-l4 blk tgn-tr"><i>'+esc(en)+'</i></span>';},ln='<span class="pp-l4 blk"></span>';
   var h=_tgnHead_(rd)+_tgnCpHtml_(D,rd);
   h+='<div class="tgn-s">② 単語リストと書く練習 <span class="tgn-sm">QR で音を聞いて小さな声でまねする → うすい字をなぞる → 英語を手でかくして、見ないで書く。意味は右の欄</span></div>';
@@ -14206,7 +14209,7 @@ function _tgPageS_(D,rd){var o=_tgOrd_(rd.items.length),ph=rd.kind==='フレー�
     +rd.items.map(function(it){return '<tr><td class="tgn-en"><b>'+esc(it.en)+'</b><div class="tgn-ym">'+ktYomiB(it)+'</div></td><td>'+tr(it.en)+ln+'</td><td class="tgn-ja">'+esc(it.ja)+'</td></tr>';}).join('')+'</table>';
   else h+='<table class="tgn-tb tgn-sw"><tr><th class="tgn-en">英語・読み</th><th>なぞる</th><th>見ないで書く</th><th class="tgn-ja">意味</th></tr>'
     +rd.items.map(function(it){return '<tr><td class="tgn-en"><b>'+esc(it.en)+'</b><div class="tgn-ym">'+ktYomiB(it)+'</div></td><td>'+tr(it.en)+'</td><td>'+ln+'</td><td class="tgn-ja">'+esc(it.ja)+'</td></tr>';}).join('')+'</table>';
-  var hs=rd.items.filter(function(it){return it.hint;});if(hs.length)h+='<div class="tgn-hint">'+hs.map(function(it){return '<div><b>'+esc(it.en)+'</b>：'+esc(it.hint)+'</div>';}).join('')+'</div>';
+  h+=_tgnHint_(rd);
   h+='<div class="tgn-fold"><span>折れ線</span></div>';
   h+='<div class="tgn-s">③ 練習用テスト <span class="tgn-sm">日本語を見て英語を書こう。折れ線で折って、上のリストをかくす</span></div><table class="tgn-tb tgn-st'+(ph?' ph':'')+'">'
    +o.map(function(k,j){return '<tr><td class="tgn-tn">'+(j+1)+'</td><td class="tgn-tj">'+esc(rd.items[k].ja)+'</td><td>'+ln+'</td></tr>';}).join('')+'</table>';
@@ -14217,7 +14220,7 @@ function _tgPageN_(D,rd){var o=_tgOrd_(rd.items.length),half=Math.ceil(o.length/
   h+='<div class="tgn-s">② 単語リスト <span class="tgn-sm">アプリの単語テストで分からなかった語に青ペンで✓。✓の語は声に出して3回。意味は手か下敷きでかくして言えるか確かめる</span></div>'
    +'<table class="tgn-tb tgn-wl"><tr><th class="tgn-ck">✓</th><th class="tgn-en">英語</th><th class="tgn-ym">読み</th><th class="tgn-ex">入試に出た文</th><th class="tgn-ja">意味</th></tr>'
    +rd.items.map(function(it){return '<tr><td class="tgn-ck"></td><td class="tgn-en"><b>'+esc(it.en)+'</b></td><td class="tgn-ym">'+ktYomiB(it)+'</td><td class="tgn-ex">'
-     +(it.ex?'<div class="tgn-exe">'+_tgnBold_(it.ex,it.en)+'</div><div class="tgn-exw">'+esc(it.wa||'')+(it.src?'<span class="tgn-src">（'+esc(it.src)+'）</span>':'')+'</div>':'')+'</td><td class="tgn-ja">'+esc(it.ja)+'</td></tr>';}).join('')+'</table>';
+     +(it.ex?'<div class="tgn-exe">'+_tgnBold_(it.ex,it.en)+'</div><div class="tgn-exw">'+esc(it.wa||'')+(it.src?'<span class="tgn-src">（'+esc(it.src)+'）</span>':'')+'</div>':'')+'</td><td class="tgn-ja">'+esc(it.ja)+'</td></tr>';}).join('')+'</table>'+_tgnHint_(rd);
   h+='<div class="tgn-fold"><span>折れ線</span></div>';   /* 2026-12-20 18:24 川上さん「点線の折れ線入れるべき。折れ線って文字も書いて」＝ここで折って上のリストをかくす（§4「テストのときは上を折るか手・下敷きで隠す」） */
   h+='<div class="tgn-s">③ 練習用テスト <span class="tgn-sm">英語を見て意味を書こう。折れ線で折って、上のリストをかくす</span></div><table class="tgn-tb tgn-ts">';
   for(var i=0;i<half;i++){var a=o[i],b=o[i+half];h+='<tr><td class="tgn-tn">'+(i+1)+'</td><td class="tgn-te">'+esc(rd.items[a].en)+'</td><td class="tgn-tw"></td>'
@@ -14286,7 +14289,7 @@ function _ekSHtml_(ts){_ekS.ts=ts;if(!_ekSList_().length)return '';   /* 2026-12
     +(_prKind?'':'<div style="margin-top:6px;display:flex;gap:8px"><button type="button" class="btn-primary" style="width:auto" onclick="ekMtPrint_(\'print\',true)">🖨 名前入りの問題用紙を印刷</button></div>')+'</div>';}
 /* ===== 英検・架け橋のまとめテストの紙（2026-11-15 ぐるぐるから分けた・川上さん「英検・架け橋とぐるぐるはもう分けてください」）=====
    部品＝guru/gg_paper.js・gg_paper_en.js（ggPaper）を ekMtPaper の形に読みかえて使う（下の 2026-11-29 の注）。紙の CSS は .ekp の中だけ。部品を直したら GG_LIB_V を上げる。問題の json を直したら EKMT_V を上げる（index.html・student.html と同じ値） */
-var EKMT_V='20261221c',_ekprLibP=null;
+var EKMT_V='20261223a',_ekprLibP=null;
 function _ekprLibs_(){
   if(_ekprLibP)return _ekprLibP;
   /* 2026-11-29 共通部品化 順6：紙の部品は ぐるぐる英語の紙（guru/gg_paper.js・gg_paper_en.js＝ggPaper）の1つ。eiken_mt/ekmt_paper.js は読まない。
