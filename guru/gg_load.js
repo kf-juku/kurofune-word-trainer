@@ -36,6 +36,55 @@ function ggMkLine_(l,c){if(typeof l!=='string'||l.charAt(0)!=='#'||l.charAt(1)!=
   if(best>=0)return '#{'+best+'}'+l.slice(bl+3);
   var d=0;for(var i=1;i<l.length;i++){var ch=l.charAt(i);if(ch==='[')d++;else if(ch===']'){d--;if(d===0)return '#'+l.slice(i+1);}}
   return l;}
+/* 2026-12-23 10:56 川上さん「一つのグラフにまとめて書いて、グラフにアイウエオとかってやって選ばせたらいいんじゃない」・11:06「いいね」：
+   グラフを選ぶ問題（同じ座標に、直線・放物線が1つずつかいてある選択肢）を、1つの座標にまとめた図にする。決まりの正本＝ジョブス用\仕様書\ぐるぐる_作り方の決まり.md §5。
+   ・選択肢 c（図）と正解の位置 a は変えない（前の記録・「まちがい」の解説・紙の番号がそのまま使える）。まとめた図は st.g1 に足すだけ＝描く所（kyotsu/toku_app.js・guru/gg_paper.js）が g1 を見る
+   ・まとめないもの：折れ線（水そう・動点・ダイヤグラム・料金＝線が重なる）・2つで1組・双曲線（枝が2つに分かれる）・作図・点。目もりや範囲が選択肢ごとにちがうもの
+   ・記号は線の右はし（縦の線は上のはし）。データの c を、上から右回りの順に並べておく＝ア〜カが順に並ぶ（12-23 11:50 川上さん「位置統一した方がいい」「順番にしてあげた方がいい」・11:57「OK」）。順番は ggG1_.ord（道具が並べかえるときに使う） */
+function ggG1_(c){
+  if(!Array.isArray(c)||c.length<4||c.length>6)return '';
+  var K='アイウエオカ',B=null,vb=null,GR=[],TX='';
+  for(var i=0;i<c.length;i++){
+    var s=String(c[i]),m=/^\s*<svg\b[^>]*viewBox="([-\d. ]+)"[^>]*>([\s\S]*)<\/svg>\s*$/.exec(s);if(!m)return '';
+    var el=m[2].match(/<text\b[^>]*>[^<]*(?:<tspan\b[^>]*>[^<]*<\/tspan>[^<]*)*<\/text>|<[a-z]+\b[^>]*\/>|<([a-z]+)\b[^>]*>\s*<\/\1>/g)||[],g=[],o=[],t=[];
+    el.forEach(function(e){var w=/stroke-width="([\d.]+)"/.exec(e);if(/^<text/.test(e))t.push(e);else if(/^<circle/.test(e))return;else if(/^<(line|path|polyline)/.test(e)&&/stroke="#111"/.test(e)&&w&&+w[1]>=1.9)g.push(e);else o.push(e);});
+    if(g.length!==1)return '';                                         /* 2本で1組・双曲線（2つに分かれていて、どの枝がどれか分かりにくい） */
+    var P=g.map(ggG1P_);for(var j=0;j<P.length;j++)if(!P[j]||P[j].length<2||(/^<polyline/.test(g[j])&&P[j].length<12))return '';   /* 折れ線 */
+    var b=o.join('');if(B===null){B=b;vb=m[1];TX=t;}else if(b!==B||vb!==m[1])return '';
+    if(t.length<TX.length)TX=t;
+    GR.push({e:g,p:P});
+  }
+  var V=vb.trim().split(/\s+/).map(Number),x0=V[0],y0=V[1],W=V[2],H=V[3],k=W/220,pad=17*k;
+  /* グラフのわく＝軸・方眼の線の届く所 */
+  var bx=[1e9,1e9,-1e9,-1e9];(B.match(/<line\b[^>]*>/g)||[]).forEach(function(e){var q=ggG1P_(e);if(q)q.forEach(function(p){bx[0]=Math.min(bx[0],p[0]);bx[1]=Math.min(bx[1],p[1]);bx[2]=Math.max(bx[2],p[0]);bx[3]=Math.max(bx[3],p[1]);});});
+  if(bx[0]>1e8)return '';
+  /* 記号は線の右はし（縦の線は上のはし）。わくの左上から右回りに測った長さ s で場所を決め、くっつくときは間をあけて細い線でつなぐ */
+  var bw=bx[2]-bx[0],bh=bx[3]-bx[1],g=11*k,per=function(p){return [[Math.abs(p[1]-bx[1]),p[0]-bx[0]],[Math.abs(p[0]-bx[2]),bw+p[1]-bx[1]],[Math.abs(p[1]-bx[3]),bw+bh+bx[2]-p[0]],[Math.abs(p[0]-bx[0]),2*bw+bh+bx[3]-p[1]]].sort(function(x,y){return x[0]-y[0];})[0][1];},
+    pt=function(s,d){return s<bw?[bx[0]+s,bx[1]-d]:s<bw+bh?[bx[2]+d,bx[1]+s-bw]:s<2*bw+bh?[bx[2]-(s-bw-bh),bx[3]+d]:[bx[0]-d,bx[3]-(s-2*bw-bh)];};
+  var E=GR.map(function(G,i){var q=ggG1C_(G.p[0],bx);if(!q)return null;var v=Math.abs(q[0][0]-q[1][0])<1,up=v?q[0][1]<q[1][1]:q[0][0]>q[1][0];return {i:i,s:per(up?q[0]:q[1])};});
+  if(E.some(function(e){return !e;}))return '';
+  E.sort(function(x,y){return x.s-y.s||x.i-y.i;});ggG1_.ord=E.map(function(e){return e.i;});
+  var S=E.map(function(e){return e.s;});for(var n=0;n<300;n++){var mv=0;for(i=0;i+1<S.length;i++){var dd=15.5*k-(S[i+1]-S[i]);if(dd>.05){S[i]-=dd/2;S[i+1]+=dd/2;mv=1;}}if(!mv)break;}
+  var f=function(n){return +n.toFixed(1);};
+  var h='<svg class="gk1" viewBox="'+[f(x0-pad),f(y0-pad),f(W+2*pad),f(H+2*pad)].join(' ')+'" width="260" height="'+f(260*(H+2*pad)/(W+2*pad))+'">'+B;
+  GR.forEach(function(G){G.e.forEach(function(e,n){var q=/^<line/.test(e)?ggG1C_(G.p[n],bx):null;
+    h+=q?'<line x1="'+f(q[0][0])+'" y1="'+f(q[0][1])+'" x2="'+f(q[1][0])+'" y2="'+f(q[1][1])+'" stroke="#111" stroke-width="'+f(2*k)+'"/>':e.replace(/stroke-width="[\d.]+"/,'stroke-width="'+f(2*k)+'"');});});
+  h+=TX.join('');
+  E.forEach(function(e,n){var p=pt(S[n],g);if(Math.abs(S[n]-e.s)>3.5*k){var u=pt(e.s,k),w=pt(S[n],4*k);h+='<line x1="'+f(u[0])+'" y1="'+f(u[1])+'" x2="'+f(w[0])+'" y2="'+f(w[1])+'" stroke="#111" stroke-width="'+f(k)+'"/>';}
+    h+='<text class="gk1k" x="'+f(p[0])+'" y="'+f(p[1]+5.2*k)+'" text-anchor="middle" font-size="'+f(15*k)+'" font-weight="800" fill="#111" stroke="#fff" stroke-width="'+f(3*k)+'" paint-order="stroke">'+K[e.i]+'</text>';});
+  return h+'</svg>';}
+/* 線・折れ線・道すじ（M・L だけ）の点 */
+function ggG1P_(e){var A=function(n){var m=new RegExp('\\b'+n+'="([-\\d.]+)"').exec(e);return m?+m[1]:NaN;};
+  if(/^<line/.test(e)){var p=[[A('x1'),A('y1')],[A('x2'),A('y2')]];return p.some(function(q){return isNaN(q[0])||isNaN(q[1]);})?null:p;}
+  var m=/\b(?:points|d)="([^"]+)"/.exec(e);if(!m||/[^-MLZ\d., e]/.test(m[1]))return null;var n=(m[1].match(/-?\d+(?:\.\d+)?/g)||[]).map(Number),o=[];for(var i=0;i+1<n.length;i+=2)o.push([n[i],n[i+1]]);return o;}
+/* わくの中に入っている部分の両端 */
+function ggG1C_(p,b){var e=1.5,In=function(q){return q[0]>=b[0]-e&&q[0]<=b[2]+e&&q[1]>=b[1]-e&&q[1]<=b[3]+e;};
+  if(p.length===2){var a=p[0],d=[p[1][0]-a[0],p[1][1]-a[1]],t0=0,t1=1;
+    for(var i=0;i<2;i++){if(Math.abs(d[i])<1e-9){if(a[i]<b[i]-e||a[i]>b[i+2]+e)return null;continue;}var u=(b[i]-a[i])/d[i],v=(b[i+2]-a[i])/d[i];if(u>v){var s=u;u=v;v=s;}t0=Math.max(t0,u);t1=Math.min(t1,v);}
+    return t1>t0?[[a[0]+d[0]*t0,a[1]+d[1]*t0],[a[0]+d[0]*t1,a[1]+d[1]*t1]]:null;}
+  var q=p.filter(In);return q.length>1?[q[0],q[q.length-1]]:null;}
+/* 読んだ問題に g1 を足す（図を描いたあと）。連問は小問ごと */
+function ggG1All_(L){(L||[]).forEach(function(q){if(!q||typeof q!=='object')return;[q].concat(Array.isArray(q.steps)?q.steps:[]).forEach(function(x){if(!x||!Array.isArray(x.c)||String(x.c[0]).indexOf('<svg')<0)return;var g='';try{g=ggG1_(x.c);}catch(e){g='';}if(g)x.g1=g;});});return L;}
 function ggMkW_(o,c){if(o&&Array.isArray(o.w))o.w=o.w.map(function(l){return ggMkLine_(l,c);});}
 function ggMk_(q){if(!q||typeof q!=='object')return;ggMkW_(q,Array.isArray(q.c)?q.c:null);
   if(Array.isArray(q.steps))q.steps.forEach(function(st){if(st&&typeof st==='object')ggMkW_(st,Array.isArray(st.c)?st.c:null);});}
@@ -74,7 +123,8 @@ function ggBuildData(rows,opt){
   /* 問題がそろっていないパートは「問題はまだ」 */
   var ok={};out.parts.forEach(function(p){ok[p.id]=1;});out.units.forEach(function(u){u.parts.forEach(function(x){if(!ok[x.id])x.ready=false;});});out.ny.forEach(function(q){if(!ok[q.id])q.ready=false;});
   out.ny.sort(function(a,b){return a.no-b.no;});
-  if(!LZ&&opt.fig!==false&&G.MathFig){out.parts=G.MathFig.data(out.parts);out.cts=G.MathFig.data(out.cts);}
+  if(!LZ&&opt.fig!==false&&G.MathFig){out.parts=G.MathFig.data(out.parts);out.cts=G.MathFig.data(out.cts);
+    out.parts.forEach(function(p){Object.keys(p.rounds||{}).forEach(function(R){ggG1All_(p.rounds[R]);});Object.keys(p.rui||{}).forEach(function(t){ggG1All_(p.rui[t]);});});out.cts.forEach(function(c){Object.keys(c.rounds||{}).forEach(function(R){ggG1All_(c.rounds[R]&&c.rounds[R].items);});});}
   if(LZ)out.lazy=true;
   return out;
 }
@@ -88,7 +138,7 @@ function ggFillWords(GG,words,opt){
   Object.keys(byPart).forEach(function(rid){
     var m=GG.pid&&GG.pid[rid];if(!m)return;
     var L=byPart[rid].sort(function(a,b){return (+a.display_order||0)-(+b.display_order||0);});
-    var Q=function(t){return D(L.filter(function(w){return w.qtype===t;}).map(ggQ_));};
+    var Q=function(t){var z=D(L.filter(function(w){return w.qtype===t;}).map(ggQ_));return FIG?ggG1All_(z):z;};
     CUR_PID=m.pid||'';
     if(m.k==='RD'||m.k==='RU'){var p=null;(GG.parts||[]).forEach(function(x){if(x.id===m.pid)p=x;});if(!p)return;
       if(m.k==='RD')p.rounds[m.r]=Q('ws_gg_q');else{p.rui={};ruiPut_(p,Q('ws_gg_rui'));}

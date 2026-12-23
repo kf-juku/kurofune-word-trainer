@@ -529,7 +529,7 @@ const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト
  function ctPool(T){const pool={},nm={};
   const add=k=>{if(!k||!/^gg:/.test(k)||pool[k])return;const [,pid,ts]=k.split(':');const p=P_(pid),h=HD(pid);if(!p||!h||!p.rui)return;
    const L_=[];ts.split(',').forEach(t=>(p.rui[t]||[]).forEach(it=>{if(!Array.isArray(it.c)||it.a==null)return;
-    L_.push({q:(it.gh&&it.gh!==RUI_GH0?`<div style="margin:0 0 6px">${it.gh}</div>`:'')+it.q,steps:[{s:it.ins||'',c:it.c.slice(),a:it.a,w:(it.w||[]).slice()}]});}));
+    L_.push({q:(it.gh&&it.gh!==RUI_GH0?`<div style="margin:0 0 6px">${it.gh}</div>`:'')+it.q,steps:[{s:it.ins||'',c:it.c.slice(),a:it.a,w:(it.w||[]).slice(),g1:it.g1}]});}));
    if(!L_.length)return;pool[k]=L_;nm[k]=`${h.unit} ${h.maru} ${h.main}`;};
   T.items.forEach(it=>{add(it.back);(it.steps||[]).forEach(st=>add(st.back));});
   T.items.forEach(it=>{if(it.back&&!pool[it.back])delete it.back;(it.steps||[]).forEach(st=>{if(st.back&&!pool[st.back])delete st.back;});});

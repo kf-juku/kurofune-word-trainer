@@ -752,8 +752,11 @@ function _ekMtCodeOf_(s){s=String(s||'');var m=/^mt-(kakehashi|sd-eng|ny-eng|eik
 function ktKamiVerN_(t){return String(t==null?'':t).replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<table class="tb[^"]*"[\s\S]*?<\/table>/g,'').replace(/⟦[^⟧]*⟧/g,'').replace(/<[^>]+>/g,'').replace(/\s+/g,'');}
 /* 2026-12-04 21:17 川上さん（質問AP ア）：紙の版の印は採点に関わるものだけで作る＝問題の数・小問の数・選択肢の数・正解の位置。問題文・選択肢の字・解説を直しても、正解の位置が同じなら同じ印（刷り直しにならない）。
    ktKamiVerTx_＝12-04 20:5x〜の式（字も数える・図の表を外す）／ktKamiVerOld_＝12-04 までの式。どちらも、もう刷った紙を読む側で照らすためだけに残す */
-function ktKamiVer_(items){var s='';(items||[]).forEach(function(it){var L=(it&&it.ren&&Array.isArray(it.steps))?[it].concat(it.steps):[it];s+='#'+L.length;L.forEach(function(x){if(!x)return;s+='|'+(Array.isArray(x.c)?x.c.length:0)+'~'+(x.a==null?'':JSON.stringify(x.a));});});
+function ktKamiVer_(items){var s='';(items||[]).forEach(function(it){var L=(it&&it.ren&&Array.isArray(it.steps))?[it].concat(it.steps):[it];s+='#'+L.length;L.forEach(function(x){if(!x)return;s+='|'+(Array.isArray(x.c)?x.c.length:0)+'~'+(x.a==null?'':JSON.stringify(x.a))+(x.a0==null?'':'~n');});});
   var h=2166136261>>>0;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return ('0000'+h.toString(36)).slice(-5);}
+/* 2026-12-23 11:57 川上さん「古い紙使ってる子は、紙違う、できないよ、先生に言ってねって出るようになる？」：選択肢の記号を並べかえた問題には a0（並べかえる前の正解の番号）が付く。
+   a0 のある問題は印に「n」を足す＝正解の番号がたまたま同じでも、並べかえる前の紙とちがう印になる。ktKamiMae_＝並べかえる前に刷った紙の印（3つの式ぶん）。a0 が1つも無ければ空 */
+function ktKamiMae_(items){var has=0,J;try{J=JSON.parse(JSON.stringify(items||[]));}catch(e){return [];}J.forEach(function(it){[it].concat((it&&it.steps)||[]).forEach(function(x){if(x&&x.a0!=null){x.a=x.a0;delete x.a0;has=1;}});});return has?[ktKamiVer_(J),ktKamiVerTx_(J),ktKamiVerOld_(J)]:[];}
 function ktKamiVerTx_(items){var s='';(items||[]).forEach(function(it){var L=(it&&it.ren&&Array.isArray(it.steps))?[it].concat(it.steps):[it];L.forEach(function(x){if(!x)return;s+='|'+ktKamiVerN_(x.q)+'~'+ktKamiVerN_(x.s)+'~'+(Array.isArray(x.c)?x.c.map(ktKamiVerN_).join('^'):'')+'~'+(x.a==null?'':JSON.stringify(x.a));});});
   var h=2166136261>>>0;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return ('0000'+h.toString(36)).slice(-5);}
 /* 2026-12-04 紙の版の印の根っこ（川上さん 19:46・質問AN ア）：ktKamiVerN_ で図の表（TB・TBA の <table class="tb…">）も外す＝図を描く前のデータでも描いた後のデータでも同じ印になる（前は刷る側＝描いた後、読む側＝描く前で、表のある回だけちがった）。
