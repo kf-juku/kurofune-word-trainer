@@ -457,7 +457,7 @@ function mount(host,o){
     function four(it,seed){return shuffle([it.ja].concat(shuffle(it.d,seed).slice(0,3)),seed+1);}
     function ask(){if(!st.q.length){nextStage();return;}sv2();var q=st.q[0],html,ch,ans,one=false,seed=o.no*101+st.q.length;
       if(q.k==='m'||q.k==='k'){html='<div class="tg-q">'+esc(q.it.en)+' の'+rb('意味','いみ')+'は？</div>';ch=four(q.it,seed);ans=q.it.ja;}
-      else if(q.k==='l'){var wl=q.it.w,WB=q.it.wh==='b',CL=(WB?wl.b:wl.a).slice(0,3).concat(q.it.l4?[q.it.l4]:[]);html='<div class="tg-q" style="text-align:left">'+rb('入試','にゅうし')+'の'+rb('文','ぶん')+'を'+rb('聞','き')+'いて、（　）に'+rb('入','はい')+'る'+rb('意味','いみ')+'を'+rb('選','えら')+'ぼう</div><button type="button" class="ex-spk tg-spk" data-a="au" style="margin:0 auto 10px">'+SPK2+'</button>'
+      else if(q.k==='l'){var wl=q.it.w,WB=q.it.wh==='b',CL=(WB?wl.b:wl.a).slice(0,3).concat(q.it.l4?[q.it.l4]:[]);html='<div class="tg-q" style="text-align:left">'+rb('入試','にゅうし')+'の'+rb('文','ぶん')+'を'+rb('聞','き')+'いて、（　）に'+rb('入','はい')+'る'+rb('意味','いみ')+'を'+rb('選','えら')+'ぼう</div><button type="button" class="ex-spk tg-spk" data-a="au" style="margin:0 auto 10px">'+SPK2+'</button>'+(typeof ktOtoHelpBtn_==='function'?ktOtoHelpBtn_():'')
         +'<div class="tg-cnt" style="text-align:left">'+esc(q.it.src)+'</div>'   /* 2026-12-20 20:00 川上さん「入試のどこに出てたのか、問題の方にもわかるように」（和訳の段と同じ置き方） */
         +'<div class="ny-f">'+esc(wl.f).replace('（ア）',WB?esc(wl.a[0]):'<span class="ba">（　　）</span>').replace('（イ）',WB?'<span class="ba">（　　）</span>':esc(wl.b[0]))+'</div>';ch=shuffle(CL,seed);ans=CL[0];}
       else if(q.k==='t'){html='<div class="tg-q">（　）に'+rb('入','はい')+'る'+rb('語','ご')+'は？</div><div class="ny-sen">'+esc(q.t.s)+'</div>';ch=q.t.c.slice();ans=q.t.a;}
