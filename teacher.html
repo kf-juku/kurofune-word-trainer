@@ -14263,12 +14263,12 @@ function tgPrint_(how){var st=_prKind?$('ppStat'):$('ppTgSt'),a=+$('ppTgA').valu
   if(!_tgPDataP)_tgPDataP=ktJson_(_tgCur.src,TANGO_V);
   /* 2026-12-21 単語教材_アプリと紙の決まり.md §61（12-19 22:43〜22:48）：まとめテスト・全体テストの A教室は単語の紙の冊子の中に順番どおり入れる（No.5 の次に「まとめテスト①（No.1〜5）」）。
      入れる場所＝_EKMT_ の after（tg-sd-eng-05 など）。組むのは英検のまとめテストと同じ ekMtPrint_('build')＝問題用紙の形と QR は同じ */
-  var _mtMid=T0?T0.mid:'',_mtPre=_mtMid==='mat-ny-eng'?'tg-ny-eng-':'tg-sd-eng-',_mtAt={};
-  var _mtT=(_prKind&&_prWhat==='tango'&&_prPp&&_prPp.mt===false)?[]:_EKMT_.filter(function(t){var m=new RegExp('^'+_mtPre+'(\\d+)$').exec(String(t.after||''));return t.mid===_mtMid&&!t.diag&&m&&+m[1]>=a&&+m[1]<=b;});   /* 2026-12-21 19:42：④の「まとめテストを順番どおりに入れる」を外したら入れない */
+  var _mtMid=T0?T0.mid:'',_mtPre=_mtMid==='mat-ny-eng'?'tg-ny-eng-':'tg-sd-eng-',_mtAt={},bM=b>=(+_tgCur.max||35)?99:b;   /* 2026-12-23 最後の回まで刷るときは、紙の無い No.31（最後の回の語のテスト）のあとに置いたまとめテスト⑥・全体テストも入れる（前は抜けていた） */
+  var _mtT=(_prKind&&_prWhat==='tango'&&_prPp&&_prPp.mt===false)?[]:_EKMT_.filter(function(t){var m=new RegExp('^'+_mtPre+'(\\d+)$').exec(String(t.after||''));return t.mid===_mtMid&&!t.diag&&m&&+m[1]>=a&&+m[1]<=bM;});   /* 2026-12-21 19:42：④の「まとめテストを順番どおりに入れる」を外したら入れない */
   _mtT.forEach(function(t){(_mtAt[t.after]=_mtAt[t.after]||[]).push(t.id+'-A1');});
   _tgPDataP.then(function(D){return (_mtT.length?ekMtPrint_('build',false,null,_mtT.map(function(t){return t.id+'-A1';})):Promise.resolve([])).then(function(L){var pg={};(L||[]).forEach(function(x){pg[x.rid]=x.pages;});return [D,pg];});}).then(function(DP){var D=DP[0],MP=DP[1],nMt=0;var host=$('printArea');host.innerHTML='';var n=0,NW=true,over=[];
     if(NW){_tgnCssOnce_();var meas=document.createElement('div');meas.style.cssText='position:absolute;left:-99999px;top:0';document.body.appendChild(meas);}
-    D.rounds.forEach(function(rd){if(rd.no<a||rd.no>b)return;
+    D.rounds.forEach(function(rd){if(rd.no<a||rd.no>bM)return;
       var _ins=function(){(_mtAt[_mtPre+(rd.no<10?'0':'')+rd.no]||[]).forEach(function(rid){(MP[rid]||[]).forEach(function(w){host.appendChild(w);});if(MP[rid])nMt++;});};   /* 2026-12-21 §61 その回のあとにまとめテスト */
       if(NW){if(!rd.items||!rd.items.length){_ins();return;}var pg=(_tgCur.form==='s'?_tgPageS_:_tgPageN_)(D,rd);pg.insertAdjacentHTML('beforeend',_tgKwFt_(rd));meas.appendChild(pg);if(!_tgnFit_(pg))over.push('No.'+rd.no);host.appendChild(pg);n++;_ins();return;}   /* 2026-12-20 新しい形＝1回1ページ（入りきらない回は窓に出す） */
     });
