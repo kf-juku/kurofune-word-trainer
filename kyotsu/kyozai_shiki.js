@@ -92,6 +92,9 @@ function ktLisChs_(q,w){q=q||{};return (q.choices_ja&&q.choices_ja.length)?q.cho
 /* 選択肢1つを読む形にそろえる：中身のある物はそのまま・文字だけなら {en:文字,ja:''}（2026-12-02 9-3 ③） */
 function ktChoObj_(c){return (c&&typeof c==='object')?c:{en:String(c==null?'':c),ja:''};}
 function ktPlChs_(pl){return ((pl&&pl.choices)||[]).map(ktChoObj_);}
+/* 会話の聞き取り（英検 第1部型・会話2行以上）で、選択肢の返事をするのはだれか＝最後の文を言った人でないほうの人。1行だけ・分からないときは空。
+   画面（index.html の renderLX_）と紙（teacher.html の _pqLxTalk_）が同じ決め方で「最後の文」と「◯◯の返事」を出す（2026-12-24 川上さん「最後の文がどれなのか、選択肢がその返事になってることが分かりづらい」） */
+function ktRepWho_(lines){var L=lines||[],n=L.length;if(n<2)return '';var z=String((L[n-1]||{}).sp||'').trim();for(var i=n-2;i>=0;i--){var p=String((L[i]||{}).sp||'').trim();if(p&&p!==z)return p;}return '';}
 function ktDfChs_(pl){return ktPlChs_(pl).map(function(c){return String(c.en||'');});}
 function ktDfIsWord_(pl){var chs=ktDfChs_(pl);if(chs.length<2)return false;for(var i=0;i<chs.length;i++){if(/\s/.test(chs[i].trim()))return false;}return true;}
 /* 読解の選択肢（qdata.choices。無ければ行の choices）。2026-12-02 9-3 ③：文字だけの選択肢を前は {ja:文字} にしていた（先生画面）・生徒アプリは {en:文字}＝読み方が2通りだった。

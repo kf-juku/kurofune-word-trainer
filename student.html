@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="kwt-ver" content="kwt-2026-12-23n"><script>/*KT-MA:ここから（正＝kyotsu/mihari_atama.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
+<meta name="kwt-ver" content="kwt-2026-12-24a"><script>/*KT-MA:ここから（正＝kyotsu/mihari_atama.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
 /* kyotsu/mihari_atama.js：立ち上がりの印（<head> のいちばん前で読む。画面が出たら mihari_kiroku.js が消す・ふつうに閉じたら消す）。正＝このファイル → gyo_kumikomu.py が印 KT-MA の間に入れる 2026-12-05 */
 (function(){try{var p=localStorage.getItem(((window.KT_MH&&KT_MH.p)||'kwt_')+'boot');if(p){var o=JSON.parse(p);if(Date.now()-o.t<7*24*3600000){o.ms=Date.now()-o.t;localStorage.setItem(((window.KT_MH&&KT_MH.p)||'kwt_')+'boot_prev',JSON.stringify(o));}}var nt='';try{nt=performance.getEntriesByType('navigation')[0].type;}catch(e){}localStorage.setItem(((window.KT_MH&&KT_MH.p)||'kwt_')+'boot',JSON.stringify({t:Date.now(),v:(function(){try{return (window.KT_MH&&KT_MH.v0)||document.querySelector('meta[name="kwt-ver"]').content;}catch(e){return '';}})(),step:'head',nav:nt}));window.addEventListener('pagehide',function(){try{localStorage.removeItem(((window.KT_MH&&KT_MH.p)||'kwt_')+'boot');}catch(e){}});}catch(e){}})();
 /*KT-MA:ここまで*/</script><script>/* 2026-12-05 iPad が［次へ］のあとページごと落ちる件の切り分け：アドレスに ?off=anim,filter,clip,sb,cmb を付けると、その描き方だけ外す（端末に覚える。?off=none で元に戻す） */(function(){try{var m=location.search.match(/[?&]off=([^&]*)/);if(m){var v=decodeURIComponent(m[1]);if(v==='none')localStorage.setItem('kwt_off','-');else localStorage.setItem('kwt_off',v);}var _ko=localStorage.getItem('kwt_off');/* 2026-12-07 21:4x 川上さん「全て推奨で」：iPad・iPhone で動きと影を外す初期（12-07g）はやめた。固まりの元は kyotsu/sentaku.js の字待ちのくり返し（12-07j で直した）で、動きと影は関係なかった。?off= の切りかえ（切り分け用）は残す */var o=(_ko||'').split(',').filter(function(x){return x&&x!=='-';});/* 2026-12-07 18:1x 川上さん 18:06「今直せること始めよう」：iPad・iPhone は、指定が無ければ動き（anim）とぼかし・影（filter）を外す。古い iPad（第6世代）でページごと止まる件。部品の中（ぐるぐる・解く画面）は影の中なので効かない＝暗い画面の図の反転はそのまま。?off=none で全部戻す（'-' を覚える） */o.forEach(function(k){document.documentElement.classList.add('off-'+k);});window._kwtOff=o.join(',');if(o.indexOf('au')>=0){try{HTMLMediaElement.prototype.play=function(){return Promise.resolve();};HTMLMediaElement.prototype.load=function(){};if(window.speechSynthesis)speechSynthesis.speak=function(){};}catch(e){}}if(o.indexOf('has')>=0){window.addEventListener('load',function(){try{for(var i=0;i<document.styleSheets.length;i++){var ss=document.styleSheets[i],r;try{r=ss.cssRules;}catch(e){continue;}for(var j=r.length-1;j>=0;j--){if(String(r[j].cssText).indexOf(':has(')>=0)ss.deleteRule(j);}}}catch(e){}});}}catch(e){}})();</script><style>
@@ -2111,6 +2111,13 @@ html.kwt-bw .bigwait{display:flex;flex-direction:column;}   /* 2026-11-18 スピ
 .lx-qm{color:var(--sub);font-weight:800;}
 .lx-bub.now{border-color:var(--accent);background:var(--accent-soft);}
 .lx-bub.now .lx-wave{background:repeating-linear-gradient(90deg,var(--accent) 0 6px,transparent 6px 10px);opacity:1;}
+/* 2026-12-24 川上さん「最後の文がどれなのか、選択肢がその返事になってることが分かりづらい」：最後の行に［最後の文］、選択肢の左に返事をする人（決め方＝kyozai_shiki.js の ktRepWho_）。行の数も高さも増やさない */
+.lx-last{flex-shrink:0;font-size:12.5px;font-weight:800;line-height:1.5;color:var(--on);background:var(--accent);border-radius:7px;padding:2px 9px;}
+.lx-bub.last{border-color:var(--accent);border-width:1.5px;position:relative;}
+.lx-bub.last::after{content:"";position:absolute;left:30px;top:100%;height:15.5px;border-left:2px solid var(--accent);}   /* 最後の文と返事の枠をつなぐ線（.lx-talk の下のすき間 14px ぶん） */
+.lx-opts.rep{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;}
+.lx-opts.rep .lx-opt{grid-column:2;}
+.lx-rep{grid-column:1;grid-row:1 / span 3;align-self:center;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:800;line-height:1.5;color:var(--ink);}
 /* 大問2型（dialog_fill）＝会話を文字で出し、応答の1行を4択で選ぶ。承認モック 20260918_モック_英検5級_大問2型.html（川上さん 2026-09-18）
    話し手は本番と同じ役名の札（Boy: Girl: Teacher: …）。会話は左そろえ（右寄せは空欄のある文が読みにくい・確定46） */
 .df-talk{display:flex;flex-direction:column;gap:10px;margin:4px 0 14px;}
@@ -3382,7 +3389,7 @@ try{var q=location.search||'',tk='';try{tk=localStorage.getItem('kwt_token')||''
 <div id="ws-ov"><div class="subhead"><button class="btn-back ws-back" type="button" onclick="wsBack_()" aria-label="戻る"><i class="ti ti-arrow-left"></i> <span><ruby>戻<rt class="uf">もど</rt></ruby>る</span></button><div class="subttl" id="ws-ttl"></div><span data-rp-hd data-rp-on="kwtReportWs_()" id="ws-rp"></span><button class="btn-back ws-pz" type="button" id="ws-pz" data-kt-pz disabled onclick="if(window.ktPause)ktPause.stop()" aria-label="一時停止"><i class="ti ti-player-pause"></i> <span><ruby>一時停止<rt class="uf">いちじていし</rt></ruby></span></button><button class="btn-back ws-hs" type="button" id="ws-hs" onclick="rkOpen_()" aria-label="学習履歴"><i class="ti ti-history"></i> <span><ruby>学習<rt class="uf">がくしゅう</rt></ruby><ruby>履歴<rt class="uf">りれき</rt></ruby></span></button><button class="btn-back ws-reload" type="button" id="ws-reload" onclick="wsReload_()" aria-label="更新"><i class="ti ti-refresh"></i> <span><ruby>更新<rt class="uf">こうしん</rt></ruby></span></button></div><div id="ws-host"></div></div>
 <script>
 var GAS_URL="https://script.google.com/macros/s/AKfycbwUP7g-Ki7RJbJ8g3w04E5CBorkxx-RUQF_cx_zeR0obuXYqlapTF2Fcc0IgiqgwkuLaA/exec";
-var APP_VERSION="kwt-2026-12-23n"; /* バグ報告に自動添付するアプリ版。★デプロイのたびに必ずこの日付を上げる（原因究明で「実際に動いていた版」を特定するため。2026-07-11から更新漏れで固まっていた反省）2026-07-29 */
+var APP_VERSION="kwt-2026-12-24a"; /* バグ報告に自動添付するアプリ版。★デプロイのたびに必ずこの日付を上げる（原因究明で「実際に動いていた版」を特定するため。2026-07-11から更新漏れで固まっていた反省）2026-07-29 */
 
 /* ===== バグ報告の原因究明用：JSエラーのリングバッファ＋直近レスポンス要約を常時ためる（機微情報は入れない）2026-07-29 ===== */
 window.__kwtErrs=[]; window.__kwtNet={};
@@ -3398,6 +3405,7 @@ function _buildDiag_(){var d={};try{
   try{var _sz=0;for(var _i=0;_i<localStorage.length;_i++){var _k=localStorage.key(_i);_sz+=_k.length+String(localStorage.getItem(_k)||'').length;}d.ls_chars=_sz;d.ls_n=localStorage.length;}catch(_e){}
   d.online=navigator.onLine;d.vw=window.innerWidth;d.vh=window.innerHeight;d.dpr=window.devicePixelRatio||1;
   d.now=new Date().toISOString();try{d.tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+  try{d.oto=_auLogGet_();}catch(eO){}   /* 2026-12-24 鳴らした音（どの行まで・何秒鳴ったか） */
   d.theme=document.documentElement.getAttribute('data-theme')||'';d.furi=document.documentElement.className||'';
   try{d.screen=(typeof currentScreenName==='function'?currentScreenName():'');}catch(e){}
   function _lg(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
@@ -4277,6 +4285,9 @@ function ktLisChs_(q,w){q=q||{};return (q.choices_ja&&q.choices_ja.length)?q.cho
 /* 選択肢1つを読む形にそろえる：中身のある物はそのまま・文字だけなら {en:文字,ja:''}（2026-12-02 9-3 ③） */
 function ktChoObj_(c){return (c&&typeof c==='object')?c:{en:String(c==null?'':c),ja:''};}
 function ktPlChs_(pl){return ((pl&&pl.choices)||[]).map(ktChoObj_);}
+/* 会話の聞き取り（英検 第1部型・会話2行以上）で、選択肢の返事をするのはだれか＝最後の文を言った人でないほうの人。1行だけ・分からないときは空。
+   画面（index.html の renderLX_）と紙（teacher.html の _pqLxTalk_）が同じ決め方で「最後の文」と「◯◯の返事」を出す（2026-12-24 川上さん「最後の文がどれなのか、選択肢がその返事になってることが分かりづらい」） */
+function ktRepWho_(lines){var L=lines||[],n=L.length;if(n<2)return '';var z=String((L[n-1]||{}).sp||'').trim();for(var i=n-2;i>=0;i--){var p=String((L[i]||{}).sp||'').trim();if(p&&p!==z)return p;}return '';}
 function ktDfChs_(pl){return ktPlChs_(pl).map(function(c){return String(c.en||'');});}
 function ktDfIsWord_(pl){var chs=ktDfChs_(pl);if(chs.length<2)return false;for(var i=0;i<chs.length;i++){if(/\s/.test(chs[i].trim()))return false;}return true;}
 /* 読解の選択肢（qdata.choices。無ければ行の choices）。2026-12-02 9-3 ③：文字だけの選択肢を前は {ja:文字} にしていた（先生画面）・生徒アプリは {en:文字}＝読み方が2通りだった。
@@ -6689,7 +6700,7 @@ function _tcBody_(it){
     case 'dialog_fill':return '<div class="df-talk wr-talk">'+it.lines.map(function(l,i){return _dfLineHtml_({sp:l.sp,en:(l.raw!=null?l.raw:l.en)},i,null,1);}).join('')+'</div>'+_tcChs_(it);   /* 2026-11-30 段4（質問W の A）：対話は解く画面と同じ形（話し手の札・( ___ ) の穴・吹き出し）を少し小さくして使う */
     case 'reorder':return (it.ask?'<div class="tc-ask">'+_jaRubyIf_(it.ask)+'</div>':'')+(it.rp||[]).map(function(r){return '<div class="tc-rp"><small>'+_jaRubyIf_(r.lab)+'</small>'+esc(r.q)+(r.ja?'<small>'+_jaRubyIf_(r.ja)+'</small>':'')+'</div>';}).join('')+'<div class="tc-ja" style="color:var(--ink)">'+_jaRubyIf_(it.ja)+'</div>'+((it.pre||it.post)?'<div class="tc-en tc-ro">'+esc(it.pre||'')+' '+new Array((it.nsl||0)+1).join('（　）')+' '+esc(it.post||'')+'</div>':'')+ktGyo.chs((it.toks||[]).map(function(c){return esc(c);}),-1);
     case 'listen':return _tcAu_(it,'<ruby>音<rt class="uf">おと</rt></ruby>を<ruby>聞<rt class="uf">き</rt></ruby>く')+_tcChl_(it);
-    case 'listen_resp':if(it.chA)return _tcAu_(it,'<ruby>会話<rt class="uf">かいわ</rt></ruby>を<ruby>聞<rt class="uf">き</rt></ruby>く')+_tcChlA_(it);   /* 2026-11-08 返事1・2・3に▶ */
+    case 'listen_resp':if(it.chA)return _tcAu_(it,'<ruby>会話<rt class="uf">かいわ</rt></ruby>を<ruby>聞<rt class="uf">き</rt></ruby>く')+(ktRepWho_(it.lines)?'<div class="tc-ask"><ruby>最後<rt class="uf">さいご</rt></ruby>の<ruby>文<rt class="uf">ぶん</rt></ruby>（'+esc(it.lines[it.lines.length-1].sp)+'）への、'+esc(ktRepWho_(it.lines))+' の<ruby>返事<rt class="uf">へんじ</rt></ruby>を<ruby>選<rt class="uf">えら</rt></ruby>ぼう</div>':'')+_tcChlA_(it);   /* 2026-11-08 返事1・2・3に▶ */
     case 'listen_print':return _tcAu_(it,'<ruby>会話<rt class="uf">かいわ</rt></ruby>を<ruby>聞<rt class="uf">き</rt></ruby>く')+_tcChl_(it,1);
     case 'word':return '<div class="tc-en" style="font-size:20px">'+esc(it.en)+'</div>'+_tcAu_(it,'<ruby>音<rt class="uf">おと</rt></ruby>を<ruby>聞<rt class="uf">き</rt></ruby>く')+_tcChs_(it);
     case 'term':return '<div>'+_jaRubyIf_(it.ja)+'</div>'+_tcChs_(it);
@@ -10926,17 +10937,23 @@ function _auMsg_(k,own){
   el.classList.add('show');
   if(k!=='wait')_auMsgT_=setTimeout(function(){el.classList.remove('show');_auMsgK_='';},6000);
 }
+/* 2026-12-24 番匠さんの知らせ「3人目の音声がない」を記録で確かめられなかった → 最後に鳴らした音 16本の名前・どこまで鳴ったか・終わり方を持っておき、知らせの diag（oto）に入れる。
+   中身＝[時刻, ファイル名の後ろ, 鳴った秒/全体の秒, 終わり方]。end＝最後まで・fail＝読めない・blocked＝端末が止めた・cut＝途中で止めた・wait＝まだ鳴り始めていない・play＝鳴っている途中 */
+var _AU_LOG_=[];
+function _auLogAdd_(url){var r={t:Date.now(),u:String(url||'').split('?')[0].split('/').pop().replace(/\.mp3$/,'').slice(-46),w:'wait',a:null};_AU_LOG_.push(r);if(_AU_LOG_.length>16)_AU_LOG_.shift();return r;}
+function _auLogSec_(r){try{var a=r.a;return a?(Math.round(a.currentTime*10)/10)+'/'+(isFinite(a.duration)?Math.round(a.duration*10)/10:'?')+(a.muted||a.volume===0?' 音なし':''):'';}catch(e){return '';}}
+function _auLogGet_(){return _AU_LOG_.map(function(r){var d=new Date(r.t+9*3600000);return [d.toISOString().slice(11,19),r.u,r.s||_auLogSec_(r),(r.w==='play'&&r.a&&r.a.paused)?'cut':r.w];});}
 function _auPlay_(url,_noUse,o){
-  o=o||{};
+  o=o||{};var _lg=_auLogAdd_(url);
   var tries=0,au=null,started=false,done=false,tW=null,tR=null,tE=null,ctl={};
   var clr=function(){clearTimeout(tW);clearTimeout(tR);clearTimeout(tE);},_on=false,off=function(){if(_on){_on=false;_AU_ON_=Math.max(0,_AU_ON_-1);}};
   var detach=function(){if(au){au.onplaying=null;au.onended=null;au.onerror=null;}};
-  var finish=function(cb,arg){if(done)return;done=true;clr();detach();off();try{if(cb)cb(arg);}catch(e){}};
+  var finish=function(cb,arg){if(done)return;done=true;clr();try{_lg.s=_auLogSec_(_lg);_lg.w=(cb===o.onFail&&arg)?String(arg):_lg.w==='pause'?'cut':'end';_lg.a=null;}catch(eL){}detach();off();try{if(cb)cb(arg);}catch(e){}};
   var fail=function(why){if(done)return;try{if(au)au.pause();}catch(e){}_auMsg_(why,ctl);finish(o.onFail,why);};
   var again=function(){if(done)return;clr();detach();try{if(au)au.pause();}catch(e){}if(tries<2)go(true);else fail('fail');};
   function go(fresh){
-    tries++;started=false;au=_auTake_(url,fresh);
-    au.onplaying=function(){if(done||started)return;started=true;if(!_on){_on=true;_AU_ON_++;}clearTimeout(tW);clearTimeout(tR);_auMsg_('',ctl);
+    tries++;started=false;au=_auTake_(url,fresh);_lg.a=au;
+    au.onplaying=function(){if(done||started)return;started=true;_lg.w='play';if(!_on){_on=true;_AU_ON_++;}clearTimeout(tW);clearTimeout(tR);_auMsg_('',ctl);
       try{if(o.onStart)o.onStart();}catch(e){}
       var d=au.duration;tE=setTimeout(function(){finish(o.onEnd);},(isFinite(d)&&d>0)?Math.round(d*1000)+3000:30000);};
     au.onended=function(){finish(o.onEnd);};
@@ -10947,7 +10964,7 @@ function _auPlay_(url,_noUse,o){
     if(p&&p['catch'])p['catch'](function(e){if(done)return;var n=e&&e.name;
       if(n==='NotAllowedError')fail('blocked');else if(n!=='AbortError')again();});
   }
-  ctl.pause=function(){if(done)return;try{if(au)au.pause();}catch(e){}_auMsg_('',ctl);finish(o.onEnd);};
+  ctl.pause=function(){if(done)return;_lg.w='pause';try{if(au)au.pause();}catch(e){}_auMsg_('',ctl);finish(o.onEnd);};
   go(false);
   return ctl;
 }
@@ -12355,6 +12372,7 @@ function renderLX_(s,w,q,pl){
   var isPrint=(String(w.qtype||'')==='listen_print'),qq=isPrint?((pl&&pl.q)||{}):null;
   var ask=$('sent-ask'),body=$('sent-body'),box=$('sent-choices');
   var lines=(isResp||isPrint)?((pl&&pl.lines)||[]):[], chs=ktPlChs_(pl);
+  var rep=isResp?ktRepWho_(lines):'';   /* 返事をする人（会話2行以上だけ）2026-12-24 */
   $('step-sent').style.display='block';
   hideQTimer();
   if(chs.length<2){   /* 素材が取れない＝出題できない。落とさずに次へ進めるよう、答えだけ見せる */
@@ -12377,7 +12395,7 @@ function renderLX_(s,w,q,pl){
      /* 2026-11-18 「聞こえる英文」の札は外した（川上さん 00:46 Bア） */
       +'<div class="lx-talk">'+lines.map(function(l,i){
         var b=(String(l.sp)==='B');
-        return '<div class="lx-bub'+(b?' b':'')+'" id="lx-l'+i+'"><span class="lx-who '+(b?'b':'a')+_whoC_(l.sp)+'">'+_whoT_(l.sp)+'</span>'+(q.show_line?'<span class="lx-en">'+esc(String(l.en||''))+'</span>':'<span class="lx-wave"></span>')+'</div>';
+        return '<div class="lx-bub'+(b?' b':'')+(rep&&i===lines.length-1?' last':'')+'" id="lx-l'+i+'"><span class="lx-who '+(b?'b':'a')+_whoC_(l.sp)+'">'+_whoT_(l.sp)+'</span>'+(q.show_line?'<span class="lx-en">'+esc(String(l.en||''))+'</span>':'<span class="lx-wave"></span>')+(rep&&i===lines.length-1?'<span class="lx-last"><ruby>最後<rt class="uf">さいご</rt></ruby>の<ruby>文<rt class="uf">ぶん</rt></ruby></span>':'')+'</div>';
       }).join('')+'</div>'
       ;   /* 2026-11-18 「ここまでが英文」の線と「返事 1・2・3 の英文が流れる」の札は外した */
   }else if(isPrint){
@@ -12393,7 +12411,7 @@ function renderLX_(s,w,q,pl){
   }
   body.innerHTML=h;
   box.classList.remove('g2');
-  box.innerHTML='<div class="lx-opts'+((isResp||isPrint)?' kw-opts':'')+'" id="lx-lq">'+order.map(function(ci,j){
+  box.innerHTML='<div class="lx-opts'+((isResp||isPrint)?' kw-opts':'')+(rep?' rep':'')+'" id="lx-lq">'+(rep?'<div class="lx-rep"><span class="lx-who a'+_whoC_(rep)+'">'+_whoT_(rep)+'</span><span>の<ruby>返事<rt class="uf">へんじ</rt></ruby></span></div>':'')+order.map(function(ci,j){
       if(isPrint)return '<div class="lx-opt" id="lx-o'+j+'"><button type="button" class="choice lx-ch lx-pr" data-j="'+j+'" data-val="'+(j+1)+'" disabled><span class="lx-prn">'+(j+1)+'</span><span class="lx-prt">'+esc(String((chs[ci]||{}).en||''))+'</span></button></div>';
       return '<div class="lx-opt" id="lx-o'+j+'"><button type="button" class="lx-play" data-j="'+j+'" disabled aria-label="'+(j+1)+'番を聞く">'+_LX_IC_.play+'</button>'
         +'<button type="button" class="choice lx-ch" data-j="'+j+'" data-val="'+(j+1)+'" disabled>'+(j+1)+'</button></div>';

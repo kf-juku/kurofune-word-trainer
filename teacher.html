@@ -756,6 +756,19 @@ function __mhPE(o){try{if(typeof _kwtPushErr==='function')_kwtPushErr(o);}catch(
   .pq-lxn{display:inline-block;border:1.2px solid #333/*iro:紙*/;border-radius:4px;padding:0 9px;margin:4px 10px 0 0;font-size:12px;font-weight:800;color:#000/*iro:紙*/;}
   .pq-lxpic{margin-top:4px;}
   .pq-lxpic img{height:30mm;width:auto;max-width:100%;display:block;border:1px solid #ccc/*iro:紙*/;}
+  /* 会話の聞き取り＝絵の右に会話の行・最後の文・返事の番号（_pqLxTalk_）2026-12-24。高さは絵の 30mm に収める＝紙の枚数を増やさない */
+  .kt-lxr{display:flex;gap:4mm;align-items:center;margin-top:1mm;height:30mm;}
+  .kt-lxr img{height:30mm;width:auto;max-width:56%;object-fit:contain;flex:none;border:1px solid #ccc/*iro:紙*/;}
+  .kt-lxt{flex:1;min-width:0;max-width:78mm;display:flex;flex-direction:column;gap:1mm;font-size:11px;line-height:1.3;color:#000/*iro:紙*/;}
+  .kt-lxl{display:flex;align-items:center;gap:1.5mm;height:5.6mm;white-space:nowrap;}
+  .kt-lxl b{flex:none;font-weight:800;}
+  .kt-lxl i{flex:1;min-width:4mm;border-bottom:1.6px dotted #888/*iro:紙*/;}
+  .kt-lxl em{flex:none;font-style:normal;font-weight:800;border:1.2px solid #333/*iro:紙*/;border-radius:3px;padding:0 1.2mm;}
+  .kt-lxl.r{height:8mm;border:1.4px solid #333/*iro:紙*/;border-radius:4px;padding:0 1.5mm;gap:1mm;}
+  .kt-lxl.r span{font-weight:800;margin-right:auto;}
+  .kt-lxl.r u{flex:none;text-decoration:none;font-weight:800;font-size:12px;border:1.2px solid #333/*iro:紙*/;border-radius:3px;padding:0 1.8mm;}
+  .kt-lxl.r.n{gap:.7mm;padding:0 1mm;} .kt-lxl.r.n u{padding:0 1.2mm;}   /* 返事をする人の名前が長いとき（Woman・Grandmother）も番号が枠から出ないように */
+  .kt-lxl.r.nn{font-size:9px;gap:.5mm;padding:0 .7mm;} .kt-lxl.r.nn u{font-size:11px;padding:0 1mm;}
   /* 大問2型（dialog_fill）＝会話2行＋選択肢4つ。2つの紙とも選択肢を出す（確定47）2026-09-18 */
   .pq-dfl{font-size:12.5px;line-height:1.55;margin-top:2px;}
   .pq-dfw{font-weight:800;margin-right:4px;}
@@ -4034,10 +4047,19 @@ function _pqLxOrder_(it){
   return (_pqChoCache[k]={order:a, chs:chs, lines:(pk.pl.lines||[]), img:String(pk.pl.img||''), ans:ans, mark:String(ans+1),
     q:(pk.pl.q||null), print:(String(it.qtype||'')==='listen_print')});   /* 第2部型＝会話→Question・選択肢は文字（2026-09-27）*/
 }
+/* 会話の聞き取り（会話2行以上）の問題の側：絵の右に、会話の行（だれが話すか）・［最後の文］・返事をする人と番号を並べる。英文は出さない。
+   チェックプリント・仕上げプリント・練習プリントの3つとも、ここ1つ（2026-12-24 川上さん「アプリ画面だけじゃなくて紙も直してみて」。生徒アプリの renderLX_ と同じ決め方＝ktRepWho_） */
+function _pqLxTalk_(img,lines,nums){
+  var who=ktRepWho_(lines); if(!who) return '';
+  return '<div class="kt-lxr">'+(img?'<img src="'+esc(img)+'" alt="" onerror="this.style.visibility=\'hidden\'">':'')+'<div class="kt-lxt">'
+    +lines.map(function(l,i){ var z=(i===lines.length-1); return '<div class="kt-lxl'+(z?' z':'')+'"><b>'+esc(String(l.sp||''))+'</b><i></i>'+(z?'<em>最後の文</em>':'')+'</div>'; }).join('')
+    +'<div class="kt-lxl r'+(who.length>4?' n'+(who.length>7?' nn':''):'')+'"><b>'+esc(who)+'</b><span>の返事</span>'+nums.map(function(n){ return '<u>'+n+'</u>'; }).join('')+'</div></div></div>';
+}
 function _pqLxQHtml_(it,cls){
   var o=_pqLxOrder_(it); if(!o) return '';
   /* 第2部型は本番どおり選択肢を印刷する（音は会話と質問だけ）2026-09-27 */
   if(o.print) return '<div class="pq-dfcho">'+o.order.map(function(ci,j){ return (j+1)+' '+esc(String((o.chs[ci]||{}).en||'')); }).join('　／　')+'</div>';
+  var _tk=_pqLxTalk_(o.img,o.lines,o.order.map(function(ci,j){ return j+1; })); if(_tk) return _tk;
   return (o.img?('<div class="pq-lxpic"><img src="'+esc(o.img)+'" alt="" onerror="this.style.visibility=\'hidden\'"></div>'):'')
     +'<div class="'+cls+'-cho">'+o.order.map(function(ci,j){ return '<span class="pq-lxn">'+(j+1)+'</span>'; }).join('')+'</div>';
 }
@@ -4910,6 +4932,9 @@ function ktLisChs_(q,w){q=q||{};return (q.choices_ja&&q.choices_ja.length)?q.cho
 /* 選択肢1つを読む形にそろえる：中身のある物はそのまま・文字だけなら {en:文字,ja:''}（2026-12-02 9-3 ③） */
 function ktChoObj_(c){return (c&&typeof c==='object')?c:{en:String(c==null?'':c),ja:''};}
 function ktPlChs_(pl){return ((pl&&pl.choices)||[]).map(ktChoObj_);}
+/* 会話の聞き取り（英検 第1部型・会話2行以上）で、選択肢の返事をするのはだれか＝最後の文を言った人でないほうの人。1行だけ・分からないときは空。
+   画面（index.html の renderLX_）と紙（teacher.html の _pqLxTalk_）が同じ決め方で「最後の文」と「◯◯の返事」を出す（2026-12-24 川上さん「最後の文がどれなのか、選択肢がその返事になってることが分かりづらい」） */
+function ktRepWho_(lines){var L=lines||[],n=L.length;if(n<2)return '';var z=String((L[n-1]||{}).sp||'').trim();for(var i=n-2;i>=0;i--){var p=String((L[i]||{}).sp||'').trim();if(p&&p!==z)return p;}return '';}
 function ktDfChs_(pl){return ktPlChs_(pl).map(function(c){return String(c.en||'');});}
 function ktDfIsWord_(pl){var chs=ktDfChs_(pl);if(chs.length<2)return false;for(var i=0;i<chs.length;i++){if(/\s/.test(chs[i].trim()))return false;}return true;}
 /* 読解の選択肢（qdata.choices。無ければ行の choices）。2026-12-02 9-3 ③：文字だけの選択肢を前は {ja:文字} にしていた（先生画面）・生徒アプリは {en:文字}＝読み方が2通りだった。
@@ -13338,9 +13363,9 @@ function _ppBuild1_(M,w,dir){_ppAnsNow=String((w&&w.english)||'');
     var aud=[]; (pl.lines||[]).forEach(function(l){ if(l.audio) aud.push(l.audio); });
     var printCho=(qt==='listen_print');
     if(printCho){ if(pl.q&&pl.q.audio) aud.push(pl.q.audio); } else ord.forEach(function(ci){ var c=PC[ci]||{}; if(c.audio) aud.push(c.audio); });
-    var lead=qt==='listen_print'?'会話と質問を聞いて、答えを選ぼう':(qt==='listen_pic'?'英文を聞いて、絵に合うものを選ぼう':'英文を聞いて、返事を選ぼう');
+    var lead=qt==='listen_print'?'会話と質問を聞いて、答えを選ぼう':(qt==='listen_pic'?'英文を聞いて、絵に合うものを選ぼう':(ktRepWho_(pl.lines)?'会話を聞いて、最後の文への返事を選ぼう':'英文を聞いて、返事を選ぼう'));   /* 2026-12-24 会話2行以上は生徒アプリの見出しと同じ文 */
     var body2=printCho?'<div class="pp-ch one">'+ord.map(function(ci,j){return '<span>'+(j+1)+'　'+esc(String((PC[ci]||{}).en||''))+'</span>';}).join('')+'</div>'
-      :((pl.img?'<img class="pp-lxpic" src="'+esc(String(pl.img))+'" alt="">':'')+'<div>'+ord.map(function(ci,j){return '<span class="pp-lxn">'+(j+1)+'</span>';}).join('')+'</div>');
+      :(qt==='listen_resp'&&_pqLxTalk_(String(pl.img||''),pl.lines||[],ord.map(function(ci,j){return j+1;})))||((pl.img?'<img class="pp-lxpic" src="'+esc(String(pl.img))+'" alt="">':'')+'<div>'+ord.map(function(ci,j){return '<span class="pp-lxn">'+(j+1)+'</span>';}).join('')+'</div>');
     var scr=(pl.lines||[]).map(function(l){var sp=String(l.sp||'').trim();return (sp?sp+': ':'')+String(l.en||'');}).join('　')+(pl.q&&pl.q.en?'　Question: '+pl.q.en:'')+'　／　'+ord.map(function(ci,j){return (j+1)+' '+String((PC[ci]||{}).en||'');}).join('　');
     if(/^mat-eiken[0-9]-dokkai$/.test(String(M.id||''))){   /* 2026-11-09 読解編：台本を1行ずつ。選択肢は出さない（問題用紙にある）。答えに英文 */
       var scr2=(pl.lines||[]).map(function(l){var sp=String(l.sp||'').trim();return esc((sp?sp+': ':'')+String(l.en||''));}).join('<br>')+(pl.q&&pl.q.en?'<br>Question: '+esc(String(pl.q.en)):'');
