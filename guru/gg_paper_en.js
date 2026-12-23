@@ -169,8 +169,11 @@ function ansEn(GG,id,R){let rd,head,call,ftl;const p=(GG.parts||[]).find(x=>x.id
   head=AT({...(H.ny||!PP.RTT?{k:`${H.grade}${SJN[H.subj]||'英語'}<b>ぐるぐる</b>`,tt:H.ny?'入試パターン':p.kaiwa?`${H.unit} <span class="kw">会話表現</span>`:H.unit,ps:`${H.main}${H.sub?` <small>（${H.sub}）</small>`:''}　解答解説`}:PP.RTT(H,{sj:SJN[H.subj]||'英語',kx:p.kaiwa?' <span class="kw">会話表現</span>':'',ps:'解答解説'})),rd:RD(R),rt:`${nqOf(rd)}問`});}
  else{const o=ctOf(GG,id,R);if(!o)return '';rd=o.rd;call=`章まとめテスト ${o.c.unit} ${o.c.rng||''} ${RD(R)}`;ftl=CTL(o.c)+'　解答解説　'+RD(R);
   head=AT({k:`${o.c.grade}${SJN[o.c.subj]||'英語'}<b>ぐるぐる</b>`,tt:`${o.c.unit} <span class="mr">${o.c.rng||''}</span>${PP.TK('章まとめテスト')}`,ttc:'tkw',ps:'解答解説',rd:RD(R),rt:`${nqOf(rd)}問・100点`});}
- const {POS}=blocks(rd);
- return `<div class="sheet ctq gga en gge" data-r="${R}" data-id="${id}" data-call="${esc(call)}" data-lab="解答解説">${head}<div class="sbody">${rd.map((it,i)=>ansItem(it,POS[i].num)).join('')}</div>${FTX(id+'|'+R+'|ans',ftl)}</div>`;}
+ const {POS,BK}=blocks(rd);
+ /* 2026-12-23 答えの一覧（kyotsu/kami_atama.js の ktAtKotae＝ggPaper.KO）。頭のすぐ下（.sbody の外）に置く */
+ const k1=(st,s)=>st.ord?{s,t:esc(st.a)}:{s,k:st.op||st.m2?String(st.a).split(',').map(x=>KANA6(+x)).join('・'):KANA6(st.a)};
+ const kot=PP.KO(BK.map(b=>{const A=[],F=[];b.items.forEach(i=>{const it=rd[i];if(it.ren)it.steps.forEach(s=>F.push(s));else F.push(it);});F.forEach((s,k)=>A.push(k1(s,F.length>1?`(${k+1})`:'')));return {n:POS[b.items[0]].num,a:A};}));
+ return `<div class="sheet ctq gga en gge" data-r="${R}" data-id="${id}" data-call="${esc(call)}" data-lab="解答解説">${head}${kot}<div class="sbody">${rd.map((it,i)=>ansItem(it,POS[i].num)).join('')}</div>${FTX(id+'|'+R+'|ans',ftl)}</div>`;}
 /* ===== 章まとめテスト ===== */
 function ctOf(GG,id,R){const c=(GG.cts||[]).find(x=>x.id===id);if(!c||!c.rounds[R]||!c.rounds[R].items)return null;return {c,T:c.rounds[R],rd:c.rounds[R].items};}
 /* ctNQ は nqOf と1字同じだった＝nqOf の1つに（2026-12-02 番号9 9-3 ③） */
