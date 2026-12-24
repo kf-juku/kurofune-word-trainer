@@ -15017,7 +15017,7 @@ function _jcMany_(sid,b){
   var k=_jcKid_(sid),ids=k.items.filter(function(x){return _jcCk[x.id]&&!x.rm;}).map(function(x){return x.id;});if(!ids.length)return;
   if(ids.some(function(i){return _jcW[i];}))return;ids.forEach(function(i){_jcW[i]=1;});_jcDraw_();
   _jcRpc_('jc_many',Object.assign({ids:ids},b)).then(function(d){ids.forEach(function(i){delete _jcW[i];});var kk=_jcKid_(sid);
-    if(d.ok){var m={};d.data.items.forEach(function(x){m[x.id]=x;delete _jcCk[x.id];});kk.items=kk.items.map(function(x){return m[x.id]||x;});if(d.data.ng.length)toast(d.data.ng.length+'つは保存できませんでした：'+d.data.ng[0].error);}
+    if(d.ok){var m={};d.data.items.forEach(function(x){m[x.id]=x;delete _jcCk[x.id];});kk.items=kk.items.map(function(x){return m[x.id]||x;});if(d.data.ng.length)toast(_jcKo_(d.data.ng.length)+'は保存できませんでした：'+d.data.ng[0].error);}
     else toast('保存できませんでした：'+(d.error||''));_jcDraw_();});
 }
 /* 宿題を足す：回を入れてから日にちを決める（2つの保存） */
@@ -15040,9 +15040,10 @@ function _jcDays_(k,x,fn,all){   /* 提出日のボタン。fn＝押したとき
   return '<div class="jc-pick'+(w?' busy':'')+'">'+h+'</div>';
 }
 /* まとめて決める（宿題が4つ以上。見本＝20261224_見本_たまった宿題をまとめて決める.html・川上さん 12-24 20:19「操作性はいいと思います」） */
+function _jcKo_(n){return n+(n<10?'つ':'個');}   /* 10以上に「つ」は付かない */
 function _jcBulk_(k,a){
   var n=a.filter(function(x){return _jcCk[x.id]&&!x.rm;}).length,left=a.filter(function(x){return _jcSt_(x)==='need';}).length,w=a.some(function(x){return _jcW[x.id];});
-  var bar='<div class="jc-bb"><div class="jc-bl"><b>'+(n?n+'つ選択中':'宿題を押して選ぶ')+'</b><span class="jc-sub">残り '+left+'つ</span><span class="jc-sp"></span><button type="button" class="btn-ghost" onclick="_jcCkAll_(\''+k.sid+'\',true)">残りを全部選ぶ</button><button type="button" class="btn-ghost" onclick="_jcCkAll_(\''+k.sid+'\',false)">選択を消す</button></div><div class="'+(n&&!w?'':'jc-off')+'">'+_jcDays_(k,null,"_jcMany_('"+k.sid+"',",true)+'</div></div>';
+  var bar='<div class="jc-bb"><div class="jc-bl"><b>'+(n?_jcKo_(n)+'選択中':'宿題を押して選ぶ')+'</b><span class="jc-sub">残り '+_jcKo_(left)+'</span><span class="jc-sp"></span><button type="button" class="btn-ghost" onclick="_jcCkAll_(\''+k.sid+'\',true)">残りを全部選ぶ</button><button type="button" class="btn-ghost" onclick="_jcCkAll_(\''+k.sid+'\',false)">選択を消す</button></div><div class="'+(n&&!w?'':'jc-off')+'">'+_jcDays_(k,null,"_jcMany_('"+k.sid+"',",true)+'</div></div>';
   var rows=a.map(function(x){var st=_jcSt_(x),id=esc(x.id),y=x.yaku,c=!!_jcCk[x.id]&&!x.rm,lab=st==='x'?'外した':st==='kyo'?'今日中にやる':st==='saki'?((y&&y.les)?_ov4Md_(y.les)+'の授業':'提出日 '+_ov4Md_(x.due)):'';
     return '<div class="jc-r'+(c?' c':'')+(x.rm?' x':'')+(_jcW[x.id]?' busy':'')+'" role="checkbox" aria-checked="'+c+'" tabindex="0" onclick="_jcTap_(\''+k.sid+'\',\''+id+'\')"><span class="jc-ck">'+(c?'✓':'')+'</span><span class="jc-rt"><span class="jc-sub">'+esc(x.mtitle)+'</span><b>'+esc(x.ptitle||x.label)+'</b></span>'
       +(lab?'<span class="jc-k'+(x.rm?' g':'')+'">'+lab+'</span><button type="button" class="jc-un" onclick="event.stopPropagation();_jcSet_(\''+k.sid+'\',\''+id+'\',{kind:\''+(x.rm?'unrm':'back')+'\'})">戻す</button>':'<span class="'+(x.due<_jcD.today?'jc-lt':'jc-sub')+'">'+_jcDue_(x)+'</span>')+'</div>';}).join('');
@@ -15055,11 +15056,57 @@ function _jcItem_(k,x){
   var st=_jcSt_(x),h='<div class="jc-it"><div class="jc-sub">'+esc(x.mtitle)+'</div><div class="jc-ti">'+esc(x.ptitle||x.label)+'</div>';
   if(st==='done'){var m=(x.sc&&x.sc.all)?x.sc.all-x.sc.ok:null,d=String(x.done_at);
     return h+'<span class="jc-b ok">終了</span> <span class="jc-sub">'+(d.slice(0,10)===_jcD.today?'今日':_ov4Md_(d.slice(0,10)))+' '+d.slice(11,16)+(m!=null?'　'+x.sc.ok+'/'+x.sc.all+'問':'')+'</span>'
-      +(d.slice(0,10)<=x.due?'　<span class="jc-o">提出日までに終了</span>':'　<span class="jc-sub">提出日 '+_ov4Md_(x.due)+' より後に終了</span>')+(m?'　<b>間違い '+m+'問</b>':'')+'</div>';}
+      +(d.slice(0,10)<=x.due?'　<span class="jc-o">提出日までに終了</span>':'　<span class="jc-sub">提出日 '+_ov4Md_(x.due)+' より後に終了</span>')+(m?'　<button type="button" class="jc-mi" onclick="_jcMiOpen_(\''+k.sid+'\',\''+esc(x.id)+'\')">間違い '+m+'問を見る</button>':'')+'</div>';}
   if(st==='x')return h+'<span class="jc-k g">外した</span><button type="button" class="jc-un" onclick="_jcSet_(\''+k.sid+'\',\''+esc(x.id)+'\',{kind:\'unrm\'})">戻す</button></div>';
   h+='<span class="'+(x.due<_jcD.today?'jc-lt':'jc-sub')+'">'+_jcDue_(x)+'</span>'
     +'<button type="button" class="jc-rm" '+(_jcW[x.id]?'disabled ':'')+'onclick="_jcSet_(\''+k.sid+'\',\''+esc(x.id)+'\',{kind:\'rm\'})">外す</button>'+_jcDays_(k,x,"_jcSet_('"+k.sid+"','"+esc(x.id)+"',");
   return h+'</div>';
+}
+/* 終わった宿題の、間違えた問題を開く（2026-12-24。見本＝20261224_見本_授業のチェック.html の［間違い ◯問］）。入口＝Supabase の kwt_jc_miss（読むだけ）
+   ・ぐるぐる＝生徒の学習履歴と同じ「前の結果」の画面（問題・本人の答え・正解・解説）を、その子の答えで出す。onRecord を渡さない＝何を押しても記録は送らない。端末に残る途中の控え（kwtjc_）は閉じるときに消す
+   ・英検・かけはし・単元別＝チェックプリントと同じ部品（unifiedStudentHtml_）で、間違えた問題だけ
+   ・まとめテスト＝問題の番号 */
+var _jcMs={},_jcMq=0,_jcMa=null;
+function _jcMsEnd_(){_jcMq++;if(_jcMa){try{_jcMa.destroy();}catch(e){}_jcMa=null;}var b=$('rpPvBody');if(b)b.innerHTML='';$('rpPvModal').classList.remove('jc-mv');try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('kwtjc_')===0)localStorage.removeItem(k);});}catch(e){}}
+function _jcMiOpen_(sid,id){
+  var k=_jcKid_(sid),x=k&&k.items.filter(function(z){return z.id===id;})[0],s=_jcStu_(sid);if(!x||!s)return;
+  _jcMsEnd_();var me=_jcMq,B=$('rpPvBody'),ng=function(t){if(me===_jcMq)B.innerHTML='<div class="jc-wait"><span class="jc-lt">'+esc(t)+'</span></div>';};
+  $('rpPvTtl').textContent=s.name+'　'+(x.ptitle||x.label);$('rpPvInfo').textContent=x.mtitle+(x.sc&&x.sc.all?'　'+x.sc.ok+'/'+x.sc.all+'問':'');
+  B.innerHTML='<div class="jc-wait">'+ktLoadHtml_('読み込み中…')+'</div>';$('rpPvModal').classList.add('jc-mv');$('rpPvModal').classList.add('show');_modalOnClose_('rpPvModal',_jcMsEnd_);
+  var key=id+'|'+x.done_at;(_jcMs[key]?Promise.resolve(_jcMs[key]):_jcRpc_('jc_miss',{id:id})).then(function(d){
+    if(me!==_jcMq)return;if(!d.ok){ng(d.error||'読み込めませんでした');return;}_jcMs[key]=d;var D=d.data;
+    if(D.kind==='gg')return _jcMiGg_(D,B,me,ng);
+    if(D.kind==='mt'){var no=((D.state||{}).miss_no||[]);B.innerHTML='<p style="margin:8px 4px;font-weight:700">'+(no.length?'間違えた問題　'+no.map(function(n){return n+'番';}).join('・'):'どの問題を間違えたかの記録なし')+'</p>';return;}
+    _jcMiPt_(D,B,x);
+  })['catch'](function(e){ng('開けませんでした（'+String(e&&e.message||e)+'）');});
+}
+function _jcMiGg_(D,B,me,ng){
+  if(!D.state){ng('この回の答えの記録なし');return;}
+  return _ggLoadLibs_().then(function(){
+    if(me!==_jcMq)return;var R=_wsRowsFromPreview_(D),G=ggBuildData({material:R.mat,parts:R.parts,words:R.words},{lazy:true}),m=G.pid&&G.pid[D.part_id];
+    if(!m){ng('この回が教材の中に見つかりません');return;}
+    B.innerHTML='';var r=document.createElement('div');r.style.position='relative';B.appendChild(r);
+    _jcMa=ggShellMount(r,G,{noList:true,katexCss:'kyotsu/katex/katex.min.css',dark:false,grade:(G.units[0]&&G.units[0].grade)||D.grade||'',imgBase:'guru/',libV:GG_LIB_V,keyPrefix:'kwtjc_',tstateOf:function(id){return id===D.part_id?D.state:undefined;},
+      loadParts:function(ids,o){return (ids.length===1&&ids[0]===D.part_id&&m.k==='RD'&&D.body&&D.body.words)?Promise.resolve(D.body.words):_ggLoadParts_(ids,o);}});
+    if(m.k==='CT')_jcMa.openCt(m.pid,m.r,{kekka:1});else _jcMa.open(m.pid,m.r,{kekka:1});
+  });
+}
+function _jcMiPt_(D,B,x){
+  var bd=D.body||{},W={},A=bd.assets||{},n=x.sc&&x.sc.all?x.sc.all-x.sc.ok:0;(bd.words||[]).forEach(function(w){W[String(w.id)]=w;});
+  var it=(D.miss||[]).map(function(i){return W[String(i)];}).filter(Boolean).map(function(w){var q=null,u='';try{q=JSON.parse(w.qdata||'{}');}catch(e){}var a=q&&q.asset&&A[String(q.asset)];if(a){try{var p=JSON.parse(a.payload||'{}');u=String(p.url||p.src||a.url||'');}catch(e){u=String(a.url||'');}}
+    return {word_id:w.id,english:w.english||'',japanese:w.japanese||'',reading_hint:w.reading_hint||'',kaisetsu:w.kaisetsu||'',subject:bd.subject||D.subject,material_id:D.material_id,material_title:D.title,part_id:D.part_id,date:'',fig:u,qtype:String(w.qtype||''),qdata:String(w.qdata||'')};});
+  /* 両方向（英→日・日→英）で出す教材は、同じ語を2回数えるので、数がちがっても足りないとは言わない */
+  var one=/^(e2j|j2e)$/.test(String(bd.direction||''))||(bd.subject||D.subject)!=='english',nt=one&&it.length<n?(it.length?'間違い '+n+'問のうち、記録がある '+it.length+'問':'どの問題を間違えたかの記録なし'):'';
+  _pqSetAssets_({assets:A});
+  B.innerHTML=(nt?'<p class="jc-sub" style="margin:0 0 8px">'+nt+'</p>':'')+(it.length?'<div class="print-preview-wrap">'+unifiedStudentHtml_({name:'',items:it},{wrapClass:'print-student'})+'</div>':'');
+}
+/* 仕上げプリント：間違いがある子（ぐるぐる・まとめテストだけの子は、仕上げプリントに出る問題が無いので入れない） */
+function _jcFsX_(k){return _jcCnt_(k,'done').filter(function(x){return x.sc&&x.sc.all>x.sc.ok&&!/^(gg_|mt-)/.test(String(x.part_id));});}
+function _jcFsKids_(){return _jcOrder_().filter(function(k){return _jcFsX_(k).length;});}
+function _jcFs_(ids){
+  var m={};ids.forEach(function(i){_jcFsX_(_jcKid_(i)).forEach(function(x){m[x.material_id]=1;});});
+  try{localStorage.setItem('kwt_print_style','finish');}catch(e){}
+  openTargetModal('print',ids,Object.keys(m));tmNext();
 }
 function _jcAddHtml_(k){var a=_jcAd[k.sid];if(!a)return '<button type="button" class="btn-ghost" onclick="_jcAd[\''+k.sid+'\']={b:\'\',p:\'\'};_jcDraw_()">＋ 宿題を足す</button>';
   var O=_ov4Opts_(_jcStu_(k.sid)),o=O.filter(function(z){return z.k===a.b;})[0];
@@ -15073,9 +15120,9 @@ function _jcDet_(k){
   /* 決めた・外した宿題は、押したあとも同じ所に残す（提出日前の宿題へ動かさない） */
   var mv=sk.filter(function(x){return x.yaku&&x.yaku.src==='teacher'&&String(x.yaku.at).slice(0,10)===_jcD.today;}),nk=(k.items||[]).filter(function(x){return n.indexOf(x)>=0||mv.indexOf(x)>=0||(x.rm&&x.state!=='done');}),sk2=sk.filter(function(x){return mv.indexOf(x)<0;}),bk=nk.length>=4?_jcBulk_(k,nk):null;
   /* 並びは、もとの提出日の古い順（決めても動かさない） */
-  h+=(bk?bk.bar:'')+'</div>'+(bk?'<h3 class="jc-rh">まだの宿題　'+nk.length+'つ</h3>'+bk.rows:'')+'<div class="jc-bd">';
+  h+=(bk?bk.bar:'')+'</div>'+(bk?'<h3 class="jc-rh">まだの宿題　'+_jcKo_(nk.length)+'</h3>'+bk.rows:'')+'<div class="jc-bd">';
   if(nk.length&&!bk)h+='<h3>まだの宿題</h3>'+I(nk);
-  if(dn.length)h+='<h3>終わった宿題</h3>'+I(dn)+'<div class="jc-ft"><button type="button" class="'+(k.seen?'btn-ghost':'btn-primary')+'" style="width:auto" onclick="_jcSeen_(\''+k.sid+'\','+(!k.seen)+')">'+(k.seen?'✓ ':'')+(_jcMiss_(k)?'間違いを見た':'ほめた')+'</button></div>';
+  if(dn.length)h+='<h3>終わった宿題</h3>'+I(dn)+'<div class="jc-ft"><button type="button" class="'+(k.seen?'btn-ghost':'btn-primary')+'" style="width:auto" onclick="_jcSeen_(\''+k.sid+'\','+(!k.seen)+')">'+(k.seen?'✓ ':'')+(_jcMiss_(k)?'間違いを見た':'ほめた')+'</button>'+(_jcFsX_(k).length?'<button type="button" class="btn-ghost" onclick="_jcFs_([\''+k.sid+'\'])">🖨 仕上げプリント</button>':'')+'</div>';
   if(sk2.length)h+='<h3>提出日前の宿題</h3>'+I(sk2);
   if(!k.items.length)h+='<p class="jc-sub">宿題なし</p>';
   return h+'<div class="jc-ft">'+_jcAddHtml_(k)+'</div></div>';
@@ -15094,10 +15141,11 @@ function _jcDraw_(){
   var box=$('jcBox');if(!box||!_jcOn)return;
   if(!_jcD){box.innerHTML='<div class="jc-wait">'+(_jcErr?'<span class="jc-lt">'+esc(_jcErr)+'</span><br><button type="button" class="btn-ghost" style="margin-top:8px" onclick="_jcErr=\'\';_jcDraw_();jcReload_()">もう一度読み込む</button>':ktLoadHtml_('読み込み中…'))+'</div>';return;}
   if(!(_students||[]).length){box.innerHTML='<div class="jc-wait">'+ktLoadHtml_('生徒の一覧を読み込み中…')+'</div>';setTimeout(function(){if(_jcOn)_jcDraw_();},700);return;}   /* 名前は生徒一覧から取る */
-  if(!$('jcList')){box.innerHTML='<div class="jc-bar"><span id="jcRooms"></span><button type="button" class="btn-ghost" onclick="_jcPrint_()">🖨 この一覧を印刷</button><button type="button" class="btn-ghost" onclick="jcReload_()">↻ 更新</button><span id="jcMsg"></span></div><div class="jc-g"><div id="jcList"></div><div id="jcDet"></div></div>';}
+  if(!$('jcList')){box.innerHTML='<div class="jc-bar"><span id="jcRooms"></span><button type="button" class="btn-ghost" onclick="_jcPrint_()">🖨 この一覧を印刷</button><button type="button" class="btn-ghost" id="jcFsB" onclick="_jcFs_(_jcFsKids_().map(function(k){return k.sid;}))"></button><button type="button" class="btn-ghost" onclick="jcReload_()">↻ 更新</button><span id="jcMsg"></span></div><div class="jc-g"><div id="jcList"></div><div id="jcDet"></div></div>';}
   _jcHead_();
   var R=['全部'];(_jcD.kids||[]).forEach(function(k){var r=_jcStu_(k.sid)&&_jcRoomOf_(k);if(r&&R.indexOf(r)<0)R.push(r);});if(R.indexOf(_jcRoom)<0)_jcRoom='全部';
   $('jcRooms').innerHTML=R.map(function(r){return '<button type="button" class="filter-chip'+(r===_jcRoom?' active':'')+'" onclick="_jcRoom=\''+esc(r)+'\';_jcDraw_()">'+esc(r)+'</button>';}).join(' ');
+  var fk=_jcFsKids_();$('jcFsB').style.display=fk.length?'':'none';$('jcFsB').textContent='🖨 間違いがある子の仕上げプリント（'+fk.length+'人）';
   var O=_jcOrder_(),no={},L=$('jcList'),st=L.scrollTop,h='<div class="jc-top jc-sub">'+_ov4Md_(_jcD.today)+'　今日来る子 '+O.length+'人</div>';O.forEach(function(k,i){no[k.sid]=i+1;});
   _JC_G.forEach(function(t,g){var a=O.filter(function(k){return _jcG0[k.sid]===g;});if(!a.length)return;var left=a.filter(function(k){return !_jcFin_(k);}).length;h+='<h3>'+t+'　'+(g===4?a.length+'人':'残り '+left+'人')+'</h3>'+a.map(function(k){return _jcRow_(k,no[k.sid]);}).join('');});
   if(!O.length)h+='<p class="jc-sub" style="padding:12px">今日来る子はいません</p>';
@@ -15136,6 +15184,7 @@ function _jcPrint_(){
     '.jc-pick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.jc-pick.busy{opacity:.5}.jc-d{display:block;text-align:left;border:1.5px solid var(--border-strong);background:white;border-radius:8px;padding:5px 11px;line-height:1.35;font:inherit;color:var(--text);cursor:pointer}.jc-d:hover{background:var(--gray-light)}.jc-d small,.jc-d i{display:block;font-style:normal;font-size:11px;font-weight:600;color:var(--text-muted)}.jc-d b{font-size:14px}.jc-d.on{background:var(--blue-dark);border-color:var(--blue-dark);color:white}.jc-d.on small,.jc-d.on i{color:white}.jc-cal input{border:0;background:transparent;font:inherit;font-size:13px;color:inherit;padding:0;height:21px}',
     '.jc-d.one{display:flex;align-items:center;min-height:52px}.jc-d.jc-ng b{color:var(--ng-ink)}.jc-off .jc-d{opacity:.4;pointer-events:none}.jc-bb{background:white;padding:8px 14px 10px;border-bottom:1px solid var(--border-strong)}.jc-bl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.jc-bl>b{font-size:15px}.jc-sp{flex:1}#jcDet h3.jc-rh{font-size:13.5px;margin:0;padding:8px 14px;background:var(--surface2);border-bottom:1px solid var(--border-strong)}',
     '.jc-r{display:flex;gap:10px;align-items:center;padding:7px 14px;min-height:52px;background:white;border-bottom:1px solid var(--border);cursor:pointer}.jc-r:hover{background:var(--gray-light)}.jc-r.c{background:var(--blue-light)}.jc-r.busy{opacity:.5}.jc-r.x{background:var(--gray-light);cursor:default}.jc-r.x b{color:var(--text-muted);text-decoration:line-through;font-weight:600}.jc-ck{flex:none;width:22px;height:22px;border:2px solid var(--border-strong);border-radius:5px;background:white;color:white;font-weight:800;font-size:14px;line-height:18px;text-align:center}.jc-r.c .jc-ck{background:var(--blue-dark);border-color:var(--blue-dark)}.jc-r.x .jc-ck{visibility:hidden}.jc-rt{flex:1;min-width:0}.jc-rt b{display:block;font-size:14px}.jc-k{border-radius:6px;padding:2px 9px;font-weight:800;font-size:12.5px;background:var(--blue-dark);color:white;white-space:nowrap}.jc-k.g{background:var(--surface2);color:var(--text-muted)}.jc-un{border:0;background:none;color:var(--blue-dark);font:inherit;font-size:12.5px;font-weight:700;text-decoration:underline;padding:9px 6px;cursor:pointer}',
+    '.jc-mi{margin-left:10px;border:1.5px solid var(--blue-dark);background:white;color:var(--blue-dark);border-radius:7px;font:inherit;font-size:13px;font-weight:800;padding:5px 11px;cursor:pointer}.jc-mi:hover{background:var(--blue-light)}#rpPvModal.jc-mv #rpPvBody{background:white}.jc-mv .up-head,.jc-mv .up-sum,.jc-mv .up-colh,.jc-mv .up-ghead,.jc-mv .up-lisans,.jc-mv .up-how,.jc-mv .pq-lead{display:none}',
     '.jc-ft{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}.jc-ft>.jc-it{flex:1 1 100%}',
     '@media(max-width:700px){.jc-g{grid-template-columns:minmax(0,1fr);height:auto}#jcList{max-height:45vh}#jcDet{min-height:50vh}}'
   ].join('');document.head.appendChild(css);
