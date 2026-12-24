@@ -1199,7 +1199,7 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
    if(i>=H&&i<H+L.length){const k=i-H;if(k<=cur&&k!==at&&!(lock&&k<nt))f=()=>go(k);}
    else if(i===H+L.length&&cur>=L.length&&at!==L.length)f=()=>go(L.length);
    if(f){n.classList.add('gnav');n.onclick=f;}});}
- function __gRNav(ph){const ws=[...ph.querySelectorAll('.sbar .sb-s')];const L=tSteps(TSUM());const MAP={'丸つけ':'mark','解説':'read','解き直し':'note','ノートに解き直し':'note'};
+ function __gRNav(ph){if(__gN)return;const ws=[...ph.querySelectorAll('.sbar .sb-s')];const L=tSteps(TSUM());const MAP={'丸つけ':'mark','解説':'read','解き直し':'note','ノートに解き直し':'note'};
   ws.forEach((n,i)=>{let f=null;const t=__bare(n.querySelector('.sb-n')||n).replace(/^\d+\s*/,'');
    {const k=MAP[t];const j=k?L.findIndex(x=>x.k===k):-1;if(j>=0)f=()=>{__gR=null;TSTEP=j;drawPhone();};}
    if(f){n.classList.add('gnav');n.onclick=f;}});}
@@ -1335,6 +1335,8 @@ function ktHsEx(c,L){if(!ktHsNY(c)){const e=(c||[])[0];return e?`<div class="gcx
  /* ===== 類題（ぐるぐる・2026-10-21 03:47 川上さん「類題もテストっぽく。採点の画面で何問中何問。先生が見られるように」）=====
     ×だった型ごとに1問（GURU.rui[型][k]・A1/B1/C1 は k=0、A2/B2/C2 は k=1、もう1問は k=2）。全部答えてから採点。×の型は解説のあと同じ型からもう1問（1回まで）。
     途中は端末に残す（TKEY+'_gr'）。閉じても［続きから］で戻る */
+ /* 2026-12-25 opt.note＝{lab, list:[{ty,k}], sig, score(結果), end()}：間違いノート。類題の画面だけを使う（解く→採点して解説→終わり。もう1問・解き直し・記録の送信はなし）。結果の1つずつに li（list の何番目か）を付けて score に渡す */
+ const __gN=opt.note||null;
  let __gR=null;const __gRK=()=>TKEY+'_gr';
  function __gRLoad(){try{return JSON.parse(localStorage.getItem(__gRK())||'null');}catch(e){return null;}}
  function __gRSave(){try{localStorage.setItem(__gRK(),JSON.stringify(__gR));}catch(e){}}
@@ -1344,7 +1346,7 @@ function ktHsEx(c,L){if(!ktHsNY(c)){const e=(c||[])[0];return e?`<div class="gcx
   const key=ty+'|'+k;if(__gRuiMT[key])return __gRuiMT[key];const it=POOLOF(ty).find(x=>H32(x.q)===k);if(!it)return null;
   const o=it.steps.length>1?{ren:true,q:it.q,steps:it.steps.map(st=>Object.assign({},st,{s:STRIP(st.s)})),_it:it}:Object.assign({},it.steps[0],{q:it.q,s:STRIP(it.steps[0].s),_it:it});return (__gRuiMT[key]=o);};
  function __gPlan(){return TFL.map((x,j)=>tans[j]===x.st.a?-1:j).filter(j=>j>=0).map(j=>({id:__gTyOf(j),it:{q:'',steps:[0]}}));}
- function __gFlat(list){const o=[];list.forEach(x=>{const it=__gRui(x.ty,x.k);if(!it)return;if(it.ren)it.steps.forEach((st,si)=>o.push({ty:x.ty,k:x.k,si,q:it.q,s:st.s,c:st.c,g1:st.g1,a:st.a,w:st.w,gh:it.gh,ord:st.ord,m2:st.m2,op:st.op,full:st.full,_it:it._it,sk:st.sk}));else o.push({ty:x.ty,k:x.k,si:0,q:it.q,s:GURU?'':(it.s||''),c:it.c,g1:it.g1,a:it.a,w:it.w,gh:it.gh,ord:it.ord,m2:it.m2,op:it.op,full:it.full,_it:it._it,sk:it.sk});});return __gKeep(o);}
+ function __gFlat(list){const o=[];list.forEach((x,li)=>{const it=__gRui(x.ty,x.k);if(!it)return;if(it.ren)it.steps.forEach((st,si)=>o.push({ty:x.ty,k:x.k,li,si,q:it.q,s:st.s,c:st.c,g1:st.g1,a:st.a,w:st.w,gh:it.gh,ord:st.ord,m2:st.m2,op:st.op,full:st.full,_it:it._it,sk:st.sk}));else o.push({ty:x.ty,k:x.k,li,si:0,q:it.q,s:GURU?'':(it.s||''),c:it.c,g1:it.g1,a:it.a,w:it.w,gh:it.gh,ord:it.ord,m2:it.m2,op:it.op,full:it.full,_it:it._it,sk:it.sk});});return __gKeep(o);}
  /* 2026-12-22 修正メモ箱 30fw「⑪ C宿題の類題：問10 の本文を見ると問9 の答えが分かる」：類題は小問ごとに1問ずつ並ぶので、同じ英文の続きの問題では、前の問題の穴（（A）（B））が埋まった英文が出ていた。
     前の問題に穴のある文があり、あとの問題に同じ文が埋まって出ていて、ほかに同じ文が2つ以上ある（＝同じ英文）ときは、あとの問題でもその文を穴のままにする。データは直さない（1問だけ出るときは埋まった英文のまま） */
  function __gKeep(o){try{const SP=/(<br\s*\/?>|<\/?(?:div|p|li|tr|td|table|tbody)\b[^>]*>)/i,T=t=>String(t).replace(/<[^>]+>/g,'').replace(/[\s　]+/g,' ').trim(),HO=/（ ?[A-D] ?）/;
@@ -1362,13 +1364,13 @@ function ktHsEx(c,L){if(!ktHsNY(c)){const e=(c||[])[0];return e?`<div class="gcx
  /* 記録の形：ぐるぐる＝{ty,k,o,p,r,w}（今のまま）。まとめテスト＝{id,h,k,o,p}（前の drawRedo と同じ＝GAS の ekMtRedoResClean_・ekmt_rui_log がこの形で受け取る。k＝何問目の小問） */
  function __gRRec(res){return GURU?res.map(r=>{const o=Object.assign({},r);delete o.si;return o;}):res.map(r=>({id:r.ty,h:r.k,k:r.si||0,o:r.o,p:r.p==null?0:r.p}));}
  const __gTn=ty=>GURU?((GURU.types&&GURU.types[ty])||''):((BACK(ty)||{}).name||'');
- function __gRBar(cur,n,two){const S=TSR();const L=[];if(S.paper)L.push({cls:'done',ic:'pen',t:'丸つけ'});L.push({cls:'done',ic:'book',t:'解説'},{cls:'done',ic:'note',t:GURU?'解き直し':'ノートに解き直し'});if(two)L.push({cls:'done',ic:'rep',t:'類題'});L.push({cls:'now',ic:'rep',t:`${two?'もう1問':'類題'}${n?` <b>${cur}/${n}</b>`:''}`,v:n?(cur-1)/n:0});return (GURU?GBAR2:WD1)(L.concat([WD1G]));}
+ function __gRBar(cur,n,two){if(__gN)return GBAR2([{cls:'now',ic:'rep',t:`${__gN.lab}${n?` <b>${cur}/${n}</b>`:''}`,v:n?(cur-1)/n:0},WD1G]);const S=TSR();const L=[];if(S.paper)L.push({cls:'done',ic:'pen',t:'丸つけ'});L.push({cls:'done',ic:'book',t:'解説'},{cls:'done',ic:'note',t:GURU?'解き直し':'ノートに解き直し'});if(two)L.push({cls:'done',ic:'rep',t:'類題'});L.push({cls:'now',ic:'rep',t:`${two?'もう1問':'類題'}${n?` <b>${cur}/${n}</b>`:''}`,v:n?(cur-1)/n:0});return (GURU?GBAR2:WD1)(L.concat([WD1G]));}
  /* 類題は［採点する］を押した時に記録へ入れて送る（2026-12-23 22:42 川上さん「次へじゃないとダメ？一覧に戻るとかでもダメなの？」。前は最後の［つぎへ］まで進まないと、解いた端末の中にしか無かった）。終わった印（redo）は今までどおり［つぎへ］で付く。gg_rui_log は GAS が同じ問題を2回書かない（ggRuiLog_） */
  function __gRSend(g){const S=TSR();S.redo_res=__gRRec(g.res.concat(g.res2||[]));if(LIVE()&&TSTATE)tSave();}
  /* この回の類題がこの端末でどこまで進んでいるか（ボタンの字） */
  function __gRMid(){const g=__gRLoad(),S=TSR();if(!g||g.at!==S.at||g.done)return '';if(g.ph==='res')return '類題の結果の続きから';const two=g.round===2,A=((two?g.ans2:g.ans)||[]).filter(x=>x!=null).length;return (A||two)?`${two?'もう1問':'類題'}の続きから`:'';}
- function __gRDraw(ph){const g=__gR,two=g.round===2,L=__gFlat(two?g.list2:g.list),A=two?g.ans2:g.ans,n=L.length;
-  const head=__gHd(`類題 ${TEST.name.replace('ぐるぐる ','')}${two?'（もう1問）':''}`,null,L.length);
+ function __gRDraw(ph){const g=__gR,two=g.round===2,L=__gFlat(two?g.list2:g.list),A=two?g.ans2:g.ans,n=L.length,LB=__gN?__gN.lab:`類題 ${TEST.name.replace('ぐるぐる ','')}${two?'（もう1問）':''}`;
+  const head=__gHd(LB,null,L.length);
   if(g.ph==='solve'){if(g.i>n)g.i=n;
    const strip=`<div class="tstrip">${L.map((x,i)=>`<button type="button" data-g="${i}" class="${g.i===i?'on ':''}${A[i]!=null?'done':''}">${i+1}</button>`).join('')}<button type="button" data-g="${n}" class="rv ${g.i===n?'on':''}">${__RV_LAB}</button></div>`;
    if(g.i===n){const un=L.map((x,i)=>A[i]==null?i:-1).filter(i=>i>=0);
@@ -1380,21 +1382,22 @@ function ktHsEx(c,L){if(!ktHsNY(c)){const e=(c||[])[0];return e?`<div class="gcx
     if(__EN)__eBind(ph,()=>x,(k,v)=>{A[g.i]=v===undefined?null:v;__gRSave();});
     ph.querySelector('.gnx2').onclick=()=>{g.i++;__gRSave();drawPhone();};}
    ph.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{g.i=+b.dataset.g;__gRSave();drawPhone();});
-   const sb=ph.querySelector('.gsub');if(sb)sb.onclick=()=>{const R=L.map((x,i)=>({ty:x.ty,k:x.k,si:x.si,o:A[i]===x.a?1:0,p:A[i],r:g.round,w:(!x.s&&(__gRui(x.ty,x.k)||{}).wid)||''}));   /* 2026-11-29 w＝類題の words の id（みんなの正答率を数えるため。小問に分かれる類題は付けない） */if(two)g.res2=R;else g.res=R;g.ph='res';__gRSave();__gRSend(g);drawPhone();};
+   const sb=ph.querySelector('.gsub');if(sb)sb.onclick=()=>{const R=L.map((x,i)=>({ty:x.ty,k:x.k,si:x.si,o:A[i]===x.a?1:0,p:A[i],r:g.round,w:(!x.s&&(__gRui(x.ty,x.k)||{}).wid)||'',li:__gN?x.li:undefined}));   /* 2026-11-29 w＝類題の words の id（みんなの正答率を数えるため。小問に分かれる類題は付けない） */if(two)g.res2=R;else g.res=R;g.ph='res';__gRSave();if(__gN)__gN.score(R);else __gRSend(g);drawPhone();};
    K(ph);__gRNav(ph);return;}
   /* 採点の画面（先生が見る）。2026-11-01 1回目の採点ページと同じ形（統一の見本 gg2）：上のカード → バー → 先生に見せよう（右側に解き直し）→ まちがえた問題（シール）→ 正解した問題（たたむ）→ つぎへ */
   const R=two?g.res2:g.res,ok=R.filter(r=>r.o).length,wr=R.filter(r=>!r.o);const SK=two?'seen2':'seen';g[SK]=g[SK]||{};const SN_=g[SK];
-  const wi=R.map((r,i)=>r.o?-1:i).filter(i=>i>=0),leftN=()=>wi.filter(i=>!SN_[i]).length,LM=two?[]:__gRList2(wr),more=LM.length>0;
+  const wi=R.map((r,i)=>r.o?-1:i).filter(i=>i>=0),leftN=()=>wi.filter(i=>!SN_[i]).length,LM=(two||__gN)?[]:__gRList2(wr),more=LM.length>0;
   const nxt=n0=>n0?__gLeftT(n0):'つぎへ';
-  ph.innerHTML=`<div class="phone tres">${__gWrCard(`類題 ${TEST.name.replace('ぐるぐる ','')}${two?'（もう1問）':''}`,ok,n,null,false)}${__gRBar(n,n,two)}${__gWrTeach(wr.length,true)}`
+  ph.innerHTML=`<div class="phone tres">${__gWrCard(LB,ok,n,null,false)}${__gRBar(n,n,two)}${__gN?'':__gWrTeach(wr.length,true)}`
    +`<div class="tstep tcur">${wr.length?`<div class="tsh"><span class="tsno">1</span>まちがえた問題 ${wr.length}問<span class="tsc">${wi.length-leftN()} / ${wi.length} 見た</span></div><div class="tsd">シールをはがして解説を読もう</div>`:''}${__gRWrList(L,A,R,SN_)}`
-   +`<div class="tsd gwnd" ${leftN()?'hidden':''}>${more?`つぎは、×だった型を、同じ型の問題でもう1問ずつ解く（${LM.length}問）。`:GURU?'つぎへ進むと、このぐるぐるは完了。':'つぎへ進むと、類題は終わり。'}</div><button type="button" class="next gwrnx${leftN()?' left':''}">${nxt(leftN())}</button></div></div>`;
+   +`<div class="tsd gwnd" ${leftN()?'hidden':''}>${more?`つぎは、×だった型を、同じ型の問題でもう1問ずつ解く（${LM.length}問）。`:__gN?'':GURU?'つぎへ進むと、このぐるぐるは完了。':'つぎへ進むと、類題は終わり。'}</div><button type="button" class="next gwrnx${leftN()?' left':''}">${nxt(leftN())}</button></div></div>`;
   K(ph);__wrTBind(ph);__gRNav(ph);
   const upd=()=>{const l=leftN();const sc=ph.querySelector('.tsc');if(sc)sc.textContent=`${wi.length-l} / ${wi.length} 見た`;const b=ph.querySelector('.gwrnx');if(b){b.textContent=nxt(l);b.classList.toggle('left',!!l);}const d=ph.querySelector('.gwnd');if(d)d.hidden=!!l;};
   ph.querySelectorAll('.wr-q[data-r] .wr-hid').forEach(e=>e.onclick=()=>{if(e.classList.contains('peel'))return;e.classList.add('peel');const i=+e.closest('.wr-q').dataset.r;if(SN_[i])return;
    const my=++TRACE_RUN;traceEls([...e.querySelectorAll('.trw .we,.trw .wn,.trw .wt,.trw .eql,.trw .eqr')],my,6000).then(()=>{SN_[i]=1;__gRSave();const s=e.querySelector('.wr-seen');if(s)s.hidden=false;upd();});});
   ph.querySelector('.gwrnx').onclick=()=>{const L2=[...ph.querySelectorAll('.wr-q[data-r]')].filter(q=>!SN_[+q.dataset.r]);if(L2.length){try{L2[0].scrollIntoView({behavior:'smooth',block:'center'});}catch(x){}return;}
    if(more){g.round=2;g.ph='solve';g.i=0;g.list2=LM;g.ans2=[];__gRSave();drawPhone();return;}
+   if(__gN){g.done=true;__gRSave();__gN.end();return;}
    TSR().redo=true;__gRSend(g);g.done=true;__gRSave();__gR=null;TSTEP=null;drawPhone();};}
  /* 類題の一覧（wr- の形）。×＝問題・選択肢の中の自分の答え（赤い枠と「あなた」）・シールの下に正解と解説。○＝たたむ（答えもシール・［全部はがす］） */
  function __gRWrRow(L,A,R,SN_,i,okm){const x=L[i];if(__skUse(x)){const kk='r'+(R[i].r===2?2:1)+'_'+i;return ktGyo.row({ok:okm,no:i+1,attr:`${okm?'data-ro':'data-r'}="${i}"`,you:A[i]==null?'未回答':null,peel:!okm&&SN_[i],body:`${R[i].r===2?'<div class="gwty">もう1問</div>':''}${x.gh?`<div>${x.gh}</div>`:''}<div>${x.q}</div>${x.s?`<div class="wr-sq">${x.s}</div>`:''}${__skH('r',kk)}`,ans:`<div class="wr-a"><small>正解</small></div>${__skH('m',kk)}<div class="wr-x trw">${__gKiso(x.ty)}${__eRW(x,-1)}</div><div class="wr-seen"${SN_[i]?'':' hidden'}>見た</div>`,stk:okm?__WR_STK:__gSTK()});}return ktGyo.row({ok:okm,no:i+1,attr:`${okm?'data-ro':'data-r'}="${i}"`,you:A[i]==null?'未回答':null,peel:!okm&&SN_[i],body:`${R[i].r===2?'<div class="gwty">もう1問</div>':''}${x.gh?`<div>${x.gh}</div>`:''}<div>${x.q}</div>${x.s?`<div class="wr-sq">${x.s}</div>`:''}<div class="wr-chs${(!x.op&&!__eO(x)&&ktGyo.long(x.c))?' col':''}">${x.op?`<div class="wr-opl" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px">${x.c.map((c,k)=>`<span>${__gCK(c,k)}</span>`).join('')}</div>`:''}${(__eM(x)&&x.op)?(A[i]==null?'':__eRowsRes(x,A[i])):__eO(x)?(A[i]==null?'':`<span class="me">${__eAV(x,A[i])}</span>`):(x.g1?`<div style="flex:0 0 100%;width:100%">${__g1h(x)}</div>`:'')+__g1c(x).map((c,k)=>`<span${__eIs(x,A[i],k)?(' class="me'+(!okm&&__eM(x)&&__eIs(x,x.a,k)?' hit':'')+'"'):''}>${__gCK(__wrTCV(c),k)}</span>`).join('')}</div>`,ans:`<div class="wr-a"><small>正解</small>${__eAV(x,x.a,__wrTCV)}</div>${GURU?'':__aaBtn(x._it||{})}<div class="wr-x trw">${__gKiso(x.ty)}${__eRW(x,__gPk(A[i]))}</div><div class="wr-seen"${SN_[i]?'':' hidden'}>見た</div>`,stk:okm?__WR_STK:__gSTK()});}   /* 2026-11-19 Pア */
@@ -3293,12 +3296,13 @@ document.addEventListener('click',e=>{const z=document.querySelector('.gzoom');i
   if(opt.startPid){const n=NAV.findIndex(v=>{const P=v.test?TEST:v.rv?REVIEW:PATS[v.pi].parts[v.k];return P&&String(P.part_id)===String(opt.startPid);});const k=SCR.findIndex(x=>x.n===n);if(k>=0)pvGo(k);}}
  /* 2026-12-15 川上さん Z（「一覧はこれだけで1行占有してて無駄」）：opt.backList（関数）があれば［← 一覧］を教材名の行（.ghl）か結果のカードの上の行（.wr-top）の頭に入れる（どちらも無い表紙は、進捗カードの行 .sbw の左。22:3x 本番の確かめで表紙に無かったのを直した）。渡すのは guru/gg_shell.js（ホームの中で開く形 NOL のときは渡さない） */
  {const __gBkPut=()=>{try{if(typeof opt.backList==='function'){const ph=document.getElementById('ph');const t=ph&&(ph.querySelector('.ghl')||ph.querySelector('.wr-top')||ph.querySelector('.sbw'));if(t&&!t.querySelector('.ghbk')){t.insertAdjacentHTML('afterbegin','<button type="button" class="ghbk">← 一覧</button>');t.querySelector('.ghbk').onclick=()=>{try{opt.backList();}catch(e){console.log(e);}};}}}catch(e){console.log(e);}};
-  const _dB=drawPhone;drawPhone=function(){const r=_dB.apply(this,arguments);__gBkPut();return r;};__gBkPut();}   /* 23:1x：はじめの1枚（表紙）はこの外側を足す前に描かれているので、足したときにも1回入れる */
+  const _dB=drawPhone;drawPhone=function(){const r=_dB.apply(this,arguments);__gBkPut();return r;};__gBkPut();}
+ if(__gN){const g=__gRLoad();__gR=(g&&g.sig===__gN.sig&&!g.done)?g:{sig:__gN.sig,round:1,ph:'solve',i:0,list:__gN.list,ans:[],res:[],ans2:[],res2:[]};__gRSave();drawPhone();}   /* 途中で閉じた続き（同じ日・同じ問題）は、答えたところから */   /* 23:1x：はじめの1枚（表紙）はこの外側を足す前に描かれているので、足したときにも1回入れる */
  if(opt.live)window.ktTokuIma_=function(){try{const P=curPart();if(!root.isConnected||!LIVE()||!P||!P.test||__entNeed())return null;const m=__PAPER||(__gR?'':cur.i>=TFL.length?'kk':cur.s>0?'app':'');if(m==='app')tDraftSave();return m?{m:m,s:cur.s,pid:TEST.part_id}:null;}catch(e){return null;}};   /* いまいる画面（裏に回るときに生徒アプリが覚える・2026-12-23） */
  return {pvHook:function(){const _dp=drawPhone;drawPhone=function(){_dp.apply(this,arguments);try{pvAuto()}catch(e){}};},pvGo:function(k){return pvGo(k);},SCR:SCR,setShowAns:function(v){pvShowAns=!!v;},appView:function(){return appView();},cur:function(){return cur;},back:function(){if(!GURU||!opt.live||__entNeed())return false;try{if(cur.s>0&&tans.length)tDraftSave();}catch(e){}TSTEP=null;goPart(NAV.length-1);return true;},   /* 2026-12-11 19:03 川上さん「戻るを1つ前に戻るにすべき」：ぐるぐるの回の中（解く・採点のあと）から、その回の入口へ。入口にいるときは false（外の一覧へ戻す） */goList:function(){__mv='list';appView();},paperHtml:function(a){const e=sh.getElementById(a?'v-a':'v-q');return e?e.innerHTML:'';},paperBand:function(el){return __paperBand(el);},selRows:function(){return __selRows();},lfFix:function(s){try{return lfFix(s);}catch(e){return false;}},K:function(el){K(el);},arr:function(el){try{return __gArrPaper(el);}catch(e){return 0;}},mv:function(){return __mv;},goPart:function(n){return goPart(n);},testPid:function(){return TEST&&TEST.part_id||'';},
   /* 2026-12-23 教材を良くするための記録（kyotsu/manabi.js）に渡す「いまどの画面か」。1秒に1回呼ばれるので、画面の大きさは測らず、持っている値だけで答える */
   mnInfo:function(){try{if(!LIVE())return null;const P=curPart(),pid=(TEST&&TEST.part_id)||(P&&P.part_id)||'';let s='',g='';
-   if(__PAPER)s=g='紙の答えを入れる';else if(__entNeed())s=g='入口';
+   if(__gN)s=g=__gN.lab;else if(__PAPER)s=g='紙の答えを入れる';else if(__entNeed())s=g='入口';
    else if(P&&P.test){if(__gR){s=g='類題';}
     else if(cur.i>=TFL.length){const L=tSteps(TSUM()),t=TSTEP!=null&&L[TSTEP]?L[TSTEP].t:'完了';s=g='採点のあと '+t;}
     else if(cur.s===0)s=g='始める前';else if(cur.s>TEST.blocks.length)s=g='見直し';else{g='解く';s='解く '+cur.s;}}
