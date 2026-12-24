@@ -946,6 +946,7 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
   const __eDone=b=>{b.disabled=true;b.classList.remove('on');b.classList.add('done');__eLab(b,'放送は終わりました','もう聞けません',2);};
   let __eTm=0,__eWd=0,__eTok=0;   /* 2026-11-14 放送：2回目の予約タイマーと再生中の音を、画面を閉じる・別の放送を押すときに止める */
   const __eRst=b=>{__eLab(b,'放送を聞く','押すと2回流れます。押せるのは1回だけ',__eT?0:null);};
+  const __eLog=(k,v,ms)=>{try{if(opt.live&&LIVE()&&window.ktMana&&ktMana.oto)ktMana.oto(k,v,ms);}catch(x){}};   /* 2026-12-24 放送を2回目まで聞いたか・飛ばしたかの記録（kyotsu/manabi.js の oto） */
   const __eStop=()=>{__eTok++;clearTimeout(__eTm);__eTm=0;try{clearInterval(__eBarT);sh.querySelectorAll('.eau-skip,.eau-bar').forEach(x=>x.remove());sh.querySelectorAll('.eau.eau-lock').forEach(x=>x.classList.remove('eau-lock'));}catch(x){}if(__eWd){window.clearInterval(__eWd);__eWd=0;}if(__eA){try{__eA.pause();}catch(x){}__eA=null;}
    try{const g=__eAG();sh.querySelectorAll('.eau.on').forEach(b=>{b.classList.remove('on');if(g[b.dataset.ak||b.dataset.au])__eDone(b);else __eRst(b);});}catch(x){}};
   if(__eT){   /* 先生用の隠し操作：使用済みになった放送ボタンを2秒長押し→確認→回数を戻す（音が出なかった・聞こえなかったとき）。無効なボタンは操作を受けないので、ボタンの上は pointer-events:none にして下の要素で位置を見分ける */
@@ -953,7 +954,7 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
    let lpT=0,lpX=0,lpY=0,lpOk=0;const lpC=()=>{clearTimeout(lpT);lpT=0;};
    sh.addEventListener('pointerdown',e=>{lpC();const hit=[...sh.querySelectorAll('.eau.done')].find(b=>{const r=b.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;});if(!hit)return;lpX=e.clientX;lpY=e.clientY;
     lpT=setTimeout(()=>{lpT=0;if(!hit.isConnected||!hit.classList.contains('done'))return;if(!window.confirm('先生用のコマンドです。\n実行してよいですか？'))return;
-     lpOk=Date.now();const k=hit.dataset.ak||hit.dataset.au,g=__eAG();delete g[k];__eAS(g);hit.classList.remove('done');hit.disabled=false;__eRst(hit);},2000);},true);
+     lpOk=Date.now();const k=hit.dataset.ak||hit.dataset.au,g=__eAG();delete g[k];__eAS(g);hit.classList.remove('done');__eLog(k,'modosu',0);hit.disabled=false;__eRst(hit);},2000);},true);
    sh.addEventListener('pointerup',lpC,true);sh.addEventListener('pointermove',e=>{if(lpT&&(Math.abs(e.clientX-lpX)>40||Math.abs(e.clientY-lpY)>40))lpC();},true);   /* 2026-12-23 12px → 40px・画面の動きでは取り消さない（紙の QR の音の画面 index.html shLisDraw_ と同じ） */
    sh.addEventListener('click',e=>{if(Date.now()-lpOk<800){e.stopPropagation();e.preventDefault();}},true);}
   if(__eT){const mark=()=>{const g=__eAG();sh.querySelectorAll('.eau[data-ak]').forEach(b=>{if(b.closest('.wr-q,.gnote'))return;if(b.dataset.au&&!b.classList.contains('t2')){b.classList.add('t2');if(!b.classList.contains('on'))__eLab(b,'放送を聞く','押すと2回流れます。押せるのは1回だけ',0);}if(g[b.dataset.ak]&&!b.classList.contains('on')&&!b.classList.contains('done'))__eDone(b);});};   /* done の付いたボタンは描き直さない（描き直すと見張りがまた動いて止まらなくなる） */
@@ -979,10 +980,10 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
     const g=h.matches('tr[data-ja]')?h.nextElementSibling:h;if(g)g.classList.toggle('ejo');},true);}catch(x){}
   sh.addEventListener('click',function(e){const b=e.target&&e.target.closest?e.target.closest('.eau'):null;if(!b||!b.dataset.au||b.disabled)return;
    if(__eT&&!b.closest('.wr-q,.gnote')){if(b.classList.contains('on'))return;if(sh.querySelector('.eau.on'))return;const k=b.dataset.ak||b.dataset.au;const g=__eAG();if(g[k]){__eDone(b);return;}   /* 使用済みにするのは、音が実際に鳴り始めたとき（2026-11-14）。鳴らなかったときは回数を減らさない */
-    __eStop();b.classList.add('on');try{sh.querySelectorAll('.eau').forEach(x=>{if(x!==b)x.classList.add('eau-lock');});}catch(x){}const src=b.dataset.au;const el=ktAudio_();let n=0;const mine=__eTok;const alive=()=>mine===__eTok&&root.isConnected;
+    __eStop();b.classList.add('on');try{sh.querySelectorAll('.eau').forEach(x=>{if(x!==b)x.classList.add('eau-lock');});}catch(x){}const src=b.dataset.au;const el=ktAudio_();let n=0;const t0=Date.now();const mine=__eTok;const alive=()=>mine===__eTok&&root.isConnected;
     const fail=nm=>{if(mine!==__eTok)return;__eStop();b.classList.remove('on');__eLab(b,'放送を聞く','音が出ませんでした。もう一度押してください'+(nm?'（'+nm+'）':''));};   /* 2026-11-14 端末が断った理由（NotAllowedError など）を小さく出す */
     const one=()=>{if(!alive()){__eStop();return;}n++;__eLab(b,n+'回目を放送中','2回のうち'+n+'回目'+(n===2?'（最後）':''),n);__eA=__eAu(opt.audioBase||'',src,el);__eBar(b);
-     __eA.onended=()=>{if(!alive()){__eStop();return;}if(n<2){__eLab(b,'まもなく2回目','2回のうち1回目が終わりました',1);__eTm=setTimeout(one,3000);try{if(!b.nextElementSibling||!b.nextElementSibling.classList.contains('eau-skip')){const sk=__realDoc.createElement('button');sk.type='button';sk.className='eau-skip';sk.textContent='2回目をスキップ';sk.onclick=e=>{e.stopPropagation();if(alive())__eStop();};const br=(b.nextElementSibling&&b.nextElementSibling.classList.contains('eau-bar'))?b.nextElementSibling:b;br.after(sk);}}catch(x){}}else{__eStop();__eDone(b);}};
+     __eA.onended=()=>{if(!alive()){__eStop();return;}if(n<2){__eLab(b,'まもなく2回目','2回のうち1回目が終わりました',1);__eTm=setTimeout(one,3000);try{if(!b.nextElementSibling||!b.nextElementSibling.classList.contains('eau-skip')){const sk=__realDoc.createElement('button');sk.type='button';sk.className='eau-skip';sk.textContent='2回目をスキップ';sk.onclick=e=>{e.stopPropagation();if(alive()){__eStop();__eLog(k,'skip',Date.now()-t0);}};const br=(b.nextElementSibling&&b.nextElementSibling.classList.contains('eau-bar'))?b.nextElementSibling:b;br.after(sk);}}catch(x){}}else{__eStop();__eDone(b);__eLog(k,'end',Date.now()-t0);}};
      __eA.play().then(()=>{if(mine===__eTok){const g2=__eAG();if(!g2[k]){g2[k]=1;__eAS(g2);}}}).catch(er=>{if(mine!==__eTok)return;if(n===1&&!__eAG()[k])fail(er&&er.name);else{__eStop();__eDone(b);}});};
     __eWd=window.setInterval(()=>{if(!root.isConnected)__eStop();},400);one();return;}
    const __nOff=x=>{if(!x)return;x.classList.remove('on');__eLab(x,'もう一度聞く','最初から流れます');try{clearInterval(__eBarT);const r=x.nextElementSibling;if(r&&r.classList.contains('eau-bar'))r.remove();}catch(y){}};   /* 2026-11-18 21:15 文字で分かるように（色だけにしない） */
@@ -3208,7 +3209,8 @@ function __drawEntry(ph){const T=TEST,S=(TSTATE&&TSTATE.got!=null)?TSTATE:null,H
   +(false?'':card('sym','自動採点','紙に書いた記号を入れる','採点する')
   +card('ox','○×入力','丸付けが終わった紙の○×を入れる','結果を入力する'))+`</div></div>`;
  {const gp=ph.querySelector('.gpt');if(gp)gp.onclick=()=>{try{GURU.onPoint();}catch(e){}};}
- ph.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const e=b.dataset.e;__entPass=true;
+ ph.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const e=b.dataset.e;if(opt.onShin&&e!=='cont'&&e!=='read'){opt.onShin();return;}   /* 2026-12-24 中身を直す前の結果を見ているとき（index.html openEikenMt_）：もう一度受けるときは新しい問題で開き直す */
+  __entPass=true;
   if(e==='cont'){TFRESH=false;TSTEP=null;}
   else if(e==='read'){TFRESH=false;TSTEP=null;__tGoRead=true;}   /* 2026-12-11 川上さん（修正の報告・iPad の写真）：完了したパートで［前回の解説を見る］を押すと、解説でなく類題のあとの完了の画面へ飛んでいた。解説の段から開く */
   else if(e==='app'){TFRESH=true;TSTEP=null;}
