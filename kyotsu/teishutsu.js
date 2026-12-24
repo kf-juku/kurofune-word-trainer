@@ -1,0 +1,48 @@
+/* クロトレの共通部品：宿題の提出日を選ぶ欄（2026-12-24 川上さん 17:08「AHア」。見本＝20261224_見本_宿題の締め切り_生徒の画面.html・決まり＝仕様書\要件定義書_先生画面の再編 §12）。
+   正＝このファイル。手で直すのはここだけ → 道具 gyo_kumikomu.py が印 KT-TD の間に入れる（index.html・student.html）。ぐるぐる・まとめテスト（切り離した中）には本体の window.ktHooks.tdSlot が同じ部品を置く。
+   決まり：提出日＝授業の前の日。授業が明日のときだけ当日（授業が始まるまで）。日にちは Supabase（kwt_td_koho_）が決める＝ここでは計算しない。
+   色（生徒UI_01 §12）：青＝押す所だけ（日にちのわく・［変える］）。決めたあとの日にちは黒（緑は終わったものだけ）。
+   使い方：ktTd.mount(入れ物, {hw:宿題の名前（エスケープずみ）, koho:[{les,due,n,atte}], mae:今日さっき選んだ授業の日, done:{les,due,atte}（もう決めた）, today:'YYYY-MM-DD', rb:ふりがなを付ける関数, close:✕を押したとき（無ければ ✕ を出さない）, pick:function(les){return Promise<{ok,error}>}}) */
+(function(){
+  if(window.ktTd)return;
+  var P=function(k){return k;};
+  var CSS='.ktd{position:relative;background:var(--surface);color:var(--ink);border:1px solid var(--line2);border-radius:16px;padding:14px 12px 12px;margin:14px 0;text-align:left;font-size:14px;line-height:1.6}'
+   +'.ktd *{box-sizing:border-box}.ktd .h{font-size:17px;font-weight:800;line-height:1.4;margin:0 44px 0 2px}.ktd .w{margin:2px 2px 10px}'
+   +'.ktd .ru{background:var(--neutral-bg);border-radius:10px;padding:6px 10px;font-size:15px;font-weight:700}.ktd .ru b{font-size:17px}'
+   +'.ktd button{font:inherit;color:inherit;cursor:pointer;margin:0}'
+   +'.ktd .o{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;width:100%;text-align:left;border:1.5px solid var(--accent);background:var(--surface);border-radius:12px;padding:8px 12px;margin-top:8px;min-height:62px;line-height:1.35}'
+   +'.ktd .o.on{border-width:2.5px}.ktd.busy .o{opacity:.45;pointer-events:none}.ktd small{display:block;font-size:12.5px;color:var(--sub);font-weight:400}'
+   +'.ktd .l{font-size:15px;font-weight:700}.ktd .r{text-align:right}.ktd .r b{font-size:18px;white-space:nowrap}.ktd .r i{font-style:normal;font-size:13px;font-weight:700}.ktd .s{grid-column:1/-1;font-size:12.5px;font-weight:700}'
+   +'.ktd .x{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:none;color:var(--sub);font-size:18px}'
+   +'.ktd .er{color:var(--ng);font-weight:700;margin:8px 2px 0}'
+   +'.ktd .ad{font-weight:700;font-size:15px;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid var(--line)}.ktd .dr{display:flex;align-items:center;gap:8px}.ktd .dr>div{flex:1}.ktd .dr b{display:block;font-size:17px}'
+   +'.ktd .c{border:0;background:none;color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 6px}';
+  function md(iso){var a=String(iso||'').split('-');if(a.length!==3)return String(iso||'');return (+a[1])+'/'+(+a[2])+'('+'日月火水木金土'.charAt(new Date(+a[0],+a[1]-1,+a[2]).getDay())+')';}
+  function ato(iso,today){return Math.round((Date.parse(iso+'T00:00:00Z')-Date.parse(today+'T00:00:00Z'))/86400000);}
+  function mount(el,o){
+    if(!el)return;var rb=o.rb||P,S={done:o.done||null,busy:false,er:'',t0:Date.now()};
+    var ju=rb('授業','じゅぎょう'),ma=rb('前日','ぜんじつ');
+    function row(k){
+      var na=k.n===1?rb('次','つぎ')+'の'+ju:(k.n===2?'その'+rb('次','つぎ')+'の'+ju:k.n+rb('回後','かいご')+'の'+ju);
+      return '<button type="button" class="o'+(o.mae===k.les?' on':'')+'" data-les="'+k.les+'"><span class="l"><small>'+na+(k.atte?'（'+rb('明日','あした')+'）':'')+'</small>'+md(k.les)+'</span>'
+        +'<span class="r"><i>'+(k.atte?rb('当日','とうじつ')+'でOK → ':ma+'の ')+'</i><b>'+md(k.due)+'まで</b><small>'+(k.atte?ju+'が'+rb('始','はじ')+'まるまで':'あと'+ato(k.due,o.today)+'日')+'</small></span>'
+        +(o.mae===k.les?'<span class="s">さっきと'+rb('同','おな')+'じ'+rb('日','ひ')+'</span>':'')+'</button>';}
+    function draw(){
+      var h;
+      if(S.done)h='<div class="ktd"><div class="ad">デイリーの「やること」に'+rb('追加','ついか')+'しました</div><div class="dr"><div>'+o.hw+'<b>'+md(S.done.due)+'まで</b><small>'+(S.done.atte?ju+'が'+rb('始','はじ')+'まるまでに'+rb('終','お')+'わらせよう':md(S.done.les)+'の'+ju+'の'+ma)+'</small></div><button type="button" class="c">'+rb('変','か')+'える</button></div></div>';
+      else h='<div class="ktd'+(S.busy?' busy':'')+'" role="group" aria-label="宿題の提出日">'+(o.close?'<button type="button" class="x" aria-label="閉じる">✕</button>':'')+'<div class="h">'+rb('宿題','しゅくだい')+'の'+rb('提出日','ていしゅつび')+'を'+rb('選','えら')+'ぼう</div><div class="w">'+o.hw+'</div><div class="ru"><b>'+ju+'の'+ma+'</b>までに'+rb('終','お')+'わらせよう</div>'+o.koho.map(row).join('')+(S.er?'<div class="er">'+S.er+'</div>':'')+'</div>';
+      el.innerHTML='<style>'+CSS+'</style>'+h;
+      var x=el.querySelector('.x');if(x)x.onclick=function(){el.innerHTML='';o.close();};
+      var c=el.querySelector('.c');if(c)c.onclick=function(){S.done=null;S.er='';S.t0=Date.now();draw();};
+      [].forEach.call(el.querySelectorAll('.o'),function(b){b.onclick=function(){
+        if(S.busy||Date.now()-S.t0<600)return;   /* 欄はサーバーの返事のあとに出て下のボタンがずれる＝出た直後の指はほかのボタンを押すつもりの指なので受けない */
+        var les=b.getAttribute('data-les'),k=o.koho.filter(function(z){return z.les===les;})[0];if(!k)return;
+        S.busy=true;S.er='';draw();
+        var ng=function(t){S.busy=false;S.er=t||'通信できませんでした。もう一度押してください';draw();};
+        o.pick(les,k).then(function(d){if(d&&d.ok){S.busy=false;S.done=k;o.mae=les;draw();}else ng(d&&!d._kt_tr&&d.error?String(d.error).replace(/[&<>"]/g,''):'');},function(){ng('');});
+      };});
+    }
+    draw();
+  }
+  window.ktTd={css:CSS,mount:mount,md:md};
+})();
