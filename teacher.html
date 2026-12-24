@@ -2807,7 +2807,6 @@ table.pt-tb{border-collapse:collapse;width:100%;table-layout:fixed;font-size:12p
         <div id="rpFinishOpts">
           <div class="tm-qh" style="margin-top:10px;">いつのまちがいを出すか</div>
           <div class="stycards sm" id="rpMinDaysCards"></div>
-          <div class="tm-note" style="background:var(--warm-soft);border-color:var(--amber-line);color:var(--amber-ink);">📅 <b>テスト直前に進めた範囲を出すときは「ぜんぶ」にしてください。</b>ふだんは「3日以上前」のままでかまいません。</div>
           <div class="tm-note"><span id="rpMinDaysNote"></span>から、ミス問8割＋克服した語2割で選びます（<b>ミス問が足りないぶんは克服した語で埋めます</b>）。1人あたり最大100問。<br>紙は<b>両面で最大4枚（前が問題・うしろが答え。最大2枚ずつ）</b>。<b>選択肢は紙に出しません。</b><br>🖨 <b>両面（長辺とじ）で印刷してください。</b></div>
         </div>
 
@@ -4480,22 +4479,22 @@ function unifiedStudentHtml_(st, opts){
      ・「〜を選べ」「〜はどれか」は紙では成立しないので、紙に描くときだけ末尾を言い換える
        （教材データは1文字も触らない。教材の設問を中立形に直したら、この言い換えは当たらなくなって自然に消える） */
 var FS_LIMIT_=100;             /* 1人あたりの上限（サーバー側の limit と同じ）。問題2枚＋答え2枚に増やしたので50→100 2026-09-02 */
-/* 仕上げプリント：まちがえてから何日たったものを出すか。ふだん3日／テスト前は0（ぜんぶ）2026-09-02⑬
+/* 仕上げプリント：まちがえてから何日たったものを出すか。はじめは0（ぜんぶ）＝2026-12-24 20:48 川上さん「デフォルトの設定を全部にしてもらっていいよ」（前は3日。端末に残っている前の設定は使わない＝名前を変えた）
    ★0 も正しい値なので、|| で既定値に落とさない（0 が 3 に化ける）。 */
 function _fsMinDays_(){
-  try{ var v=localStorage.getItem('kwt_fs_min_days'); if(v===null||v==='')return 3;
-       var n=parseInt(v,10); return (n>=0&&n<=99)?n:3; }catch(e){ return 3; }
+  try{ var v=localStorage.getItem('kwt_fs_nannichi'); if(v===null||v==='')return 0;
+       var n=parseInt(v,10); return (n>=0&&n<=99)?n:0; }catch(e){ return 0; }
 }
 function _fsMinDaysText_(){
   var n=_fsMinDays_();
-  return n>=1 ? ('まちがえてから<b>'+n+'日以上たった問題</b>') : '<b>いつまちがえたかは見ずに、ぜんぶ</b>';
+  return n>=1 ? ('まちがえてから<b>'+n+'日以上たった問題</b>') : '<b>まちがえた問題ぜんぶ</b>';
 }
 /* 日数のカード（選択肢を全部出す）。押すと保存して、その場で塗り替える 2026-09-02⑬ */
 var FS_MINDAYS_OPTS_=[
-  {v:3,t:'3日以上前',s:'ふだんはこれ'},
-  {v:2,t:'2日以上前',s:'おとといまで'},
+  {v:0,t:'ぜんぶ',s:''},
   {v:1,t:'1日以上前',s:'きのうまで'},
-  {v:0,t:'ぜんぶ',s:'テスト直前はこれ'}
+  {v:2,t:'2日以上前',s:'おとといまで'},
+  {v:3,t:'3日以上前',s:''}
 ];
 /* 【2026-09-13i・段D】p＝id の前置き。モーダル側は 'tm'（今までどおり）、レポート・印刷タブ側は 'rp'。
    同じ id が2つ出ると getElementById が先に見つけたほう（＝タブ側）を返してモーダルが塗り替わらなくなるので、
@@ -4529,8 +4528,8 @@ function _tmSetScope_(v,p){
 }
 function _fsSetMinDays_(v,p){
   p=p||'tm';
-  var n=parseInt(v,10); if(!(n>=0&&n<=99))n=3;
-  try{ localStorage.setItem('kwt_fs_min_days',String(n)); }catch(e){}
+  var n=parseInt(v,10); if(!(n>=0&&n<=99))n=0;
+  try{ localStorage.setItem('kwt_fs_nannichi',String(n)); }catch(e){}
   var el=document.getElementById(p==='rp'?'rpMinDaysNote':'fsMinDaysNote'); if(el)el.innerHTML=_fsMinDaysText_();
   var box=document.getElementById(p+'MinDaysCards'); if(box)box.innerHTML=_fsMinDaysCards_(p);
 }
@@ -10010,7 +10009,6 @@ function tmStepPrint_(body){
          **押す前に必ず目に入る位置＝テスト範囲をえらぶより前**に置く。 */
     +'<div class="tm-qh" style="margin-top:10px;">いつのまちがいを出すか</div>'
     +'<div class="stycards sm" id="tmMinDaysCards">'+_fsMinDaysCards_()+'</div>'
-    +'<div class="tm-note" style="background:var(--warm-soft);border-color:var(--amber-line);color:var(--amber-ink);">📅 <b>テスト直前に進めた範囲を出すときは「ぜんぶ」にしてください。</b>ふだんは「3日以上前」のままでかまいません（まちがえた直後は覚えているので、少し寝かせてから出す）。</div>'
     +'</div>'   /* ← tmFinishOpts をここで閉じる */
     /* ★2026-09-07 川上さん確定：範囲（教材）は「覚える一覧」でも使う。
        仕上げプリント＝必須／覚える一覧＝任意（えらばなければ全教材から）。
@@ -15082,11 +15080,13 @@ function _jcMiOpen_(sid,id){
 }
 function _jcMiGg_(D,B,me,ng){
   if(!D.state){ng('この回の答えの記録なし');return;}
+  /* 先生はすぐ解説を見たいので、丸つけのボタンと解説のシールを飛ばして出す（写しにだけ印を付ける。生徒の記録は変えない）。本人がまだ終えていないことは上の行に書く */
+  var S=Object.assign({},D.state,{mark:true,note:true,redo:true,done:true,seen:{}});(D.state.ans||[]).forEach(function(z,i){S.seen[i]=1;});if(!D.state.done)$('rpPvInfo').textContent+='　解き直し・類題がまだ';
   return _ggLoadLibs_().then(function(){
     if(me!==_jcMq)return;var R=_wsRowsFromPreview_(D),G=ggBuildData({material:R.mat,parts:R.parts,words:R.words},{lazy:true}),m=G.pid&&G.pid[D.part_id];
     if(!m){ng('この回が教材の中に見つかりません');return;}
     B.innerHTML='';var r=document.createElement('div');r.style.position='relative';B.appendChild(r);
-    _jcMa=ggShellMount(r,G,{noList:true,katexCss:'kyotsu/katex/katex.min.css',dark:false,grade:(G.units[0]&&G.units[0].grade)||D.grade||'',imgBase:'guru/',libV:GG_LIB_V,keyPrefix:'kwtjc_',tstateOf:function(id){return id===D.part_id?D.state:undefined;},
+    _jcMa=ggShellMount(r,G,{noList:true,katexCss:'kyotsu/katex/katex.min.css',dark:false,grade:(G.units[0]&&G.units[0].grade)||D.grade||'',imgBase:'guru/',libV:GG_LIB_V,keyPrefix:'kwtjc_',tstateOf:function(id){return id===D.part_id?S:undefined;},
       loadParts:function(ids,o){return (ids.length===1&&ids[0]===D.part_id&&m.k==='RD'&&D.body&&D.body.words)?Promise.resolve(D.body.words):_ggLoadParts_(ids,o);}});
     if(m.k==='CT')_jcMa.openCt(m.pid,m.r,{kekka:1});else _jcMa.open(m.pid,m.r,{kekka:1});
   });
@@ -15102,7 +15102,8 @@ function _jcMiPt_(D,B,x){
 }
 /* 仕上げプリント：間違いがある子（ぐるぐる・まとめテストだけの子は、仕上げプリントに出る問題が無いので入れない） */
 function _jcFsX_(k){return _jcCnt_(k,'done').filter(function(x){return x.sc&&x.sc.all>x.sc.ok&&!/^(gg_|mt-)/.test(String(x.part_id));});}
-function _jcFsKids_(){return _jcOrder_().filter(function(k){return _jcFsX_(k).length;});}
+function _jcFsOk_(k){return !_jcCnt_(k,'need').length&&!_jcCnt_(k,'kyo').length&&_jcFsX_(k).length>0;}   /* 終わっていない宿題がある子には出さない（川上さん 12-24 14:39） */
+function _jcFsKids_(){return _jcOrder_().filter(_jcFsOk_);}
 function _jcFs_(ids){
   var m={};ids.forEach(function(i){_jcFsX_(_jcKid_(i)).forEach(function(x){m[x.material_id]=1;});});
   try{localStorage.setItem('kwt_print_style','finish');}catch(e){}
@@ -15122,7 +15123,7 @@ function _jcDet_(k){
   /* 並びは、もとの提出日の古い順（決めても動かさない） */
   h+=(bk?bk.bar:'')+'</div>'+(bk?'<h3 class="jc-rh">まだの宿題　'+_jcKo_(nk.length)+'</h3>'+bk.rows:'')+'<div class="jc-bd">';
   if(nk.length&&!bk)h+='<h3>まだの宿題</h3>'+I(nk);
-  if(dn.length)h+='<h3>終わった宿題</h3>'+I(dn)+'<div class="jc-ft"><button type="button" class="'+(k.seen?'btn-ghost':'btn-primary')+'" style="width:auto" onclick="_jcSeen_(\''+k.sid+'\','+(!k.seen)+')">'+(k.seen?'✓ ':'')+(_jcMiss_(k)?'間違いを見た':'ほめた')+'</button>'+(_jcFsX_(k).length?'<button type="button" class="btn-ghost" onclick="_jcFs_([\''+k.sid+'\'])">🖨 仕上げプリント</button>':'')+'</div>';
+  if(dn.length)h+='<h3>終わった宿題</h3>'+I(dn)+'<div class="jc-ft"><button type="button" class="'+(k.seen?'btn-ghost':'btn-primary')+'" style="width:auto" onclick="_jcSeen_(\''+k.sid+'\','+(!k.seen)+')">'+(k.seen?'✓ ':'')+(_jcMiss_(k)?'間違いを見た':'ほめた')+'</button>'+(_jcFsOk_(k)?'<button type="button" class="btn-ghost" onclick="_jcFs_([\''+k.sid+'\'])">🖨 仕上げプリント</button>':'')+'</div>';
   if(sk2.length)h+='<h3>提出日前の宿題</h3>'+I(sk2);
   if(!k.items.length)h+='<p class="jc-sub">宿題なし</p>';
   return h+'<div class="jc-ft">'+_jcAddHtml_(k)+'</div></div>';
