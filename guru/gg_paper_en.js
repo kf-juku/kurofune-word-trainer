@@ -392,5 +392,5 @@ const CSS_GG=`
 const CSS_EK=`
 .ggp.ekmt-p .sh-ft{bottom:6mm}
 `;
-PP.cssEn=CSS_EN+CSS_GG+CSS_EK;PP.roundEn=roundEn;PP.ctEn=ctEn;PP.ansEn=ansEn;PP.layoutEn=layoutEn;
+PP.cssEn=CSS_EN+CSS_GG+CSS_EK;PP.roundEn=roundEn;PP.ctEn=ctEn;PP.ansEn=ansEn;PP.layoutEn=layoutEn;PP.fitChEn=fitCh;
 })(typeof window!=='undefined'?window:globalThis);
