@@ -7958,7 +7958,7 @@ function toastH(m){_ktToast_(m,true);}
    回・［確かめる］・章まとめを開いたときに、そのパートの行だけ gg_preview_part で読む（gg_shell.js の opt.loadParts → ggFillWords）。読んだパートはこの窓を閉じるまで覚えておく */
 var TANGO_V='20261224b';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
 var GG_LIB_V='20261223c',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
-var KYOTSU_V='20261225a';
+var KYOTSU_V='20261225b';
 /* 2026-11-04 13:31 ぐるぐるの教材の名前の横：できたパート n / m（ふつうのパート）。n が 0 なら［準備中］も出す */
 function _ggDoneTag_(m){
   if(typeof m.gg_np!=='number')return m.gg_ready===false?'<span class="mgprep" title="問題の入っている回がまだありません">準備中</span>':'';
@@ -8227,11 +8227,26 @@ function _stuPick_(list,fl,sel,cb){var h='<div class="sp-fl">';
   return h;}
 /* 解答解説の2段組みで、式の並び（.eqg＝左辺｜＝右辺｜… 説明）が段の幅に入らないとき（2026-11-03 本物の Chrome で章まとめの解答解説の式が段の右へ最大 624px はみ出していた）：
    ① 説明（.eqn）を式の下の行へ ② それでも入らなければ、左辺と右辺を1行ずつ縦に並べる ③ それでも入らなければ、入るまで縮める（いちばん小さくて 6割） */
+/* 2026-12-25 式の行と行の間：分数や下線のある行が続くと、上の行の分母・下線と下の行の分子が重なっていた（教材作成の頼み 12-24 17:46・19:14）。
+   字と下線の本当の上下の端を測り、間が 3px に足りない所だけ、下の行を足りない分だけ下げる（足りている行は動かさない＝紙を長くしない） */
+function _ggprRowGap_(src){
+  var ink=function(E){var t=1e9,b=-1e9,l=1e9,r=-1e9;E.forEach(function(e){[].slice.call(e.querySelectorAll('.katex-html span')).forEach(function(s){var q=s.getBoundingClientRect(),T=q.top,B=q.bottom;if(!q.width||q.height<1)return;
+      if(s.classList.contains('hide-tail')&&s.closest('.sqrt')){}else if(s.children.length){if(!(parseFloat(getComputedStyle(s).borderBottomWidth)>1))return;T=B-3;}
+      else if(s.textContent){var f=parseFloat(getComputedStyle(s).fontSize)||16,c=(T+B)/2;T=Math.max(T,c-f*0.42);B=Math.min(B,c+f*0.42);}
+      else if(q.height>8)return;
+      t=Math.min(t,T);b=Math.max(b,B);l=Math.min(l,q.left);r=Math.max(r,q.right);});});return b<t?null:{t:t,b:b,l:l,r:r};};
+  var box=function(E){var q=E[0].getBoundingClientRect(),o={t:q.top+3,b:q.bottom-3,l:q.left,r:q.right},k=ink(E);if(k){o.t=Math.min(o.t,k.t);o.b=Math.max(o.b,k.b);}return o;};   /* 式の下に置いた説明の行 */
+  [].slice.call(src.querySelectorAll('.eqg')).forEach(function(g){var stk=g.classList.contains('ggpr-stk'),L=[],cur=null;
+    [].slice.call(g.children).forEach(function(c){var k=c.classList;if(k.contains('eqn')&&(stk||g.classList.contains('ggpr-n2'))&&c.textContent.trim()){L.push({c:[c],n:1});cur=null;return;}if(!k.contains('eql')&&!k.contains('eqr')&&!k.contains('eqc'))return;if(!c.textContent.trim())return;if(!cur||stk||!k.contains('eqr')||cur.r){cur={c:[],r:0};L.push(cur);}cur.c.push(c);if(k.contains('eqr'))cur.r=1;});
+    for(var i=1;i<L.length;i++){var a=(L[i-1].n?box:ink)(L[i-1].c),b=(L[i].n?box:ink)(L[i].c);if(!a||!b||b.l>=a.r||a.l>=b.r)continue;var gap=b.t-a.b;if(gap>=3)continue;var z=parseFloat(getComputedStyle(g).zoom)||1;
+      L[i].c.forEach(function(c){c.style.marginTop=((parseFloat(getComputedStyle(c).marginTop)||0)+(3-gap)/z).toFixed(1)+'px';});}});
+}
 function _ggprEqFit_(src){
   var over=function(e){return e.scrollWidth>e.clientWidth+1;};
   [].slice.call(src.querySelectorAll('.eqg')).forEach(function(g){
     if(!over(g))return;g.classList.add('ggpr-n2');if(!over(g))return;g.classList.add('ggpr-stk');if(!over(g))return;
     g.style.zoom=Math.max(0.6,g.clientWidth/g.scrollWidth).toFixed(3);});
+  _ggprRowGap_(src);
   [].slice.call(src.querySelectorAll('.katex-display,.exp > .katex')).forEach(function(k){var w=k.parentElement.clientWidth;if(k.scrollWidth>w+1)k.style.zoom=Math.max(0.6,w/k.scrollWidth).toFixed(3);});
   if(_ggprFig7_(src)){_ppWsBoxFit_(src);_ggprFig7_(src);}   /* 2026-12-11 11:5x 図を大きくすると、浮いた箱（.gbox）が段の半分より広くなり、となりの表の箱（.wtb）が幅0になって図が消えていた（m2u4p5 B宿題の解答解説・0.5pt）。浮かせるかの判断（_ppWsBoxFit_）をもう一度して、まだ 7pt に届かない図をもう一度大きくする */
   /* 2026-12-10 12:02 川上さん「C ア」（解答解説の下の行にかかる中身は次へ）：1ページの本文（272mm）より高い解き方の表（.wtb＝横に流せるよう overflow:auto）は、
@@ -10148,9 +10163,9 @@ function lpHtml_(st,qr){
   var back='<div class="lp-page lp-b">'
    +'<div class="lp-brand"><div class="t">クロトレの使い方</div><div class="s">まず「デイリー」をやろう</div></div>'
    +'<h2>画面の下のメニュー</h2><div class="lp-menu">'+menu.map(function(m){ return '<div class="m">'+S[m[0]]+'<div><b>'+m[1]+'</b><span>'+m[2]+'</span></div></div>'; }).join('')+'</div>'
-   +'<h2>デイリークリアのしかた</h2>'
+   +'<h2>デイリークリアのやり方</h2>'
    +'<div class="lp-road"><span class="n">間違いノート</span><span class="ar">→</span><span class="n">単語の再テスト</span><span class="ar">→</span><span class="n end">クリア</span></div>'
-   +'<ul class="lp-pt"><li><b>間違いノート</b>：1教科やる。数学は3問、ほかの教科は10問。残りが200問以上なら2教科、300問以上なら3教科</li><li><b>単語の再テスト</b>：1回やる。残っていない日は、間違いノートだけでクリア</li><li><b>やること</b>（宿題）：デイリークリアとは別。提出日までに終わらせる</li></ul>'
+   +'<ul class="lp-pt"><li><b>間違いノート</b>：1教科やる。数学は3問、ほかの教科は10問やると1教科終わり。残りが200問以上ある人は2教科、300問以上ある人は3教科やる</li><li><b>単語の再テスト</b>：1回やる。再テストが残っていない日は、間違いノートだけでクリアになる</li><li><b>やること</b>（宿題）：やらなくてもデイリークリアになるが、提出日までに終わらせる</li></ul>'
    +'<h2>テスト前は「単元別」：確認テストで合格をめざそう</h2>'
    +'<div class="lp-flow"><div class="b"><b>① 練習</b>単元を選んで練習し、覚える</div><div class="ar">→</div><div class="b"><b>② 確認テスト</b>正答率80%以上で合格</div></div>'
    +'<h2>はじめに決めておくこと</h2><ul class="lp-pt"><li><b>ニックネーム</b>：最初は動物の名前が入っている。仲間の画面にも出るので、本名は使わない。変えられるのは月3回まで</li><li><b>アイコン</b>：画面の上のアイコンを押すと、自分のアイコンを選べる</li></ul>'
@@ -14865,7 +14880,8 @@ function _ov4Cell_(s){
 /* ③深掘りの「やること」 */
 function _ov4Opts_(s){
   var o=[];
-  (s.materials_view||[]).forEach(function(m){if(!(m.parts||[]).length)return;o.push({k:'m:'+m.material_id,t:m.title,parts:(m.parts||[]).map(function(p){return {id:p.id,n:p.name};})});});
+  var _tb=function(m){return _isEikenM_(m)?2:String(m.type)==='test'?1:0;};   /* 生徒のタブと同じ並び（毎日学習 → 単元別 → 英検 → ぐるぐる）2026-12-25 04:25 川上さん */
+  _sortByDord_(s.materials_view||[]).map(function(m,i){return {m:m,i:i};}).sort(function(a,b){return _tb(a.m)-_tb(b.m)||a.i-b.i;}).map(function(x){return x.m;}).forEach(function(m){if(!(m.parts||[]).length)return;o.push({k:'m:'+m.material_id,t:m.title,parts:(m.parts||[]).map(function(p){return {id:p.id,n:p.name};})});});
   (s.gg_view||[]).forEach(function(g){var ps=[];(g.parts||[]).forEach(function(p){(p.rounds||[]).forEach(function(r){ps.push({id:'gg_'+p.pid+'_'+r.r,n:p.name+' '+kaiNa(r.r)+(r.done?'（済み）':'')});});});if(ps.length)o.push({k:'g:'+g.material_id,t:g.title,parts:ps});});
   return o;
 }
