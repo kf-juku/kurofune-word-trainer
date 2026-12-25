@@ -57,5 +57,7 @@
     }
     draw();
   }
-  window.ktTd={css:CSS,mount:mount,md:md};
+  /* 1行の知らせ（2026-12-25 17:14 川上さん「類題まで時間がなくてできない子だって、通常の分が終わってるんだったら…Aの宿題をやることに入れるべき」）：採点した直後の画面から出す。日にちを選ぶ欄は解き直しのあと */
+  function line(el,o){var rb=o.rb||P;el.innerHTML='<style>'+CSS+'</style><div class="ktd"><div>デイリーの「やること」に'+rb('追加','ついか')+'しました</div><b>'+o.hw+'</b><small>'+md(o.due)+'まで</small></div>';}
+  window.ktTd={css:CSS,mount:mount,line:line,md:md};
 })();

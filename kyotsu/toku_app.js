@@ -2313,7 +2313,7 @@ function wresHtml(g){const x=PGROUPS().find(y=>y.g===g),rows=WREC.ord.map(k=>WRE
  if(ng.length){n++;h+=`<div class="wr-sec"><div class="wr-sh"><span class="wr-n">${n}</span>まちがえた問題 <span class="wr-num">${ng.length}</span>問</div><p class="wr-ss">先生と1問ずつ確かめよう。シールをタップすると答えが出る。</p>`
   +ng.map(r=>{const Q=__wrQ(r),c=Q.st.c||[];return ktGyo.row({ok:false,no:r.no,you:(r.p==null||!c[r.p])?'未回答':null,body:`<div>${Q.q}</div>${Q.sq?`<div class="wr-sq">${Q.sq}</div>`:''}`+ktGyo.chs(c.map(t=>__wrCV(t)),r.p),ans:`<div class="wr-a"><small>正解</small>${__wrCV(c[Q.st.a])}</div><div class="wr-x">${__eRW(Q.st,__gPk(r.p))}</div>`,stk:__WR_STK});}).join('')+'</div>';}
  h+=`<div class="wr-sec">${ng.length?'':`<div class="wr-sh"><span class="wr-n">${++n}</span>まちがえた問題</div><div class="wr-allok">まちがえた問題はありません</div>`}`
-  +(ok.length?`<button type="button" class="wr-fold"><span class="wr-mk ok">○</span>正解した問題 <span class="wr-num">${ok.length}</span>問<span class="wr-c">${__WR_DOWN}</span></button><div class="wr-fl"><div class="wr-bkr"><button type="button" class="wr-bk">全部はがす</button></div>${ok.map(r=>{const Q=__wrQ(r);return `<div class="wr-fr"><span class="wr-mk ok">○</span><span class="wr-no">${r.no}</span><span class="wr-p">${String(Q.it.q).replace(/<div class="grq">[\s\S]*$/,'').replace(/<[^>]+>/g,'')}</span><span class="wr-r wr-hid">${__wrCVs((Q.st.c||[])[Q.st.a])}${__WR_STK}</span></div>`;}).join('')}</div>`:'')+'</div>';
+  +(ok.length?`<button type="button" class="wr-fold"><span class="wr-mk ok">○</span>正解した問題 <span class="wr-num">${ok.length}</span>問<span class="wr-c">${__WR_DOWN}</span></button><div class="wr-fl"><div class="wr-bkr"><button type="button" class="wr-bk">全部はがす</button></div>${ok.map(r=>{const Q=__wrQ(r);return `<div class="wr-fr"><span class="wr-mk ok">○</span><span class="wr-no">${r.no}</span><span class="wr-p">${PLAIN(Q.it.q)}</span><span class="wr-r wr-hid">${__wrCVs((Q.st.c||[])[Q.st.a])}${__WR_STK}</span></div>`;}).join('')}</div>`:'')+'</div>';
  h+=`<button type="button" class="wr-next">つぎへ ${__WR_ARR}</button>`;
  return {h,perf};}
 const wresCan=g=>!!(WRES_ON(g)&&WREC&&WREC.g===g&&WREC.ord.length&&document.getElementById('ph'));
@@ -2404,7 +2404,7 @@ if(HAS_RV()){REVIEW.k=REVIEW.k||'R';REVIEW.name=REVIEW.name||'復習パート';}
    それ以外の1問で終わる問題＝となり合うものを「次の問いに答えなさい。」の大問にまとめる（小問＝(1)(2)…）
    大問番号は単元の中で通し。単元まとめテストは1から */
 const STRIP=t=>String(t).replace(/^ステップ\s*\d+\s*/,'');
-const PLAIN=h=>String(h).replace(/<div class="grq">[\s\S]*$/,'').replace(/<[^>]+>/g,'');
+const PLAIN=h=>String(h).replace(/<div class="grq">[\s\S]*$/,'').replace(/<(?:div|p|br)\b[^>]*>/g,'　　').replace(/<[^>]+>/g,'').replace(/^[\s　]+/,'');   /* 2026-12-25 15:13 川上さん「丸1と丸2の間に隙間がなくて見づらい」：改行で並べた ①② は、1行にするとき間をあける */
 const SHORT=t=>{t=PLAIN(t).replace(/次の問いに答えなさい。?$/,'').replace(/を(求め|選び)なさい。?$/,'').replace(/[。？?]$/,'');   /* 2026-12-25「なさい」だけを消すと「式を選び」「方程式を解き」で切れて見えた → 求める・選ぶは丸ごと消し、ほかは文の終わりまで出す */
  /* 長いときは、数式の外の区切り（。、）で切る。数式の途中では切らない */
  let vis=0,inM=false,cut=-1;for(let i=0;i<t.length;i++){if(t.startsWith('\\(',i)){inM=true;i++;continue;}if(t.startsWith('\\)',i)){inM=false;i++;vis+=3;continue;}if(!inM){vis++;if((t[i]==='。'||t[i]==='、')&&vis<=48)cut=i;}}
@@ -2641,7 +2641,7 @@ const TLAB=j=>{const x=TFL[j],b=TEST.blocks[x.b];return b.ren?`${DN(b.num)}${SN(
 function redoResHtml(res){return __gRedoResHtml(res);}   /* 2026-12-01 番号5：類題の結果の一覧は __gRedoResHtml の1つ（前のまとめテスト用の一覧は消した） */
 /* 終わったあとのボタン（kyotsu/owari.js・2026-12-23）。一覧・ホームは生徒アプリが渡す（window.ktHooks。先生のプレビューでは出ない） */
 function __owH(n){const o=k=>!!__mzHk(k);return ktOwari.html({next:n&&n.t,list:o('owList'),home:o('owHome'),again:'もう一回やる',cls:{next:'gnx',again:'tagain'},attr:{next:n&&n.r?`data-r="${n.r}"`:''}});}
-function __owB(ph){const td=ph.querySelector('.td-slot'),tf=td&&LIVE()&&__mzHk('tdSlot');if(tf&&TEST)try{tf(td,TEST.part_id);}catch(e){}   /* 宿題の提出日を選ぶ欄（kyotsu/teishutsu.js・本体が置く）2026-12-24 */
+function __owB(ph){const td=ph.querySelector('.td-slot'),tf=td&&LIVE()&&__mzHk('tdSlot');if(tf&&TEST)try{tf(td,TEST.part_id,!!td.dataset.ln);}catch(e){}   /* 宿題の提出日を選ぶ欄（kyotsu/teishutsu.js・本体が置く）2026-12-24。解説・解き直しの間は1行の知らせだけ（data-ln）・解き直しが終わったら選ぶ欄（川上さん 12-25 17:09「CMア」） */
  [['.ow-l','owList'],['.ow-h','owHome']].forEach(([q,k])=>{const b=ph.querySelector('.ow '+q);if(b)b.onclick=()=>{const f=__mzHk(k);if(f)f();};});
  const gx=ph.querySelector('.gnx[data-r]');if(gx)gx.onclick=()=>{if(GURU&&GURU.onNext)GURU.onNext(gx.dataset.r);};
  const ag=ph.querySelector('.tagain');if(ag)ag.onclick=()=>{if(!(opt.live&&LIVE()))TFRESH=true;TSTEP=null;goPart(cur.n);};}
@@ -2668,7 +2668,7 @@ function drawTRes(ph,ok,ov){const T=TEST,R=TSUM(),S=TSR(),L=tSteps(R),pp=S.paper
  else if(st.k==='redo'){h=card('類題を解こう',`まちがえた所から ${R.nq}問。同じ型の問題で、できるようになったかを確かめる。`,((!GURU&&S.paper)?'<div class="gnfx"><b>類題もノート（または問題用紙の<span class="gnR">最後の欄</span>）に解く</b></div>':'')+R.ms.map(m=>`<div class="redor"><span>${m.B.name}</span><span class="redon">× ${m.n}問</span></div>`).join(''),`<button type="button" class="next redogo" data-n="${R.nq}">${__gRMid()||`類題 ${R.nq}問`}</button>`)+((S.redo_res&&S.redo_res.length)?`<div class="tstep tcur"><div class="tsh">ここまでの類題の結果</div>${__gRedoResHtml(S.redo_res,false)}</div>`:'');}
  const back=(at>0&&st)?`<button type="button" class="tsback">← ひとつ前にもどる</button>`:'';
  if(POP){S.stamp=true;if(LIVE()&&TSTATE)tSave();if(GURU&&opt.resFx){const lv=ok===TFL.length?'perfect':'done';setTimeout(()=>{try{opt.resFx(lv,{t:lv==='perfect'?'全問正解':'完了',score:ok,total:TFL.length});}catch(e){}},0);}}
- ph.innerHTML=`<div class="phone tres">${GURU?'':`<div class="prog"><span class="tag X">${T.tag||T.name}</span></div>`}${GURU?__gWrCard(T.name,ok,TFL.length,PASS?(ok===TFL.length?['y','全問正解']:['g','完了']):null,POP):__wrTHead(ok,ov,PASS,POP)}${__tTiles(ok,TFL.length,!!GURU)}${bar}${lead}${h}${back}</div>`;
+ ph.innerHTML=`<div class="phone tres">${GURU?'':`<div class="prog"><span class="tag X">${T.tag||T.name}</span></div>`}${GURU?__gWrCard(T.name,ok,TFL.length,PASS?(ok===TFL.length?['y','全問正解']:['g','完了']):null,POP):__wrTHead(ok,ov,PASS,POP)}${__tTiles(ok,TFL.length,!!GURU)}${bar}${lead}${st&&st.k!=='redo'&&!T.diag?'<div class="td-slot" data-ln="1"></div>':''}${h}${st&&st.k==='redo'&&!T.diag?'<div class="td-slot"></div>':''}${back}</div>`;
  K(ph);tbind(ph);__wrTBind(ph);
  __owB(ph);
  ph.querySelectorAll('.tsgo').forEach(b=>b.onclick=()=>{const k=b.dataset.go,S=TSR();if(k==='note'){const w=__skWait(b);if(w.length){const t=ph.getRootNode().querySelector('[data-skg="'+w[0]+'"]');try{(t||b).scrollIntoView({block:'center',behavior:'smooth'});}catch(e){}let m=b.parentElement.querySelector('.skwmsg');if(!m){m=document.createElement('div');m.className='skwmsg gwtip';b.insertAdjacentElement('beforebegin',m);}m.textContent='作図の解き直しを、最後までかいてから押す（あと '+w.length+' 問）';return;}}if(k==='mark')S.mark=true;if(k==='note')S.note=true;if(LIVE()&&TSTATE)tSave();TSTEP=null;drawTRes(ph,ok,ov);try{ph.scrollIntoView({block:'start'});}catch(e){}});
