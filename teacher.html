@@ -7915,8 +7915,8 @@ function toastH(m){_ktToast_(m,true);}
    2026-11-02 段3 速くした：開いたときは［中身］の最初の material_preview の返事（ぐるぐるは words を読まない＝parts の行と表紙の説明だけ）で一覧を出す（ggBuildData の lazy）。
    回・［確かめる］・章まとめを開いたときに、そのパートの行だけ gg_preview_part で読む（gg_shell.js の opt.loadParts → ggFillWords）。読んだパートはこの窓を閉じるまで覚えておく */
 var TANGO_V='20261224b';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
-var GG_LIB_V='20261225a',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
-var KYOTSU_V='20261225c';
+var GG_LIB_V='20261225b',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
+var KYOTSU_V='20261225e';
 /* 2026-11-04 13:31 ぐるぐるの教材の名前の横：できたパート n / m（ふつうのパート）。n が 0 なら［準備中］も出す */
 function _ggDoneTag_(m){
   if(typeof m.gg_np!=='number')return m.gg_ready===false?'<span class="mgprep" title="問題の入っている回がまだありません">準備中</span>':'';
@@ -8160,11 +8160,13 @@ function _ggprFinish_(how,o,out,nm){var K=o.K||[],S=o.S||[],st=o.st,fin=function
 function ggPrMakeMulti_(how,o){if(_ggpr.busy)return;var J=o.J||[],mids=[];J.forEach(function(j){if(mids.indexOf(j.mid)<0)mids.push(j.mid);});
   var bs=o.btns||[],st=o.st;_ggpr.busy=true;bs.forEach(function(b){b.disabled=true;});var fin=function(msg){_ggpr.busy=false;bs.forEach(function(b){b.disabled=false;});if(msg!=null)st.textContent=msg;};
   prBusy_('紙を組んでいます…');
-  var out=[],byS={},nm={},i=0;
+  var out=[],byS={},nm={},i=0,toc=[];
   var next=function(){prCut_();if(i>=mids.length)return Promise.resolve();var mid=mids[i++];_g2Mount_(mid);
     return ggPrMake_(how,Object.assign({},o,{J:J.filter(function(j){return j.mid===mid;}),collect:true,inner:true})).then(function(r){if(!r)return next();
+      toc=toc.concat(r.toc||[]);if(r.out.length&&out.length%2===1)out.push(_ppBlankPg_());   /* 2026-12-25 次の教材も新しい紙の表から */
       r.out.forEach(function(p){out.push(p);});Object.keys(r.byS).forEach(function(k){(byS[k]=byS[k]||[]).push.apply(byS[k],r.byS[k]);});Object.keys(r.nm).forEach(function(k){nm[k]=(nm[k]||0)+r.nm[k];});return next();});};
   next().then(function(){
+    if(toc.length){var tp=ggPaper.tocPages(toc,o.K&&o.K[0]==='ra'?'解答解説':'問題用紙').map(function(h){var w=document.createElement('div');w.className='ggp ggp-doc';w.innerHTML=h;return w;});nm.toc=tp.length;if(tp.length%2===1&&out.length)tp.push(_ppBlankPg_());out=tp.concat(out);}   /* 目次は束の頭に1枚 */
     (o.S||[]).forEach(function(s){(byS[String(s.student_id)]||[]).forEach(function(ps){if(out.length%2===1)out.push(_ppBlankPg_());ps.forEach(function(p){out.push(p);});});});
     try{hideLoading();}catch(eH){}fin(null);_ggprFinish_(how,o,out,nm);
   })['catch'](function(e){try{hideLoading();}catch(eH){}if(prCutOf_(e)){fin('やめました');return;}fin('');o.err.textContent='紙を組めませんでした：'+String(e&&e.message||e);});}
@@ -8319,7 +8321,7 @@ function ggPrMake_(how,o){   /* o＝{J,K,S,st,err,btns}（2026-12-02 ぐるぐ�
   var st=o.st;st.textContent='問題を読み込んでいます…';
   var need=[];J.forEach(function(j){need.push(j);});
   var chain=Promise.resolve();need.forEach(function(j){chain=chain.then(function(){prCut_();return _ggApi.paperLoad(j.kind,j.id,j.R);});   /* やめたら問題の読み込みもそこで止める */});
-  var out=[],nm={},seenL={},byS={};   /* byS＝名前入りの紙を生徒ごとにためる（2026-12-09 紙の一覧の正本「名前入りの紙は生徒ごとに並べる」＝田中 A-1・A-2 → 鈴木 A-1・A-2） */
+  var out=[],nm={},seenL={},byS={},toc=[];   /* byS＝名前入りの紙を生徒ごとにためる（2026-12-09 紙の一覧の正本「名前入りの紙は生徒ごとに並べる」＝田中 A-1・A-2 → 鈴木 A-1・A-2） */
   /* 名前入りの解答用紙（2026-11-03 23:05 川上さん「名前入りの鍵を使うのは賛成・仕組みはワークシートと同じ」）：
      生徒を選んだときは、章まとめテストの解答用紙を 生徒×テスト の枚数だけ刷る。鍵は ws_sheets_issue（1人×1テスト・刷った日から30日）。
      並び＝テストの順 → 選んだ生徒の順。1枚ごとに新しい紙（裏に別の子の紙を刷らない） */
@@ -8328,9 +8330,9 @@ function ggPrMake_(how,o){   /* o＝{J,K,S,st,err,btns}（2026-12-02 ぐるぐ�
       if(!its.length)return Promise.resolve();st.textContent='名前入りの QR を作っています…';
       return call({action:'ws_sheets_issue',items:its}).then(function(d){if(!d||!d.ok||!d.data)throw new Error('名前入りの QR を作れませんでした：'+((d&&d.error)||'通信に失敗しました'));(d.data.items||[]).forEach(function(x){keys[x.part_id+'|'+x.student_id]=x.key;});});}:function(){return Promise.resolve();};
   return chain.then(_ggprLibs_).then(issue).then(function(){var i=0;
-    /* 2026-12-10 目次（o.toc）：刷るパートを番号の箱・パートの名前で並べた1枚を、束の頭に入れる（guru/gg_paper.js tocHtml）。通常回・入試パターンの紙だけ */
-    if(o.toc&&window.ggPaper&&ggPaper.toc){var tids=[],tRs=[];docs.forEach(function(d){if(d.j.kind!=='part')return;if(tids.indexOf(d.j.id)<0)tids.push(d.j.id);if(tRs.indexOf(d.j.R)<0)tRs.push(d.j.R);});
-      var tk=(K.length===1&&K[0]==='ra')?'解答解説':'問題用紙',th=tids.length?ggPaper.toc(_ggData,tids,tRs,tk):'';if(th){var tw=document.createElement('div');tw.className='ggp ggp-doc';tw.innerHTML=th;out.push(tw);nm.toc=1;}}var step=function(){if(i>=docs.length)return Promise.resolve();var d=docs[i++];st.textContent='紙を組んでいます… '+i+'／'+docs.length;
+    /* 2026-12-10 目次（o.toc）：刷るパートの一覧。通常回・入試パターンの紙だけ。2026-12-25 16:12 川上さん「2ページに分かれるのつかいづらい」：ここは教材1つ分の行だけを返し、1枚に組むのは ggPrMakeMulti_（全部の教材をまとめて1枚） */
+    toc=o.toc&&K.some(function(k){return k.charAt(0)==='r';})?ggPaper.tocRows(_ggData,J.filter(function(j){return j.kind==='part';}).map(function(j){return {id:j.id,R:j.R};})):[];
+    var step=function(){if(i>=docs.length)return Promise.resolve();var d=docs[i++];st.textContent='紙を組んでいます… '+i+'／'+docs.length;
       var cvL=null;if(o.cov&&d.k==='rq'){var L=String(d.j.R).charAt(0),k0=d.j.id+'|'+L;if(!seenL[k0]){seenL[k0]=1;cvL=L;}}
       return new Promise(function(r){setTimeout(r,30);}).then(function(){prCut_();return _ggprDoc_(d.j,d.k,cvL);}).then(function(pg){if(!pg.length)return step();
         var put=function(ps){if(out.length%2===1)out.push(_ppBlankPg_());ps.forEach(function(p){out.push(p);});};
@@ -8340,7 +8342,7 @@ function ggPrMake_(how,o){   /* o＝{J,K,S,st,err,btns}（2026-12-02 ぐるぐ�
         else put(pg);
         nm[d.k]=(nm[d.k]||0)+1;return step();});};return step();})
   .then(function(){
-    if(o.collect)return {out:out,byS:byS,nm:nm};   /* 2026-12-11 教材を何冊でも：ggPrMakeMulti_ が集めて最後に1回だけ刷る */
+    if(o.collect)return {out:out,byS:byS,nm:nm,toc:toc};   /* 2026-12-11 教材を何冊でも：ggPrMakeMulti_ が集めて最後に1回だけ刷る */
     S.forEach(function(s){(byS[String(s.student_id)]||[]).forEach(function(ps){if(out.length%2===1)out.push(_ppBlankPg_());ps.forEach(function(p){out.push(p);});});});   /* 2026-12-09 名前入りの紙は生徒ごとに並べる（前はテストの順 → 生徒の順） */
     fin(null);_ggprFinish_(how,o,out,nm);
   })['catch'](function(e){if(o.inner)throw e;if(prCutOf_(e)){fin('やめました');return;}fin('');o.err.textContent='紙を組めませんでした：'+String(e&&e.message||e);});
@@ -14704,7 +14706,7 @@ function _ov4Cell_(s){
   if(!_ov4All)return '<span class="ov2-none">…</span>';
   var a=_ov4Of_(s.student_id);if(!a.length)return '<span class="ov2-none">–</span>';
   var left=a.filter(function(t){return t.state!=='done';}).length,late=a.filter(function(t){return t.state==='late';}).length,dn=a.length-left;
-  return (left?'<b>まだ '+left+'</b>':'<span class="ov2-none">まだ 0</span>')+(late?'<div class="ov4-late">過ぎた '+late+'</div>':'')+(dn?'<div class="ov2-leg">完了 '+dn+'</div>':'');
+  return (left?'<b>まだ '+left+'</b>':'<span class="ov2-none">まだ 0</span>')+(late?'<div class="ov4-late">遅れ '+late+'</div>':'')+(dn?'<div class="ov2-leg">完了 '+dn+'</div>':'');
 }
 /* ③深掘りの「やること」 */
 function _ov4Opts_(s){
@@ -14716,19 +14718,19 @@ function _ov4Opts_(s){
 }
 function _ov4Html_(s,items){
   var rows=(items||[]).map(function(t){
-    var st=t.state==='done'?'<span class="ov4-ok">完了</span>'+_ov4DoneHtml_(s,t):(t.state==='late'?'<span class="ov4-late">締め切りを過ぎた</span>':'まだ');
-    return '<tr><td>'+_ov4Md_(t.due)+'まで</td><td>'+esc(t.label)+'</td><td>'+esc(_OV4_SRC[t.src]||t.src)+'</td><td class="ov4-st" data-ov4pid="'+esc(t.part_id)+'" data-ov4done="'+esc(t.done_at||'')+'">'+st+'</td><td><button type="button" class="btn-ghost ov4-rm" data-ov4rm="'+esc(t.id)+'">外す</button></td></tr>';}).join('');
+    var st=t.state==='done'?'<span class="'+(_hwOso_(t.due,t.done_at)>0?'ov4-late':'ov4-ok')+'">'+_hwOk_(t.due,t.done_at)+'</span>'+_ov4DoneHtml_(s,t):(t.state==='late'?'<span class="ov4-late">'+_hwOso_(t.due,_rpToday())+'日遅れ</span>':'まだ');
+    return '<tr><td>'+_ov4Md_(t.due)+'</td><td>'+esc(t.label)+'</td><td>'+esc(_OV4_SRC[t.src]||t.src)+'</td><td class="ov4-st" data-ov4pid="'+esc(t.part_id)+'" data-ov4done="'+esc(t.done_at||'')+'">'+st+'</td><td><button type="button" class="btn-ghost ov4-rm" data-ov4rm="'+esc(t.id)+'">外す</button></td></tr>';}).join('');
   var opts=_ov4Opts_(s);window._ov4OptsCur=opts;
-  return '<table class="ov3-log"><tr><th>締め切り</th><th>教材・回</th><th>入り方</th><th>状態</th><th></th></tr>'+(rows||'<tr><td colspan="5" class="ov2-none">やることはありません</td></tr>')+'</table>'
+  return '<table class="ov3-log"><tr><th>提出日</th><th>教材・回</th><th>入り方</th><th>状態</th><th></th></tr>'+(rows||'<tr><td colspan="5" class="ov2-none">やることはありません</td></tr>')+'</table>'
     +'<div class="ov4-add"><select id="ov4Mat"><option value="">本をえらぶ</option>'+opts.map(function(o,i){return '<option value="'+i+'">'+esc(o.t)+'</option>';}).join('')+'</select>'
     +'<select id="ov4Part" disabled><option value="">回をえらぶ</option></select><button type="button" class="btn-ghost" id="ov4AddBtn" disabled>＋ やることに追加</button><span id="ov4Msg" class="ov2-leg"></span></div>'
-    +'<div class="ov2-leg">締め切りは入れた日から6日後。外した回も、生徒が '+kaiNa('A1')+' をもう一度やると自動で入ります。完了は締め切りの日まで出ます。</div>';
+    +'<div class="ov2-leg">提出日は、選ばなければ入れた日から6日後。外した回も、生徒が '+kaiNa('A1')+' をもう一度やると自動で入ります。完了した宿題は、提出日まで出ます。</div>';
 }
 /* 2026-12-12 川上さん「完了した日付や点数も見れるようにしてほしい」：完了の横に 終えた日時（todos の done_at）と点数。
    点数＝ぐるぐる・まとめテスト・確認テストは点数表（quiz_results の最新：正解数/問題数）、練習は overview_sess のその回の記録（終えた日にいちばん近いもの）。どちらも無ければ日時だけ */
 function _ov4DoneHtml_(s,t){
   var dn=String(t.done_at||''),out='';
-  if(dn){var a=dn.slice(0,10),hm=dn.slice(11,16);out+='<div class="ov2-leg">'+_ov4Md_(a)+(hm?' '+hm:'')+'</div>';}
+  if(dn){var a=dn.slice(0,10),hm=dn.slice(11,16);out+='<div class="ov2-leg">実施日 '+_ov4Md_(a)+(hm?' '+hm:'')+'</div>';}
   var sc=_ov4Score_(s,t.part_id,dn);if(sc)out+='<div class="ov4-sc">'+sc+'</div>';
   return out;
 }
@@ -14794,7 +14796,7 @@ var _ov4W0=_ov2Watch_;_ov2Watch_=function(list,map){var c=_ov4W0(list,map),tdo=[
   (list||[]).forEach(function(s){if(s.is_teacher_account)return;var late=_ov4Of_(s.student_id).filter(function(t){return t.state==='late';});
     if(late.length)tdo.push({s:s,why:late.slice(0,3).map(function(t){return t.label+'（'+_ov4Md_(t.due)+'まで）';}).concat(late.length>3?['ほか '+(late.length-3)]:[])});});
   tdo.sort(function(a,b){return _ov4Of_(b.s.student_id).length-_ov4Of_(a.s.student_id).length;});
-  c.splice(1,0,['ov:tdo','📋 やることが残っている（締め切りを過ぎた）',tdo]);return c;};
+  c.splice(1,0,['ov:tdo','📋 やることが遅れている',tdo]);return c;};
 
 /* ======================================================================
    【2026-12-24 授業のチェック】要件定義書_先生画面の再編 §12（川上さん 12-24 17:08「AHア」・19:23「ASア　授業のチェックはデフォルトじゃなくていい…意図的に切り替えで表示」「ATア」）
@@ -14889,20 +14891,26 @@ function _jcDays_(k,x,fn,all){   /* 提出日のボタン。fn＝押したとき
 function _jcKo_(n){return n+(n<10?'つ':'個');}   /* 10以上に「つ」は付かない */
 function _jcBulk_(k,a){
   var n=a.filter(function(x){return _jcCk[x.id]&&!x.rm;}).length,left=a.filter(function(x){return _jcSt_(x)==='need';}).length,w=a.some(function(x){return _jcW[x.id];});
-  var bar='<div class="jc-bb"><div class="jc-bl"><b>'+(n?_jcKo_(n)+'選択中':'宿題を押して選ぶ')+'</b><span class="jc-sub">残り '+_jcKo_(left)+'</span><span class="jc-sp"></span><button type="button" class="btn-ghost" onclick="_jcCkAll_(\''+k.sid+'\',true)">残りを全部選ぶ</button><button type="button" class="btn-ghost" onclick="_jcCkAll_(\''+k.sid+'\',false)">選択を消す</button></div><div class="'+(n&&!w?'':'jc-off')+'">'+_jcDays_(k,null,"_jcMany_('"+k.sid+"',",true)+'</div></div>';
+  var bar='<div class="jc-bb"><div class="jc-bl"><b>'+(n?_jcKo_(n)+'選択中':'宿題を押して選ぶ')+'</b><span class="jc-sub">残り '+_jcKo_(left)+'</span></div><div class="'+(n&&!w?'':'jc-off')+'">'+_jcDays_(k,null,"_jcMany_('"+k.sid+"',",true)+'</div></div>';
   var rows=a.map(function(x){var st=_jcSt_(x),id=esc(x.id),y=x.yaku,c=!!_jcCk[x.id]&&!x.rm,lab=st==='x'?'外した':st==='kyo'?'今日中にやる':st==='saki'?((y&&y.les)?_ov4Md_(y.les)+'の授業':'提出日 '+_ov4Md_(x.due)):'';
     return '<div class="jc-r'+(c?' c':'')+(x.rm?' x':'')+(_jcW[x.id]?' busy':'')+'" role="checkbox" aria-checked="'+c+'" tabindex="0" onclick="_jcTap_(\''+k.sid+'\',\''+id+'\')"><span class="jc-ck">'+(c?'✓':'')+'</span><span class="jc-rt"><span class="jc-sub">'+esc(x.mtitle)+'</span><b>'+esc(x.ptitle||x.label)+'</b></span>'
       +(lab?'<span class="jc-k'+(x.rm?' g':'')+'">'+lab+'</span><button type="button" class="jc-un" onclick="event.stopPropagation();_jcSet_(\''+k.sid+'\',\''+id+'\',{kind:\''+(x.rm?'unrm':'back')+'\'})">戻す</button>':'<span class="'+(x.due<_jcD.today?'jc-lt':'jc-sub')+'">'+_jcDue_(x)+'</span>')+'</div>';}).join('');
-  return {bar:bar,rows:rows};
+  /* 一覧の頭の□＝全部選ぶ（川上さん 12-25 15:46「全選択機能ほしい」）。もう日を決めた宿題があるときは、残りだけを選ぶ。全部選んであるときに押すと消える */
+  var nd=a.filter(function(x){return _jcSt_(x)==='need';}),al=nd.length>0&&nd.every(function(x){return _jcCk[x.id];}),fr=a.filter(function(x){return !x.rm;}).length;
+  var all=nd.length||n?'<div class="jc-r jc-al'+(al||(!nd.length&&n)?' c':'')+(n&&!al&&nd.length?' h':'')+'" role="checkbox" aria-checked="'+(al?'true':n?'mixed':'false')+'" tabindex="0" onclick="_jcCkAll_(\''+k.sid+'\','+!(al||!nd.length)+')"><span class="jc-ck">'+(al||!nd.length?'✓':n?'−':'')+'</span><span class="jc-rt"><b>'+(nd.length&&nd.length<fr?'残り '+_jcKo_(nd.length)+'を全部選ぶ':'全部選ぶ')+'</b></span><span class="jc-sub">まだの宿題　'+_jcKo_(a.length)+'</span></div>':'<h3 class="jc-rh">まだの宿題　'+_jcKo_(a.length)+'</h3>';
+  return {bar:bar,rows:all+rows};
 }
 function _jcTap_(sid,id){var x=_jcKid_(sid).items.filter(function(z){return z.id===id;})[0];if(!x||x.rm||_jcW[id])return;if(_jcCk[id])delete _jcCk[id];else _jcCk[id]=1;_jcDraw_();}
 function _jcCkAll_(sid,on){_jcCk={};if(on)_jcCnt_(_jcKid_(sid),'need').forEach(function(x){_jcCk[x.id]=1;});_jcDraw_();}
-function _jcDue_(x){return x.due<_jcD.today?'提出日 '+_ov4Md_(x.due)+' 過ぎ'+(x.ex>1?'（'+x.ex+'回目）':''):'提出日 '+(x.due===_jcD.today?'今日':_ov4Md_(x.due))+(x.yaku&&x.yaku.src==='self'?'（本人が選んだ日）':'');}
+/* 宿題の日にちの書き方（川上さん 12-25 15:55「実施日・提出日・●日遅れ・提出日までに完了・提出日に●日遅れで完了 表記を統一」）。この5つだけを使う。ここ（_hwOk_・_hwOso_）を授業のチェック・生徒の詳細・紙が使う */
+function _hwOso_(due,day){return Math.round((Date.parse(String(day).slice(0,10)+'T00:00:00Z')-Date.parse(String(due).slice(0,10)+'T00:00:00Z'))/864e5);}
+function _hwOk_(due,done){var n=_hwOso_(due,done);return n>0?'提出日に'+n+'日遅れで完了':'提出日までに完了';}
+function _jcDue_(x){return x.due<_jcD.today?'提出日 '+_ov4Md_(x.due)+'　'+_hwOso_(x.due,_jcD.today)+'日遅れ'+(x.ex>1?'（'+x.ex+'回目）':''):'提出日 '+(x.due===_jcD.today?'今日':_ov4Md_(x.due))+(x.yaku&&x.yaku.src==='self'?'（本人が選んだ日）':'');}
 function _jcItem_(k,x){
   var st=_jcSt_(x),h='<div class="jc-it"><div class="jc-sub">'+esc(x.mtitle)+'</div><div class="jc-ti">'+esc(x.ptitle||x.label)+'</div>';
   if(st==='done'){var m=(x.sc&&x.sc.all)?x.sc.all-x.sc.ok:null,d=String(x.done_at);
-    return h+'<span class="jc-b ok">終了</span> <span class="jc-sub">'+(d.slice(0,10)===_jcD.today?'今日':_ov4Md_(d.slice(0,10)))+' '+d.slice(11,16)+(m!=null?'　'+x.sc.ok+'/'+x.sc.all+'問':'')+'</span>'
-      +(d.slice(0,10)<=x.due?'　<span class="jc-o">提出日までに終了</span>':'　<span class="jc-sub">提出日 '+_ov4Md_(x.due)+' より後に終了</span>')+(m?'　<button type="button" class="jc-mi" onclick="_jcMiOpen_(\''+k.sid+'\',\''+esc(x.id)+'\')">間違い '+m+'問を見る</button>':'')+'</div>';}
+    return h+'<span class="jc-b '+(_hwOso_(x.due,d)>0?'no':'ok')+'">'+_hwOk_(x.due,d)+'</span> <span class="jc-sub">実施日 '+(d.slice(0,10)===_jcD.today?'今日':_ov4Md_(d.slice(0,10)))+' '+d.slice(11,16)+'　提出日 '+_ov4Md_(x.due)+(m!=null?'　'+x.sc.ok+'/'+x.sc.all+'問':'')+'</span>'
+      +(m?'　<button type="button" class="jc-mi" onclick="_jcMiOpen_(\''+k.sid+'\',\''+esc(x.id)+'\')">間違い '+m+'問を見る</button>':'')+'</div>';}
   if(st==='x')return h+'<span class="jc-k g">外した</span><button type="button" class="jc-un" onclick="_jcSet_(\''+k.sid+'\',\''+esc(x.id)+'\',{kind:\'unrm\'})">戻す</button></div>';
   h+='<span class="'+(x.due<_jcD.today?'jc-lt':'jc-sub')+'">'+_jcDue_(x)+'</span>'
     +'<button type="button" class="jc-rm" '+(_jcW[x.id]?'disabled ':'')+'onclick="_jcSet_(\''+k.sid+'\',\''+esc(x.id)+'\',{kind:\'rm\'})">外す</button>'+_jcDays_(k,x,"_jcSet_('"+k.sid+"','"+esc(x.id)+"',");
@@ -14912,8 +14920,8 @@ function _jcItem_(k,x){
    ・ぐるぐる＝生徒の学習履歴と同じ「前の結果」の画面（問題・本人の答え・正解・解説）を、その子の答えで出す。onRecord を渡さない＝何を押しても記録は送らない。端末に残る途中の控え（kwtjc_）は閉じるときに消す
    ・英検・かけはし・単元別＝チェックプリントと同じ部品（unifiedStudentHtml_）で、間違えた問題だけ
    ・まとめテスト＝問題の番号 */
-var _jcMs={},_jcMq=0,_jcMa=null;
-function _jcMsEnd_(){_jcMq++;if(_jcMa){try{_jcMa.destroy();}catch(e){}_jcMa=null;}var b=$('rpPvBody');if(b)b.innerHTML='';$('rpPvModal').classList.remove('jc-mv');try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('kwtjc_')===0)localStorage.removeItem(k);});}catch(e){}}
+var _jcMs={},_jcMq=0;
+function _jcMsEnd_(){_jcMq++;var b=$('rpPvBody');if(b)b.innerHTML='';$('rpPvModal').classList.remove('jc-mv');}
 function _jcMiOpen_(sid,id){
   var k=_jcKid_(sid),x=k&&k.items.filter(function(z){return z.id===id;})[0],s=_jcStu_(sid);if(!x||!s)return;
   _jcMsEnd_();var me=_jcMq,B=$('rpPvBody'),ng=function(t){if(me===_jcMq)B.innerHTML='<div class="jc-wait"><span class="jc-lt">'+esc(t)+'</span></div>';};
@@ -14926,18 +14934,9 @@ function _jcMiOpen_(sid,id){
     _jcMiPt_(D,B,x);
   })['catch'](function(e){ng('開けませんでした（'+String(e&&e.message||e)+'）');});
 }
-function _jcMiGg_(D,B,me,ng){
+function _jcMiGg_(D,B,me,ng){   /* 間違えた問題だけを、左に問題・右に正解と解き方で出す（英検と同じ形。川上さん 12-25 15:43「この程度の画面がいい」）。中身＝kyotsu/naoshi.js の miru。問題は1回の返事（jc_miss）に入っている分だけを使う */
   if(!D.state){ng('この回の答えの記録なし');return;}
-  /* 先生はすぐ解説を見たいので、丸つけのボタンと解説のシールを飛ばして出す（写しにだけ印を付ける。生徒の記録は変えない）。本人がまだ終えていないことは上の行に書く */
-  var S=Object.assign({},D.state,{mark:true,note:true,redo:true,done:true,seen:{}});(D.state.ans||[]).forEach(function(z,i){S.seen[i]=1;});if(!D.state.done)$('rpPvInfo').textContent+='　解き直し・類題がまだ';
-  return _ggLoadLibs_().then(function(){
-    if(me!==_jcMq)return;var R=_wsRowsFromPreview_(D),G=ggBuildData({material:R.mat,parts:R.parts,words:R.words},{lazy:true}),m=G.pid&&G.pid[D.part_id];
-    if(!m){ng('この回が教材の中に見つかりません');return;}
-    B.innerHTML='';var r=document.createElement('div');r.style.position='relative';B.appendChild(r);
-    _jcMa=ggShellMount(r,G,{noList:true,katexCss:'kyotsu/katex/katex.min.css',dark:false,grade:(G.units[0]&&G.units[0].grade)||D.grade||'',imgBase:'guru/',libV:GG_LIB_V,keyPrefix:'kwtjc_',tstateOf:function(id){return id===D.part_id?S:undefined;},
-      loadParts:function(ids,o){return (ids.length===1&&ids[0]===D.part_id&&m.k==='RD'&&D.body&&D.body.words)?Promise.resolve(D.body.words):_ggLoadParts_(ids,o);}});
-    if(m.k==='CT')_jcMa.openCt(m.pid,m.r,{kekka:1});else _jcMa.open(m.pid,m.r,{kekka:1});
-  });
+  return _naoLib_().then(function(){return ktNao.miru(D,_wsRowsFromPreview_(D));}).then(function(el){if(me!==_jcMq)return;if(!el){ng('この回が教材の中に見つかりません');return;}B.innerHTML='';B.appendChild(el);ktNao.miruFit(el);});
 }
 function _jcMiPt_(D,B,x){
   var bd=D.body||{},W={},A=bd.assets||{},n=x.sc&&x.sc.all?x.sc.all-x.sc.ok:0;(bd.words||[]).forEach(function(w){W[String(w.id)]=w;});
@@ -14971,7 +14970,7 @@ function _jcDet_(k){
   /* 決めた・外した宿題は、押したあとも同じ所に残す（提出日前の宿題へ動かさない） */
   var mv=sk.filter(function(x){return x.yaku&&x.yaku.src==='teacher'&&String(x.yaku.at).slice(0,10)===_jcD.today;}),nk=(k.items||[]).filter(function(x){return n.indexOf(x)>=0||mv.indexOf(x)>=0||(x.rm&&x.state!=='done');}),sk2=sk.filter(function(x){return mv.indexOf(x)<0;}),bk=nk.length>=4?_jcBulk_(k,nk):null;
   /* 並びは、もとの提出日の古い順（決めても動かさない） */
-  h+=(bk?bk.bar:'')+'</div>'+(bk?'<h3 class="jc-rh">まだの宿題　'+_jcKo_(nk.length)+'</h3>'+bk.rows:'')+'<div class="jc-bd">';
+  h+=(bk?bk.bar:'')+'</div>'+(bk?bk.rows:'')+'<div class="jc-bd">';
   if(nk.length&&!bk)h+='<h3>まだの宿題</h3>'+I(nk);
   if(dn.length)h+='<h3>終わった宿題</h3>'+I(dn)+'<div class="jc-ft"><button type="button" class="'+(k.seen?'btn-ghost':'btn-primary')+'" style="width:auto" onclick="_jcSeen_(\''+k.sid+'\','+(!k.seen)+')">'+(k.seen?'✓ ':'')+(_jcMiss_(k)?'間違いを見た':'ほめた')+'</button>'+_naoBtn_(k.sid)+'</div>';
   if(sk2.length)h+='<h3>提出日前の宿題</h3>'+I(sk2);
@@ -14980,9 +14979,9 @@ function _jcDet_(k){
 }
 function _jcSay_(k){
   var n=_jcCnt_(k,'need'),y=_jcCnt_(k,'kyo'),s=_jcCnt_(k,'saki'),d=_jcCnt_(k,'done'),l=n.filter(function(x){return x.due<_jcD.today;}).length,h=[];
-  if(n.length)h.push('<span class="jc-b no">まだ '+n.length+'</span>'+(l?' <span class="jc-lt">提出日過ぎ '+l+'</span>':''));
+  if(n.length)h.push('<span class="jc-b no">まだ '+n.length+'</span>'+(l?' <span class="jc-lt">遅れ '+l+'</span>':''));
   if(y.length)h.push('<span class="jc-b bl">今日中 '+y.length+'</span>');
-  if(d.length){var m=_jcMiss_(k);h.push('<span class="jc-b ok">終了 '+d.length+'</span>'+(m?' 間違い '+m+'問':''));}
+  if(d.length){var m=_jcMiss_(k);h.push('<span class="jc-b ok">完了 '+d.length+'</span>'+(m?' 間違い '+m+'問':''));}
   if(!n.length&&!y.length&&s.length)h.push('<span class="jc-sub">'+'提出日 '+_ov4Md_(s.map(function(x){return x.due;}).sort()[0])+(s.length>1?' ほか'+(s.length-1):'')+'</span>');
   return h.join('<br>')||'<span class="jc-sub">宿題なし</span>';
 }
@@ -15011,7 +15010,7 @@ function _jcExDel_(sid){_jcExPut_(_jcExGet_().filter(function(x){return x!==sid;
 function _jcPrint_(){
   if(!_jcD)return;var O=_jcOrder_(),B=function(t){return '<span class="bx"><i></i>'+t+'</span>';},h='<h1>授業のチェック　'+_ov4Md_(_jcD.today)+'　'+esc(_jcRoom)+'</h1>',c=0;
   _JC_G.forEach(function(t,g){var a=O.filter(function(k){return _jcG0[k.sid]===g&&(k.items||[]).some(function(x){return ['need','kyo','done'].indexOf(_jcSt_(x))>=0;});});if(!a.length)return;h+='<h2>'+t+'</h2><table>'+a.map(function(k){var s=_jcStu_(k.sid);c++;
-    var X=k.items.filter(function(x){return ['need','kyo','done'].indexOf(_jcSt_(x))>=0;}).map(function(x){var dn=_jcSt_(x)==='done';return '<div class="r"><span class="hw">'+esc(x.label)+'</span>'+(dn?'　終了'+(x.sc&&x.sc.all?' '+x.sc.ok+'/'+x.sc.all+'問':''):(x.due<_jcD.today?'　<u>'+_jcDue_(x)+'</u>':'')+'<br>'+B('今日中')+(k.koho||[]).map(function(o){return B(_ov4Md_(o.les)+'の授業');}).join('')+B('　　/　　')+B('外す'))+'</div>';}).join('');
+    var X=k.items.filter(function(x){return ['need','kyo','done'].indexOf(_jcSt_(x))>=0;}).map(function(x){var dn=_jcSt_(x)==='done';return '<div class="r"><span class="hw">'+esc(x.label)+'</span>'+(dn?'　'+_hwOk_(x.due,x.done_at)+(x.sc&&x.sc.all?' '+x.sc.ok+'/'+x.sc.all+'問':''):(x.due<_jcD.today?'　<u>'+_jcDue_(x)+'</u>':'')+'<br>'+B('今日中')+(k.koho||[]).map(function(o){return B(_ov4Md_(o.les)+'の授業');}).join('')+B('　　/　　')+B('外す'))+'</div>';}).join('');
     return '<tr><td class="no">'+(O.indexOf(k)+1)+'</td><td class="na"><b>'+esc(s.name)+'</b><br>'+esc([s.grade,_jcRoomOf_(k),_jcTime_(k)].filter(String).join('・'))+'</td><td>'+X+(_jcCnt_(k,'done').length&&!_jcCnt_(k,'need').length?B(_jcMiss_(k)?'間違いを見た':'ほめた'):'')+'</td></tr>';}).join('')+'</table>';});
   if(!c){toast('印刷する子がいません');return;}
   var f=document.createElement('iframe');f.id='jcPf';f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';var old=$('jcPf');if(old)old.remove();document.body.appendChild(f);
@@ -15033,7 +15032,7 @@ function _jcPrint_(){
     '.jc-sub{color:var(--text-muted);font-size:12.5px}.jc-lt{color:var(--ng-ink);font-weight:700;font-size:12.5px}.jc-o{color:var(--ok);font-weight:700;font-size:12.5px}.jc-b{display:inline-block;border-radius:5px;padding:1px 8px;font-weight:800;font-size:12.5px;white-space:nowrap}.jc-b.no{background:var(--amber-light);color:var(--amber-dark)}.jc-b.ok{background:var(--green-light);color:var(--green-dark)}.jc-b.bl{background:var(--blue-light);color:var(--blue-dark)}',
     '.jc-pick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.jc-pick.busy{opacity:.5}.jc-d{display:block;text-align:left;border:1.5px solid var(--border-strong);background:white;border-radius:8px;padding:5px 11px;line-height:1.35;font:inherit;color:var(--text);cursor:pointer}.jc-d:hover{background:var(--gray-light)}.jc-d small,.jc-d i{display:block;font-style:normal;font-size:11px;font-weight:600;color:var(--text-muted)}.jc-d b{font-size:14px}.jc-d.on{background:var(--blue-dark);border-color:var(--blue-dark);color:white}.jc-d.on small,.jc-d.on i{color:white}.jc-cal input{border:0;background:transparent;font:inherit;font-size:13px;color:inherit;padding:0;height:21px}',
     '.jc-d.one{display:flex;align-items:center;min-height:52px}.jc-d.jc-ng b{color:var(--ng-ink)}.jc-off .jc-d{opacity:.4;pointer-events:none}.jc-bb{background:white;padding:8px 14px 10px;border-bottom:1px solid var(--border-strong)}.jc-bl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.jc-bl>b{font-size:15px}.jc-sp{flex:1}#jcDet h3.jc-rh{font-size:13.5px;margin:0;padding:8px 14px;background:var(--surface2);border-bottom:1px solid var(--border-strong)}',
-    '.jc-r{display:flex;gap:10px;align-items:center;padding:7px 14px;min-height:52px;background:white;border-bottom:1px solid var(--border);cursor:pointer}.jc-r:hover{background:var(--gray-light)}.jc-r.c{background:var(--blue-light)}.jc-r.busy{opacity:.5}.jc-r.x{background:var(--gray-light);cursor:default}.jc-r.x b{color:var(--text-muted);text-decoration:line-through;font-weight:600}.jc-ck{flex:none;width:22px;height:22px;border:2px solid var(--border-strong);border-radius:5px;background:white;color:white;font-weight:800;font-size:14px;line-height:18px;text-align:center}.jc-r.c .jc-ck{background:var(--blue-dark);border-color:var(--blue-dark)}.jc-r.x .jc-ck{visibility:hidden}.jc-rt{flex:1;min-width:0}.jc-rt b{display:block;font-size:14px}.jc-k{border-radius:6px;padding:2px 9px;font-weight:800;font-size:12.5px;background:var(--blue-dark);color:white;white-space:nowrap}.jc-k.g{background:var(--surface2);color:var(--text-muted)}.jc-un{border:0;background:none;color:var(--blue-dark);font:inherit;font-size:12.5px;font-weight:700;text-decoration:underline;padding:9px 6px;cursor:pointer}',
+    '.jc-r{display:flex;gap:10px;align-items:center;padding:7px 14px;min-height:52px;background:white;border-bottom:1px solid var(--border);cursor:pointer}.jc-r:hover{background:var(--gray-light)}.jc-r.c{background:var(--blue-light)}.jc-r.busy{opacity:.5}.jc-r.x{background:var(--gray-light);cursor:default}.jc-r.x b{color:var(--text-muted);text-decoration:line-through;font-weight:600}.jc-ck{flex:none;width:22px;height:22px;border:2px solid var(--border-strong);border-radius:5px;background:white;color:white;font-weight:800;font-size:14px;line-height:18px;text-align:center}.jc-r.c .jc-ck{background:var(--blue-dark);border-color:var(--blue-dark)}.jc-r.x .jc-ck{visibility:hidden}.jc-al{background:var(--gray-light);border-top:1px solid var(--border)}.jc-al.h .jc-ck{color:var(--blue-dark);border-color:var(--blue-dark)}.jc-rt{flex:1;min-width:0}.jc-rt b{display:block;font-size:14px}.jc-k{border-radius:6px;padding:2px 9px;font-weight:800;font-size:12.5px;background:var(--blue-dark);color:white;white-space:nowrap}.jc-k.g{background:var(--surface2);color:var(--text-muted)}.jc-un{border:0;background:none;color:var(--blue-dark);font:inherit;font-size:12.5px;font-weight:700;text-decoration:underline;padding:9px 6px;cursor:pointer}',
     '.jc-mi{margin-left:10px;border:1.5px solid var(--blue-dark);background:white;color:var(--blue-dark);border-radius:7px;font:inherit;font-size:13px;font-weight:800;padding:5px 11px;cursor:pointer}.jc-mi:hover{background:var(--blue-light)}#rpPvModal.jc-mv #rpPvBody{background:white}.jc-mv .up-head,.jc-mv .up-sum,.jc-mv .up-colh,.jc-mv .up-ghead,.jc-mv .up-lisans,.jc-mv .up-how,.jc-mv .pq-lead{display:none}',
     '.jc-ft{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 0}.jc-ft>.jc-it{flex:1 1 100%}',
     '@media(max-width:700px){.jc-g{grid-template-columns:minmax(0,1fr);height:auto}#jcList{max-height:45vh}#jcDet{min-height:50vh}}'
