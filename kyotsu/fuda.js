@@ -14,6 +14,9 @@
   +'.nqparts .utag.done{color:var(--ok);font-size:12.5px}.nqparts .utag.done i{font-size:15px}';
  window.ktFuda={css:CSS,
   done:function(txt,ic){return '<span class="utag done">'+(ic==null?'<i class="ti ti-circle-check"></i>':ic)+(txt==null?'できた':txt)+'</span>';},
+  /* 回の進み具合の字（2026-12-25 17:35 川上さん「教材の一覧での表記と同じにしましょうよ。共通部品でできたとかさ」）。一覧・やること・先生の授業のチェックと詳細は、全部ここの字を使う。
+     ct＝章まとめ・まとめテスト（点で出す）か・k＝'pass'（80点以上で直しまで済み）|'done'（類題まで済み）|'fx'（途中）|'mada'・v＝'5/7問' か '80点'。返り＝{k,txt,sm} は ktIchi.ggTag にそのまま渡せる */
+  kai:function(ct,k,v){if(k==='pass'||(k==='done'&&!ct))return {k:k,txt:'できた '+v,sm:''};if(k==='fx')return {k:k,txt:v,sm:'解き直しの途中'};if(k==='done')return {k:'nao',txt:v,sm:'直し済み'};return {k:'mada',txt:'',sm:''};},
   isDone:function(h){return /class="utag done"/.test(String(h||''));}};
  try{if(typeof document!=='undefined'&&document.head&&!document.getElementById('kt-fuda')){var s=document.createElement('style');s.id='kt-fuda';s.textContent=CSS;document.head.appendChild(s);}}catch(e){}
 })();

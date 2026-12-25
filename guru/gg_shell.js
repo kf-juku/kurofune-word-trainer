@@ -353,7 +353,7 @@ const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト
  /* 2026-11-18 川上さん「A-1 と A-2 を2列に」（要件定義書_先生画面の再編 B・C）：回の一覧を A・B・C の1行ずつにし、-1 と -2 を横に2マス並べる。章まとめテストも同じ */
  const PAIRS=(RS,row)=>{const g=[];RS.forEach((R,i)=>{const L=String(R).charAt(0);let x=g.find(y=>y.L===L);if(!x){x={L:L,h:''};g.push(x);}x.h+=row(R,i);});return g.map(x=>`<div class="nqpr">${x.h}</div>`).join('');};
  function guruTag(st,id){if(st.k==='mada')return '';   /* 2026-11-27 「まだ」と書かない（UI標準 18-3） */const pt=Math.round((st.S.got||0)/GPTof(id))+'/'+GNof(id)+'問';
-  if(st.k==='fx')return `<span class="utag warn">${IC.pen}<span>${pt}<small>解き直しの途中</small></span></span>`;   /* 2026-11-18 回の一覧を2マスにした＝マスに入るよう2段に */return window.ktFuda.done('できた '+pt,IC.ck);}
+  const f=window.ktFuda.kai(false,st.k,pt);if(st.k==='fx')return `<span class="utag warn">${IC.pen}<span>${f.txt}<small>${f.sm}</small></span></span>`;   /* 2026-11-18 回の一覧を2マスにした＝マスに入るよう2段に */return window.ktFuda.done(f.txt,IC.ck);}
  const DOTS=(on,cl,lb)=>`<div class="dprog-dots ${cl||''}${lb?' lb':''}" aria-label="${on.length}回のうち できた回 ${on.filter(Boolean).length}">${on.map((o,i)=>`<i class="${o?'on':''}">${lb?RD(lb[i]):''}</i>`).join('')}</div>`;   /* lb＝回の名前（2026-11-15） */
  const hasR=(id,R)=>{const p=P_(id);return !p||!p.rs||p.rs.includes(R);};   /* 2026-11-03 ぐるぐる英語：表紙の行の rs に無い回はまだ無い */
  /* 2026-11-19 川上さん Nア：採点画面の「次」＝同じ列で次の行（A-1→B-1→C-1→次のパートの A-1／A-2→B-2→C-2→なし）。A-2 は宿題（英検の「A-1 は教室・A-2 は家で」と同じ使い方）。
@@ -495,7 +495,7 @@ const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト
   const key=tkey(id,R);
   const SN=p.sjn||SJN[SJ_(p)]||'数学';
   const o={backList:NOL?null:toList,katexCss:KCSS,dark:isDark(),book:H.ny?p.grade+SN+' 入試パターン '+H.main:p.grade+SN+' '+p.unit,shuffle:false,innerBack:false,tkey:key,startPid:T.part_id,
-   guru:{id,no:p.no,name:p.name,hd:H,unit:p.grade+SN+'　'+p.unit,catch:p.catch,cover:false,pointDone:true,examples:p.cover,onEntry:()=>openRound(id,R),kiso:p.kiso||{},kubun:p.kubun||null,noteSvg:EN?null:noteSvg(id),types:p.types,rui:p.rui,onNext:r=>{const t=String(r||''),k=t.indexOf('|');if(k>0)openRound(t.slice(0,k),t.slice(k+1));else openRound(id,t);},nextOf:x=>GNX_(id,x)}};   /* 2026-11-19 Nア nextOf＝採点画面の次の回 */
+   guru:{id,no:p.no,name:p.name,hd:H,unit:p.grade+SN+'　'+p.unit,catch:p.catch,cover:false,pointDone:true,examples:p.cover,onEntry:()=>openRound(id,R),kiso:p.kiso||{},kubun:p.kubun||null,noteSvg:EN?null:noteSvg(id),types:p.types,rui:p.rui,onNext:r=>{const t=String(r||''),k=t.indexOf('|'),i2=k>0?t.slice(0,k):id,r2=k>0?t.slice(k+1):t,go=x=>openRound(i2,x);if(opt.kyoMada)opt.kyoMada((P_(i2)||{}).rowIds,r2,go);else go(r2);},nextOf:x=>GNX_(id,x)}};   /* 2026-11-19 Nア nextOf＝採点画面の次の回 */
   if(EN){o.en=true;o.guru.en={meta:p.meta||''};if(opt.audioBase)o.audioBase=opt.audioBase;}   /* 2026-11-03 ぐるぐる英語 */
   if(PV)Object.assign(o,{preview:true});
   else{Object.assign(o,{live:true,resumeKey:PFX+'res_'+id+R});if(opt.resFx)o.resFx=(lv,x)=>{try{opt.resFx(lv,x);}catch(e){}};
@@ -516,7 +516,7 @@ const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト
   const w=a.map((x,j)=>(S.ans||[])[j]!==x?j:-1).filter(j=>j>=0);const dn=w.every(j=>(S.seen||{})[j])&&(!w.length||((S.v===2?!!S.note:true)&&(!S.nq||S.redo)));
   return {k:dn?'done':'fx',S};}
  function ctLeftRow(c,oc,nop){   /* nop＝絞り込み「章まとめテスト」の中＝全部が章まとめなので札は出さない（色の帯だけ）2026-11-15 */const rs=CT_RS.filter(R=>c.rounds[R]);const sts=rs.map(R=>ctState(c,R));const ps=rs.find((R,i)=>sts[i].k==='pass');const T0=c.rounds[rs[0]]||{};
-  const tag=st=>st.k==='mada'?'':st.k==='pass'?window.ktFuda.done('できた '+st.S.got+'点',IC.ck):st.k==='fx'?`<span class="utag warn">${IC.pen}<span>${st.S.got}点<small>解き直しの途中</small></span></span>`:`<span class="utag">${IC.pen}<span>${st.S.got}点<small>直し済み</small></span></span>`;
+  const tag=st=>{if(st.k==='mada')return '';const f=window.ktFuda.kai(true,st.k,st.S.got+'点');return st.k==='pass'?window.ktFuda.done(f.txt,IC.ck):`<span class="utag${st.k==='fx'?' warn':''}">${IC.pen}<span>${f.txt}<small>${f.sm}</small></span></span>`;};
   const nx=rs[sts.findIndex(x=>x.k==='fx'||x.k==='mada')]||rs[sts.findIndex(x=>x.k!=='pass')]||rs[0];
   const row=(R,i)=>`<div class="nqp ${sts[i].k==='pass'?'cd':sts[i].k==='fx'?'cf':''} ${!ps&&R===nx?'cn':''} ${VIEW==='ct'&&SEL===c.id&&CUR_R===R?'on':''}" data-ct="${c.id}" data-cr="${R}"><div class="nqp-nm"><span class="rn ${/2$/.test(R)?'r2':'r1'}">${RD(R)}</span>${!ps&&R===nx?`<small class="nwl">${sts[i].k==='fx'?'続きから':'つぎ'} →</small>`:''}</div>${tag(sts[i])}</div>`;   /* 2026-11-27 マスの矢印をなくし、青く塗るのは次の1マスだけ */
   const nm=String(c.name).replace(/^(章まとめテスト|単元テスト)\s*/,'')||c.unit;
@@ -562,11 +562,12 @@ const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト
   const T={k:'X',min:p.min||10,name:CALL(id,R),ver:R,test:true,pt:GPTof(id),ins:'正しいものを選ぼう',items:CL(p.rounds[R]),part_id:rowOf(id,R),gr:1,at:Object.assign((!H.ny&&window.ggPaper&&ggPaper.RTT)?ggPaper.RTT(H,{sj:SN}):{k:`${H.grade}${H.sjn||SN}<b>ぐるぐる</b>`,tt:H.ny?`${H.unit} <span class="mr">${H.maru||''}</span>`:H.unit,ps:`${H.main}${H.sub?` <small>（${H.sub}）</small>`:''}`},{rd:RD(R)})};   /* at＝紙の頭（kyotsu/kami_atama.js の ktAtH）に渡す中身。問題用紙（guru/gg_paper.js の round）と同じ（番号の箱と QR はない）。2026-12-20 川上さん 20:39「Aア」 */
   return ggMount(host,{UNIT_TITLE:H.ny?H.main:'単元'+H.k+' '+H.main,PATS:[],TEST:T,POOL:{}},{katexCss:KCSS,dark:false,book:H.ny?p.grade+SN+' 入試パターン '+H.main:p.grade+SN+' '+p.unit,shuffle:false,innerBack:false,tkey:'ggpp_'+id+R,startPid:T.part_id,en:SJ_(p)==='en',audioBase:opt.audioBase,preview:true});}
  /* 2026-12-12 ホームの一覧の元（noList のとき index.html が描く）：本（単元）ごとに、パート・入試パターン・章まとめテストの行を一覧と同じ順で。回の状態の読み方は上の rState・ctState の1つ（一覧と解く画面で同じ） */
+ const KAI=(ct,k,v)=>{const f=window.ktFuda.kai(ct,k,v);return {txt:f.txt,sm:f.sm};};
  const rMod=(id,rs)=>{const st=rs.map(R=>hasR(id,R)?rState(id,R):null),all=st.every(x=>!x||x.k==='done'),nx=rs.find((R,i)=>st[i]&&st[i].k!=='done')||null,nw=rs.find((R,i)=>st[i]&&st[i].k==='fx')||nx;
   return rs.map((R,i)=>{const x=st[i];if(!x)return {R,lab:RD(R),k:'soon'};const pt=x.S?Math.round((x.S.got||0)/GPTof(id)):null;
-   return {R,lab:RD(R),k:x.k,at:x.S?x.S.at||'':'',txt:x.k==='done'?'できた '+pt+'/'+GNof(id)+'問':x.k==='fx'?pt+'/'+GNof(id)+'問':'',sm:x.k==='fx'?'解き直しの途中':'',nw:!all&&R===nw,nwl:!all&&R===nw?(x.k==='fx'?'続きから':'つぎ'):''};});};
+   return {R,lab:RD(R),k:x.k,at:x.S?x.S.at||'':'',...KAI(false,x.k,pt+'/'+GNof(id)+'問'),nw:!all&&R===nw,nwl:!all&&R===nw?(x.k==='fx'?'続きから':'つぎ'):''};});};
  const cMod=c=>{const rs=CT_RS.filter(R=>c.rounds[R]),sts=rs.map(R=>ctState(c,R)),ps=rs.find((R,i)=>sts[i].k==='pass'),nx=rs[sts.findIndex(x=>x.k==='fx'||x.k==='mada')]||rs[sts.findIndex(x=>x.k!=='pass')]||rs[0];
-  return rs.map((R,i)=>{const x=sts[i];return {R,lab:RD(R),k:x.k,at:x.S?x.S.at||'':'',txt:x.k==='pass'?'できた '+x.S.got+'点':x.k==='mada'?'':x.S.got+'点',sm:x.k==='fx'?'解き直しの途中':x.k==='done'?'直し済み':'',nw:!ps&&R===nx,nwl:!ps&&R===nx?(x.k==='fx'?'続きから':'つぎ'):''};});};
+  return rs.map((R,i)=>{const x=sts[i];return {R,lab:RD(R),k:x.k,at:x.S?x.S.at||'':'',...KAI(true,x.k,x.k==='mada'?'':x.S.got+'点'),nw:!ps&&R===nx,nwl:!ps&&R===nx?(x.k==='fx'?'続きから':'つぎ'):''};});};
  function model(){const NY=GG.ny||[];
   return BOOKS().map(b=>{const rows=[];
    b.parts.forEach((p,pi)=>{const x=NMS(p.name),kg=b.parts.slice(0,pi).filter(y=>!y.kaiwa).length;
