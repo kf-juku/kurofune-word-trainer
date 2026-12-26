@@ -12900,7 +12900,7 @@ function tgListPrint_(mid){var T0=(mid&&PR_TANGO_[mid])?{mid:mid,t:PR_TANGO_[mid
      r.items.forEach(function(it){n++;rows+='<tr><td class="ck"></td><td class="en">'+esc(it.en)+'</td><td class="yo">'+ktYomiB(it)+'</td><td class="ja">'+esc(it.ja)+'</td><td class="ex">'+esc(it.ex||'')+'<small>'+esc(it.wa||'')+(it.src?'（'+esc(it.src)+'）':'')+'</small></td></tr>';});});
     var css='@page{size:A4;margin:16mm 8mm 8mm 16mm}body{margin:0;font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;color:#111;font-size:9.5pt}h1{font-size:15pt;margin:0 0 1mm}.lead{font-size:9pt;margin:0 0 2mm}table{width:100%;border-collapse:collapse;table-layout:fixed}th{font-size:8pt;font-weight:700;border-bottom:1.5px solid #111;text-align:left;padding:1mm}td{border-bottom:.5px solid #9ca3af;padding:.8mm 1mm;vertical-align:top;line-height:1.3}tr{break-inside:avoid}thead{display:table-header-group}.rh td{background:#f1f5f9;border-bottom:1px solid #111;font-size:9pt;padding:1mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}.rhw{display:flex;align-items:center;justify-content:space-between;gap:4mm}.rq{width:16mm;height:16mm;flex:none;background:#fff;padding:.5mm}.rq svg{width:100%;height:100%;display:block}.ck{width:6mm}.ck::before{content:"";display:inline-block;width:3.2mm;height:3.2mm;border:1px solid #111;border-radius:1px}th.ck::before{display:none}.en{width:30mm;font-weight:700;font-size:10.5pt}.yo{width:22mm;font-size:8pt;color:#374151}.yo b{font-weight:800;color:#111;white-space:nowrap}.ex{font-size:8.5pt}.ex small{display:block;font-size:7.5pt;color:#4b5563}.ja{width:32mm;font-weight:700;border-left:1px dashed #6b7280;padding-left:2mm}';
     var nm=String(T0.t.name||'');var h='<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+_rpToday().replace(/-/g,'')+'_'+esc(nm)+'_単語リスト</title><style>'+css+'</style></head><body><h1>'+esc(nm)+'　単語リスト</h1><div class="lead">分からない語の□に✓。点線から右（意味と入試に出た文）を手か下敷きでかくして確かめよう。（全'+n+'語）</div><table><thead><tr><th class="ck">✓</th><th class="en">英語</th><th class="yo">読み</th><th class="ja">意味</th><th class="ex">入試に出た文</th></tr></thead><tbody>'+rows+'</tbody></table></body></html>';
-    w.document.open();w.document.write(h);w.document.close();if(st)st.textContent='単語リスト '+n+'語を別の窓に出しました';setTimeout(function(){try{w.focus();w.print();}catch(e){}},700);
+    w.document.open();w.document.write(h);w.document.close();if(st)st.textContent='単語リスト '+n+'語を別の窓に出しました';ktIfPr_(w);setTimeout(function(){try{w.focus();w.print();}catch(e){}},700);
   })['catch'](function(e){try{w.close();}catch(e2){}if(st)st.textContent='単語リストを組めませんでした：'+String(e&&e.message||e);});}
 function tgPrint_(how){var st=_prKind?$('ppStat'):$('ppTgSt'),a=+$('ppTgA').value,b=+$('ppTgB').value;if(b<a){var t=a;a=b;b=t;}st.textContent='組んでいます…';if(how!=='none')prBusy_('紙を組んでいます…');
   var T0=_prTangoOf_();if(T0&&T0.t!==_tgCur){_tgCur=T0.t;_tgPDataP=null;}
@@ -12933,7 +12933,7 @@ function _ekSHtml_(ts){_ekS.ts=ts;if(!_ekSList_().length)return '';   /* 2026-12
     +(_prKind?'':'<div style="margin-top:6px;display:flex;gap:8px"><button type="button" class="btn-primary" style="width:auto" onclick="ekMtPrint_(\'print\',true)">🖨 名前入りの問題用紙を印刷</button></div>')+'</div>';}
 /* ===== 英検・架け橋のまとめテストの紙（2026-11-15 ぐるぐるから分けた・川上さん「英検・架け橋とぐるぐるはもう分けてください」）=====
    部品＝guru/gg_paper.js・gg_paper_en.js（ggPaper）を ekMtPaper の形に読みかえて使う（下の 2026-11-29 の注）。紙の CSS は .ekp の中だけ。部品を直したら GG_LIB_V を上げる。問題の json を直したら EKMT_V を上げる（index.html・student.html と同じ値） */
-var EKMT_V='20261224c',_ekprLibP=null;
+var EKMT_V='20261226a',_ekprLibP=null;
 function _ekprLibs_(){
   if(_ekprLibP)return _ekprLibP;
   /* 2026-11-29 共通部品化 順6：紙の部品は ぐるぐる英語の紙（guru/gg_paper.js・gg_paper_en.js＝ggPaper）の1つ。eiken_mt/ekmt_paper.js は読まない。
@@ -13716,6 +13716,8 @@ function _jcFind_(){var v=$('jcQ').value.trim().replace(/[\s　]/g,''),inn={};_j
 function _jcFindGo_(sid){$('jcQ').value='';$('jcFl').innerHTML='';if(!_jcKid_(sid)){_jcExAdd_(sid);return;}_jcRoom='全部';_jcPick_(sid);}
 function _jcExAdd_(sid){if(!sid)return;var a=_jcExGet_();if(a.indexOf(sid)<0)a.push(sid);_jcExPut_(a);_jcSel=sid;delete _jcG0[sid];_jcSig='';_jcLoad_(false);}
 function _jcExDel_(sid){_jcExPut_(_jcExGet_().filter(function(x){return x!==sid;}));delete _jcG0[sid];_jcSel='';_jcSig='';_jcLoad_(false);}
+/* 小さい枠（iframe）から印刷するとき：印刷の窓を開いている間を見張りに伝える。親の画面には beforeprint が来ないので、窓を開いていた時間を「画面が27秒止まった」と数えていた（12-25 15:48 No.1927・1928＝誤検知） */
+function ktIfPr_(w){['beforeprint','afterprint'].forEach(function(k){w.addEventListener(k,function(){try{window.dispatchEvent(new Event(k));}catch(e){}});});}
 /* 紙：✓を付けて、あとで入力する（川上さん 12-24 19:23「ASア」）。宿題がある子だけ */
 function _jcPrint_(){
   if(!_jcD)return;var O=_jcOrder_(),B=function(t){return '<span class="bx"><i></i>'+t+'</span>';},h='<h1>授業のチェック　'+_ov4Md_(_jcD.today)+'　'+esc(_jcRoom)+'</h1>',c=0;
@@ -13725,7 +13727,7 @@ function _jcPrint_(){
   if(!c){toast('印刷する子がいません');return;}
   var f=document.createElement('iframe');f.id='jcPf';f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';var old=$('jcPf');if(old)old.remove();document.body.appendChild(f);
   var w=f.contentWindow;w.document.open();w.document.write('<!DOCTYPE html><html lang="ja"><meta charset="utf-8"><title>授業のチェック</title><style>@page{size:A4 portrait;margin:10mm 9mm 9mm 14mm}body{margin:0;color:#000;background:#fff;font:10.5pt/1.35 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif}h1{font-size:14pt;margin:0 0 2mm}h2{font-size:11pt;margin:4mm 0 0;border-bottom:1.5pt solid #000;break-after:avoid}table{width:100%;border-collapse:collapse;font-size:10pt}td{border-bottom:.5pt solid #888;padding:1.6mm 1.5mm;vertical-align:top}tr{break-inside:avoid}.no{width:7mm;font-weight:800}.na{width:36mm}.na b{font-size:11.5pt}.r{margin-bottom:1mm}.bx{white-space:nowrap;margin-right:3.5mm;display:inline-block}.bx i{display:inline-block;width:3.6mm;height:3.6mm;border:1pt solid #000;margin-right:1mm;vertical-align:-.5mm}.hw{font-weight:700}</style><body>'+h+'</body></html>');w.document.close();
-  setTimeout(function(){try{w.focus();w.print();}catch(e){}},250);
+  ktIfPr_(w);setTimeout(function(){try{w.focus();w.print();}catch(e){}},250);
 }
 (function(){
   var css=document.createElement('style');css.textContent=[
