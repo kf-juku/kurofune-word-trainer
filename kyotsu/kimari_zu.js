@@ -557,6 +557,57 @@ const ktKzMake=(n,R)=>{try{if(n!=='公式・決まり')return null;const r=ktKzF
  if(r[2]==='zu'){if(ktKzHasFig(R))return null;const f=ktKzZ[r[6]];if(!f)return null;const o=f(R);if(!o)return null;o.id=r[0];o.kind='zu';return ktKzOne(ktKzOnly(o,R),R);}
  if(r[2]==='kb'){const f=ktKzKb[r[6]];if(!f)return null;const o=f(R);if(!o)return null;o.id=r[0];o.kind='kb';return o;}
  return null;}catch(e){return null;}};
+/* ---------- 箱の文を「結論の式が先」に（2026-12-26。川上さん 12-24 18:01「結局何が言いたいかっていう結論をちゃんと先にボンって出すべき。用語じゃなくて式なら式」・12-24 19:18「AQア」・12-25 23:58「CXア」） ----------
+   箱を組む前に、データの箱の文 t（& のあとの字。行の区切りは |）を、見本でOKになった形に置きかえて返す。データ（シートの解説）は書きかえない＝直すのはここだけ。
+   画面・紙・類題・章まとめの全部に当たる。合う形が無い箱は、そのまま返す。新しい問題を書くときは、はじめから下の形（[見出し]＋1行目に式）で書いてよい（二重には変わらない） */
+const ktKzS=String.raw;
+const ktKzEx={
+ bunbo:ktKzS`[分母をはらう]\(\large \begin{aligned}\dfrac{x}{3}&=5\\[7pt]\dfrac{x}{\underset{\color{#c2410c}{1}}{\cancel{3}}}\times \overset{\color{#c2410c}{1}}{\cancel{3}}&=5\times 3\\[7pt]x&=15\end{aligned}\)|分母をはらってよいのは、方程式（＝がある式）だけ|＝の無い式の計算は、分母をはらわずに通分する`,
+ tsubun:ktKzS`[分数の式の計算]\(\large \begin{aligned}&\phantom{{}={}}\dfrac{x}{3}+\dfrac{x}{4}\\[7pt]&=\dfrac{4x}{12}+\dfrac{3x}{12}\\[7pt]&=\dfrac{7x}{12}\end{aligned}\)|通分して計算し、分母は答えに残す|＝の無い式なので、分母をはらわない`,
+ kagen:ktKzS`[加減法]\(x+y=5\) …①　\(3x-2y=5\) …②|① の両辺に 2 をかけて、\(y\) の係数を \(2\) と \(-2\) にそろえる|\(\begin{array}{rrcl}&2x+\cancel{2y}&=&10\\+)&3x-\cancel{2y}&=&5\\\hline&5x&=&15\end{array}\)|たすと \(y\) が消えて、\(x\) だけの式になる`,
+ dainyu:ktKzS`[代入法]\(y=\UA{2x-1}\) …①|\(3x+2y=12\) …②|\(\large 3x+2\UA{y}=12\)|\(\large 3x+2\UA{(2x-1)}=12\)|\(y\) に ① を代入すると \(y\) が消えて、\(x\) だけの式になる`,
+ hanA:ktKzS`[反比例]\(\Large xy=a\)|\(a=x\times y\) で比例定数 \(a\) を出す|\(y=\dfrac{a}{x}\) に \(a\) を入れると、式ができる`,
+ hanY:ktKzS`[反比例]\(\Large y=\dfrac{a}{x}\)|\(a\) は比例定数（0 でない数）`,
+ hanX:ktKzS`[反比例]\(\Large xy=a\)|\(y=\dfrac{a}{x}\) の両辺に \(x\) をかけた形|\(x\) と \(y\) の積は、いつも比例定数 \(a\)`,
+ hireiA:ktKzS`[比例]\(\Large a=\dfrac{y}{x}\)|\(y=ax\) の両辺を \(x\) でわった形`,
+ sanhei:ktKzS`\(\Large a^2+b^2=c^2\)|\(c\) は斜辺、\(a\)・\(b\) は直角をはさむ2辺|!三平方の定理`,
+ heiko:ktKzS`\(\large y=\UR{a}x+b\)|\(\large y=\UR{a}x+c\)|平行なら、傾き \(a\) が等しい|!平行な直線`};
+const ktKzBig=s=>/^\\\((?!\\[lL]arge )/.test(s)?s.replace(/^\\\(/,'\\(\\large '):s;
+const ktKzKetsu=t=>{try{
+ const E=ktKzEx,h=(/^\[([^\]]+)\]/.exec(t)||[])[1]||'',b=h?t.slice(h.length+2):t,R=b.split('|'),tg=R.filter(r=>r[0]==='!').map(r=>r.slice(1)).join('｜'),X=R.filter(r=>r[0]!=='!'),x0=X[0]||'';
+ const T=R.filter(r=>r[0]==='!');const J=(n,A)=>'['+n+']'+A.filter(Boolean).join('|');
+ /* 見出し「数で確かめる」→「簡単な数で試す」（川上さん 12-25 15:15・21:26） */
+ if(h==='数で確かめる'||/^数で確かめる/.test(b))return J('簡単な数で試す',[...X.map((r,i)=>i?r:r.replace(/^数で確かめる[：:]?\s*/,'')).filter(Boolean),...T.filter(r=>!/^!文字の式を数で確かめる$/.test(r))]);
+ if(/数で確かめる：/.test(b))t=t.replace(/数で確かめる：/g,'簡単な数で試す：');
+ if(h&&!/^(公式・決まり|用語|大前提)/.test(h))return t;
+ /* 分母をはらう・通分 */
+ if(/^分母をはらってよいのは、左辺＝右辺の方程式（等式）のときだけ$/.test(x0))return E.bunbo;
+ if(/^これは方程式ではない/.test(x0)&&/通分して/.test(X[1]||''))return E.tsubun;
+ if(/^式の計算は通分する$/.test(x0))return E.tsubun;
+ /* 連立方程式 */
+ if(/^(加減法：)?2つの式をたしたり(ひ|引)いたりして、文字を1つ消す$/.test(x0))return E.kagen+(/^加減法$/.test(tg)?'':'|'+T.join('|'));
+ if(/^一方の式を、もう一方の式の文字に代入して、文字を1つ消す$/.test(x0)&&tg==='代入法')return E.dainyu;
+ /* 比例・反比例 */
+ if(/^反比例の \\\(x\\\) と \\\(y\\\) の積$/.test(tg)||(/xy=a/.test(b)&&/^反比例(：積が一定|の式)$/.test(tg)))return E.hanA;
+ if(tg==='反比例の式'&&/0 でない定数/.test(x0))return E.hanY;
+ if(/^反比例では、\\\(x\\\) と \\\(y\\\) の積が比例定数/.test(tg)&&/両辺に/.test(b))return E.hanX;
+ if(/^比例では、\\\(y\\div x\\\) が比例定数/.test(tg)&&/両辺を/.test(b))return E.hireiA;
+ if(tg==='三平方の定理'&&/^直角三角形で、直角をはさむ2辺を/.test(x0)&&X.length===2)return E.sanhei;
+ /* 因数分解した2次方程式 */
+ if(tg==='因数分解した2次方程式'){const i=X.findIndex(r=>/^\\\(\(x\+a\)\(x\+b\)=0\\\) の解は/.test(r));if(i>=0)return J(tg,[ktKzS`\(\large (x+a)(x+b)=0\) の解は`,ktKzS`\(\large x=-a,\ -b\)（符号をかえる）`,...X.filter((r,j)=>j!==i)]);}
+ /* 変化の割合（関数 y＝ax²）：式の下に、前からの図 */
+ if(/^大前提（関数/.test(h)&&/変化の割合/.test(h)){const f=(/⟦F:[\s\S]*?⟧|<svg[\s\S]*?<\/svg>/.exec(x0)||[''])[0],w=f?['（朱の枠）','（青の枠）']:['',''];
+  return J(ktKzS`関数 \(y=ax^2\)`,[ktKzS`変化の割合 ＝ \(\Large a(x_1+x_2)\)`,ktKzS`この \(a\) は、\(\color{#FF4B00}{y=ax^2}\)`+w[0]+ktKzS`の \(a\)`,ktKzS`1次関数 \(\color{#005AFF}{y=ax+b}\)`+w[1]+ktKzS`の \(a\)（傾き）とは別`,f]);}
+ /* 逆数 */
+ const g=/^\\\((.+)\\\) の逆数は \\\((.+)\\\)$/.exec(X[1]||'');
+ if(/^逆数＝かけて 1 になる数$/.test(x0)&&g&&X.length===2){const p=s=>/^[-+]/.test(s)?ktKzS`\left(${s}\right)`:s;return J(tg||'わる数を逆数にしてかける',[ktKzS`\(\large \div ${p(g[1])}=\times ${p(g[2])}\)`,x0]);}
+ /* 代入：式を先に・用語の説明はそのあと */
+ if(X.some(r=>/^代入＝式の中の文字を、数や式に置きかえること$/.test(r))){const F=[];X.filter(r=>!/^代入＝/.test(r)).forEach(r=>(/^\\\(.*\\\)　*→　*\\\(.*\\\)$/.test(r)?r.split(/　*→　*/):[r]).forEach(s=>{s=s.replace(/^\\\(\\rightarrow\\ /,'\\(').trim();if(s)F.push(ktKzBig(s));}));return J('代入',[...F,'代入＝文字を数や式に置きかえること',...T]);}
+ /* 約分・平行 */
+ const y=/^\\\(\\dfrac\{(\d+)((?:\\times \d+)+)\}\{(\d+)\}=(.+)\\\)$/.exec(X[1]||'');
+ if(/^約分：分子と分母を同じ数でわる$/.test(x0)&&y&&y[1]===y[3])return J('約分',[ktKzS`\(\large \dfrac{\overset{\color{#c2410c}{1}}{\cancel{${y[1]}}}${y[2]}}{\underset{\color{#c2410c}{1}}{\cancel{${y[3]}}}}=${y[4]}\)`,'分子と分母を同じ数でわる']);
+ if(/^平行な2(つの直線|直線)は、傾きが等しい$/.test(x0)){if(X.length===1)return E.heiko;return [...X.slice(1).map(ktKzBig),'平行なら、傾きが等しい','!平行な直線'].join('|');}
+ return t;}catch(e){return t;}};
 /* 箱の見出し（2026-12-04 01:37 川上さんの指摘2）：上の見出しを「公式・決まり」から決まりの名前に。下の札と同じ字は2回出さない。全部の箱に当てる。
    ktKzHead(n,R)＝[見出し, 札を直した行]。名前の決め方：①札が短い名前（16字まで・式なし・「：」なし）＝札を見出しにして札は消す
    ②札が「名前：説明」で名前が10字まで（「大前提」は名前ではない）＝名前を見出しに、札は説明だけ残す
@@ -565,7 +616,11 @@ const ktKzHead=(n,R)=>{try{if(n!=='公式・決まり')return [n,R];const i=R.fi
  const plain=t=>!/\\\(|<|\$|[、。，,]/.test(t);
  if(tg&&plain(tg)&&!/[：:]/.test(tg)&&[...tg].length<=16)return [tg,R.filter((r,j)=>j!==i)];
  const m=/^([^：:]{1,10})[：:]\s*(.+)$/.exec(tg);if(m&&plain(m[1])&&!/^(大前提|別の求め方|注意|ポイント|コツ|ヒント)$/.test(m[1]))return [m[1],R.map((r,j)=>j===i?'!'+m[2]:r)];
- const r=ktKzFind(R);if(r&&!/そのほか|など）|など\)/.test(r[1])){const k=r[1].replace(/（[^）]*）/g,'').trim();if(k&&k!==tg)return [k,R];}
+ const r=ktKzFind(R);if(r&&!/そのほか|など）|など\)/.test(r[1])){const k=r[1].replace(/（[^）]*）/g,'').trim();
+  /* 2026-12-26 分野の名前（資料の活用・確率／比例・反比例・関数の式と用語／素数・倍数・約数・自然数／合同・証明・作図の決まり）は見出しに出さない。札の結論を見出しに。札が無ければ、1行目の「〇〇＝」「〇〇は、」の〇〇 */
+  if(/^(N0[3-6]|K20)$/.test(r[0])){if(tg)return R.length>1?[tg,R.filter((r,j)=>j!==i)]:[n,R];const x=R[0]||'',a=/^([^＝。、\\|]{2,24})＝/.exec(x),b=/^([^＝。、\\|]{2,24})は、(.+)$/.exec(x),c=/^(.+)。(\\\(1\\\) も自然数の2乗)$/.exec(x);
+   if(a)return [a[1],R];if(b)return [b[1],[b[2],...R.slice(1)]];if(c)return [c[2],[c[1],...R.slice(1)]];if(R.length>1&&plain(x.replace(/、/g,''))&&[...x].length<=30)return [x,R.slice(1)];return [n,R];}
+  if(k&&k!==tg)return [k,R];}
  return [n,R];}catch(e){return [n,R];}};
 /* 式の折り返し（2026-12-04 01:37 川上さんの指摘1）：箱の行の式 \( … \) が長いと箱の右へはみ出す（KaTeX の式は途中で折れない）。
    式の一番外の「＝」の前で式を分け、分けた所で折り返せるようにする（\(A\)<wbr>\(=B\)<wbr>\(=C\)）。かっこ・{ }・\begin の中の＝では分けない。短い式（24字まで）はそのまま。全部の箱の行に当てる */
@@ -573,4 +628,4 @@ const ktKzWrapEq=row=>{if(typeof row!=='string'||row.indexOf('\\(')<0)return row
  return row.replace(/\\\(([\s\S]*?)\\\)/g,(all,t)=>{if(t.length<=24||/\\begin|\\\\/.test(t))return all;const P=[];let d=0,st=0;
   for(let i=0;i<t.length;i++){const ch=t[i];if(ch==='{'||ch==='('||ch==='[')d++;else if(ch==='}'||ch===')'||ch===']')d--;
    else if(d===0&&i>st&&(ch==='='||ch==='＝')&&t[i-1]!=='\\'&&!/\\(?:leq|geq|neq)$/.test(t.slice(Math.max(0,i-5),i))){P.push(t.slice(st,i));st=i;}}
-  P.push(t.slice(st));if(P.length<2)return all;return P.map(x=>'\\('+x+'\\)').join('<wbr>');});};
+  P.push(t.slice(st));if(P.length<2)return all;const bg=(/^\\[lL]arge /.exec(t)||[''])[0];return P.map((x,i)=>'\\('+(i&&bg?bg+'{}':'')+x+'\\)').join('<wbr>');});};
