@@ -880,10 +880,16 @@ WS_CSS+="\n:host{--an-line:var(--tk-blue);--an-bg:var(--tk-blue-soft);--an-ink:v
 var __TK_M=[[-0.574,1.43,0.144],[0.426,0.43,0.144],[0.426,1.43,-0.856]];
 function __tkTf(r,g,b){var x=[r,g,b].map(function(v){v/=255;return v*0.08+(1-v)*0.92;});return __TK_M.map(function(m){var v=Math.round((m[0]*x[0]+m[1]*x[1]+m[2]*x[2])*255);return v<0?0:(v>255?255:v);});}
 var __TK_RE=/#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-zA-Z_-])|rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([0-9.]+)\s*)?\)/g;
-function __tkFix(e){try{if(!e||e.nodeType!==1||!e.hasAttribute('style')||e.closest('svg'))return;var st=e.getAttribute('style');if(st===e.__tkS)return;var done=e.__tkD||(e.__tkD={});
+function __tkFix(e){try{if(!e||e.nodeType!==1||!e.hasAttribute('style')||e.closest('svg'))return;var __h=e.getRootNode().host;if(!__h||!__h.hasAttribute('data-tk-dk'))return;var st=e.getAttribute('style');if(st===e.__tkS)return;var done=e.__tkD||(e.__tkD={});
   var n=st.replace(__TK_RE,function(m,h,r,g,b,a,off,all){if(done[m])return m;if(h!=null){if(all.slice(Math.max(0,off-4),off)==='url(')return m;if(h.length===3)h=h.replace(/./g,'$&$&');r=parseInt(h.slice(0,2),16);g=parseInt(h.slice(2,4),16);b=parseInt(h.slice(4,6),16);}
    var c=__tkTf(+r,+g,+b),o=(a!=null?'rgba('+c[0]+', '+c[1]+', '+c[2]+', '+a+')':'rgb('+c[0]+', '+c[1]+', '+c[2]+')');done[o]=1;return o;});
-  if(n!==st)e.setAttribute('style',n);e.__tkS=e.getAttribute('style');}catch(x){}}
+  if(n!==st){e.__tkO=st;e.setAttribute('style',n);}e.__tkS=e.getAttribute('style');}catch(x){}}
+/* 開いたまま明るい・暗いを変える（2026-12-27）。top＝この中を全部・k＝暗いか。じかに書いた色は、暗くするとき直した前の値（__tkO）に戻す */
+window.ktDark=function(top,k){top.querySelectorAll('*').forEach(function(h){var s=h.shadowRoot;if(!s)return;var wb=s.querySelector('.wsbody'),gr=h.classList.contains('gg-root');
+  if(wb||gr){k?h.setAttribute('data-tk-dk',''):h.removeAttribute('data-tk-dk');}if(gr&&!wb){k?h.setAttribute('data-dk',''):h.removeAttribute('data-dk');}if(h.id==='host')h.classList.toggle('dkhost',k);
+  if(wb){wb.classList.toggle('dk',k);if(gr)h.style.background=k?'transparent':'';if(k&&!s.__tkW){s.__tkW=1;__tkDkWatch(s);}
+    s.querySelectorAll('[style]').forEach(function(e){if(k)__tkFix(e);else if(e.__tkO!=null&&e.getAttribute('style')===e.__tkS){e.setAttribute('style',e.__tkO);e.__tkO=e.__tkS=null;e.__tkD=null;}});}
+  ktDark(s,k);});};
 function __tkDkWatch(root){try{var go=function(n){if(!n||n.nodeType!==1)return;__tkFix(n);if(n.querySelectorAll)n.querySelectorAll('[style]').forEach(__tkFix);};
   new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='attributes')__tkFix(m.target);else m.addedNodes.forEach(go);});}).observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['style']});
   root.querySelectorAll('[style]').forEach(__tkFix);}catch(x){}}
@@ -3356,7 +3362,7 @@ document.addEventListener('click',e=>{const z=document.querySelector('.gzoom');i
    return r;};}
 
  if(opt.dark){const wb=sh.querySelector('.wsbody');if(wb)wb.classList.add('dk');/* 2026-11-30：暗い画面の地は外側の入れ物の色をそのまま見せる（.wsbody.dk は透明）。まとめテストの入れ物 .gg-root は明るい地なので、ここで透明にしてページの地を見せる */try{const hh=sh.host;if(hh&&hh.classList&&hh.classList.contains('gg-root'))hh.style.background='transparent';}catch(e){}}
- try{if(opt.dark){sh.host.setAttribute('data-tk-dk','');__tkDkWatch(sh);}else sh.host.removeAttribute('data-tk-dk');}catch(e){}   /* 2026-12-01 番号7：暗い画面のしるし（toku_iro.css の :host([data-tk-dk])） */
+ try{if(opt.dark){sh.host.setAttribute('data-tk-dk','');sh.__tkW=1;__tkDkWatch(sh);}else sh.host.removeAttribute('data-tk-dk');}catch(e){}   /* 2026-12-01 番号7：暗い画面のしるし（toku_iro.css の :host([data-tk-dk])） */
  if(opt.live){
   pvShowAns=false;__PAPER=(opt.paper==='sym'||opt.paper==='ox')?opt.paper:null;
   if(opt.shuffle){Object.keys(POOL).forEach(id=>POOL[id].forEach(it=>it.steps.forEach(s=>{if(__TKEEP(s))return;const o=shuf(s.c.map((_,k)=>k));const c0=s.c.slice();s.c=o.map(k=>c0[k]);s.a=o.indexOf(s.a);})));}

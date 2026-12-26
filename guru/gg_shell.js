@@ -281,7 +281,7 @@ window.ggShellMount=function(root,GG,opt){
  /* 問題の写し：words の id（wid・数えない印）を残す（JSON で写すと消える＝まちがえた問題の id が記録に入らない）2026-11-02 段3 */
  const CL=v=>{if(Array.isArray(v))return v.map(CL);if(v&&typeof v==='object'){const r={};for(const k in v)r[k]=CL(v[k]);if(v.wid!=null)Object.defineProperty(r,'wid',{value:v.wid,enumerable:false});return r;}return v;};
  if(opt.dark){root.setAttribute('data-dk','');root.setAttribute('data-tk-dk','');}else{root.removeAttribute('data-dk');root.removeAttribute('data-tk-dk');}   /* 2026-12-01：色は kyotsu/toku_iro.css（data-tk-dk のとき暗い値） */
- const isDark=()=>!!opt.dark;
+ const isDark=()=>root.hasAttribute('data-dk');   /* 開いたあとに変えられる（ktDark がこの印を付け外しする）2026-12-27 */
  const KANA='アイウエオカ';
  /* 2026-11-03 ぐるぐる 重要マーク ◆：行の左はしの場所（◆ の無い行も同じ幅を空ける）・見出しの ◆・ggMount の影に CSS を足す */
  const IMPS=on=>'<span class="imps"'+(on?' aria-label="重要マーク">\u25c6':'>')+'</span>';
