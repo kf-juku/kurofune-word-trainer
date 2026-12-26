@@ -3960,7 +3960,7 @@ function _pqPsgHtml_(pl,cls,me){   /* me＝太い字にする行の番号（自�
       var en=String((l&&l.en)||'');
       var hd=(kind==='メール')&&/^(From|To|Date|Subject):/.test(en);
       if(kind==='メール'&&/^From:/.test(en)){ if(seenFrom) h+='<div class="pq-psgsep"></div>'; seenFrom=true; }
-      h+='<div class="pq-psgl'+(hd?' pq-psgh':'')+'">'+(me.indexOf(li)>=0?'<span class="pq-psgme">'+esc(en)+'</span>':esc(en))+'</div>';
+      h+='<div class="pq-psgl'+(hd?' pq-psgh':'')+'">'+(me.indexOf(li)>=0?'<span class="pq-psgme">'+esc(en)+'</span>':(l&&l.u)?'<b>'+(['','①','②','③'][+l.u]||'')+'</b><span style="text-decoration:underline;text-underline-offset:2px">'+esc(en)+'</span>':esc(en))+'</div>';   /* l.u＝「下線①②」の行（3級ライティングのEメール。アプリの wr-u1・wr-u2 と同じ）2026-12-26 */
     });
   }
   return h+'</div>';
@@ -7556,7 +7556,7 @@ function toastH(m){_ktToast_(m,true);}
    回・［確かめる］・章まとめを開いたときに、そのパートの行だけ gg_preview_part で読む（gg_shell.js の opt.loadParts → ggFillWords）。読んだパートはこの窓を閉じるまで覚えておく */
 var TANGO_V='20261224b';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
 var GG_LIB_V='20261226b',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
-var KYOTSU_V='20261226d';
+var KYOTSU_V='20261226e';
 /* 2026-11-04 13:31 ぐるぐるの教材の名前の横：できたパート n / m（ふつうのパート）。n が 0 なら［準備中］も出す */
 function _ggDoneTag_(m){
   if(typeof m.gg_np!=='number')return m.gg_ready===false?'<span class="mgprep" title="問題の入っている回がまだありません">準備中</span>':'';
@@ -11928,7 +11928,8 @@ function _ppBuild1_(M,w,dir){_ppAnsNow=String((w&&w.english)||'');
   if(qt==='reorder'){
     /* 2026-11-12 札・使わない札・枠の外の動かない語をアプリと同じに出す（_roSpec_）。札の並びはアプリの1周目と同じ（_roBank_）。書く線は札の部分だけ（前は文全部） */
     var sp=_roSpec_(q,pl),all=_roBank_(sp,id),ansT=_sentJoin_(sp.toks);   /* 2026-11-12 01:20 「.」「?」「,」の札もアプリと同じに出す */
-    return {cls:'',q:esc(ja)+'<span style="color:var(--text-muted);font-size:8.5pt">　並べかえて英語で書こう'+(sp.extra.length?'（使わない語もある）':'')+'</span><div class="pp-toks">'+ktNaraFx_(sp.pre)+all.map(function(x){return '<span>'+esc(x)+'</span>';}).join('')+ktNaraFx_(sp.post)+'</div>'+_roLine_(sp,ansT,177),a:esc(en),x:_ppKai_(ks)};
+    return {cls:'',q:(ja?esc(ja):esc(String((q.do&&q.do[0])||''))+(q.qx||[]).map(function(z){return '<div style="font-size:9.5pt;line-height:1.5">'+esc(String(z.lab||''))+'：'+esc(String(z.en||''))+'</div>';}).join(''))   /* 文を順に並べる問題（日本語が無い）＝指示の文と、答える質問を出す 2026-12-26 */
+      +'<span style="color:var(--text-muted);font-size:8.5pt">　並べかえて英語で書こう'+(sp.extra.length?'（使わない語もある）':'')+'</span><div class="pp-toks">'+ktNaraFx_(sp.pre)+all.map(function(x){return '<span>'+esc(x)+'</span>';}).join('')+ktNaraFx_(sp.post)+'</div>'+_roLine_(sp,ansT,177),a:esc(en),x:_ppKai_(ks)};
   }
   if(qt==='sentence_fill'){
     var kg=_ppKigo_&&q.choices&&q.choices.length>1&&q.choices.indexOf(en)>=0;
@@ -11964,7 +11965,7 @@ function _ppBuild1_(M,w,dir){_ppAnsNow=String((w&&w.english)||'');
     var rch=ktRdChs_(q,w).map(function(c){return ktRdChoTxt_(String(q.kind||'')==='rq',c);});   /* 2026-11-30 読み方は kyozai_shiki.js の1つ */
     var c6=_ppCho_(rch,id,['1','2','3','4','5']);
     var rqx=(String(q.kind||'')==='rq'&&q.q);   /* 2026-11-09 英検と同じ形の質問は英語の質問（qdata.q）。japanese には正解の訳が入っている＝出すと答えが見える */
-    return {cls:'',cn:c6.order.length,psg:{id:String(q.asset),pl:pl},q:_ppRdTag_(q,pl)+(rqx?esc(String(q.q)):esc(ja))+'　答え <span class="pp-ans" style="min-width:12mm"></span>'+c6.html,a:String(c6.order.indexOf(rch[0])+1)+'　'+esc(rch[0]),x:(rqx?'<span class="qq">'+esc(String(q.q))+(q.q_ja?'（'+esc(String(q.q_ja))+'）':'')+'</span>':'')+_ppKai_(ks)};
+    return {cls:'',cn:c6.order.length,psg:{id:String(q.asset)+(ktMeLines_(q).length?'#'+ktMeLines_(q).join():''),pl:pl,me:ktMeLines_(q)},q:_ppRdTag_(q,pl)+(rqx?esc(String(q.q)):esc(ktKamiMe_(q,ja)))+'　答え <span class="pp-ans" style="min-width:12mm"></span>'+c6.html,a:String(c6.order.indexOf(rch[0])+1)+'　'+esc(rch[0]),x:(rqx?'<span class="qq">'+esc(String(q.q))+(q.q_ja?'（'+esc(String(q.q_ja))+'）':'')+'</span>':'')+_ppKai_(ks)};
   }
   if(qt===''||qt==='image_fill'){
     var figu=(qt==='image_fill'&&as)?String(as.url||(pl&&pl.url)||''):'';
@@ -12174,7 +12175,7 @@ var _ppImgDim={};   /* 図の縦横（読み込んでから測る＝ページ分
 function _ppFigHtml_(u){var d=_ppImgDim[u],st='';
   if(d&&d[0]&&d[1]){var mw=700,mh=320,k=Math.min(mw/d[0],mh/d[1],1);st=' style="width:'+Math.round(d[0]*k)+'px;height:'+Math.round(d[1]*k)+'px"';}
   return '<div class="pp-figb"><img src="'+esc(u)+'" alt="図"'+st+'></div>';}
-function _ppPsgHtml_(ps){return '<div class="pp-psgb">'+_pqPsgHtml_(ps.pl,'up')+'</div>';}
+function _ppPsgHtml_(ps){return '<div class="pp-psgb">'+_pqPsgHtml_(ps.pl,'up',ps.me)+'</div>';}
 /* kind＝'q'（問題用紙）か 'a'（解答解説）。別々に刷るので白紙ははさまない（要件定義書 18:39）2026-10-17 */
 /* 2026-11-07 練習プリントの問題の間の広さ（pp-lv0〜4）。仮の場所に段階0から順に置いてみて、段階0と同じ枚数で入るいちばん広い段階を返す。枚数が増えた・詰めた（pp-tight）ところで止める。問題のパートだけ（解答は今までどおり） */
 var _ppLvNow=0;
