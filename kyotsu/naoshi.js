@@ -41,14 +41,16 @@ function css(){if($('naoCss'))return;var s=document.createElement('style');s.id=
   s.textContent+='.nami .up-q,.nami .up-a{flex:1 1 50%;min-width:0}.nami .up-a{border-left:1px dashed #9aa2ad/*iro:紙*/;padding:10px 14px}.nami .up-item{background:#fff/*iro:紙*/}.nami .calc,.nami .an,.nami .sh-sec{display:none!important}.nami .su{border:0!important}.nami-a{font-weight:800;font-size:17px;line-height:2;margin-bottom:4px}.nami-x{font-size:14px;line-height:1.7}.nami-x ol{margin:0;padding-left:1.4em}';
   document.head.appendChild(s);}
 function box(){css();var m=$('naoModal');if(m)return m;
-  document.body.insertAdjacentHTML('beforeend','<div class="modal-back" id="naoModal"><div class="modal" style="position:relative"><h3 style="margin-bottom:8px">🖨 間違い直しプリント</h3><div class="err" id="naoErr"></div><div class="nao-r"><b>だれの分</b><span id="naoDay"></span></div><div class="nao-r"><b>1人の枚数</b><span id="naoLim"></span><span class="nao-s">両面。1人ずつ変えられる</span></div><div id="naoTb"></div><div class="modal-actions" style="align-items:center"><span id="naoSum"></span><span style="flex:1"></span><button type="button" class="btn-ghost" onclick="closeModal(\'naoModal\')">閉じる</button><button type="button" class="btn-primary" style="width:auto" id="naoGo" onclick="ktNao.go()">🖨 印刷</button></div></div></div>');return $('naoModal');}
-function open(sid){var m=box();S.one=sid||null;S.lim=2;$('naoErr').textContent='';$('naoSum').textContent='';$('naoGo').disabled=true;$('naoDay').innerHTML=$('naoLim').innerHTML='';$('naoTb').innerHTML='<div style="padding:24px;text-align:center">'+ktLoadHtml_('読み込み中…')+'</div>';m.classList.add('show');
+  document.body.insertAdjacentHTML('beforeend','<div class="modal-back" id="naoModal"><div class="modal" style="position:relative"><h3 style="margin-bottom:8px">🖨 間違い直しプリント</h3><div class="err" id="naoErr"></div><div class="nao-r"><b>だれの分</b><span id="naoDay"></span></div><div class="nao-r"><b>1人の枚数</b><span id="naoLim"></span><span class="nao-s">両面。1人ずつ変えられる</span></div><div class="nao-r"><b>紙</b><span id="naoKami" class="pr-cs"></span><span class="nao-s">名前入り</span></div><div id="naoTb"></div><div class="modal-actions" style="align-items:center"><span id="naoSum"></span><span style="flex:1"></span><button type="button" class="btn-ghost" onclick="closeModal(\'naoModal\')">閉じる</button><button type="button" class="btn-primary" style="width:auto" id="naoGo" onclick="ktNao.go()">🖨 印刷</button></div></div></div>');return $('naoModal');}
+function open(sid){var m=box();S.one=sid||null;S.lim=2;S.a=0;   /* 紙：0＝問題用紙だけ（はじめはこれ）・1＝解答解説も。2026-12-27 07:42 川上さん「通常の印刷機能と同様に問題だけか解説もか選べるように。デフォルトは問題だけ　名前付きは固定」。ボタンは印刷の窓と同じ部品 _prChip_ */
+  $('naoErr').textContent='';$('naoSum').textContent='';$('naoGo').disabled=true;$('naoDay').innerHTML=$('naoLim').innerHTML=$('naoKami').innerHTML='';$('naoTb').innerHTML='<div style="padding:24px;text-align:center">'+ktLoadHtml_('読み込み中…')+'</div>';m.classList.add('show');
   load(sid?[sid]:[]).then(function(d){if(!d.ok){$('naoTb').innerHTML='';$('naoErr').textContent=d.error;return;}reset();draw();});}
 var chip=function(on,t,js){return '<button type="button" class="filter-chip'+(on?' active':'')+'" onclick="'+js+'">'+t+'</button> ';};
 function draw(){
   var T=S.L.today,d1=new Date(T+'T00:00:00Z');d1.setUTCDate(d1.getUTCDate()+1);
   $('naoDay').innerHTML=S.one?'<b>'+esc_((stu(S.one)||{}).name)+'</b>':chip(S.day==='t','今日来る子 '+md(T),"ktNao.day('t')")+chip(S.day==='m','明日来る子 '+md(d1.toISOString()),"ktNao.day('m')")+chip(S.day==='n','次に来る日の分（全員）',"ktNao.day('n')");
   $('naoLim').innerHTML=[[1,'1枚'],[2,'2枚'],[3,'3枚'],[99,'全部']].map(function(x){return chip(S.lim===x[0],x[1],'ktNao.lim('+x[0]+')');}).join('');
+  $('naoKami').innerHTML=_prChip_(!S.a,'問題用紙だけ','ktNao.kami(0)','rad')+_prChip_(!!S.a,'問題用紙と解答解説','ktNao.kami(1)','rad');
   var A=kids(),nx=S.day==='n'&&!S.one,h='<table class="nao-t"><tr><th>刷る</th><th>生徒</th><th>'+(S.day==='t'&&!S.one?'':'次に来る日')+'</th><th>間違い</th><th>全部だと</th><th>刷る枚数</th></tr>';
   G.forEach(function(g){var a=A.filter(function(k){return kindOf(k)===g[0];});if(!a.length)return;
     h+='<tr class="g"><td colspan="6">'+g[1]+'　'+a.length+'人'+(g[2]?'　<small>'+g[2]+'</small>':'')+'</td></tr>';
@@ -63,7 +65,7 @@ function draw(){
       h+='<tr><td>'+(k.n?'<input type="checkbox" '+(no?'disabled ':'')+(on?'checked ':'')+'onchange="ktNao.pick('+q+',this.checked)" aria-label="'+esc_(s.name)+'の紙を刷る">':'')+'</td><td><span class="nao-nm">'+esc_(s.name)+'</span> <span class="nao-s">'+esc_(s.grade||'')+'</span></td><td style="white-space:nowrap">'+(nx||S.one||S.day==='m'?esc_(k.days.length?md(k.days[0]):'—'):'')+'</td><td>'+t+'</td><td style="white-space:nowrap">'+(all?'約 '+all+'枚':'')+'</td><td>'
         +(all?'<select '+(no?'disabled ':'')+'onchange="ktNao.mai('+q+',+this.value)">'+Array.from({length:all},function(_,i){return '<option value="'+(i+1)+'"'+(i+1===u?' selected':'')+'>'+(i+1)+'枚'+(i+1===all?'（全部）':'')+'</option>';}).join('')+'</select>':'')+'</td></tr>';});});
   $('naoTb').innerHTML=A.length?h+'</table>':'<p class="nao-s" style="padding:16px">'+(S.one?'この子の記録を読めませんでした':'来る予定の子はいません')+'</p>';sum();}
-function sum(){var P=kids().filter(function(k){return S.pk[k.sid];}),n=P.reduce(function(a,k){return a+use(k);},0);$('naoSum').textContent=P.length?P.length+'人・約 '+n+'枚（ほかに解答と解説）':'';$('naoGo').disabled=!P.length||S.busy;}
+function sum(){var P=kids().filter(function(k){return S.pk[k.sid];}),n=P.reduce(function(a,k){return a+use(k);},0);$('naoSum').textContent=P.length?P.length+'人・約 '+n+'枚'+(S.a?'（ほかに解答解説）':''):'';$('naoGo').disabled=!P.length||S.busy;}
 
 /* ===== 問題を集める ===== */
 var BD={};   /* パートの中身（この画面を開いている間は覚えておく） */
@@ -193,7 +195,7 @@ function build(host,k,mai,fix){var Q=k.Q;if(!Q.length)return null;
   return {L:L,q:out,a:A,rest:Q.length-L.length};}
 function qr(pages,code){pages.forEach(function(p){[].slice.call(p.querySelectorAll('.na-qr')).forEach(function(e){var b=e.parentNode;b.innerHTML='<div class="na-qr ggqr-ls">答えを入れる</div>'+fsQrHtml_(code.replace('-',''))+'<div class="ggqr-cd">'+esc_(code)+'</div>';});});}
 var itemOf=function(o){var r={r:o.r,w:o.w,p:o.p,q:o.q,k:o.k,s:(SJ[o.s]||'')+'　'+o.mt.title,t:o.t||''};if(o.k==='c'){r.a=o.a;r.n=o.n;if(o.dg)r.d=1;if(o.mm)r.m=o.mm;if(o.u)r.u=1;}if(o.l)r.l=o.l;return r;};
-function finish(sets,title){var host=$('printArea');host.innerHTML='';sets.forEach(function(s,i){s.q.forEach(function(p){host.appendChild(p);});if(s.q.length%2)host.appendChild(_ppBlankPg_());s.a.forEach(function(p){host.appendChild(p);});if(s.a.length%2&&i<sets.length-1)host.appendChild(_ppBlankPg_());});
+function finish(sets,title,qOnly){var host=$('printArea');host.innerHTML='';sets.forEach(function(s,i){s.q.forEach(function(p){host.appendChild(p);});if(s.q.length%2&&(!qOnly||i<sets.length-1))host.appendChild(_ppBlankPg_());if(qOnly)return;s.a.forEach(function(p){host.appendChild(p);});if(s.a.length%2&&i<sets.length-1)host.appendChild(_ppBlankPg_());});
   printWhenImagesReady_(host,title);}
 var tmp=function(){var d=document.createElement('div');document.body.appendChild(d);return d;};
 function fail(e){try{hideLoading();}catch(x){}S.busy=false;var m=$('naoErr');if(prCutOf_(e)){if(m)m.textContent='やめました';}else if(m)m.textContent='紙を組めませんでした：'+String(e&&e.message||e);try{sum();}catch(x){}}
@@ -205,7 +207,7 @@ function go(){if(S.busy)return;var P=kids().filter(function(k){return S.pk[k.sid
       if(!b){msg.push(k.nm+'：紙に出せる問題がありませんでした');return;}
       return rpc('issue',{sid:k.sid,mai:lim===99?0:lim,pages:b.q.length,items:b.L.map(itemOf)}).then(function(r){if(!r.ok){msg.push(k.nm+'：'+r.error);return;}qr(b.q,r.data.code);sets.push(b);});});},Promise.resolve());});})
   .then(function(){S.busy=false;try{hideLoading();}catch(e){}window.__naoDone={n:sets.length,q:sets.map(function(s){return s.q.length;}),a:sets.map(function(s){return s.a.length;}),k:sets.map(function(s){return s.L.length;}),rest:sets.map(function(s){return s.rest;}),msg:msg};
-    if(sets.length)finish(sets,_rpToday().replace(/-/g,'')+'_間違い直しプリント');
+    if(sets.length)finish(sets,_rpToday().replace(/-/g,'')+'_間違い直しプリント',!S.a);
     load(S.one?[S.one]:[]).then(function(){reset();draw();if(msg.length)$('naoErr').textContent=msg.join('／');try{_naoSync_(S.L);}catch(e){}});},fail);}
 /* ===== 仕上げプリント（テスト前の紙）の ぐるぐる（2026-12-26 川上さん DGア・DHア。決まり＝機能仕様書_仕上げプリント の末尾） =====
    入れる順＝間違えた問題4問に、できるようになった問題1問（8割・2割）→ 残り → まだの問題。どれも同じ型の類題で出す（回の問題は出さない）。
@@ -248,7 +250,7 @@ function shiage(ids,mats,done){if(S.busy)return;S.busy=true;css();prBusy_('問�
 function again(code){if(S.busy)return;S.busy=true;$('naoErr').textContent='';prBusy_('同じ紙を組んでいます…');
   rpc('get',{code:code}).then(function(d){if(!d.ok)throw new Error(d.error);var D=d.data,k={sid:D.sid,since:D.since,shi:D.kind==='shiage',han:D.han||'',today:String(D.at).slice(0,10),nm:(stu(D.sid)||{}).name||'',items:D.items.map(function(i){return {r:i.r,w:i.w,p:i.p,q:i.q};})};
     return prep(D,[k]).then(function(){var g=k.Q.map(function(o){return o.r+o.q+o.k+(o.a||'');}).join(),w=D.items.map(function(i){return i.r+i.q+i.k+(i.a||'');}).join();if(g!==w)throw new Error('問題が直されたので、同じ紙は刷れません。□にチェックを入れて、新しい紙を刷ってください');
-      var h=tmp(),b;try{b=build(h,k,0,true);}finally{h.remove();}qr(b.q,D.code);S.busy=false;hideLoading();sum();window.__naoDone={n:1,q:[b.q.length],a:[b.a.length],k:[b.L.length],same:1};finish([b],_rpToday().replace(/-/g,'')+'_間違い直しプリント');});})['catch'](fail);}
+      var h=tmp(),b;try{b=build(h,k,0,true);}finally{h.remove();}qr(b.q,D.code);S.busy=false;hideLoading();sum();window.__naoDone={n:1,q:[b.q.length],a:[b.a.length],k:[b.L.length],same:1};finish([b],_rpToday().replace(/-/g,'')+'_間違い直しプリント',!S.a);});})['catch'](fail);}
 var prBusyT_=function(t){try{showLoading(t,true);}catch(e){}};
 /* ===== 先生が間違いを見る（授業のチェックの［間違い◯問を見る］・ぐるぐるの回と章まとめ）。左＝問題・右＝正解と解き方。D＝kwt_jc_miss の返事・R＝_wsRowsFromPreview_(D) ===== */
 function miru(D,R){css();return _ggprLibs_().then(function(){
@@ -263,5 +265,5 @@ function miru(D,R){css();return _ggprLibs_().then(function(){
 /* 式と選択肢の列は、画面に置いてから決める */
 function miruFit(d){[].slice.call(d.querySelectorAll('.up-item')).forEach(function(e){ggPaper.KX(e);});if(d.querySelector('.ggp'))ggPaper.fitU(d);}
 window.ktNao={shiage:shiage,miru:miru,miruFit:miruFit,open:open,go:go,again:again,load:load,kindOf:kindOf,maiOf:maiOf,maeOf:maeOf,S:S,
-  day:function(d){S.day=d;reset();draw();},lim:function(n){S.lim=n;S.ov={};draw();},pick:function(s,on){if(on)S.pk[s]=1;else delete S.pk[s];draw();},mai:function(s,n){S.ov[s]=n;S.pk[s]=1;draw();}};
+  day:function(d){S.day=d;reset();draw();},kami:function(v){S.a=v?1:0;draw();},lim:function(n){S.lim=n;S.ov={};draw();},pick:function(s,on){if(on)S.pk[s]=1;else delete S.pk[s];draw();},mai:function(s,n){S.ov[s]=n;S.pk[s]=1;draw();}};
 })();
