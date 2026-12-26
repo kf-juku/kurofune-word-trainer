@@ -237,8 +237,9 @@ const chFlt=root=>{tbFlt(root);root.querySelectorAll('.sq').forEach(sq=>{const F
    枠の大きさは解説の式の行数（data-l）で、その面の平均の 0.6〜1.8 倍（先生が解説を書きこむので、式の少ない問題も平均の6割は残す）。問題が枠より長ければ枠を問題の下まで伸ばす。
    左に入らない問題（グラフを選ぶ6択・3列→2列→1列でも入らない選択肢・はみ出す式）は今の形（枠は下に横長）。
    紙ごとに今の形（gLay）と組みくらべ、入らない・いちばん小さい枠が今より小さくなる（20mm 未満のとき）回は今の形にもどす（m2n10 B-1 など） */
-const gLaySd=sf=>{const sb=sf.nextElementSibling;const B1=sf.querySelector('.sbody'),B2=sb.querySelector('.sbody');
- const U=[...B1.children,...B2.children];U.forEach(u=>{const c=u.querySelector(':scope>.calc');if(c)c.style.height='0px';B1.appendChild(u);});
+/* 2026-12-26 川上さん 12:23「DIア」：間違い直しプリント・仕上げプリントも通常回と同じ組み方にするため、gLaySd の中身を分けた（通常回の紙は1字も変わらない）。
+   sdPrep＝問題を左・計算の枠を右に分け、枠の幅を決める ／ sdX＝1問ずつの高さを測る ／ sdH＝枠の基準の高さ c のときの1問の高さ ／ sdMax＝高さ H に入るいちばん大きい c ／ sdV＝枠の高さ ／ sdFill＝問題を順にページへ入れる */
+const sdPrep=(sf,U)=>{
  const toSd=u=>{const c=u.querySelector(':scope>.calc');u.classList.add('sd');const sec=!!u.querySelector(':scope>.sh-sec');c.style.gridRow=(sec?2:1)+' / span '+u.querySelectorAll(':scope>.sq').length;const w=document.createElement('div');w.className='anw';u.querySelectorAll(':scope>.sq>.an').forEach(a=>w.appendChild(a));c.appendChild(w);u._anw=w;};
  const toSt=u=>{const c=u.querySelector(':scope>.calc');u.classList.remove('sd');c.style.gridRow='';const Q=[...u.querySelectorAll(':scope>.sq')];[...u._anw.children].forEach((a,i)=>{if(Q[i])Q[i].appendChild(a);});u._anw.remove();u._anw=null;};
  U.forEach(u=>{if(u.querySelector(':scope>.calc')&&!u.querySelector('.ch.g6'))toSd(u);});
@@ -256,15 +257,28 @@ const gLaySd=sf=>{const sb=sf.nextElementSibling;const B1=sf.querySelector('.sbo
   const out=()=>Q.some(q=>{const R=q.getBoundingClientRect().right;return [...q.querySelectorAll('*')].some(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.right>R+1;});})||[...u.querySelectorAll('.sq .ch')].some(chOver)||fg.some(([e,w0])=>e.getBoundingClientRect().width<w0-1)||Q.some((q,i)=>q.getBoundingClientRect().height>h0[i]+1);
   let ok=38;for(let W=56;W>38;W-=2){u.style.gridTemplateColumns='minmax(0,1fr) '+W+'%';if(!out()){ok=W;break;}}
   u.style.gridTemplateColumns=ok>38?'minmax(0,1fr) '+ok+'%':'';u.dataset.cw=String(ok);});
- chFlt(sf);
+ chFlt(sf);};
+const sdX=U=>{const Ls=U.map(u=>Number(u.dataset.l||0)),mL=(Ls.reduce((a,b)=>a+b,0)/Ls.length)||1;
+ return U.map((u,i)=>{const c=u.querySelector(':scope>.calc'),sec=u.querySelector(':scope>.sh-sec');return {u,c,sd:u.classList.contains('sd'),q:u.offsetHeight,s:sec?sec.offsetHeight:0,wt:Math.min(1.8,Math.max(0.6,0.5+0.5*Ls[i]/mL)),aw:u._anw?u._anw.offsetHeight+30:0};});};
+const sdH=(x,c)=>!x.c?x.q:x.sd?Math.max(x.q,x.s+Math.max(c*x.wt,x.aw)+12):x.q+c*x.wt;
+const sdMax=(S,H)=>{if(!S.some(x=>x.c))return S.reduce((a,x)=>a+x.q,0)<=H?Infinity:-1;let lo=-1,hi=1500;for(let t=0;t<30;t++){const m=(lo+hi)/2;S.reduce((a,x)=>a+sdH(x,m),0)<=H?lo=m:hi=m;}return lo;};
+const sdV=(x,c)=>x.sd?Math.max(c*x.wt,x.aw,x.q-x.s-12):c*x.wt;
+/* 集めた問題をページへ：X＝sdX の1問ずつ（sec＝前の問題とちがうパートのときに置く見出しの字）。H1＝1ページめの空き・HN＝2ページめから。計算の枠は 20mm 以上（グラフを選ぶ問題の下の枠は 12mm 以上）。
+   返り＝[[{x,v 枠の高さ,sec 見出しを置くか}]]（1ページめに1問も入らないときは、はじめが空の配列） */
+const SDMIN=20*3.78,SDSEC=24;
+const sdFill=(X,H1,HN,last)=>{const mn=x=>!x.c?0:x.sd?SDMIN:12*3.78,need=x=>!x.c?x.q:Math.max(sdH(x,0),x.sd?SDMIN+12:x.q+mn(x));const P=[[]];let H=H1,used=0,ps='';
+ X.forEach(x=>{let sc=x.sec&&(x.sec!==ps)?SDSEC:0;if(used+sc+need(x)>H&&(P[P.length-1].length||P.length===1)){P.push([]);H=HN;used=0;}P[P.length-1].push({x,sec:sc>0});used+=sc+need(x);ps=x.sec||ps;});
+ return P.map((L,pi)=>{if(!L.length)return L;const room=(pi?HN:H1)-L.reduce((a,o)=>a+(o.sec?SDSEC:0),0),S=L.map(o=>o.x),hh=(x,c)=>!x.c?x.q:x.sd?Math.max(x.q,Math.max(c*x.wt,x.aw,SDMIN)+12):x.q+Math.max(c*x.wt,mn(x));
+  let lo=0,hi=(pi===P.length-1&&last)?34*3.78:62*3.78;for(let t=0;t<24;t++){const m=(lo+hi)/2;S.reduce((a,x)=>a+hh(x,m),0)<=room?lo=m:hi=m;}
+  return L.map(o=>({x:o.x,sec:o.sec,v:!o.x.c?0:Math.floor(o.x.sd?Math.max(lo*o.x.wt,o.x.aw,SDMIN,o.x.q-12):Math.max(lo*o.x.wt,mn(o.x)))}));});};
+const gLaySd=sf=>{const sb=sf.nextElementSibling;const B1=sf.querySelector('.sbody'),B2=sb.querySelector('.sbody');
+ const U=[...B1.children,...B2.children];U.forEach(u=>{const c=u.querySelector(':scope>.calc');if(c)c.style.height='0px';B1.appendChild(u);});
+ sdPrep(sf,U);
  const lim=(sh,b)=>{const ft=sh.querySelector('.sh-ft');return ft.offsetTop-16-b.offsetTop;};const H1=lim(sf,B1),H2=lim(sb,B2);
- const Ls=U.map(u=>Number(u.dataset.l||0)),mL=(Ls.reduce((a,b)=>a+b,0)/Ls.length)||1;
- const X=U.map((u,i)=>{const c=u.querySelector(':scope>.calc'),sec=u.querySelector(':scope>.sh-sec');return {u,c,sd:u.classList.contains('sd'),q:u.offsetHeight,s:sec?sec.offsetHeight:0,wt:Math.min(1.8,Math.max(0.6,0.5+0.5*Ls[i]/mL)),aw:u._anw?u._anw.offsetHeight+30:0};});
- const h=(x,c)=>!x.c?x.q:x.sd?Math.max(x.q,x.s+Math.max(c*x.wt,x.aw)+12):x.q+c*x.wt;
- const cmax=(i,j,H)=>{const S=X.slice(i,j);if(!S.some(x=>x.c))return S.reduce((a,x)=>a+x.q,0)<=H?Infinity:-1;let lo=-1,hi=1500;for(let t=0;t<30;t++){const m=(lo+hi)/2;S.reduce((a,x)=>a+h(x,m),0)<=H?lo=m:hi=m;}return lo;};
+ const X=sdX(U),cmax=(i,j,H)=>sdMax(X.slice(i,j),H);
  let best=null;for(let k=1;k<U.length;k++){const a=cmax(0,k,H1),b=cmax(k,U.length,H2);const v=[a,b].filter(x=>x!==Infinity);const sc=v.length?Math.min(...v)-(v.length>1?Math.abs(v[0]-v[1])*.3:0):0;if(!best||sc>best.sc)best={k,a,b,sc};}
  X.forEach((x,i)=>{if(i>=best.k)B2.appendChild(x.u);});
- const setH=(i,j,c)=>X.slice(i,j).forEach(x=>{if(!x.c)return;const v=x.sd?Math.max(c*x.wt,x.aw,x.q-x.s-12):c*x.wt;x.c.style.height=Math.floor(Math.max(0,v))+'px';});
+ const setH=(i,j,c)=>X.slice(i,j).forEach(x=>{if(!x.c)return;const v=sdV(x,c);x.c.style.height=Math.floor(Math.max(0,v))+'px';});
  [[sf,B1,0,best.k,best.a],[sb,B2,best.k,U.length,best.b]].forEach(([sh,B,i,j,c])=>{c=Math.max(0,c===Infinity?0:c);setH(i,j,c);const ft=sh.querySelector('.sh-ft').getBoundingClientRect().top;const bot=()=>Math.max(0,...[...B.children].map(e=>e.getBoundingClientRect().bottom));for(let g=0;g<200&&c>0&&bot()>ft-16;g++){c-=2;setH(i,j,c);}});
  sf.dataset.k=best.k;};
 const pairOk=sf=>{const S=[sf,sf.nextElementSibling];const over=S.some(sh=>{const B=sh.querySelector('.sbody');const ft=sh.querySelector('.sh-ft').getBoundingClientRect().top;return Math.max(0,...[...B.children].map(e=>e.getBoundingClientRect().bottom))>ft-4;});
@@ -344,5 +358,6 @@ function tocPages(A,kind){if(!A||!A.length)return [];const Rs=[],ks=[];A.forEach
  return out;}
 G.ggPaper={css:CSS,cover:(GG,id,L)=>{const p=(GG.parts||[]).find(x=>x.id===id);if(!p||!p.ny)return '';return coverHtml(GG,p,L);},round:(GG,id,R)=>{const p=(GG.parts||[]).find(x=>x.id===id);if(!p||!p.rounds[R])return '';return sheetHtml(GG,p,R);},
  chCols,chTight,chFitCols,fitU:root=>{chFit(root);chFlt(root);if(figPrep([root]))figSet([root],1);suiZi(root);g6Fit(root);if(G.ggPaper.fitChEn)G.ggPaper.fitChEn(root);},   /* 2026-12-25 fitU＝1問ずつ取り出して別の紙に置くとき（間違い直しプリント・kyotsu/naoshi.js）。選択肢の列・図の大きさだけを、置いた幅で決める */
+ sdFill,sdReady:(root,U)=>{sdPrep(root,U);return sdX(U);},   /* 2026-12-26 集めた問題の紙（kyotsu/naoshi.js）。先に fitU で選択肢と図の大きさを決めてから呼ぶ */
  layout:root=>{try{ktAtFit(root);}catch(eF){}chFit(root);chFlt(root);let n=0;root.querySelectorAll('.sq .qq div').forEach(d=>{if(bxOf(d))d.dataset.bx=String(++n);});root.querySelectorAll('.sheet.sf:not(.s2)').forEach(layOne);suiZi(root);root.querySelectorAll('.sheet.cov').forEach(covFit);},KX,HD,CALL,RD,KYO,PNO,figPt,tocRows,tocPages,TK:ktAtTK,LM:ktAtLis,KO:ktAtKotae,AT:ktAtH,ATF:ktAtF,RTT:ktAtRd,FIT:ktAtFit};   /* 2026-12-10 02:39 川上さん「Aア」（02:22「章まとめテストだよっていうのをでかくしてほしい…通常回じゃないやつは、そのテストのやつだよって、通常回じゃないんだよっていうのがわかるようにしてほしい」・修正メモ箱 2gfc）：通常回でない紙（章まとめテスト・単元テスト・まとめテスト・診断テスト）の頭に出す黒い札。作るのはここだけ（gg_paper_en.js の headT と kyotsu/toku_app.js の紙が呼ぶ） */
 })(typeof window!=='undefined'?window:globalThis);

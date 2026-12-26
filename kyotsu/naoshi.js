@@ -15,8 +15,8 @@ var esc_=function(s){return esc(String(s==null?'':s));};
 /* ===== だれに刷れるか ===== */
 function load(sids){return rpc('list',{sids:sids||[]}).then(function(d){if(d.ok){S.L=d.data;S.at=Date.now();}return d;});}
 var kid=function(sid){return ((S.L&&S.L.kids)||[]).filter(function(k){return k.sid===sid;})[0]||null;};
-/* 全部刷ると両面で何枚か（だいたい。実際に組んだ紙で合わせた）：頭が1ページの4分の1・数学は1ページ約2.6問（図の大きい問題は横いっぱい）・ほかは約6問 */
-function maiOf(k){var c=k.cnt||{},m=+c.math||0,o=0;Object.keys(c).forEach(function(s){if(s!=='math')o+=c[s];});return k.n?Math.max(1,Math.ceil((0.25+m/2.6+o/6)/2)):0;}
+/* 全部刷ると両面で何枚か（だいたい。実際に組んだ紙で合わせた）：頭が1ページの4分の1・数学は1ページ約4.2問（2026-12-26 通常回と同じ組み方にした）・ほかは約6問 */
+function maiOf(k){var c=k.cnt||{},m=+c.math||0,o=0;Object.keys(c).forEach(function(s){if(s!=='math')o+=c[s];});return k.n?Math.max(1,Math.ceil((0.25+m/4.2+o/6)/2)):0;}
 /* 組：ok 刷れる／mae 前の紙の答えがまだ／hw 宿題がまだ／zero 間違い0／nai まだ解いていない */
 var maeOf=function(k){return k.mae&&k.mae.st==='open'&&k.mae.ans<k.mae.total?k.mae:null;};
 function kindOf(k){if(!k.n)return k.toita>0?'zero':'nai';if(k.hw&&k.hw.n>0)return 'hw';return maeOf(k)?'mae':'ok';}
@@ -35,8 +35,8 @@ function css(){if($('naoCss'))return;var s=document.createElement('style');s.id=
   +'.nao-un{border:0;background:none;color:var(--blue-dark);font:inherit;font-size:12.5px;font-weight:700;text-decoration:underline;padding:3px 0;cursor:pointer}#naoSum{font-weight:800;font-size:16px}'
   /* 紙 */
   +'.na .pp-body{display:block}.na .pp-it.half{display:inline-flex;vertical-align:top;margin-right:6mm}.na .pp-it.half.r{margin-right:0}.na-ox{float:right;font-weight:700;margin-left:4mm;white-space:nowrap}'
-  +'.na .sheet{width:auto!important;height:auto!important;padding:0!important;margin:0!important;box-shadow:none!important;overflow:visible!important;min-height:0!important;page:auto!important;break-after:auto!important}.na-row{display:flex;gap:4mm;margin:0 0 3mm;align-items:stretch}.na-b{flex:1 1 0;min-width:0;border:1.4px solid #333/*iro:紙*/;border-radius:2mm;padding:1.5mm 2.5mm;display:flex;flex-direction:column}.na-b>.ggp,.na-b>.ggp>.sheet,.na-b .sbody,.na-b .su{flex:1;display:flex;flex-direction:column;min-width:0}.na-b .su{border:0!important;padding:0!important;margin:0!important}.na-b .sq{border:0!important}.na-b .su .calc{flex:1 1 auto;min-height:44mm;height:auto!important;border:0!important;border-top:1px dashed #94a3b8/*iro:紙*/!important;margin:1mm 0 0!important}.na-b.w .su .calc{min-height:26mm}.na-b .su .calc::before,.na-b .su .calc::after{display:none!important}.na-b .su .calc>span{display:none}'
-  +'.na-b .sq .an{order:9}.na-b .su>.an{align-self:flex-end}.na-en{border-bottom:1px dotted #ccc/*iro:紙*/}.na-xr{display:flex;gap:2.5mm;width:100%}.na .pp-ar .a .katex,.na .pp-ar .x .katex{font-size:1em}.na-h2{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1.5px solid #1a1a1a/*iro:紙*/;padding-bottom:1.2mm;margin-bottom:1.5mm}.na-h2 b{font-size:15pt}.na-h2 i{font-style:normal;border:1.5px solid #1a1a1a/*iro:紙*/;border-radius:3px;padding:0 2mm;font-size:10pt;font-weight:700;margin-left:3mm}.na-ins{font-size:9.5pt;margin:1mm 0 0}';
+  +'.na .sheet{width:auto!important;height:auto!important;padding:0!important;margin:0!important;box-shadow:none!important;overflow:visible!important;min-height:0!important;page:auto!important;break-after:auto!important}.na .ggp .su.sd{border-bottom:0}.na .na-sec{font-weight:800;font-size:12.5px;line-height:15px;height:24px;box-sizing:border-box;padding:6px 0 0}.na .na-sec span{display:block;border-left:4px solid #111/*iro:紙*/;padding-left:6px}'
+  +'.na-en{border-bottom:1px dotted #ccc/*iro:紙*/}.na-xr{display:flex;gap:2.5mm;width:100%}.na .pp-ar .a .katex,.na .pp-ar .x .katex{font-size:1em}.na-h2{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1.5px solid #1a1a1a/*iro:紙*/;padding-bottom:1.2mm;margin-bottom:1.5mm}.na-h2 b{font-size:15pt}.na-h2 i{font-style:normal;border:1.5px solid #1a1a1a/*iro:紙*/;border-radius:3px;padding:0 2mm;font-size:10pt;font-weight:700;margin-left:3mm}.na-ins{font-size:9.5pt;margin:1mm 0 0}';
   s.textContent+='.nami .up-q,.nami .up-a{flex:1 1 50%;min-width:0}.nami .up-a{border-left:1px dashed #9aa2ad/*iro:紙*/;padding:10px 14px}.nami .up-item{background:#fff/*iro:紙*/}.nami .calc,.nami .an,.nami .sh-sec{display:none!important}.nami .su{border:0!important}.nami-a{font-weight:800;font-size:17px;line-height:2;margin-bottom:4px}.nami-x{font-size:14px;line-height:1.7}.nami-x ol{margin:0;padding-left:1.4em}';
   document.head.appendChild(s);}
 function box(){css();var m=$('naoModal');if(m)return m;
@@ -93,7 +93,7 @@ function mk(k,M,P,GG){
       if(p)ty.forEach(function(t){c=c.concat((p.rui||{})[t]||[]);});var pool=c.concat([it]),x=null;
       if(i.q)x=pool.filter(function(z){return z.wid===i.q;})[0]||null;
       else{for(var n=0;n<c.length&&!x;n++){var z=c[(day+n)%c.length];if(!used[z.wid])x=z;}if(!x)x=used[it.wid]?(c[day%c.length]||it):it;}
-      if(!x)return;used[x.wid]=1;o.q=x.wid;o.gg=x;o.en=m.subject==='english';o.rui=x!==it;gans(o,x);out.push(o);return;}
+      if(!x)return;used[x.wid]=1;o.q=x.wid;o.gg=x;o.en=m.subject==='english';o.rui=x!==it;if(p){var hd=ggPaper.HD(GG,p.id);o.sec=hd.ny?'入試パターン　'+hd.main:hd.unit+(hd.maru||'')+'　'+hd.main;}gans(o,x);out.push(o);return;}
     var bd=BD['st'+i.p];if(!bd)return;var w=(bd.words||[]).filter(function(z){return z.id===i.w;})[0];if(!w)return;
     if(!bd._A){bd._A={};Object.keys(bd.assets||{}).forEach(function(z){var a=bd.assets[z],pl=null;try{pl=JSON.parse(a.payload||'null');}catch(e){}bd._A[z]={p:pl,url:a.url||(pl&&pl.url)||''};});}
     var r=null;try{_ppKigo_=true;r=_ppBuild1_({id:m.id,title:m.title,subject:m.subject,ct:m.content_type,assets:bd._A,parts:[]},Object.assign({part_id:i.p},w),'');}finally{_ppKigo_=false;}
@@ -116,7 +116,7 @@ function ggUnits(L,en){if(!L.length)return [];var its=L.map(function(o,i){return
   return [].slice.call(d.querySelectorAll('.su')).map(function(u){[].slice.call(u.querySelectorAll('.sh-sec')).forEach(function(e){e.remove();});return u;});}
 var node=function(h){var t=document.createElement('div');t.innerHTML=h;return t.firstChild;};
 var wrap=function(u,en){var g=node('<div class="ggp"><div class="sheet sf'+(en?' en gge':'')+'"><div class="sbody"></div></div></div>');g.querySelector('.sbody').appendChild(u);return g;};
-function order(L){var mi={};return L.slice().sort(function(a,b){var x=SO.indexOf(a.s),y=SO.indexOf(b.s);return (x<0?99:x)-(y<0?99:y)||((+a.mt.display_order||0)-(+b.mt.display_order||0))||String(a.m).localeCompare(String(b.m))||((b.ht||0)-(a.ht||0))||((+a.pt.part_order||0)-(+b.pt.part_order||0))||String(a.p).localeCompare(String(b.p))||((a.psg?a.psg.id:'')<(b.psg?b.psg.id:'')?-1:(a.psg?a.psg.id:'')>(b.psg?b.psg.id:'')?1:0)||String(a.w).localeCompare(String(b.w));});}
+function order(L){var mi={};return L.slice().sort(function(a,b){var x=SO.indexOf(a.s),y=SO.indexOf(b.s);return (x<0?99:x)-(y<0?99:y)||((+a.mt.display_order||0)-(+b.mt.display_order||0))||String(a.m).localeCompare(String(b.m))||((+a.pt.part_order||0)-(+b.pt.part_order||0))||String(a.p).localeCompare(String(b.p))||((a.psg?a.psg.id:'')<(b.psg?b.psg.id:'')?-1:(a.psg?a.psg.id:'')>(b.psg?b.psg.id:'')?1:0)||String(a.w).localeCompare(String(b.w));});}
 var ttl=function(o){return esc_((SJ[o.s]||'')+'　'+o.mt.title)+(o.gg?'<small>間違えた問題と同じ型の問題</small>':'');};
 var foot=function(pg,k,t){var f=pg.querySelector('.pp-ft');f.className='pp-ft kw-ft';f.setAttribute('data-kw-g','na|'+k.sid+'|'+t);f.innerHTML='<span class="kw-l"><span class="kwl-t">間違い直しプリント　'+esc_(k.nm)+'　'+t+'</span></span><span class="kw-c"></span><span class="kw-r"></span>';};
 /* L＝紙の番号の順。host に問題用紙を組み、ページの箱の配列を返す。units＝ぐるぐるの1問（組み直しても同じものを使うので写しを置く） */
@@ -127,9 +127,15 @@ function layQ(host,k,L){
   np();_ktAtCssOnce_();var lis=L.some(function(o){return o.l;}),ox=L.some(function(o){return o.k==='o';});
   _ppCur.body.appendChild(node('<div class="ggp pp-at">'+ktAtH({cls:'gm',k:md(k.since)+' から '+md(k.today)+' までに間違えた問題',tt:'間違い直しプリント',ps:'問題用紙',rt:L.length+'問',qr:'<span class="na-qr"></span>',qrc:'big has',f:{sc:['正解','／'+L.length]}})+'<div class="sh-ins na-ins">選ぶ問題は記号を書く。'+(ox?'書く問題は、答えを見て○か×をつける。':'')+(lis?'リスニングの音は QR から聞く。':'')+'終わったら QR を読んで、答えを入れる。途中まででも入れられる。</div></div>'));qr([_ppCur.el],'N-000000');_ppCur.fresh=false;   /* QR と番号の高さを先に取る（番号が決まってから入れかえる） */
   var nm=_ppCur.body.querySelector('.sh-f .nm');if(nm)nm.innerHTML='名前　<b class="ggpr-nm">'+esc_(k.nm)+'</b>';
-  var i=0,last='',row=null;while(i<L.length){var o=L[i],hd=null;if(o.m!==last){hd=node('<div class="pp-sec">'+ttl(o)+'</div>');last=o.m;row=null;}
-    if(o.gg&&!o.en){var a=[o];if(!o.wide&&L[i+1]&&L[i+1].m===o.m&&!L[i+1].wide)a.push(L[i+1]);var r=node('<div class="na-row"></div>');r.style.minHeight='94mm';a.forEach(function(q,j){var u=q.u0.cloneNode(true),n=u.querySelector('.no:not(.sub)');if(n)n.textContent=i+j+1;var b=node('<div class="na-b'+(q.wide?' w':'')+'"></div>');b.appendChild(wrap(u,false));r.appendChild(b);});
-      if(a.length===1&&!o.wide)r.appendChild(node('<div style="flex:1 1 0"></div>'));put(hd?[hd,r]:[r]);i+=a.length;continue;}
+  var i=0,last='',row=null;while(i<L.length){var o=L[i],hd=null;if(o.m!==last){hd=node('<div class="pp-sec">'+(o.gg&&!o.en?'数学　ぐるぐる　<small style="display:inline">間違えた問題と同じ型の問題</small>':ttl(o))+'</div>');last=o.m;row=null;}
+    if(o.gg&&!o.en){var a=[];while(L[i+a.length]&&L[i+a.length].gg&&!L[i+a.length].en&&L[i+a.length].s===o.s)a.push(L[i+a.length]);   /* 数学は、続きを全部まとめて（単元の名前は1問ずつの見出しに出る）、通常回と同じ組み方で置く（枠の高さは guru/gg_paper.js の sdFill） */
+      var bot=function(){var b=_ppCur.body.getBoundingClientRect();return b.bottom-Math.max.apply(null,[b.top].concat([].map.call(_ppCur.body.children,function(c){return c.getBoundingClientRect().bottom;})))-6;};
+      var fill=function(){if(hd)_ppCur.body.appendChild(hd);return ggPaper.sdFill(a.map(function(q){return Object.assign({},q.x0,{sec:q.sec});}),bot(),_ppCur.body.clientHeight-6,!!L[i+a.length]);},PG=fill(),n0=0;
+      if(!PG[0].length){if(hd)hd.remove();np();PG=fill();}   /* 見出しだけがページの下に残らないように、次のページから置く */
+      PG.forEach(function(G,pi){if(pi)np();
+        G.forEach(function(c){var q=a[n0],u=q.u0.cloneNode(true),no=u.querySelector('.no:not(.sub)');if(no)no.textContent=i+n0+1;[].slice.call(u.querySelectorAll('.ank')).forEach(function(e){e.textContent=e.textContent.replace(/^\d+/,i+n0+1);});
+          var k0=u.querySelector('.calc');if(k0)k0.style.height=c.v+'px';if(c.sec)_ppCur.body.appendChild(node('<div class="na-sec"><span>'+esc_(q.sec)+'</span></div>'));_ppCur.body.appendChild(wrap(u,false));_ppCur.fresh=false;n0++;});});
+      i+=a.length;continue;}
     if(o.gg){var ue=o.u0.cloneNode(true),ne=ue.querySelector('.no:not(.sub)');if(ne)ne.textContent=i+1;var ge=wrap(ue,true);ge.classList.add('na-en');put(hd?[hd,ge]:[ge]);i++;continue;}
     var ns=hd?[hd]:[],pre=null;
     if(o.fig&&(!L[i-1]||L[i-1].fig!==o.fig||hd)){ns.push(_ppMk_(_ppFigHtml_(o.fig)));}
@@ -138,8 +144,6 @@ function layQ(host,k,L){
     var qh=String(o.bx.q).replace(/<span class="pp-qrcap">[^<]*<\/span>/g,'').replace(/^<i class="pp-lism"><\/i>/,''),half=false;
     ns.push(_ppMk_('<div class="pp-it"><div class="no">'+(i+1)+'</div><div class="q">'+(o.l?'<span class="ggp">'+ktAtLis()+'</span>':'')+(o.k==='o'?'<span class="na-ox">○ ・ ×</span>':'')+qh+'<div style="clear:both"></div></div></div>'));
     put(ns,ns.length===1?pre:null);i++;}
-  /* 数学だけのページは、計算する所をページの下まで広げる */
-  _ppPages.forEach(function(p){var R=[].slice.call(p.body.querySelectorAll('.na-row'));if(!R.length)return;var bb=p.body.getBoundingClientRect(),fr=(bb.bottom-Math.max.apply(null,[].map.call(p.body.children,function(c){return c.getBoundingClientRect().bottom;}))-14)/R.length;if(fr>8)R.forEach(function(r){r.style.minHeight=(r.offsetHeight+Math.min(fr,400)-1)+'px';});});
   return _ppPages.map(function(p){return p.el;});}
 /* ぐるぐるの解き方＝解説の「>」の行（手順）だけ。無ければ「解き方：」の行か、はじめの2行 */
 function stepsOf(x){var one=function(w){w=(w||[]).map(String);var s=w.filter(function(l){return /^>/.test(l)&&l.indexOf('⟦')<0;}).map(function(l){return l.slice(1);});if(s.length)return '<ol style="margin:0;padding-left:1.4em">'+s.map(function(l){return '<li>'+l+'</li>';}).join('')+'</ol>';
@@ -157,13 +161,10 @@ function layA(host,k,L){host.innerHTML='';_ppPages=[];_ppCur=null;
 /* 1人ぶん。mai＝両面の枚数（0＝全部）。fix＝同じ紙を刷り直す（問題と順番を変えない） */
 function build(host,k,mai,fix){var Q=k.Q;if(!Q.length)return null;
   var ma=Q.filter(function(o){return o.gg&&!o.en;}),en=Q.filter(function(o){return o.gg&&o.en;});ggUnits(ma,false).forEach(function(u,i){ma[i].u0=u;});ggUnits(en,true).forEach(function(u,i){en[i].u0=u;});
-  /* 式・図・選択肢の列を、紙に置く幅で決めておく */
+  /* 式・図・選択肢の列と、計算の枠の幅を、紙に置く幅（186mm）で決めておく。数学は通常回と同じ組み方（左に問題・右に計算の枠） */
   var me=document.createElement('div');me.className='na';me.style.cssText='position:absolute;left:-99999px;top:0;width:186mm';document.body.appendChild(me);
-  ma.concat(en).forEach(function(o){var w=node('<div></div>');w.style.width=o.en?'186mm':'85mm';var g=wrap(o.u0,o.en);w.appendChild(g);me.appendChild(w);ggPaper.KX(g);});ggPaper.fitU(me);
-  ma.forEach(function(o){var w=o.u0.closest('.ggp').parentNode,R=w.getBoundingClientRect().right,bad=[].some.call(w.querySelectorAll('svg:not(.katex svg),.ch>span,.katex-html,table,img'),function(e){return e.getBoundingClientRect().right>R+1;})||w.offsetHeight>118*96/25.4||!!w.querySelector('.ch svg:not(.katex svg)');   /* 半分の幅に入らない問題は、横いっぱいに置く */
-    if(!bad){var F=[].slice.call(w.querySelectorAll('svg')).filter(function(e){return !e.closest('.katex')&&!e.closest('.ch');});bad=[].some.call(w.querySelectorAll('.ch>span'),function(c){var a=c.getBoundingClientRect();return F.some(function(e){var z=e.getBoundingClientRect();return a.left<z.right-1&&a.right>z.left+1&&a.top<z.bottom-1&&a.bottom>z.top+1;});});}   /* 図と選択肢が重なる問題も */
-    if(bad){o.wide=1;w.style.width='180mm';}});if(ma.some(function(o){return o.wide;}))ggPaper.fitU(me);
-  ma.forEach(function(o){var w=o.u0.closest('.ggp').parentNode;o.ht=(o.wide?1e5:0)+w.offsetHeight;});   /* 並べる順：横いっぱいの問題→背の高い問題（同じ高さどうしが横に並び、紙がむだにならない） */
+  ma.concat(en).forEach(function(o){var g=wrap(o.u0,o.en);me.appendChild(g);ggPaper.KX(g);});ggPaper.fitU(me);
+  if(ma.length){[].forEach.call(me.querySelectorAll('.su>.calc'),function(c){c.style.height='0px';});ggPaper.sdReady(me,ma.map(function(o){return o.u0;})).forEach(function(x,i){var o=ma[i];o.x0={q:x.q,s:0,sd:x.sd,wt:x.wt,aw:x.aw,c:!!x.c};});}
   ma.concat(en).forEach(function(o){o.u0.remove();});document.body.removeChild(me);
   var pick=Q,pages;host.style.cssText='position:absolute;left:-99999px;top:0;width:186mm';
   if(!fix&&mai){var cn={},ix={};Q.forEach(function(o){cn[o.s]=(cn[o.s]||0)+1;});var R=Q.map(function(o,i){ix[o.s]=(ix[o.s]||0)+1;return {o:o,v:(ix[o.s]-0.5)/cn[o.s],i:i};}).sort(function(a,b){return a.v-b.v||a.i-b.i;}).map(function(z){return z.o;});   /* Q は新しい間違いの順。教科ごとに同じ割合になるように並べる */
