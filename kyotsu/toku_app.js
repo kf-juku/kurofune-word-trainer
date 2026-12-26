@@ -1159,7 +1159,7 @@ const __tkK=()=>(typeof window._stuKey_==='function'?window._stuKey_('gg_tk_used
  function __gKb(){const kb=GURU.kubun;if(Array.isArray(kb)&&kb.length){let n=0;const a=kb.map(x=>{n+=+x[0];return x[1]+' '+(+x[0])+'問';});return a.join('・')+'・'+__gPM()+' '+(TFL.length-n)+'問';}return (GURU.hd&&GURU.hd.unit==='小学校の総復習'?'基礎計算':'復習')+' 3問・'+__gPM()+' '+(TFL.length-3)+'問';}
  function __gCvHd(){const h=GURU.hd;if(!h)return __gHd(TEST.name,null,TFL.length);
   const dots=Array.from({length:h.n},(_,i)=>`<span class="${i+1===h.k?'on':''}">${i+1}</span>`).join('');
-  return `<div class="gcvh"><div class="gcvk">${h.grade}${GURU.en?'英語':(h.sjn||'数学')}　ぐるぐる</div><div class="gcvt">${h.n?`${h.unit}${h.n>1?`<span class="gdots gdi" aria-label="${h.unit}の${h.k}番目のパート（全${h.n}パート）">${dots}</span>`:''}`:`${h.unit} ${h.maru}`}</div><div class="gcvs">${h.main}${h.sub?`<small>${h.sub}</small>`:''}</div>`
+  return `<div class="gcvh"><div class="gcvk">${h.grade}${GURU.en?'英語':(h.sjn||'数学')}　ぐるぐる${h.pno?`　${h.n?'':'入試 '}<b>${h.pno}</b>`:''}</div><div class="gcvt">${h.n?`${h.unit}${h.n>1?`<span class="gdots gdi" aria-label="${h.unit}の${h.k}番目のパート（全${h.n}パート）">${dots}</span>`:''}`:`${h.unit} ${h.maru}`}</div><div class="gcvs">${h.main}${h.sub?`<small>${h.sub}</small>`:''}</div>`
    +(__gCvNY(GURU.examples)?'<div class="gnyb">神奈川県 公立高校入試に出た形</div>':'')
    +(h.n?'':(h.aft?`<div class="gcvk" style="margin-top:6px">${h.aft} が終わったら挑戦</div>`:''))  /* 2026-11-01 入試パターン（hd.n＝0）：丸の列の代わりに「○○ のあと」 */
    +`<div class="gcvr"><span class="gcvrd">${__gRD(TEST.ver||'A1')}</span><span class="gcvrt">${TFL.length}問・${TEST.min||10}分</span></div></div>`;}
