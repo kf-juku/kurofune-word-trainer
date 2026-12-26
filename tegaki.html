@@ -15,10 +15,10 @@ button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:3px solid
 .ja{font-size:30px;font-weight:700;line-height:1.4;margin:0 0 12px}
 .ms{display:grid;gap:10px;margin-bottom:14px}.ms.n2{grid-template-columns:1fr 1fr}.ms.n3{grid-template-columns:1fr 1fr 1fr}
 .an{display:block;width:100%;min-height:92px;padding:6px 8px;border-radius:12px;background:var(--soft);border:2px solid var(--soft);text-align:center;overflow:hidden}
-.an small{display:block;font-size:14px;color:var(--sub);font-weight:700}.an b{display:block;font:600 clamp(18px,4.6vw,29px)/1.3 Georgia,"Times New Roman",serif;min-height:1.3em;overflow-wrap:anywhere}.an i{display:block;font-style:normal;font-size:15px}
-.an.now{border-color:var(--blue);background:#fff}.an.o{border-color:var(--ok)}.an.o b{color:var(--ok)}.an.x{border-color:var(--ng)}.an.x b{color:var(--ng)}.an:disabled{opacity:1}
+.an small{display:block;font-size:14px;color:var(--sub);font-weight:700}.an b{display:block;font:600 clamp(19px,5vw,36px)/1.3 Georgia,"Times New Roman",serif;min-height:1.3em;overflow-wrap:anywhere}.an i{display:block;font-style:normal;font-size:15px}
+.an b.w{font:500 15px/2.4 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;white-space:nowrap;color:var(--sub);animation:pk 1s ease-in-out infinite alternate}@keyframes pk{to{opacity:.35}}@media(prefers-reduced-motion:reduce){.an b.w{animation:none}}.an b.e{font:600 15px/2.4 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;color:var(--ng)}.an.now{border-color:var(--blue);background:#fff}.an.o{border-color:var(--ok)}.an.o b{color:var(--ok)}.an.x{border-color:var(--ng)}.an.x b{color:var(--ng)}.an:disabled{opacity:1}
 .pad{border:2px solid var(--blue);border-radius:16px;overflow:hidden}.cv{position:relative;height:240px;background:#fff}.cv canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
-.tl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;background:var(--soft)}.tl .go{margin-left:auto;min-width:110px}.tl .on{border-color:var(--blue);color:var(--blue)}.yo{padding:10px 12px 14px;text-align:center;background:#e8f0ff}.yo small{display:block;font-size:14px;font-weight:700;color:var(--sub)}.yo b{display:block;font:700 clamp(38px,9vw,50px)/1.25 Georgia,serif;margin:0 0 10px;overflow-wrap:anywhere}.yo div{display:flex;justify-content:center;gap:12px}.yo button{flex:0 1 190px;min-height:52px}.yo .y{border:2.5px solid var(--blue);color:var(--blue)}
+.tl{display:flex;gap:8px;align-items:stretch;padding:10px;background:var(--soft)}.tl button{min-height:60px}.tl .ic{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:0 1 96px;padding:4px 6px;font-size:14px;line-height:1.3;color:var(--ink);white-space:nowrap}.tl svg{width:26px;height:26px;display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.tl .go{margin-left:auto;min-width:84px;flex:0 1 130px;font-size:19px}.tl .on{background:var(--ink);border-color:var(--ink);color:#fff}
 .row{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}.row .go{margin-left:auto;min-width:160px}
 .ten{font-size:52px;font-weight:800;line-height:1.2;margin:8px 0}
 table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);font-size:16px}td b{font-family:Georgia,serif}
@@ -44,14 +44,16 @@ function paint(g,W,Hh,L){g.fillStyle='#fff';g.fillRect(0,0,W,Hh);Y.forEach((y,k)
 function kiri(S,W0,Hh){const x=S.flat().map(p=>p[0]),a=Math.max(0,Math.min(...x)-24),W=Math.max(60,Math.min(W0,Math.max(...x)+24)-a),k=Math.min(1,700/W),c=el('canvas',{width:Math.ceil(W*k),height:Math.ceil(Hh*k)}),g=c.getContext('2d');g.scale(k,k);paint(g,W,Hh,S.map(s=>s.map(p=>[p[0]-a,p[1]])));return c;}
 const HH=240;
 /* ---- 書く欄：書いた字は空欄ごとに残す。もう一度開くと、書いた字が出て、一画ずつ戻せる ---- */
-let S=[],cur=null,er=false,pen=false,busy=false,C=null,now=null,run=0;
+let S=[],cur=null,er=false,pen=false;
 const cv=el('canvas'),box=el('div',{className:'cv'},cv),b=(t,f,c='')=>el('button',{type:'button',textContent:t,className:c,onclick:f});
-const bE=b('消しゴム',()=>{er=!er;up();}),bU=b('1つ戻す',()=>{S.pop();draw();}),bC=b('全部消す',()=>{S=[];er=false;draw();}),bO=b('OK',()=>ok(),'go'),tl=el('div',{className:'tl'},bE,bU,bC,bO),yo=el('div',{className:'yo',hidden:true});
-$('hp').append(el('div',{className:'pad'},box,tl,yo));
+const IC={k:'<path d="M8.5 19.5 3.6 14.6a1.6 1.6 0 0 1 0-2.3l8.7-8.7a1.6 1.6 0 0 1 2.3 0l5.8 5.8a1.6 1.6 0 0 1 0 2.3l-7.8 7.8z"/><path d="m8 8 8 8M7.5 19.5H21"/>',u:'<path d="M8.5 5 4 9.5 8.5 14"/><path d="M4 9.5h10a5.5 5.5 0 0 1 0 11H9"/>',d:'<path d="M4 6.5h16M9 6.5V4.2h6v2.3M6 6.5l1 13.3h10l1-13.3M10 10.5v5.5M14 10.5v5.5"/>'};
+const ib=(k,t,f)=>{const e=b('',f,'ic');e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>';e.append(t);return e;};
+const bE=ib('k','消しゴム',()=>{er=!er;up();}),bU=ib('u','1つ戻す',()=>{S.pop();draw();}),bC=ib('d','全部消す',()=>{S=[];er=false;draw();}),bO=b('OK',()=>ok(),'go'),tl=el('div',{className:'tl'},bE,bU,bC,bO);
+$('hp').append(el('div',{className:'pad'},box,tl));
 function draw(){const r=box.getBoundingClientRect();if(!r.width)return;const d=devicePixelRatio||1,w=Math.round(r.width*d),h=Math.round(r.height*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);paint(g,r.width,r.height,S);up();}
-function up(){bE.classList.toggle('on',er);[bE,bU,bC,bO].forEach(x=>x.disabled=!S.length||busy);}
+function up(){bE.classList.toggle('on',er);bE.setAttribute('aria-pressed',er);[bE,bU,bC,bO].forEach(x=>x.disabled=!S.length);if(T&&!$('s1').hidden)ckk();}
 const at=e=>{const r=cv.getBoundingClientRect();return [Math.round(e.clientX-r.left),Math.round(e.clientY-r.top)];},rub=p=>{const n=S.length;S=S.filter(s=>!s.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<16));if(!S.length)er=false;if(S.length!==n)draw();},put=p=>{const s=cur.s,q=s[s.length-1];if(Math.hypot(p[0]-q[0],p[1]-q[1])>=3)s.push(p);};
-cv.onpointerdown=e=>{if(busy||!yo.hidden||cur)return;if(e.pointerType==='pen')pen=true;else if(pen&&e.pointerType==='touch')return;e.preventDefault();try{cv.setPointerCapture(e.pointerId);}catch(x){}cur={id:e.pointerId,s:er?null:[at(e)]};if(er)rub(at(e));else{S.push(cur.s);draw();}};
+cv.onpointerdown=e=>{if(cur)return;if(e.pointerType==='pen')pen=true;else if(pen&&e.pointerType==='touch')return;e.preventDefault();try{cv.setPointerCapture(e.pointerId);}catch(x){}cur={id:e.pointerId,s:er?null:[at(e)]};if(er)rub(at(e));else{S.push(cur.s);draw();}};
 cv.onpointermove=e=>{if(!cur||cur.id!==e.pointerId)return;const L=e.getCoalescedEvents?e.getCoalescedEvents():[];(L.length?L:[e]).forEach(v=>cur.s?put(at(v)):rub(at(v)));if(cur.s)draw();};
 cv.onpointerup=cv.onpointercancel=e=>{if(cur&&cur.id===e.pointerId){cur=null;up();}};cv.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 const ro=new ResizeObserver(draw);ro.observe(box);
@@ -59,35 +61,45 @@ const ro=new ResizeObserver(draw);ro.observe(box);
 let T=null,R=0,cel=0;   /* T＝{id,nm,er,row,a:[[{t,s,n}]],z:[行ごとの○×]}  n＝その欄を何回読んだか */
 const sv=()=>{try{localStorage.setItem('tegaki_t',JSON.stringify(T));}catch(e){}},ld=()=>{try{return JSON.parse(localStorage.getItem('tegaki_t')||'null');}catch(e){return null;}};
 const W=10,no=r=>T.f+r+1,han=t=>`${ER[t.er][0]}　${t.f+1}〜${t.f+W}番`,nc=()=>ER[T.er][2],ans=(r,c)=>V[r][c+1].split('/'),hit=(r,c,t)=>ans(T.f+r,c).includes(String(t).toLowerCase());
-function open_(c){run++;busy=false;bO.textContent='OK';cel=c;const x=c<0?null:T.a[T.row][c];S=x?x.s.map(s=>s.map(p=>p.slice())):[];er=false;yo.hidden=true;tl.hidden=false;$('hp').hidden=c<0;show();draw();}
-function show(){const r=T.row,z=T.z[r];$('qn').textContent=`${han(T)}　${r+1} / ${W}`;$('qj').textContent=V[T.f+r][0];
-  $('qm').replaceChildren(el('div',{className:'ms n'+nc()},...Array.from({length:nc()},(_,c)=>{const x=T.a[r][c],e=el('button',{type:'button',className:'an'+(z?(z[c]?' o':' x'):c===cel?' now':''),disabled:!!z},el('small',{textContent:KT[c]}),el('b',{textContent:x?x.t:''}));if(z)e.append(el('i',{textContent:z[c]?'○':'正解 '+ans(T.f+r,c).join('／')}));e.onclick=()=>{if(!busy)open_(c);};return e;})));
-  if(z)$('hp').hidden=true;$('qt').textContent=z?(z.every(v=>v)?'正解！':''):cel<0?'直したい所は、押すと書き直せる。':'';const f=T.a[r].filter(Boolean).length===nc();$('ck').textContent=!z?'答え合わせ':r<W-1?'次へ →':'結果を見る';$('ck').disabled=!z&&(!f||busy);}
+function open_(c){cel=c;const x=c<0?null:T.a[T.row][c];S=x?x.s.map(s=>s.map(p=>p.slice())):[];er=false;$('hp').hidden=c<0;show();draw();}
+/* 欄の中身 x＝{s 線, t 読んだ字, w 読み取り中, e 読めなかった} */
+function show(){const r=T.row,z=T.z[r],A=T.a[r];$('qn').textContent=`${han(T)}　${r+1} / ${W}`;$('qj').textContent=V[T.f+r][0];
+  $('qm').replaceChildren(el('div',{className:'ms n'+nc()},...Array.from({length:nc()},(_,c)=>{const x=A[c],e=el('button',{type:'button',className:'an'+(z?(z[c]?' o':' x'):c===cel?' now':''),disabled:!!z},el('small',{textContent:KT[c]}),el('b',{textContent:!x?'':x.w?'読み取り中…':x.e?'もう一度書く':x.t,className:!x?'':x.w?'w':x.e?'e':''}));if(z)e.append(el('i',{textContent:z[c]?'○':'正解 '+ans(T.f+r,c).join('／')}));e.onclick=()=>open_(c);return e;})));
+  if(z)$('hp').hidden=true;const f=A.every(x=>x&&x.t),w=A.some(x=>x&&x.w);$('qt').textContent=z?(z.every(v=>v)?'正解！':''):cel>=0?'':A.some(x=>x&&x.e)?'読めなかった欄を押して、もう一度書いてください。':f?'書いた字とちがうときは、その欄を押して直す。':'';$('ck').textContent=!z?'答え合わせ':r<W-1?'次へ →':'結果を見る';ckk();}
+/* 全部読めて、直しかけの字が無いときだけ答え合わせできる */
+function ckk(){const r=T.row,A=T.a[r];$('ck').disabled=!T.z[r]&&(!A.every(x=>x&&x.t)||cel>=0&&J()!==JSON.stringify(A[cel]?A[cel].s:[]));}
 const J=()=>JSON.stringify(S);
-async function ok(){if(busy||!S.length)return;const r=T.row,c=cel,o=T.a[r][c],me=++run;if(o&&JSON.stringify(o.s)===J())return kiku(o.t,o.s,o.n,o.rid);   /* 書きかえていない字は読み直さない */
-  busy=true;up();show();bO.textContent='読んでいます…';const s=JSON.parse(J()),t0=performance.now();
-  try{const d=await post({a:'yomu',tid:T.id,nm:T.nm,er:T.er,no:no(r),c,n:(T.n[r+'_'+c]=(T.n[r+'_'+c]||0)+1),w:Math.round(box.clientWidth),h:HH,s,png:kiri(s,box.clientWidth,HH).toDataURL('image/png').split(',')[1]});if(me!==run)return;say('');busy=false;bO.textContent='OK';up();kiku(d.t,s,Math.round(performance.now()-t0),d.rid);}
-  catch(e){if(me!==run)return;busy=false;bO.textContent='OK';up();show();say(e.message);}}
-function kiku(t,s,ms,rid){tl.hidden=true;yo.hidden=false;yo.replaceChildren(el('small',{textContent:t?'読み取った字':'読めませんでした'}),el('b',{textContent:t||'？'}),el('div',{},b('書き直す',()=>{yo.hidden=true;tl.hidden=false;draw();}),...(t?[b('これでOK',()=>{T.a[T.row][cel]={t,s,n:ms,rid};sv();const m=Array.from({length:nc()},(_,i)=>i).find(i=>!T.a[T.row][i]);open_(m==null?-1:m);},'y')]:[])));}
+/* OK を押したら、読み取りを待たずに次の欄へ進む。読んだ字は届いた順に上の欄へ出る */
+const tsugi=()=>{const m=T.a[T.row].findIndex(x=>!x);open_(m);};
+function ok(){if(!S.length)return;const t=T,r=T.row,c=cel,o=T.a[r][c],s=JSON.parse(J());if(o&&!o.e&&JSON.stringify(o.s)===J())return tsugi();   /* 書きかえていない字は読み直さない */
+  const x=T.a[r][c]={s,w:1},t0=performance.now(),k=r+'_'+c,go={a:'yomu',ura:1,tid:T.id,nm:T.nm,er:T.er,no:no(r),c,n:(T.n[k]=(T.n[k]||0)+1),w:Math.round(box.clientWidth),h:HH,s,png:kiri(s,box.clientWidth,HH).toDataURL('image/png').split(',')[1]};say('');sv();tsugi();
+  const fin=()=>{delete x.w;if(t.a[r][c]!==x||T!==t)return;sv();if(!$('s1').hidden&&T.row===r)show();};
+  post(go).then(d=>{if(d.t){x.t=d.t;x.rid=d.rid;x.n=Math.round(performance.now()-t0);}else x.e=1;if(d.ura)nokosu(go,d);fin();},e=>{x.e=1;if(t.a[r][c]===x&&T===t)say(e.message);fin();});}
 /* 書いている画面では、手のひらや指が枠の外に当たってもページを動かさない（画面に入りきらないときだけ、枠の外で動かせる） */
 document.addEventListener('touchmove',e=>{if($('s1').hidden||!e.cancelable)return;if(document.documentElement.scrollHeight<=innerHeight+4||(e.target.closest&&e.target.closest('.pad')))e.preventDefault();},{passive:false});
 cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
-$('ow').onclick=()=>{run++;busy=false;say('');if(T.z.filter(Boolean).length)owari();else hajime();};
-$('ck').onclick=()=>{const r=T.row;if(!T.z[r]){T.z[r]=T.a[r].map((x,c)=>hit(r,c,x.t));T.mi.push({no:no(r),x:T.a[r].map((x,c)=>({c,t:x.t,rid:x.rid,ms:x.n,ok:T.z[r][c]}))});sv();okuru();run++;show();return;}
+$('ow').onclick=()=>{say('');if(T.z.filter(Boolean).length)owari();else hajime();};
+$('ck').onclick=()=>{const r=T.row;if(!T.z[r]){T.z[r]=T.a[r].map((x,c)=>hit(r,c,x.t));T.mi.push({no:no(r),x:T.a[r].map((x,c)=>({c,t:x.t,rid:x.rid,ms:x.n,ok:T.z[r][c]}))});sv();okuru();show();return;}
   if(r<W-1){T.row++;sv();open_(0);scrollTo(0,0);}else owari();};
+/* 書いた字と読んだ字を裏で残す。生徒は待たない。送れなかった分は端末に残し、次のときに一緒に送る */
+let HO=[],hoi=0;try{HO=JSON.parse(localStorage.getItem('tegaki_ho')||'[]');}catch(e){}
+const hs=()=>{try{localStorage.setItem('tegaki_ho',JSON.stringify(HO));}catch(e){}},ima=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;};
+function nokosu(g,d){HO.push({tid:g.tid,nm:g.nm,er:g.er,x:{rid:d.rid,at:ima(),no:g.no,c:g.c,n:g.n,t:d.t,ms:d.ms,i:d.i,o:d.o,w:g.w,h:g.h,s:g.s}});hs();hosu();}
+async function hosu(){if(hoi||!HO.length)return;hoi=1;const m=HO.slice(0,10);let k=false;try{await post({a:'hozon',rows:m},40000);HO=HO.slice(m.length);hs();k=true;}catch(e){}hoi=0;if(k&&HO.length)return hosu();if(!$('s2').hidden)okutta();}
+const okutta=()=>{const n=T.mi.length+HO.length;$('rs').textContent=!n?'答えは全部送りました。':ok2||hoi?'答えを送っています…':'まだ送れていない答えがある。';if(n&&!ok2&&!hoi)$('rs').append(b('もう一度送る',()=>{okuru();hosu();okutta();}));};
 /* 決まった答えを送る。送れなかった分は端末に残し、次のときに一緒に送る */
-let ok2=null;async function okuru(){if(ok2||!T||!T.mi.length)return;const t=T,m=t.mi.slice();ok2=post({a:'kime',tid:t.id,nm:t.nm,er:t.er,rows:m}).then(()=>{t.mi=t.mi.slice(m.length);if(T===t)sv();return true;},()=>false);const g=await ok2;ok2=null;if(g&&t.mi.length)okuru();if(!$('s2').hidden)$('rs').textContent=t.mi.length?'まだ送れていない答えがある。':'答えは全部送りました。';if(!$('s2').hidden&&t.mi.length)$('rs').append(b('もう一度送る',okuru));}
+let ok2=null;async function okuru(){if(ok2||!T||!T.mi.length)return;const t=T,m=t.mi.slice();ok2=post({a:'kime',tid:t.id,nm:t.nm,er:t.er,rows:m}).then(()=>{t.mi=t.mi.slice(m.length);if(T===t)sv();return true;},()=>false);const g=await ok2;ok2=null;if(g&&t.mi.length)okuru();if(!$('s2').hidden)okutta();}
 function owari(){const z=T.z.flat(),g=z.filter(Boolean).length;scr(2);$('rn').textContent=han(T)+(T.z.length<W?`　${T.z.length}問まで`:'');$('rt').textContent=g+' / '+z.length;$('rm').textContent=g===z.length?'全問正解！おめでとう':g>=z.length*.8?'よくできた！':'';
-  const L=T.z.map((q,r)=>[q,r]).filter(x=>x[0].some(v=>!v));$('rl').replaceChildren(L.length?el('table',{},el('thead',{},el('tr',{},...['まちがえた動詞',...KT.slice(0,nc())].map(t=>el('th',{textContent:t})))),el('tbody',{},...L.map(([q,r])=>el('tr',{},el('td',{textContent:V[T.f+r][0]}),...q.map((v,c)=>{const d=el('td',{},el('b',{textContent:ans(T.f+r,c).join('／')}));if(!v){d.style.color='var(--ng)';d.append(el('div',{className:'sub',textContent:'書いた字 '+T.a[r][c].t}));}return d;}))))):'');okuru();$('rs').textContent=T.mi.length?'答えを送っています…':'答えは全部送りました。';}
+  const L=T.z.map((q,r)=>[q,r]).filter(x=>x[0].some(v=>!v));$('rl').replaceChildren(L.length?el('table',{},el('thead',{},el('tr',{},...['まちがえた動詞',...KT.slice(0,nc())].map(t=>el('th',{textContent:t})))),el('tbody',{},...L.map(([q,r])=>el('tr',{},el('td',{textContent:V[T.f+r][0]}),...q.map((v,c)=>{const d=el('td',{},el('b',{textContent:ans(T.f+r,c).join('／')}));if(!v){d.style.color='var(--ng)';d.append(el('div',{className:'sub',textContent:'書いた字 '+T.a[r][c].t}));}return d;}))))):'');okuru();hosu();okutta();}
 $('ag').onclick=()=>hajime();
 function hajime(){const o=ld();if(o&&o.v===2&&o.mi.length){T=o;okuru();}T=null;scr(0);
   $('er').replaceChildren(...Object.entries(ER).map(([k,v])=>el('div',{},el('h2',{textContent:v[0]}),el('p',{className:'sub',textContent:v[1]+'を書く'}),el('div',{className:'k'},...[0,W].map(f=>b(`${f+1}〜${f+W}番`,()=>hajimeru(k,f)))))));
-  const z=o&&o.v===2&&o.z.length<W&&o.a[0].some(Boolean);$('tk').hidden=$('tz').hidden=!z;if(z)$('tz').textContent=`途中のテスト：${han(o)}の${o.row+1}問目`;$('tk').onclick=()=>{say('');T=o;scr(1);okuru();open_(T.a[T.row].findIndex(x=>!x));};}
+  const z=o&&o.v===2&&o.z.length<W&&o.a[0].some(Boolean);$('tk').hidden=$('tz').hidden=!z;if(z)$('tz').textContent=`途中のテスト：${han(o)}の${o.row+1}問目`;$('tk').onclick=()=>{say('');T=o;T.a.flat().forEach(x=>{if(x&&!x.t){delete x.w;x.e=1;}});scr(1);okuru();tsugi();};}
 /* 名前は聞かない。だれのテストかは id で分け、見分けるために始めた日時を入れる */
 function hajimeru(er,f){const d=new Date(),p=n=>String(n).padStart(2,'0');say('');T={v:2,id:d.getTime().toString(36)+Math.random().toString(36).slice(2,7),nm:`${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`,er,f,row:0,a:Array.from({length:W},()=>Array(ER[er][2]).fill(null)),z:[],n:{},mi:[]};sv();scr(1);open_(0);}
 /* ---- 先生：書いた字と読み取りの一覧 ---- */
 async function ichiran(){scr(3);$('km').textContent='読み込み中…';try{const d=await post({a:'ichiran',ss:H.s},60000),L=d.rows;const kz=()=>{const n=L.length,z=L.filter(x=>x.z).length,m=L.map(x=>x.ai).sort((p,q)=>p-q);$('km').textContent=n?`書いた字 ${n}　読みちがい ${z}（${(z/n*100).toFixed(1)}%）　AIが読む時間のまん中 ${(m[n>>1]/1000).toFixed(1)}秒`:'まだ記録がありません';};kz();
   $('kd').replaceChildren(...L.map(x=>{const e=el('div',{className:x.z?'z':''}),t=b(x.z?'読みちがい ✓':'読みちがい',async()=>{t.disabled=true;try{await post({a:'shirushi',ss:H.s,rid:x.rid,z:!x.z});x.z=!x.z;t.textContent=x.z?'読みちがい ✓':'読みちがい';e.className=x.z?'z':'';kz();say('');}catch(q){say(q.message);}t.disabled=false;});e.append(kiri(x.s,x.w,x.h),el('div',{},'読んだ字 ',el('b',{textContent:x.t||'（読めない）'})),el('div',{className:'sub',textContent:`${x.nm} に始めた子　${ER[x.er][0]} ${x.no}番 ${V[x.no-1][0]}・${KT[x.c]}（正解 ${ans(x.no-1,x.c).join('／')}）`}),t);return e;}));}catch(e){$('km').textContent='';say(e.message);}}
-if(!G)say('先生からもらったQRコードで開いてください。');else if(H.s)ichiran();else hajime();
+if(!G)say('先生からもらったQRコードで開いてください。');else if(H.s)ichiran();else{hajime();post({a:'okosu'}).catch(()=>{}).then(hosu);}   /* 先に1回つないで、GAS の最初の遅さを書く前に済ませる */
 }
 </script></body></html>
