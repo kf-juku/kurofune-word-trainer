@@ -343,6 +343,7 @@ const CSS_GG=`
 .ggp .gge .edl{line-height:1.6;gap:5px}
 .ggp .gge .eqq{font-weight:600}
 .ggp .gge .gq .eqq{display:inline}
+.ggp .gge .gq .edoc+.eqq::before{content:'\\A';white-space:pre}
 .ggp .gge .m2t{display:inline-block;margin-left:6px;border:1.3px solid #111;border-radius:4px;padding:0 4px;font-size:10.5px;font-weight:800;line-height:1.35;vertical-align:1px;white-space:nowrap}
 .ggp .gge .sq .an{height:11mm;width:16mm}
 .ggp .gge .an2{flex:none;display:flex;gap:1.2mm;align-self:center}
