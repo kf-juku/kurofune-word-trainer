@@ -41,6 +41,10 @@ function upN(u){var n=[u[1],-u[0]];if(n[1]>1e-9||(Math.abs(n[1])<=1e-9&&n[0]<0))
 function rotv(u,t){return [u[0]*Math.cos(t)-u[1]*Math.sin(t),u[0]*Math.sin(t)+u[1]*Math.cos(t)];}
 function foot(p,a,b){var u=unit2(a,b),t=(p[0]-a[0])*u[0]+(p[1]-a[1])*u[1];return [a[0]+u[0]*t,a[1]+u[1]*t];}
 function lineCirc(a,b,c,r){var u=unit2(a,b),f=foot(c,a,b),h=dist(c,f);if(h>=r)return [];var w=Math.sqrt(r*r-h*h);return [[f[0]-u[0]*w,f[1]-u[1]*w],[f[0]+u[0]*w,f[1]+u[1]*w]];}
+/* かく画面（コンパスと定規）と、生徒の図の広さ。図の置き方は 340×300 のまま、まわりに余白を足す（上下 36・左右は画面の形しだいで 16 以上）。
+   2026-12-27 18:06 川上さん（修正メモ箱 jsg8・iPad 横向きの解き直しの写真）「キャンバスが、小さい！！」：開きを大きめにすると、弧の交わる所とコンパスの頭が図の上下から出て、針を置けなかった */
+var MGX=16,MGY=36,VW=W+MGX*2,VH=H+MGY*2;
+function inView(p,m,P){m=m||6;var x=(P&&P.mgx)||MGX;return p[0]>=m-x&&p[0]<=W+x-m&&p[1]>=m-MGY&&p[1]<=H+MGY-m;}
 function inBox(p,m){m=m||6;return p[0]>=m&&p[0]<=W-m&&p[1]>=m&&p[1]<=H-m;}
 function gpt(P,n){return P.pts[n]||(P.rx&&P.rx[n])||null;}
 
@@ -241,8 +245,8 @@ function yes(n,set){return {ok:true,adv:n==null?1:n,set:set};}function wait(m){r
 function coach(P,S,a){var st=P.steps[S.k],g=P.goals[st.g];return g.k==='bis'?coachBis(P,S,st,a):g.k==='perp'?coachPerp(P,S,st,g,a):g.k==='a60'?coachA60(P,S,st,g,a):g.k==='ln'?coachLn(P,S,st,g,a):coachAbis(P,S,st,g,a);}
 function coachLn(P,S,st,g,a){var V=P.pts;if(a.t!=='line')return no('ここは、定規で直線を引く。');return (onLine(a,V[g.a],11)&&onLine(a,V[g.b],11))||(inf(a,V[g.a])&&inf(a,V[g.b]))?yes():no('引く場所がちがう。点 '+g.a+' と点 '+g.b+' を通る直線を引く。');}
 function coachPerp(P,S,st,g,a){var V=P.pts,P0=V[g.p],l1=V[g.l[0]],l2=V[g.l[1]],j=st.j,rd=st.g>0,m=S.m,hd=g.on?0:dist(P0,foot(P0,l1,l2)),CD,C,D,dd,X,c,L;
-  function r1ok(r){var cd=perpCD(P0,l1,l2,g.on,r);return r>(g.on?24:hd*1.12)&&cd.length===2&&inBox(cd[0],10)&&inBox(cd[1],10);}
-  function xs(r){return perpX(P0,C,D,r).filter(function(x){return inBox(x,4);});}
+  function r1ok(r){var cd=perpCD(P0,l1,l2,g.on,r);return r>(g.on?24:hd*1.12)&&cd.length===2&&inView(cd[0],10,P)&&inView(cd[1],10,P);}
+  function xs(r){return perpX(P0,C,D,r).filter(function(x){return inView(x,4,P);});}
   if(j===0){if(a.t!=='needle')return no(rd?'次の作図にうつる。コンパスで、針を置く点を押す。':'最初は、コンパスで針を置く点を押す。');return same(a.p,P0)?yes():no('最初に針を置くのは、点 '+g.p+'。');}
   if(j===1){if(a.t==='open')return r1ok(a.r)?yes():no(g.on?(a.r<=24?'開きがせまい。もう少し広げる。':'開きが広すぎる。弧と直線の交点が図の外に出てしまう。'):(a.r<=hd*1.12?'開きがせまい。弧が直線と2か所で交わるように広げる。':'開きが広すぎる。弧と直線の交点が図の外に出てしまう。'));
     if(rd&&a.t==='arc'){if(!r1ok(a.r))return no('今の開きでは、うまくかけない。［開きを決める］を押して決め直す。');CD=perpCD(P0,l1,l2,g.on,a.r);return (has(a,ang(P0,CD[0]),0.04)&&has(a,ang(P0,CD[1]),0.04))?yes(2,{r1:a.r}):skip(g.on?'弧が足りない。直線と '+g.p+' の両側ではっきり交わる所までのばす。':'弧が足りない。直線と2か所ではっきり交わる所までのばす。');}
@@ -258,8 +262,8 @@ function coachPerp(P,S,st,g,a){var V=P.pts,P0=V[g.p],l1=V[g.l[0]],l2=V[g.l[1]],j
   if(j===7){if(a.t==='open')return no('開きは変えない。同じ開きのまま弧をかく。');if(a.t!=='arc')return no('ここは、コンパスで弧をかく。');c=S.needle;X=m.X;L=arcsOf(S,c,a.r).concat([a]);return (X&&Math.abs(a.r-dist(c,X))<1.5&&covers(L,c,ang(c,X),0.04))?yes():wait('弧が足りない。さっきの弧とはっきり交わる所までのばす。');}
   if(a.t!=='line')return no('ここは、定規で直線を引く。');X=m.X;return (X&&onLine(a,P0,11)&&onLine(a,X,11))||(X&&inf(a,P0)&&inf(a,X))?yes():no('引く場所がちがう。'+g.p+' と、2つの弧が交わった点を通る直線を引く。');}
 function coachA60(P,S,st,g,a){var V=P.pts,O=V[g.o],B=V[g.b],u=unit2(O,B),j=st.j,rd=st.g>0,m=S.m,C,X,c,L;
-  function xs(r){return [-1,1].map(function(sg){var x=rotv(u,sg*Math.PI/3);return [O[0]+x[0]*r,O[1]+x[1]*r];}).filter(function(x){return inBox(x,6);});}
-  function rok(r){var Cc=[O[0]+u[0]*r,O[1]+u[1]*r];return r>24&&inBox(Cc,8)&&xs(r).length>0;}
+  function xs(r){return [-1,1].map(function(sg){var x=rotv(u,sg*Math.PI/3);return [O[0]+x[0]*r,O[1]+x[1]*r];}).filter(function(x){return inView(x,6,P);});}
+  function rok(r){var Cc=[O[0]+u[0]*r,O[1]+u[1]*r];return r>24&&inView(Cc,8,P)&&xs(r).length>0;}
   if(j===0){if(a.t!=='needle')return no(rd?'次の作図にうつる。コンパスで、針を置く点を押す。':'最初は、コンパスで針を置く点を押す。');return same(a.p,O)?yes():no('最初に針を置くのは、点 '+g.o+'。');}
   if(j===1){if(a.t==='open')return rok(a.r)?yes():no(a.r<=24?'開きがせまい。もう少し広げる。':'開きが広すぎる。弧が図の外に出てしまう。');
     if(rd&&a.t==='arc'){if(!rok(a.r))return no('今の開きでは、うまくかけない。［開きを決める］を押して決め直す。');X=xs(a.r).filter(function(x){return has(a,ang(O,x),0.04);})[0];return (has(a,ang(O,B),0.04)&&X)?yes(2,{r1:a.r,X:X}):skip('弧が足りない。半直線 '+g.o+g.b+' と交わり、上へ大きくのびる弧にする。');}
@@ -356,9 +360,10 @@ function modelOf(P){var LA=P.combo?layC(P):null,MKS=[];var o={arcs:[],sub:[],joi
       PA({t:'arc',c:O,r:r1,a0:lo-0.22,a1:hi+0.22},arcAt(CD[0],Xp,r2,0.45),arcAt(CD[1],Xp,r2,0.45));L=[O,ext(O,P.pt&&dist(O,P.pt)>dist(O,Xp)?P.pt:Xp,40)[1]];}
     if(multi)(o.sub.push(L),o.seq.push({t:'line',l:L,g:gi,ans:false}));else (o.line=L,o.seq.push({t:'line',l:L,g:gi,ans:true}));});return o;}
 var JOINC='#9ca3af';
+function cvWide(c,w,mx){var d=(root.devicePixelRatio||1),k=d*w/(W+mx*2),g=c.getContext('2d');c.width=Math.round(w*d);c.height=Math.round(VH*k);g.setTransform(k,0,0,k,mx*k,MGY*k);g.lineCap='round';g.lineJoin='round';return g;}
 function cvFit(c,w){var d=(root.devicePixelRatio||1),g=c.getContext('2d');c.width=Math.round(w*d);c.height=Math.round(w*H/W*d);g.setTransform(d*w/W,0,0,d*w/W,0,0);g.lineCap='round';g.lineJoin='round';return g;}
 function drawModel(c,P){var w=c.getBoundingClientRect().width||300,g=cvFit(c,w),K=pen(g),M=modelOf(P);g.clearRect(0,0,W,H);drawBase(P,K);M.joins.forEach(function(l){K.l(l[0],l[1],JOINC,1.5,[4,4]);});M.arcs.forEach(function(a){K.a(a,GRAY,1.6);});M.sub.forEach(function(l){K.l(l[0],l[1],GRAY,1.8);});if(M.line)K.l(M.line[0],M.line[1],SHU,4.2);if(M.lab)K.t(M.lab[1],Math.max(12,Math.min(W-12,M.lab[0][0])),Math.max(12,Math.min(H-12,M.lab[0][1])),15,SHU);drawLabels(P,K,M.pt,SHU);}
-function drawMine(c,P,acts,mark,pt){var w=c.getBoundingClientRect().width||300,g=cvFit(c,w),K=pen(g);g.clearRect(0,0,W,H);drawBase(P,K);drawActs(P,K,acts,mark);drawLabels(P,K,pt,GREEN);}
+function drawMine(c,P,acts,mark,pt){var w=c.getBoundingClientRect().width||300,g=cvWide(c,w,MGX),K=pen(g);g.clearRect(-MGX,-MGY,VW,VH);drawBase(P,K);drawActs(P,K,acts,mark);drawLabels(P,K,pt,GREEN);}
 
 /* ---- 見た目 ---- */
 var CSS='.skz{touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;color:var(--ink,#111827);font-size:15px;line-height:1.6;text-align:left}'
@@ -374,10 +379,10 @@ var CSS='.skz{touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select
 +'.skz-sub button.go{background:#111827;border-color:#111827;color:#fff;font-weight:700}'
 +'.skz-sub button.on{background:var(--accent,#005AFF);border-color:var(--accent,#005AFF);color:#fff;font-weight:700}.skz-sub .ar{flex:none;color:var(--sub,#9ca3af);font-size:12px}'
 +'.skz-now{background:#111827;color:#fff;border-radius:10px;padding:8px 12px;margin-bottom:8px;font-size:14px;line-height:1.5;min-height:58px;display:flex;align-items:center;gap:8px}.skz-now b{flex:none;background:#fff;color:#111827;border-radius:6px;padding:1px 8px;font-size:13px}'
-+'.skz-cvw{position:relative;width:100%;max-width:min(520px,max(200px,calc((100vh - 490px) * 340 / 300)));max-width:min(520px,max(200px,calc((100dvh - 490px) * 340 / 300)));margin:0 auto;aspect-ratio:340/300;border:1px solid #d1d5db;border-radius:10px;background:#fff;touch-action:pinch-zoom;overflow:hidden}.skz-cvw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pinch-zoom}'
++'.skz{--ar:1.1333}.skz.wide{--ar:1}@media(min-width:700px){.skz.wide{--ar:1.16}}.skz-cvw{position:relative;width:100%;max-width:min(760px,max(420px,calc((100vh - 450px) * var(--ar))));max-width:min(760px,max(420px,calc((100dvh - 450px) * var(--ar))));margin:0 auto;aspect-ratio:var(--ar);border:1px solid #d1d5db;border-radius:10px;background:#fff;touch-action:pinch-zoom;overflow:hidden}.skz-cvw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pinch-zoom}'
 +'.skz-row{display:flex;gap:8px;margin-top:10px}.skz-row button{flex:1;padding:10px 4px;font-size:14px;border:1px solid var(--dash,#d1d5db);background:var(--surface,#fff);border-radius:10px}.skz-row button.go{background:var(--ink,#111827);color:var(--surface,#fff);border-color:var(--ink,#111827);font-weight:700}'
 +'.skz-res{font-size:14px;color:var(--ink,#111827);text-align:left}.skz-res .mk{font-size:26px;font-weight:800;line-height:1.3}.skz-res .mk.o{color:var(--ok,#178050)}.skz-res .mk.x{color:var(--ng,#d13a22)}'
-+'.skz-res canvas{display:block;width:100%;max-width:300px;aspect-ratio:340/300;border:1px solid #d1d5db;border-radius:8px;background:#fff;margin:6px 0}'
++'.skz-res canvas{display:block;width:100%;max-width:300px;aspect-ratio:340/300;border:1px solid #d1d5db;border-radius:8px;background:#fff;margin:6px 0}.skz-res canvas.wide{aspect-ratio:1;max-width:330px}'
 +'.skz-res .why{margin:4px 0 0;padding-left:1.3em}.skz-res ol{margin:6px 0 0;padding-left:1.4em}.skz-res .h{font-weight:700;margin-top:6px}'
 +'.skz-leg{margin-top:4px;font-size:13px;line-height:1.9}.skz-leg i{display:inline-block;width:26px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}'
 +'.skz-kz{margin-top:10px;border-top:1px solid var(--dash,#e5e7eb);padding-top:8px}'
@@ -385,7 +390,7 @@ var CSS='.skz{touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select
 +'.skz-howb{position:absolute;top:6px;right:6px;z-index:2;padding:3px 10px;border:1.5px solid #005AFF;color:#005AFF;background:rgba(239,246,255,.95);border-radius:999px;font-weight:700;font-size:13px}'
 /* 2026-12-22 川上さん 20:32（中1の3名の平面図形・知らせ「横向き 画面せまい」）：iPad の横向き（1024×665）で図の幅が 200px まで小さくなり、［← 1つ戻す］が画面の下に出ていた（12-21 19:5x に図の大きさを画面の高さ−490px で決めたため。測ったのは縦向きだけだった）。
    横向きで高さが 900px までの画面は、図を左・道具を右に並べる。図の高さ＝画面の高さ−250px（340/300 倍が幅・下限 240px・上限 520px・入れ物の幅の 60% まで） */
-+'@media (orientation:landscape) and (min-width:700px) and (max-height:900px){.skz.lay{display:grid;grid-template-columns:min(60%,min(520px,max(240px,calc((100vh - 250px) * 340 / 300)))) minmax(0,1fr);grid-template-columns:min(60%,min(520px,max(240px,calc((100dvh - 250px) * 340 / 300)))) minmax(0,1fr);column-gap:14px;grid-template-rows:auto auto auto auto auto auto auto auto 1fr auto}.skz.lay>*{grid-column:2}.skz.lay>.skz-hw{grid-column:1/-1;grid-row:1}.skz.lay>.skz-cvw{grid-column:1;grid-row:2/10;max-width:none;align-self:start}.skz.lay>.skz-now{grid-row:2;margin-top:0}.skz.lay>.skz-steps{grid-row:3}.skz.lay>.skz-do{grid-row:4}.skz.lay>.skz-tools{grid-row:5}.skz.lay>.skz-sub{grid-row:6}.skz.lay>.skz-msg{grid-row:7}.skz.lay>.skz-row{grid-row:8;flex-wrap:wrap}.skz.lay>.skz-out{grid-column:1/-1;grid-row:10}}'
++'@media (orientation:landscape) and (min-width:700px) and (max-height:900px){.app .phone:has(.skz.lay){max-width:1000px}.skz.wide{--ar:1.08}.skz.lay{display:grid;grid-template-columns:min(64%,min(760px,max(240px,calc((100vh - 180px) * var(--ar))))) minmax(0,1fr);grid-template-columns:min(64%,min(760px,max(240px,calc((100dvh - 180px) * var(--ar))))) minmax(0,1fr);column-gap:14px;grid-template-rows:auto auto auto auto auto auto auto auto 1fr auto}.skz.lay>*{grid-column:2}.skz.lay>.skz-hw{grid-column:1/-1;grid-row:1}.skz.lay>.skz-cvw{grid-column:1;grid-row:2/10;max-width:none;align-self:start}.skz.lay>.skz-now{grid-row:2;margin-top:0}.skz.lay>.skz-steps{grid-row:3}.skz.lay>.skz-do{grid-row:4}.skz.lay>.skz-tools{grid-row:5}.skz.lay>.skz-sub{grid-row:6}.skz.lay>.skz-msg{grid-row:7}.skz.lay>.skz-row{grid-row:8;flex-wrap:wrap}.skz.lay>.skz-out{grid-column:1/-1;grid-row:10}}'
 +'.skz-howbox .hwgo{display:block;width:100%;margin-top:8px;padding:11px;border:0;border-radius:12px;background:#005AFF;color:#fff;font:inherit;font-weight:700;font-size:16px}'
 +'.skz-howbox{border:2px solid #005AFF;border-radius:14px;padding:10px;margin-bottom:10px;background:#fff}.skz-howbox .hh{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:6px}.skz-howbox .hh button{border:1px solid #d1d5db;background:#fff;border-radius:8px;padding:4px 10px}';
 /* 見た目は、部品を置いた入れ物と同じ所（切り離した画面＝shadowRoot の中・ふつうのページは head）に1回だけ入れる */
@@ -402,7 +407,7 @@ function kaiHtml(P){return '<div class="skz-kz"><div class="h" style="margin-top
 function whyOne_(P,w){w=w||[];return w.length<2?w:[P&&P.tri?w[1]:w[0]];}
 function result(el,sk,v,o){css(el);o=o||{};var P=prob(sk);if(!P){el.innerHTML='';return null;}var J=judge(sk,v),acts=parse(v);
   el.innerHTML='<div class="skz-res">'+(o.mk===false?'':'<div class="mk '+(J.ok?'o':'x')+'">'+(J.ok?'◯ 正解':'✕ 不正解')+'</div>')+(J.ok?'':'<div class="h">ちがう所</div><ul class="why">'+whyOne_(P,J.why).map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>')
-    +(acts.length?'<canvas class="skz-mc"></canvas>'+legHtml(J.mark,acts.length):'')+(o.kai===false?'':kaiHtml(P))+'</div>';
+    +(acts.length?'<canvas class="skz-mc wide"></canvas>'+legHtml(J.mark,acts.length):'')+(o.kai===false?'':kaiHtml(P))+'</div>';
   var paint=function(){var c=el.querySelector('.skz-mc');if(c)drawMine(c,P,acts,J.mark,J.pt);};paint();var kp=el.querySelector('.skz-kp');if(kp)player(kp,kaiOps(P,o.w));if(root.requestAnimationFrame)root.requestAnimationFrame(paint);return J;}
 function model(el,sk){css(el);var P=prob(sk);if(!P){el.innerHTML='';return;}el.innerHTML='<div class="skz-res">'+kaiHtml(P)+'</div>';player(el.querySelector('.skz-kp'),kaiOps(P,(arguments[2]||{}).w));}
 
@@ -420,7 +425,7 @@ function spots(P,S){var o=[],n,A=S.acts.filter(function(a){return a.t==='arc';})
 function nearSpot(P,S,p,lim){var best=null,bd=lim;spots(P,S).forEach(function(s){var d=dist(s.p,p);if(d<bd){bd=d;best=s;}});return best;}
 /* 1手を入れる（画面なしでも動く＝点検の道具から呼べる）。返り値＝coach の結果（free は {ok:true}） */
 function step(P,S,mode,a,hist){if(S.done)return null;
-  function commit(){if(hist)hist.push(JSON.stringify(S));S.bad=null;if(a.t==='needle'){S.needle=a.p;S.cm=(S.r==null)?'o':'a';}else if(a.t==='open'){S.r=a.r;S.cm='a';}else{S.acts.push(a);if(a.t==='arc')S.la=a.cur;}}
+  function commit(){if(hist)hist.push(JSON.stringify(S));S.bad=null;if(a.t==='needle'){S.needle=a.p;S.cm=(S.r==null)?'o':'a';}else if(a.t==='open'){S.r=a.r;S.cm='a';if(a.la!=null)S.la=a.la;}else{S.acts.push(a);if(a.t==='arc')S.la=a.cur;}}
   if(mode!=='guide'){commit();return {ok:true};}
   var v=coach(P,S,a),z;
   if(!v.ok){S.miss[S.k]++;S.bad=a;if(a.t==='open'&&S.r!=null&&/^開きは変えない/.test(v.msg))S.cm='a';return v;}
@@ -492,8 +497,8 @@ function Rul(c){var R={v:null,tp:null,h:[]},dn=null,pv=null,gr=null,mv=false;
   R.wire=function(el,fire,ok){[].forEach.call(el.querySelectorAll('.skz-rs button'),function(b){b.onclick=function(){if(!ok())return;var k=b.getAttribute('data-r');
     if(k==='p')c.say('');else if(!R.v)c.say('先に、定規を当てる。');else{fire(R.v);return;}c.upd();};});};
   return R;}
-function mount(el,sk,opt){css(el);opt=opt||{};var P=prob(sk);if(!P){el.innerHTML='';return null;}var d=root.document,mode=opt.mode==='guide'?'guide':'free',S,hist,pv=null,sc=1,g,K,drop=0,hint=null,hraf=null;
-  el.innerHTML='<div class="skz lay '+mode+'"><div class="skz-hw"></div><div class="skz-steps"></div><div class="skz-do"></div><div class="skz-msg"></div>'
+function mount(el,sk,opt){css(el);opt=opt||{};var P=prob(sk);if(!P){el.innerHTML='';return null;}var d=root.document,mode=opt.mode==='guide'?'guide':'free',S,hist,pv=null,sc=1,g,K,drop=0,hint=null,hraf=null,mgx=MGX;
+  el.innerHTML='<div class="skz lay wide '+mode+'"><div class="skz-hw"></div><div class="skz-steps"></div><div class="skz-do"></div><div class="skz-msg"></div>'
    +'<div class="skz-tools"><button type="button" class="skz-tc">'+IC_C+'コンパス</button><button type="button" class="skz-tr">'+IC_R+'定規</button></div>'
    +'<div class="skz-sub"><button type="button" data-c="n">針を置く</button><span class="ar">▶</span><button type="button" data-c="o">開きを決める</button><span class="ar">▶</span><button type="button" data-c="a">弧をかく</button></div>'+RUL_SUB
    +'<div class="skz-now"></div><div class="skz-cvw"><canvas></canvas>'+(opt.how===false?'':'<button type="button" class="skz-howb">？ 使い方</button>')+'</div>'
@@ -503,7 +508,7 @@ function mount(el,sk,opt){css(el);opt=opt||{};var P=prob(sk);if(!P){el.innerHTML
   var RL=Rul({spots:function(){return spots(P,S);},say:say,upd:function(){out();ui();draw();}});
   function vals(){var v=mode==='free'&&S.tool==='r'&&RL.v;return ser(v?S.acts.concat([{t:'line',p:v.p,q:v.q}]):S.acts);}
   function out(){if(opt.onChange)try{opt.onChange(vals(),S);}catch(e){}}
-  function fit(){var r=cv.parentNode.getBoundingClientRect();if(!r.width)return;sc=r.width/W;g=cvFit(cv,r.width);K=pen(g);draw();}
+  function fit(){var r=cv.parentNode.getBoundingClientRect();if(!r.width)return;mgx=Math.max(MGX,Math.min(90,(VH*r.width/(r.height||r.width)-W)/2));P.mgx=mgx;sc=r.width/(W+mgx*2);g=cvWide(cv,r.width,mgx);K=pen(g);draw();}
   function ui(){var h='';if(mode==='guide'){var gk=S.done?P.steps[P.steps.length-1].g:P.steps[S.k].g,ng=P.goals.length,nn=0;
       /* 2026-12-15 作図を2つ以上使う問題は、いまの作図の手順だけを出す（全部を並べると 24 個になり、図が下に押し出される） */
       if(ng>1)h+='<span class="gk">作図 '+(gk+1)+'／'+ng+'：'+esc(P.goals[gk].title)+'</span>';
@@ -512,7 +517,7 @@ function mount(el,sk,opt){css(el);opt=opt||{};var P=prob(sk);if(!P){el.innerHTML
     [].forEach.call(el.querySelectorAll('.skz-sub'),function(x){x.style.display=(x.className.indexOf('skz-rs')>=0)===!c?'':'none';});[].forEach.call(el.querySelectorAll('.skz-sub button[data-c]'),function(b){b.className=(S.cm===b.getAttribute('data-c')&&!S.done)?'on':'';});RL.ui(el,!S.done);
     var t=!c?RL.txt():S.cm==='n'?['針を置く','図の点か、線が交わった所を押す。']:S.cm==='o'?['開きを決める','針の点から指を動かす。指をはなした所までが開き。']:['弧をかく','指を動かす。開きは今のまま。'];
     $('.skz-now').innerHTML='<b>今：'+t[0]+'</b><span>'+t[1]+'</span>';$('.skz-now').style.visibility=S.done?'hidden':'';}
-  function draw(){if(!g)return;g.clearRect(0,0,W,H);drawBase(P,K);drawActs(P,K,S.acts,S.mark);
+  function draw(){if(!g)return;g.clearRect(-mgx,-MGY,W+mgx*2,VH);drawBase(P,K);drawActs(P,K,S.acts,S.mark);
     if(S.bad){if(S.bad.t==='arc')K.a(S.bad,RED,2,[6,6]);else if(S.bad.t==='line')K.l(S.bad.p,S.bad.q,RED,2,[6,6]);else if(S.bad.t==='open'&&S.needle)K.a({c:S.needle,r:S.bad.r,a0:0,a1:Math.PI*2},RED,1.2,[4,6]);}
     if(pv){if(pv.t==='arc')K.a(pv,INK,3);else if(pv.t==='open'){K.l(pv.c,pv.p,INK,2,[5,5]);K.d(pv.p,4,INK);}}
     if(S.tool==='r'&&!S.done)RL.draw(g,K);
@@ -532,7 +537,7 @@ function mount(el,sk,opt){css(el);opt=opt||{};var P=prob(sk);if(!P){el.innerHTML
   function undo(){hint=null;if(S.tool==='r'&&!S.done&&RL.undo()){S.bad=null;say('');out();ui();draw();return;}if(!hist.length){say('');return;}var m=S.miss;S=JSON.parse(hist.pop());S.miss=m;RL.clear();if(S.rl){RL.load(S.rl);S.tool='r';S.rl=null;}S.done=false;S.bad=null;S.mark=null;S.pt=null;$('.skz-out').innerHTML='';say('');out();ui();draw();}
   function check(){if(S.done)return;if(S.tool==='r'&&RL.v){say('まだ線を引いていない。［線を引く］を押す。');return;}hist.push(JSON.stringify(S));S.done=true;var J=result($('.skz-out'),sk,ser(S.acts),{w:opt.w});S.mark=J.mark;S.pt=J.pt;if(opt.onDone)try{opt.onDone({ok:J.ok,value:ser(S.acts),why:J.why});}catch(e){}ui();draw();}
   /* 指 */
-  function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)/sc,(e.clientY-r.top)/sc];}
+  function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)/sc-mgx,(e.clientY-r.top)/sc-MGY];}
   var dn=null,pid=null,moved=false,lastA=0;
   function onDown(e){if(S.done||dn)return;if(!g)fit();dn=pos(e);pid=e.pointerId;moved=false;pv=null;S.bad=null;try{cv.setPointerCapture(e.pointerId);}catch(x){}if(e.cancelable)e.preventDefault();if(S.tool==='r')RL.down(dn);
     if(S.tool==='c'&&S.needle&&S.cm==='a'&&S.r!=null){lastA=ang(S.needle,dn);pv={t:'arc',c:S.needle,r:S.r,a0:lastA,a1:lastA,cur:lastA};}draw();}
@@ -544,7 +549,7 @@ function mount(el,sk,opt){css(el);opt=opt||{};var P=prob(sk);if(!P){el.innerHTML
     if(S.tool==='r'){if(e&&e.type==='pointercancel')RL.cancel();else RL.up(p);out();ui();draw();return;}
     if(!moved){var s=nearSpot(P,S,p,26);if(s)act({t:'needle',p:s.p.slice(),n:s.n||''});else say('図の点か、線が交わった所を押す。');draw();return;}
     if(!S.needle)say('先に、針を置く点を押す。');
-    else if(v&&v.t==='open'){if(v.r<10)say('針の点から指を動かして、開きを決める。');else act({t:'open',r:v.r});}
+    else if(v&&v.t==='open'){if(v.r<10)say('針の点から指を動かして、開きを決める。');else act({t:'open',r:v.r,la:ang(S.needle,v.p)});}   /* la＝指をはなした向き。2026-12-27 17:46 川上さん「開きを決めたときにコンパスの絵が元の位置に表示されて瞬間移動したみたい」「その状態から開いてる状態に」：前は長さだけを覚えて、絵ははじめの向きへ戻っていた */
     else if(v&&v.t==='arc'){if(v.a1-v.a0<0.12)say('弧が短い。もっと長くかく。');else act({t:'arc',c:v.c.slice(),r:v.r,a0:v.a0,a1:v.a1,cur:v.cur});}
     else if(S.cm==='n')say('針を置くときは、指を動かさずに点を押す。');
     draw();}
@@ -1073,7 +1078,7 @@ function tkHow(el){css(el);var X=[60,200],Y=[280,230],Pp=[150,110],u=unit2(X,Y),
   ops.push({at:pp,cap:'［平行の印］で、XY と、いまの直線を押して印をつける。',d:1000,f:function(g,K){K.l(E[0],E[1],INK,2);tkMark(g,m,[X,Y],INK);tkMark(g,Pp,[X,Y],INK);}});
   return player(el,{plan:null,ops:ops,end:['','まちがえたら［1つ戻す］。'],base:base,done:function(g,K,i){if(i>=ops.length){K.l(E[0],E[1],INK,2);tkMark(g,m,[X,Y],INK);tkMark(g,Pp,[X,Y],INK);}}},{start:0,auto:true});}
 
-var API={V:'20261227e',kaiPlay:kaiPlay,howto:howto,gridMount:gMount,gridPlay:gridPlay,
+var API={V:'20261227g',kaiPlay:kaiPlay,howto:howto,gridMount:gMount,gridPlay:gridPlay,
   /* 2026-12-15 方眼の図形の移動（sk.grid）は gMount・gJudge・gResult・gModel・gSvg。ほかはコンパスと定規の作図 */
   /* 2026-12-15 13:1x 面積の等しい三角形の作図（sk.tk）は tkMount・tkJudge・tkResult・tkModel・tkSvg */
   svg:function(sk,o){return gIs(sk)?gSvg(sk):tkIs(sk)?tkSvg(sk):svg(sk,o);},can:function(sk){return gIs(sk)||(tkIs(sk)&&!!tkProb(sk))||!!prob(sk);},mount:function(el,sk,opt){return gIs(sk)?gMount(el,sk,opt):tkIs(sk)?tkMount(el,sk,opt):mount(el,sk,opt);},judge:function(sk,v){return gIs(sk)?gJudge(sk,v):tkIs(sk)?tkJudge(sk,v):judge(sk,v);},result:function(el,sk,v,o){return gIs(sk)?gResult(el,sk,v,o):tkIs(sk)?tkResult(el,sk,v,o):result(el,sk,v,o);},model:function(el,sk,o){return gIs(sk)?gModel(el,sk,o):tkIs(sk)?tkModel(el,sk,o):model(el,sk,o);},
