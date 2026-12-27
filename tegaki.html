@@ -95,25 +95,29 @@ var kt=(o,l,t)=>el('span',{className:'kt '+(o?'o':'x')},mk(o),el('small',{textCo
 var kot=(o,t,r,c)=>[kt(o,'あなたの答え',t||'（書いていない）'),...(o?[]:[kt(1,'正しい答え',sei(r,c))])];
 var mk=o=>{const d=el('span',{className:'mk',role:'img',ariaLabel:o?'正解':'まちがい'});d.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true">'+(o?'<circle cx="32" cy="32" r="24"/>':'<path d="M11 11 53 53M53 11 11 53"/>')+'</svg>';return d;};
 function show(){const r=T.row,z=T.z[r],A=T.a[r];$('qn').textContent=`${han(T)}　${r+1}\u00a0/\u00a0${kz(T)}`;$('qj').replaceChildren(V[T.f+r][0],...(T.f+r===37?[el('small',{textContent:'原形と過去形は、どれか1つを書けば正解'})]:[]));
-  $('qm').replaceChildren(el('div',{className:'ms n'+nc()+(z?' z':'')},...Array.from({length:nc()},(_,c)=>{const x=A[c];if(z)return el('div',{className:'kz'},el('small',{textContent:KT[c]}),...kot(z[c],x.t,T.f+r,c));const e=el('button',{type:'button',className:'an'+(c===cel?' now':'')},el('small',{textContent:KT[c]}),el('b',{textContent:!x?'':x.w?'読み取り中…':x.e?'もう一度書く':x.t,className:!x?'':x.w?'w':x.e?'e':''}));e.onclick=()=>{if(c===cel)return;dasu();open_(c);};   /* ほかの欄を押したら、書いた字は OK と同じ扱い */
+  $('qm').replaceChildren(el('div',{className:'ms n'+nc()+(z?' z':'')},...Array.from({length:nc()},(_,c)=>{const x=A[c];if(z)return el('div',{className:'kz'},el('small',{textContent:KT[c]}),...kot(z[c],x.t,T.f+r,c));const e=el('button',{type:'button',className:'an'+(c===cel?' now':'')},el('small',{textContent:KT[c]}),el('b',{textContent:!x?'':x.w?'読み取り中…':x.e?'もう一度書く':x.t,className:!x?'':x.w?'w':x.e?'e':''}));e.onclick=()=>{if(sai||c===cel)return;dasu();open_(c);};   /* ほかの欄を押したら、書いた字は OK と同じ扱い */
     return e;})));
   if(z)$('hp').hidden=true;const f=A.every(x=>x&&x.t),w=A.some(x=>x&&x.w);$('qt').textContent=z?(z.every(v=>v)?'正解！':''):cel>=0?'':A.some(x=>x&&x.e)?'読めなかった欄を押して、もう一度書いてください。':f?'書いた字とちがうときは、その欄を押して直す。':'';$('ck').textContent=!z?'答え合わせ':r<kz(T)-1?'次へ →':'結果を見る';ckk();}
 /* 全部読めて、直しかけの字が無いときだけ答え合わせできる */
-function ckk(){const r=T.row,A=T.a[r];$('ck').disabled=!T.z[r]&&(!A.every(x=>x&&x.t)||cel>=0&&J()!==JSON.stringify(A[cel]?A[cel].s:[]));}
+function ckk(){if(sai)return;const r=T.row,A=T.a[r];$('ck').disabled=!T.z[r]&&(!A.every(x=>x&&x.t)||cel>=0&&J()!==JSON.stringify(A[cel]?A[cel].s:[]));}
 var J=()=>JSON.stringify(S);
 /* OK を押したら、読み取りを待たずに次の欄へ進む。読んだ字は届いた順に上の欄へ出る */
 var ok=()=>{if(S.length){dasu();tsugi();}},tsugi=()=>{const m=T.a[T.row].findIndex(x=>!x);open_(m);};
 /* 今の欄に新しい字があれば読み取りに出す。書きかえていない字・空の欄は何もしない */
 function dasu(){if(cel<0||!S.length)return;const t=T,r=T.row,c=cel,o=T.a[r][c],s=JSON.parse(J());if(o&&!o.e&&JSON.stringify(o.s)===J())return;
-  const x=T.a[r][c]={s,w:1},t0=performance.now(),k=r+'_'+c,go={a:'yomu',ura:1,tid:T.id,nm:nmm(T),er:T.er,no:no(r),c,n:(T.n[k]=(T.n[k]||0)+1),w:Math.round(box.clientWidth),h:HH,s,png:kiri(s,box.clientWidth,HH).toDataURL('image/png').split(',')[1]};say('');sv();
+  const x=T.a[r][c]={s,w0:Math.round(box.clientWidth),w:1},t0=performance.now(),k=r+'_'+c,go={a:'yomu',ura:1,tid:T.id,nm:nmm(T),er:T.er,no:no(r),c,n:(T.n[k]=(T.n[k]||0)+1),w:Math.round(box.clientWidth),h:HH,s,png:kiri(s,box.clientWidth,HH).toDataURL('image/png').split(',')[1]};say('');sv();
   const fin=()=>{delete x.w;if(t.a[r][c]!==x||T!==t)return;sv();if(!$('s1').hidden&&T.row===r)show();};
   yomu3(go).then(d=>{if(d.t){x.t=d.t;x.rid=d.rid;x.n=Math.round(performance.now()-t0);}else x.e=1;if(d.ura)nokosu(go,d);fin();},e=>{x.e=1;if(t.a[r][c]===x&&T===t)say(e.message);fin();});}
 /* 書いている画面では、手のひらや指が枠の外に当たってもページを動かさない（画面に入りきらないときだけ、枠の外で動かせる） */
 document.addEventListener('touchmove',e=>{if($('s1').hidden||!e.cancelable)return;if(document.documentElement.scrollHeight<=innerHeight+4||(e.target.closest&&e.target.closest('.pad')))e.preventDefault();},{passive:false});
 cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
-var saiten=r=>{T.z[r]=T.a[r].map((x,c)=>hit(r,c,x.t));T.mi.push({no:no(r),x:T.a[r].map((x,c)=>({c,t:x.t,rid:x.rid,ms:x.n,ok:T.z[r][c]}))});sv();};
-$('ow').onclick=()=>{say('');const r=T.row;if(!T.z[r]&&T.a[r].every(x=>x&&x.t))saiten(r);if(T.z.length)owari();else{T.owa=1;sv();hajime();}};
-$('ck').onclick=()=>{const r=T.row;if(!T.z[r]){saiten(r);okuru();show();return;}
+/* 採点。正しい答えと合わない字だけ、上のモデルでもう一度読む（1回だけ・20秒まで）。読み直せなければ、最初に読んだ字で採点する（2026-12-27 23:42 川上さん「ウ」） */
+var sai=0;
+async function saiten(r){if(sai)return;sai=1;const t=T,A=t.a[r],w=Math.round(box.clientWidth)||$('qm').clientWidth;const L=A.map((x,c)=>[x,c]).filter(([x,c])=>!hit(r,c,x.t));
+  if(L.length){$('ck').textContent='採点中…';$('ck').disabled=$('ow').disabled=true;await Promise.all(L.map(async([x,c])=>{const t0=performance.now();let n='';try{n=(await post({a:'yomu',ue:1,no:no(r),c,s:[],png:kiri(x.s,x.w0||w,HH).toDataURL('image/png').split(',')[1]},20000)).t;}catch(e){}if(n){x.t1=x.t;x.t=n;x.ms2=Math.round(performance.now()-t0);}}));$('ow').disabled=false;}
+  sai=0;t.z[r]=A.map((x,c)=>hit(r,c,x.t));t.mi.push({no:no(r),x:A.map((x,c)=>({c,t:x.t,rid:x.rid,ms:x.n,ok:t.z[r][c],t1:x.t1,ms2:x.ms2}))});sv();}
+$('ow').onclick=async()=>{if(sai)return;say('');const r=T.row;if(!T.z[r]&&T.a[r].every(x=>x&&x.t))await saiten(r);if(T.z.length)owari();else{T.owa=1;sv();hajime();}};
+$('ck').onclick=async()=>{if(sai)return;const r=T.row;if(!T.z[r]){await saiten(r);okuru();show();return;}
   if(r<kz(T)-1){T.row++;sv();open_(0);scrollTo(0,0);}else owari();};
 /* 書いた字と読んだ字を裏で残す。生徒は待たない。送れなかった分は端末に残し、次のときに一緒に送る */
 var HO=[],hoi=0;try{HO=JSON.parse(localStorage.getItem('tegaki_ho')||'[]');}catch(e){}
@@ -142,11 +146,6 @@ function hajimeru(er,f){if(!ND)return;const o=ld();if(o&&o.v===2&&o.mi.length){M
 /* ---- 先生：書いた字と読み取りの一覧 ---- */
 async function ichiran(){scr(3);$('km').textContent='読み込み中…';try{const d=await post({a:'ichiran',ss:H.s},60000),L=d.rows;const kaz=()=>{const n=L.length,z=L.filter(x=>x.z).length,m=L.map(x=>x.ai).sort((p,q)=>p-q);$('km').textContent=n?`書いた字 ${n}　読みちがい ${z}（${(z/n*100).toFixed(1)}%）　AIが読む時間のまん中 ${(m[n>>1]/1000).toFixed(1)}秒`:'まだ記録がありません';};kaz();
   $('kd').replaceChildren(...L.map(x=>{const e=el('div',{className:x.z?'z':''}),t=b(x.z?'読みちがい ✓':'読みちがい',async()=>{t.disabled=true;try{await post({a:'shirushi',ss:H.s,rid:x.rid,z:!x.z});x.z=!x.z;t.textContent=x.z?'読みちがい ✓':'読みちがい';e.className=x.z?'z':'';kaz();say('');}catch(q){say(q.message);}t.disabled=false;});e.append(kiri(x.s,x.w,x.h),el('div',{},'読んだ字 ',el('b',{textContent:x.t||'（読めない）'})),el('div',{className:'sub',textContent:`${x.nm} に始めた子　${ER[x.er][0]} ${x.no}番 ${V[x.no-1][0]}・${KT[x.c]}（正解 ${sei(x.no-1,x.c)}）`}),t);return e;}));}catch(e){$('km').textContent='';say(e.message);}}
-/* 先生：12-27 の200語を4とおりで読み直す（質問GZ ア）。結果はシート「読みくらべ」に残る */
-async function kurabe(){scr(3);$('s3').querySelector('h1').textContent='読みくらべ';$('s3').querySelector('p').textContent='今日の200語を4とおりの読ませ方で読み直す。終わるまでこの画面を閉じない。';const m=t=>$('km').textContent=t;m('読み込み中…');
-  try{const d=await post({a:'kurabe_ji',ss:H.s},90000),L=d.rows;let z=d.zen-L.length,ng=0,er='';for(let i=0;i<L.length;i+=5){m(`${z} / ${d.zen} 語`+(ng?`　読めなかった ${ng}`:''));const g={a:'kurabe',ss:H.s,rows:L.slice(i,i+5).map(x=>({rid:x.rid,png:kiri(x.s,x.w,x.h).toDataURL('image/png').split(',')[1]}))};let r=null;for(let k=0;k<3&&!r;k++)try{r=await post(g,120000);}catch(e){if(k>1)throw e;}
-    ng+=r.ng;er=er||r.e;z+=Math.min(5,L.length-i);if(r.ng===r.n&&r.n){say('読めませんでした：'+er);m(`${z} / ${d.zen} 語で止めた`);return;}}
-    m(ng?`終わり。読めなかった ${ng}回：もう一度開くと、その分だけ読み直す。`:`${d.zen}語、全部終わり。この画面を閉じてよい。`);if(er)say(er);}catch(e){m('');say(e.message+'（もう一度開くと、続きから始まる）');}}
-if(!G){$('yo').hidden=true;say('先生からもらったQRコードで開いてください。');}else if(H.s&&H.q==='kurabe')kurabe();else if(H.s)ichiran();else{hajime();post({a:'okosu'}).catch(()=>{}).then(()=>{hosu();misou();});}   /* 先に1回つないで、GAS の最初の遅さを書く前に済ませる */
+if(!G){$('yo').hidden=true;say('先生からもらったQRコードで開いてください。');}else if(H.s)ichiran();else{hajime();post({a:'okosu'}).catch(()=>{}).then(()=>{hosu();misou();});}   /* 先に1回つないで、GAS の最初の遅さを書く前に済ませる */
 })();
 </script></body></html>
