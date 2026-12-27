@@ -60,8 +60,10 @@ function place(){var m={},G={};if(C)C.a.forEach(function(x){m[x.k]=x.e;});S.forE
   var y=0;if(C&&C.sc.id==='ws-host')y=C.sc.getBoundingClientRect().top;ov.style.clipPath=y&&!R.classList.contains('on')?'inset('+Math.round(y)+'px 0 0 0)':'';}
 /* 片づけ：全画面を閉じたらその線、別の回を始めたらその線を捨てる */
 function drop(f){var a=S.filter(function(s){return s!==cur&&f(s.k);});if(!a.length)return;a.forEach(del);U=[];}
+/* 右下のボタンが［見直しへ］［次へ］などに重なったまま押せなくならないよう、ボタンが出ている間は画面の下に余白を足す（上へ動かせば重ならない）2026-12-27 */
+var padE=null;function pad(){var e=!C?null:C.sc.id==='ws-host'?C.sc:document.getElementById('scr-practice');if(e===padE)return;if(padE)padE.style.paddingBottom='';padE=e;if(e)e.style.paddingBottom='76px';}
 function look(){var ws=document.getElementById('ws-ov'),on=!!(ws&&ws.classList.contains('on')),s=ses();if(wsWas&&!on)drop(function(k){return k.charAt(0)==='w';});wsWas=on;if(s!==sesWas){if(s)drop(function(k){return k.charAt(0)==='p';});sesWas=s;}
-  C=ctx();B.classList.toggle('see',!!C);B.classList.toggle('sm',!!(C&&C.sm));if(!C&&R.classList.contains('on')){stop();R.classList.remove('on');}place();}
+  C=ctx();pad();B.classList.toggle('see',!!C);B.classList.toggle('sm',!!(C&&C.sm));if(!C&&R.classList.contains('on')){stop();R.classList.remove('on');}place();}
 document.addEventListener('click',function(e){var b=(e.composedPath()||[]).filter(function(x){return x.tagName==='BUTTON';})[0];if(b&&!R.contains(b)&&/はじめから|最初から|準備ができたら/.test(bare(b)))drop(function(k){return k.slice(0,2)==='ws';});setTimeout(look,30);setTimeout(look,200);},true);
 setInterval(function(){if(!document.hidden)look();},300);
 /* 線があるときだけ、動かしている間は毎回置き直す */
