@@ -17,7 +17,7 @@ button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:3px solid
 .an{display:block;width:100%;min-height:92px;padding:6px 8px;border-radius:12px;background:var(--soft);border:2px solid var(--soft);text-align:center;overflow:hidden}
 .an small{display:block;font-size:14px;color:var(--sub);font-weight:700}.an b{display:block;font:600 clamp(19px,5vw,36px)/1.3 Georgia,"Times New Roman",serif;min-height:1.3em;overflow-wrap:anywhere}.an i{display:block;font-style:normal;font-size:15px}
 .an b.w{font:500 15px/2.4 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;white-space:nowrap;color:var(--sub);animation:pk 1s ease-in-out infinite alternate}@keyframes pk{to{opacity:.35}}@media(max-height:780px){main{padding-top:8px;padding-bottom:8px}.ja{font-size:25px;margin-bottom:6px}#qn{margin:0}.an{min-height:74px;padding:3px 8px}.ms{margin-bottom:8px}.tl{padding:7px 10px}.tl button{min-height:52px}#qt{margin-top:4px}.row{margin-top:4px}}@media(prefers-reduced-motion:reduce){.an b.w{animation:none}}.an b.e{font:600 15px/2.4 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;color:var(--ng)}.an.now{border-color:var(--blue);background:#fff}.an.o{border-color:var(--ok)}.an.o b{color:var(--ok)}.an.x{border-color:var(--ng)}.an.x b{color:var(--ng)}.an:disabled{opacity:1}.an.o,.an.x{display:flex;flex-direction:column;align-items:center;justify-content:flex-start}.an.o{background:#e3f6ea;border-width:3px}.an.x{background:#fdeae7;border-width:3px}.mk{display:block;height:76px;margin:4px 0 2px}.mk svg{height:76px;width:76px;fill:none;stroke-width:9;stroke-linecap:round}.an.o .mk{color:var(--ok)}.an.x .mk{color:var(--ng)}.mk svg{stroke:currentColor}.an i strong{font:700 clamp(19px,4.6vw,28px)/1.3 Georgia,serif;display:block}
-.pad{border:2px solid var(--blue);border-radius:16px;overflow:hidden}.cv{position:relative;height:290px;background:#fff}.cv canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.pad{border:2px solid var(--blue);border-radius:16px;overflow:hidden}.cv{position:relative;height:290px;background:#fff}.cv canvas{position:absolute;top:0;left:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .tl{display:flex;gap:8px;align-items:stretch;padding:10px;background:var(--soft)}.tl button{min-height:60px}.tl .ic{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:0 1 96px;padding:4px 6px;font-size:14px;line-height:1.3;color:var(--ink);white-space:nowrap}.tl svg{width:26px;height:26px;display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.tl .go{margin-left:auto;min-width:84px;flex:0 1 130px;font-size:19px}.tl .on{background:var(--ink);border-color:var(--ink);color:#fff}
 .row{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}.row .go{margin-left:auto;min-width:160px}
 .ten{font-size:52px;font-weight:800;line-height:1.2;margin:8px 0}
@@ -26,6 +26,23 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 6px;
 .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.hd #qn{margin:0;word-break:keep-all}.sw{display:grid;grid-template-columns:92px 92px;gap:8px;flex:none}.sw button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:60px;padding:4px 2px;font-size:14px;line-height:1.3;white-space:nowrap;border-width:2px;border-color:var(--blue);color:var(--blue)}#nd button{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 6px;border-width:2px;white-space:nowrap}.sw svg,#nd svg{width:28px;height:28px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.er button[aria-pressed=true],.sw button[aria-pressed=true]{background:var(--blue);color:#fff}
 </style></head><body><main>
 <p id="ng" role="alert" hidden></p>
+<div id="yo"><p style="font-size:20px;font-weight:700">読み込み中…</p><p id="yom"></p></div>
+<script>
+/* 真っ白にしない（2026-12-27 17:36 川上さん「ウ：画面が開かない・真っ白」）。本体が動く前に止まったら、止まったわけと端末の版を画面に出す。古い iPad・iPhone に無い命令はここで足す。この部分は古い書き方だけで書く */
+(function(){
+  var P=Element.prototype,D=document;
+  function ad(n,a){for(var i=0;i<a.length;i++)n.appendChild(a[i]&&a[i].nodeType?a[i]:D.createTextNode(String(a[i])));}
+  if(!P.append)P.append=function(){ad(this,arguments);};
+  if(!P.replaceChildren)P.replaceChildren=function(){while(this.firstChild)this.removeChild(this.firstChild);ad(this,arguments);};
+  if(!Object.fromEntries)Object.fromEntries=function(it){var o={};Array.from(it).forEach(function(e){o[e[0]]=e[1];});return o;};
+  if(!Array.prototype.flat)Array.prototype.flat=function(){return [].concat.apply([],this);};
+  if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=function(){window.addEventListener('resize',function(){f();});};};
+  function no(t){var y=D.getElementById('yo');if(!y||y.hidden||D.getElementById('yom').textContent)return;var v=/OS (\d+[_\d]*)/.exec(navigator.userAgent);D.getElementById('yom').textContent='開けませんでした。この画面を先生に見せてください。（'+(v?'版 '+v[1].replace(/_/g,'.'):navigator.userAgent.slice(0,60))+'／'+t+'）';}
+  window.addEventListener('error',function(e){no(e.message||'読み込みの失敗');});
+  window.addEventListener('unhandledrejection',function(e){no(String(e.reason&&e.reason.message||e.reason));});
+  window.addEventListener('load',function(){setTimeout(function(){no('動き出さない');},1500);});
+})();
+</script>
 <section id="s0" hidden><h1>不規則動詞 手書きテスト</h1><p>日本語を見て、英語を指かペンで書くテスト。</p><div class="er nd"><div><h2>何で書く？</h2><div class="k" id="nd"></div></div></div><div class="er" id="er"></div><p id="tz" class="sub" hidden></p><button id="tk" hidden>続きから</button></section>
 <section id="s1" hidden><div class="hd"><p class="sub" id="qn"></p><div class="sw" id="sw" role="group" aria-label="何で書く"></div></div><p class="ja" id="qj"></p><div id="qm"></div><div id="hp"></div><p id="qt" aria-live="polite" style="font-weight:700;margin:12px 0 0;min-height:1.6em"></p><div class="row"><button id="ow">ここで終わる</button><button id="ck" class="go">答え合わせ</button></div></section>
 <section id="s2" hidden><p class="sub" id="rn"></p><p class="ten" id="rt"></p><p id="rm" style="font-weight:700"></p><p id="rs" class="sub"></p><div id="rl"></div><div class="row"><button id="ag">最初の画面へ</button></div></section>
@@ -36,7 +53,7 @@ const $=i=>document.getElementById(i),el=(t,p={},...c)=>{const e=Object.assign(d
 const V=[['持ってくる','bring','brought','brought'],['買う','buy','bought','bought'],['思う','think','thought','thought'],['つかまえる','catch','caught','caught'],['教える','teach','taught','taught'],['立つ','stand','stood','stood'],['理解する','understand','understood','understood'],['得る','get','got','gotten/got'],['忘れる','forget','forgot','forgotten/forgot'],['売る','sell','sold','sold'],['話す，教える','tell','told','told'],['感じる','feel','felt','felt'],['保つ','keep','kept','kept'],['眠る','sleep','slept','slept'],['建てる','build','built','built'],['送る','send','sent','sent'],['過ごす，費やす','spend','spent','spent'],['失う','lose','lost','lost'],['出発する','leave','left','left'],['聞く','hear','heard','heard']];
 const KT=['原形','過去形','過去分詞形'],ER={c1:['中1','原形・過去形',2],c2:['中2・中3','原形・過去形・過去分詞形',3]};
 const H=Object.fromEntries(new URLSearchParams(location.hash.slice(1))),G=/^[\w-]{20,}$/.test(H.g||'')?'https://script.google.com/macros/s/'+H.g+'/exec':'';
-const say=t=>{$('ng').textContent=t||'';$('ng').hidden=!t;},scr=n=>{[0,1,2,3].forEach(i=>$('s'+i).hidden=i!==n);scrollTo(0,0);};
+const say=t=>{$('ng').textContent=t||'';$('ng').hidden=!t;},scr=n=>{$('yo').hidden=true;[0,1,2,3].forEach(i=>$('s'+i).hidden=i!==n);scrollTo(0,0);};
 async function post(o,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||25000);try{const r=await fetch(G,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({k:H.k||''},o)),signal:c.signal});const d=await r.json();if(!d.ok)throw Error(d.error||'うまく送れませんでした');return d;}catch(e){throw Error(e.name==='AbortError'||e instanceof TypeError||e instanceof SyntaxError?'通信できませんでした。もう一度押してください。':e.message);}finally{clearTimeout(t);}}
 /* 読み取りだけ、通信が切れたら自動で送り直す（3回まで。1回目15秒・2回目20秒・3回目30秒待つ）。読み取りは記録を書かないので、何回送っても記録は重ならない（2026-12-27 17:22 川上さん「書くやつ繋がらないひといる！！直して」） */
 async function yomu3(o){for(let i=0;;i++){try{return await post(o,[15000,20000,30000][i]);}catch(e){if(i>1||!/^通信できませんでした/.test(e.message))throw e;await new Promise(r=>setTimeout(r,700*(i+1)));}}}
@@ -59,6 +76,8 @@ const at=e=>{const r=cv.getBoundingClientRect();return [Math.round(e.clientX-r.l
 cv.onpointerdown=e=>{if(cur){const s=cur.s,mae=!s||s.length<3||performance.now()-cur.at>600;if(cur.id!==e.pointerId&&!mae&&!(e.pointerType==='pen'&&!cur.pen))return;if(s&&(s.length<3&&cur.id!==e.pointerId||e.pointerType==='pen'&&!cur.pen))S=S.filter(q=>q!==s);cur=null;}if(e.pointerType==='pen'){pen=true;pn=true;}else if(pen&&e.pointerType==='touch')return;e.preventDefault();try{cv.setPointerCapture(e.pointerId);}catch(x){}cur={id:e.pointerId,s:er?null:[at(e)],at:performance.now(),pen:e.pointerType==='pen'};if(er)rub(at(e));else{S.push(cur.s);draw();}};
 cv.onpointermove=e=>{if(!cur||cur.id!==e.pointerId)return;cur.at=performance.now();const L=e.getCoalescedEvents?e.getCoalescedEvents():[];(L.length?L:[e]).forEach(v=>cur.s?put(at(v)):rub(at(v)));if(cur.s)draw();};
 cv.onpointerup=cv.onpointercancel=e=>{if(cur&&cur.id===e.pointerId){cur=null;up();}};cv.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+/* PointerEvent の無い端末（iOS 13 より前）は、指の動きを同じ処理へ渡す */
+if(!window.PointerEvent)[['touchstart','onpointerdown'],['touchmove','onpointermove'],['touchend','onpointerup'],['touchcancel','onpointerup']].forEach(([n,h])=>cv.addEventListener(n,e=>{e.preventDefault();Array.from(e.changedTouches).forEach(t=>cv[h]({pointerId:t.identifier,pointerType:t.touchType==='stylus'?'pen':'touch',clientX:t.clientX,clientY:t.clientY,preventDefault(){}}));},{passive:false}));
 const ro=new ResizeObserver(draw);ro.observe(box);
 /* ---- テスト ---- */
 let T=null,R=0,cel=0;   /* T＝{id,nm,er,row,a:[[{t,s,n}]],z:[行ごとの○×]}  n＝その欄を何回読んだか */
