@@ -386,6 +386,7 @@ var CSS='.skz{touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select
 /* 2026-12-22 川上さん 20:32（中1の3名の平面図形・知らせ「横向き 画面せまい」）：iPad の横向き（1024×665）で図の幅が 200px まで小さくなり、［← 1つ戻す］が画面の下に出ていた（12-21 19:5x に図の大きさを画面の高さ−490px で決めたため。測ったのは縦向きだけだった）。
    横向きで高さが 900px までの画面は、図を左・道具を右に並べる。図の高さ＝画面の高さ−250px（340/300 倍が幅・下限 240px・上限 520px・入れ物の幅の 60% まで） */
 +'@media (orientation:landscape) and (min-width:700px) and (max-height:900px){.skz.lay{display:grid;grid-template-columns:min(60%,min(520px,max(240px,calc((100vh - 250px) * 340 / 300)))) minmax(0,1fr);grid-template-columns:min(60%,min(520px,max(240px,calc((100dvh - 250px) * 340 / 300)))) minmax(0,1fr);column-gap:14px;grid-template-rows:auto auto auto auto auto auto auto auto 1fr auto}.skz.lay>*{grid-column:2}.skz.lay>.skz-hw{grid-column:1/-1;grid-row:1}.skz.lay>.skz-cvw{grid-column:1;grid-row:2/10;max-width:none;align-self:start}.skz.lay>.skz-now{grid-row:2;margin-top:0}.skz.lay>.skz-steps{grid-row:3}.skz.lay>.skz-do{grid-row:4}.skz.lay>.skz-tools{grid-row:5}.skz.lay>.skz-sub{grid-row:6}.skz.lay>.skz-msg{grid-row:7}.skz.lay>.skz-row{grid-row:8;flex-wrap:wrap}.skz.lay>.skz-out{grid-column:1/-1;grid-row:10}}'
++'.skz-howbox .hwgo{display:block;width:100%;margin-top:8px;padding:11px;border:0;border-radius:12px;background:#005AFF;color:#fff;font:inherit;font-weight:700;font-size:16px}'
 +'.skz-howbox{border:2px solid #005AFF;border-radius:14px;padding:10px;margin-bottom:10px;background:#fff}.skz-howbox .hh{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:6px}.skz-howbox .hh button{border:1px solid #d1d5db;background:#fff;border-radius:8px;padding:4px 10px}';
 /* 見た目は、部品を置いた入れ物と同じ所（切り離した画面＝shadowRoot の中・ふつうのページは head）に1回だけ入れる */
 function css(el){var d=root.document;if(!d)return;var r=el&&el.getRootNode?el.getRootNode():d,host=(r&&r!==d&&r.appendChild)?r:d.head;if(!host||(host.querySelector&&host.querySelector('style[data-skz]')))return;var s=d.createElement('style');s.setAttribute('data-skz','1');s.textContent=CSS;host.appendChild(s);}
@@ -557,7 +558,7 @@ function mount(el,sk,opt){css(el);opt=opt||{};var P=prob(sk);if(!P){el.innerHTML
   var onRs=function(){if(!cv.isConnected){root.removeEventListener('resize',onRs);return;}fit();};root.addEventListener('resize',onRs);try{if(root.ResizeObserver){var _ro=new root.ResizeObserver(function(){if(!cv.isConnected){_ro.disconnect();return;}fit();});_ro.observe(cv.parentNode);}}catch(eRo){}   /* 2026-12-21 19:29 川上さん（解き直しの作図の画面が白いまま・写真）：幅0のときに置かれた画面は window の resize が来るまで描かれなかった。入れ物の大きさが変わったら描く */
   start(mode==='guide'?'':opt.value);fit();
   /* ［？ 使い方］：その問題で使わない作図で、指の動きを見せる。初めての1回は自動で開く（この端末に印を残す） */
-  var hb=$('.skz-howb');function howOpen(){var w=$('.skz-hw');w.innerHTML='<div class="skz-howbox"><div class="hh"><span>作図の使い方</span><button type="button">とじる</button></div><div class="hwp"></div></div>';w.querySelector('.hh button').onclick=function(){w.innerHTML='';};howto(w.querySelector('.hwp'),sk);try{root.localStorage.setItem('ktSkzHow1','1');}catch(e){}}
+  var hb=$('.skz-howb');function howOpen(){var w=$('.skz-hw');howBox(w,'作図の使い方');howto(w.querySelector('.hwp'),sk);try{root.localStorage.setItem('ktSkzHow1','1');}catch(e){}}
   if(hb){hb.onclick=howOpen;var seen='1';try{seen=root.localStorage.getItem('ktSkzHow1');}catch(e){}if(!seen&&opt.howAuto!==false)howOpen();}if(root.requestAnimationFrame)root.requestAnimationFrame(function(){if(!g)fit();});
   return {value:vals,judge:function(){return judge(sk,vals());},reset:function(){start('');out();},state:function(){return S;},fit:fit};}
 
@@ -690,10 +691,15 @@ var HOW_ALL=[{k:'perp',sk:HOW_SK,t:'直線 ℓ 上の点 A を通る垂線'},
   {k:'bis',sk:{pts:[["A",-2,-0.4],["B",2,0.4]],segs:[["A","B"]],steps:[{k:'bis',a:'A',b:'B',id:'1'}]},t:'線分 AB の垂直二等分線'},
   {k:'abis',sk:{pts:[["O",-1.6,-1.2],["X",1.8,1.6,{dot:false,lab:"X"}],["Y",2.2,-1.2,{dot:false,lab:"Y"}]],rays:[["O","X"],["O","Y"]],steps:[{k:'abis',o:'O',a:'X',b:'Y',id:'1'}]},t:'∠XOY の二等分線'}];
 function howPick(sk){var P=sk&&prob(sk),use={};if(P)P.goals.forEach(function(g){use[g.k]=1;});for(var i=0;i<HOW_ALL.length;i++)if(!use[HOW_ALL[i].k])return HOW_ALL[i];return HOW_ALL[0];}
+/* 使い方の箱（コンパスと定規・方眼・平行で同じもの）。中は見るだけの動き。
+   2026-12-27 17:14 大浦明志さんの知らせ「できたが表示されているのに押せなかった」：実演の中に飾りの［できた］（押せない・解く画面には無いボタン）があり、本物と取りちがえた。
+   飾りの［できた］を外し、同じ場所に本物の［とじて、自分でかく］を置いた */
+function howBox(w,t){w.innerHTML='<div class="skz-howbox"><div class="hh"><span>'+t+'（見るだけ）</span><button type="button">とじる</button></div><div class="hwp"></div><button type="button" class="hwgo">とじて、自分でかく</button></div>';
+  var c=function(){w.innerHTML='';};w.querySelector('.hh button').onclick=c;w.querySelector('.hwgo').onclick=c;}
 function howto(el,qsk){css(el);var HP=howPick(qsk),P=prob(HP.sk),K0=kaiOps(P),HS={acts:modelOf(P).arcs.map(function(a){return Object.assign({t:'arc'},a);})},ops=[],CN=[0],nN=0,nA=0,nL=0,tool='c';
   el.innerHTML='<style>.skz-how .skz-tools,.skz-how .skz-sub,.skz-how>.skz-row{pointer-events:none}.skz-how>.skz-row{opacity:.55;transform:scale(.92);margin-top:4px}</style><div class="skz free skz-how"><div class="skz-tools"><button type="button" class="skz-tc">'+IC_C+'コンパス</button><button type="button" class="skz-tr">'+IC_R+'定規</button></div>'
    +'<div class="skz-sub"><button type="button" data-c="n">針を置く</button><span class="ar">▶</span><button type="button" data-c="o">開きを決める</button><span class="ar">▶</span><button type="button" data-c="a">弧をかく</button></div>'+RUL_SUB+'<div class="skz-howp"></div>'
-   +'<div class="skz-row"><button type="button">← 1つ戻す</button><button type="button">最初から</button><button type="button" class="go">できた</button></div></div>';
+   +'<div class="skz-row"><button type="button">← 1つ戻す</button><button type="button">最初から</button></div></div>';
   ops.push({cap:'例：'+HP.t+'。［コンパス］から。',d:600,ui:{tool:'c',cm:'n',hl:'tc'},f:function(){}});CN.push(0);
   K0.ops.forEach(function(o){var c,ui;
     if(o.k==='n'){nN++;c=o.nm+'を押して、針を置く。';ui={tool:'c',cm:'n'};}
@@ -704,12 +710,12 @@ function howto(el,qsk){css(el);var HP=howPick(qsk),P=prob(HP.sk),K0=kaiOps(P),HS
       ops.push({pi:o.pi,at:o.at,cap:'［定規］で、通したい2つの点を順に押す。',ui:{tool:'r',rs:'p',hl:'tr'},d:2400,f:function(g,K,t){if(t>0.62)rulDraw(g,K,rv,{knob:t>0.75});else if(t>0.2){g.strokeStyle='#111827';g.lineWidth=2.5;g.beginPath();g.arc(a0[0],a0[1],8,0,7);g.stroke();}var k=Math.max(0,Math.min(1,(t-0.3)/0.25));if(t<0.75)drawFinger(g,[a0[0]+(b0[0]-a0[0])*k,a0[1]+(b0[1]-a0[1])*k],(t>0.12&&t<0.26)||(t>0.56&&t<0.7));}});CN.push(CN[CN.length-1]);
       ops.push({pi:o.pi,at:o.at,cap:'定規を持って動かせる。合ったら［線を引く］。',ui:{tool:'r',rs:'l',hl:'rs'},d:Math.max(o.d*1.6,1300),f:function(g,K,t){o.f(g,K,t);}});CN.push(CN[CN.length-1]+1);return;}
     ops.push({pi:o.pi,at:o.at,fp:o.fp,cap:c,ui:ui,d:Math.max(o.d*1.6,1300),f:function(g,K,t){o.f(g,K,t);var F=o.fp(t);drawFinger(g,F.p,F.down);}});CN.push(CN[CN.length-1]+1);});
-  ops.push({cap:'まちがえたら［1つ戻す］。かけたら［できた］。',d:600,ui:{tool:'r',hl:'row'},f:function(){}});
+  ops.push({cap:'まちがえたら［1つ戻す］。',d:600,ui:{tool:'r',hl:'row'},f:function(){}});
   var $=function(q){return el.querySelector(q);};
   function ui(i){var u=(ops[Math.min(i,ops.length-1)]||{}).ui||{};$('.skz-tc').className='skz-tc'+(u.tool==='c'?' on':'');$('.skz-tr').className='skz-tr'+(u.tool==='r'?' on':'');
     [].forEach.call(el.querySelectorAll('.skz-sub'),function(x){x.style.display=(x.className.indexOf('skz-rs')>=0)===(u.tool==='r')?'':'none';});[].forEach.call(el.querySelectorAll('.skz-sub button'),function(b){var k=b.getAttribute('data-c'),r=b.getAttribute('data-r');b.className=(k&&u.cm===k)?'on':(r&&u.rs===r)?(r==='l'?'go':'on'):'';});
     var hl=function(q,on){var x=el.querySelector(q);if(x)x.style.outline=on?'3px solid #f59e0b':'';};hl('.skz-tc',u.hl==='tc');hl('.skz-tr',u.hl==='tr');hl('.skz-sub',u.hl==='sub');hl('.skz-rs [data-r=l]',u.hl==='rs');hl('.skz-row',u.hl==='row');}
-  var spec={plan:K0.plan,ops:ops,end:['','まちがえたら［1つ戻す］。かけたら［できた］。'],base:K0.base,done:function(g,K,i){K0.done(g,K,CN[Math.min(i,CN.length-1)]);ui(i);}};
+  var spec={plan:K0.plan,ops:ops,end:['','まちがえたら［1つ戻す］。'],base:K0.base,done:function(g,K,i){K0.done(g,K,CN[Math.min(i,CN.length-1)]);ui(i);}};
   return player($('.skz-howp'),spec,{start:0,auto:true});}
 
 /* ---- 方眼の図形の移動：目盛りに沿って矢印をかく（2026-12-15 12:35 本体に入れた。川上さん 12:35「見本作んなくても実装しちゃって」）
@@ -832,7 +838,7 @@ function gMount(el,s,opt){css(el);opt=opt||{};var X=gxf(s),N=s.src.length,mode=o
   $('.skz-undo').onclick=function(){if(done){done=false;mark=null;$('.skz-out').innerHTML='';}var a=A.pop();if(a){if(a.k===1||gNs(s)===1){delete img[a.v];if(gNs(s)===2){pend=a.v;var p0=A.filter(function(z){return z.v===a.v&&z.k===0;}).pop();pendE=p0?p0.e:null;}}else{pend=null;pendE=null;}}bad=null;hint=null;msg='';out();ui();draw();};
   $('.skz-redo').onclick=function(){done=false;mark=null;A=[];img={};pend=null;pendE=null;bad=null;hint=null;miss={};msg='';$('.skz-out').innerHTML='';out();ui();draw();};
   var fb=$('.skz-fin');if(fb)fb.onclick=function(){if(done)return;if(nxt()>=0){msg='まだ '+gNm(s,nxt())+'′ をかいていない。';ui();return;}done=true;var J=gResult($('.skz-out'),s,gSer(A),{w:opt.w});mark=J.mark.g;if(opt.onDone)try{opt.onDone({ok:J.ok,value:gSer(A),why:J.why});}catch(e){}ui();draw();};
-  var hb=$('.skz-howb');function howOpen(){var w=$('.skz-hw');w.innerHTML='<div class="skz-howbox"><div class="hh"><span>方眼の使い方</span><button type="button">とじる</button></div><div class="hwp"></div></div>';w.querySelector('.hh button').onclick=function(){w.innerHTML='';};gHow(w.querySelector('.hwp'),s);try{root.localStorage.setItem('ktSkzHowG1','1');}catch(e){}}
+  var hb=$('.skz-howb');function howOpen(){var w=$('.skz-hw');howBox(w,'方眼の使い方');gHow(w.querySelector('.hwp'),s);try{root.localStorage.setItem('ktSkzHowG1','1');}catch(e){}}
   if(hb){hb.onclick=howOpen;var seen='1';try{seen=root.localStorage.getItem('ktSkzHowG1');}catch(e){}if(!seen&&opt.howAuto!==false)howOpen();}
   if(mode==='free'&&opt.value)rebuild(gParse(s,opt.value));
   var onRs=function(){if(!cv.isConnected){root.removeEventListener('resize',onRs);return;}fit();};root.addEventListener('resize',onRs);try{if(root.ResizeObserver){var _ro=new root.ResizeObserver(function(){if(!cv.isConnected){_ro.disconnect();return;}fit();});_ro.observe(cv.parentNode);}}catch(eRo){}   /* 2026-12-21 19:29 川上さん（解き直しの作図の画面が白いまま・写真）：幅0のときに置かれた画面は window の resize が来るまで描かれなかった。入れ物の大きさが変わったら描く */ui();fit();if(root.requestAnimationFrame)root.requestAnimationFrame(fit);
@@ -1022,7 +1028,7 @@ function tkMount(el,s,opt){css(el);opt=opt||{};var P=tkProb(s);if(!P){el.innerHT
   $('.skz-undo').onclick=function(){if(tool==='r'&&!done&&RL.undo()){bad=null;msg='';out();ui();draw();return;}RL.clear();if(done){done=false;mark=null;$('.skz-out').innerHTML='';}var h=hist.pop();if(h){var o=JSON.parse(h);A=o.A;k=o.k;mkd=o.mkd;if(o.rl){RL.load(o.rl);tool='r';}}bad=null;hint=null;msg='';out();ui();draw();};
   $('.skz-redo').onclick=function(){done=false;mark=null;A=[];hist=[];RL.clear();k=0;mkd={};miss={};bad=null;hint=null;ref=null;tool='r';msg='';$('.skz-out').innerHTML='';out();ui();draw();};
   var fb=$('.skz-fin');if(fb)fb.onclick=function(){if(done)return;if(tool==='r'&&RL.v){msg='まだ線を引いていない。［線を引く］を押す。';ui();draw();return;}done=true;var J=tkResult($('.skz-out'),s,tkSer(A),{w:opt.w});mark=J.mark;if(opt.onDone)try{opt.onDone({ok:J.ok,value:tkSer(A),why:J.why});}catch(e){}ui();draw();};
-  var hb=$('.skz-howb');function howOpen(){var w=$('.skz-hw');w.innerHTML='<div class="skz-howbox"><div class="hh"><span>平行な直線のひき方</span><button type="button">とじる</button></div><div class="hwp"></div></div>';w.querySelector('.hh button').onclick=function(){w.innerHTML='';};tkHow(w.querySelector('.hwp'));try{root.localStorage.setItem('ktSkzHowT1','1');}catch(e){}}
+  var hb=$('.skz-howb');function howOpen(){var w=$('.skz-hw');howBox(w,'平行な直線のひき方');tkHow(w.querySelector('.hwp'));try{root.localStorage.setItem('ktSkzHowT1','1');}catch(e){}}
   if(hb){hb.onclick=howOpen;var seen='1';try{seen=root.localStorage.getItem('ktSkzHowT1');}catch(e){}if(!seen&&opt.howAuto!==false)howOpen();}
   if(mode==='free'&&opt.value)A=tkParse(opt.value);
   var onRs=function(){if(!cv.isConnected){root.removeEventListener('resize',onRs);return;}fit();};root.addEventListener('resize',onRs);try{if(root.ResizeObserver){var _ro=new root.ResizeObserver(function(){if(!cv.isConnected){_ro.disconnect();return;}fit();});_ro.observe(cv.parentNode);}}catch(eRo){}   /* 2026-12-21 19:29 川上さん（解き直しの作図の画面が白いまま・写真）：幅0のときに置かれた画面は window の resize が来るまで描かれなかった。入れ物の大きさが変わったら描く */ui();fit();if(root.requestAnimationFrame)root.requestAnimationFrame(fit);
@@ -1067,7 +1073,7 @@ function tkHow(el){css(el);var X=[60,200],Y=[280,230],Pp=[150,110],u=unit2(X,Y),
   ops.push({at:pp,cap:'［平行の印］で、XY と、いまの直線を押して印をつける。',d:1000,f:function(g,K){K.l(E[0],E[1],INK,2);tkMark(g,m,[X,Y],INK);tkMark(g,Pp,[X,Y],INK);}});
   return player(el,{plan:null,ops:ops,end:['','まちがえたら［1つ戻す］。'],base:base,done:function(g,K,i){if(i>=ops.length){K.l(E[0],E[1],INK,2);tkMark(g,m,[X,Y],INK);tkMark(g,Pp,[X,Y],INK);}}},{start:0,auto:true});}
 
-var API={V:'20261222a',kaiPlay:kaiPlay,howto:howto,gridMount:gMount,gridPlay:gridPlay,
+var API={V:'20261227e',kaiPlay:kaiPlay,howto:howto,gridMount:gMount,gridPlay:gridPlay,
   /* 2026-12-15 方眼の図形の移動（sk.grid）は gMount・gJudge・gResult・gModel・gSvg。ほかはコンパスと定規の作図 */
   /* 2026-12-15 13:1x 面積の等しい三角形の作図（sk.tk）は tkMount・tkJudge・tkResult・tkModel・tkSvg */
   svg:function(sk,o){return gIs(sk)?gSvg(sk):tkIs(sk)?tkSvg(sk):svg(sk,o);},can:function(sk){return gIs(sk)||(tkIs(sk)&&!!tkProb(sk))||!!prob(sk);},mount:function(el,sk,opt){return gIs(sk)?gMount(el,sk,opt):tkIs(sk)?tkMount(el,sk,opt):mount(el,sk,opt);},judge:function(sk,v){return gIs(sk)?gJudge(sk,v):tkIs(sk)?tkJudge(sk,v):judge(sk,v);},result:function(el,sk,v,o){return gIs(sk)?gResult(el,sk,v,o):tkIs(sk)?tkResult(el,sk,v,o):result(el,sk,v,o);},model:function(el,sk,o){return gIs(sk)?gModel(el,sk,o):tkIs(sk)?tkModel(el,sk,o):model(el,sk,o);},
