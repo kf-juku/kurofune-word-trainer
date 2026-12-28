@@ -8,7 +8,7 @@
      @動く図:動点|BCA|BC=6,CA=9,v=3            ∠C＝90°の三角形。P は B → C → A。△ABP
      @動く図:動点|ABCD|AB=3,AD=8,v=1           長方形。P は A → B → C → D。△APD
      @動く図:動点|PQ|AB=8,AD=8,v=2,w=1         長方形（A は左下）。P は A → B → C・Q は A から D の方へ。△APQ
-     @動く図:重なり|三角形|a=6,b=10,v=2          直角をはさむ辺が a の直角二等辺三角形が、横 b の長方形に入る
+     @動く図:重なり|三角形|a=6,b=10,v=2          直角をはさむ辺が a の直角二等辺三角形が、横 b の長方形に、45° の角から先に入る（2026-12-28 直した：前は直角の角が先に入る図で、重なりは台形になるのに三角形をぬっていた）
      k＝面積がいくつになる時を聞く問題の、その面積（つまみが止まる・グラフに線が出る） */
 (function(){
 var C={r:'#e23b00',b:'#005AFF',g:'#00875f',k:'#16181d',s:'#5b6472'},NS='http://www.w3.org/2000/svg';
@@ -132,13 +132,13 @@ function kasanari(c){
   return {w:Math.max(430,q0+W*k+104),h:b+40,gw:352,gh:294,steps:['入っている途中<small>'+hen(0,t1)+'</small>','全部入った<small>'+hen(t1,T)+'</small>'],zones:[0,t1/T,1],dur:Math.max(5000,Math.min(9000,T*1100)),snap:c.k?[xk/T]:[],
    marks:[[0,'入り始める','0秒'],[t1/T,'全部入る',fmt(t1)+'秒'],[1,'右はし',fmt(T)+'秒']],segs:[[0,t1/T,'三角形の底辺 '+fmt(a)+' cm'],[t1/T,1,fmt(W)+'−'+fmt(a)+'＝'+fmt(W-a)+' cm']],
    draw:function(z,t){var x=t*T,d=v*x,l=X(x),r=l+S,yt=b-S,s=ln([8,b],[q0+W*k+90,b],C.s,1.5);
-    s+=pg([[q0,b],[q0+W*k,b],[q0+W*k,yt],[q0,yt]],'#8a94a3',.08,C.k)+pg([[l,b],[r,b],[r,yt]],C.b,.07,'#6b7690');
-    var u=z===0?[[q0,b],[r,b],[r,b-d*k]]:[[l,b],[r,b],[r,yt]],big=d*k;if(big>2)s+=pg(u,C.r,.32,C.r)+ln(u[0],u[1],C.g,7)+ln(u[1],u[2],C.b,7)+(big>16?sq(u[1],[-1,0],[0,-1]):'');
-    if(big>2)s+=(z===0&&big>76?'<path d="M'+P([q0+24,b])+' A24 24 0 0 0 '+P([q0+17,b-17])+'" fill="none" stroke="'+C.k+'" stroke-width="1.8"/>'+tx([q0+44,b-9],'45°',C.k,14):'');
+    s+=pg([[q0,b],[q0+W*k,b],[q0+W*k,yt],[q0,yt]],'#8a94a3',.08,C.k)+pg([[l,b],[r,b],[l,yt]],C.b,.07,'#6b7690');
+    var u=z===0?[[r,b],[q0,b],[q0,b-d*k]]:[[r,b],[l,b],[l,yt]],big=Math.min(d,a)*k;if(big>2)s+=pg(u,C.r,.32,C.r)+ln(u[0],u[1],C.g,7)+ln(u[1],u[2],C.b,7)+(big>16?sq(u[1],[1,0],[0,-1]):'');
+    if(big>2)s+=(z===0&&big>76?'<path d="M'+P([r-24,b])+' A24 24 0 0 1 '+P([r-17,b-17])+'" fill="none" stroke="'+C.k+'" stroke-width="1.8"/>'+tx([r-44,b-9],'45°',C.k,14):'');
     var lh=z===0?'高さ '+vx+' cm':'高さ '+fmt(a)+' cm',mid=z===0?b-big/2:b-S/2;
-    if(big>24)s+=tx([z===0?(q0+r)/2:(l+r)/2,b+24],'底辺 '+(z===0?vx:fmt(a))+' cm',C.g,17)+(r+92>q0+W*k?tx([r-9,b-Math.max(20,(z===0?big:S)*.25)+6],lh,C.b,17,'end'):tx([r+10,mid+6],lh,C.b,17,'start'));
+    if(big>24)s+=tx([z===0?(q0+r)/2:(l+r)/2,b+24],'底辺 '+(z===0?vx:fmt(a))+' cm',C.g,17)+tx([u[1][0]-10,mid+6],lh,C.b,17,'end');
     if(big>2)s+=ln([q0,yt-14],[r,yt-14],V_,4,'1 7');s+=tx([q0,yt-34],'動いた長さ '+vx+' cm（今 '+fmt(d)+' cm）',V_,16,'start');
-    return s+hd([r,yt],C.b);},
+    return s+hd([r,b],C.g);},
    graph:function(z,t){return base(G,T,A2,[0,t1,T],z,[gx(c1,'x²'),'y＝'+fmt(A2)],[A2],c.k,xk)+curve(G,y,t*T,T,[t1]);},
    drag:function(z,q){return (q[0]-q0)/k/v/T;},
    msg:function(z,t){var x=c.k&&Math.abs(t*T-xk)<1e-6?xk:t*T,V='秒速 '+fmt(v)+' cm';return '<span class="big">'+fmt(x)+' 秒後　重なっている面積 '+cl('#c23300',String(Math.round(y(x)*100)/100)+' cm²')+'</span>　'+cl(V_,'動いた長さ＝'+(v===1?'x':fmt(v)+'×x')+'＝'+fmt(v*x)+' cm')+rows([
