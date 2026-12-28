@@ -7559,7 +7559,7 @@ function toastH(m){_ktToast_(m,true);}
    回・［確かめる］・章まとめを開いたときに、そのパートの行だけ gg_preview_part で読む（gg_shell.js の opt.loadParts → ggFillWords）。読んだパートはこの窓を閉じるまで覚えておく */
 var TANGO_V='20261224b';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
 var GG_LIB_V='20261227a',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
-var KYOTSU_V='20261228d';
+var KYOTSU_V='20261228e';
 /* 2026-11-04 13:31 ぐるぐるの教材の名前の横：できたパート n / m（ふつうのパート）。n が 0 なら［準備中］も出す */
 function _ggDoneTag_(m){
   if(typeof m.gg_np!=='number')return m.gg_ready===false?'<span class="mgprep" title="問題の入っている回がまだありません">準備中</span>':'';
@@ -13678,27 +13678,20 @@ function _jcItem_(k,x){
     +'<button type="button" class="jc-rm" '+(_jcW[x.id]?'disabled ':'')+'onclick="_jcSet_(\''+k.sid+'\',\''+esc(x.id)+'\',{kind:\'rm\'})">外す</button>'+_jcDays_(k,x,"_jcSet_('"+k.sid+"','"+esc(x.id)+"',");
   return h+'</div>';
 }
-/* 終わった宿題の、間違えた問題を開く（2026-12-24。見本＝20261224_見本_授業のチェック.html の［間違い ◯問］）。入口＝Supabase の kwt_jc_miss（読むだけ）
-   ・ぐるぐる＝生徒の学習履歴と同じ「前の結果」の画面（問題・本人の答え・正解・解説）を、その子の答えで出す。onRecord を渡さない＝何を押しても記録は送らない。端末に残る途中の控え（kwtjc_）は閉じるときに消す
-   ・英検・かけはし・単元別＝チェックプリントと同じ部品（unifiedStudentHtml_）で、間違えた問題だけ
-   ・まとめテスト＝問題の番号 */
-var _jcMs={},_jcMq=0;
-function _jcMsEnd_(){_jcMq++;var b=$('rpPvBody');if(b)b.innerHTML='';$('rpPvModal').classList.remove('jc-mv');}
+/* 終わった宿題の、間違えた問題を見る（2026-12-24。2026-12-28 川上さん「ひとつずつ読み込みはいるのめんどい」「書くツール入れてその画面で解説できるようにしたい」→ 終わった宿題の分を1画面に続けて並べる）。
+   入口＝Supabase の kwt_jc_miss（読むだけ）。窓＝kyotsu/machigai.js・書くペン＝kyotsu/kakikomi.js。その子の画面を出したときに、裏で先に読んでおく（_jcMiPre_） */
+var _jcMs={},_jcMsP={},_jcMiP=null;
+function _jcMiGet_(x){var key=x.id+'|'+x.done_at;if(_jcMs[key])return Promise.resolve(_jcMs[key]);if(!_jcMsP[key])_jcMsP[key]=_jcRpc_('jc_miss',{id:x.id}).then(function(d){delete _jcMsP[key];if(!d.ok)throw new Error(d.error||'読み込めませんでした');return _jcMs[key]=d.data;},function(e){delete _jcMsP[key];throw e;});return _jcMsP[key];}
+function _jcMiN_(x){return (x.sc&&x.sc.all)?Math.max(0,x.sc.all-x.sc.ok):0;}
+function _jcMiL_(k){return _jcCnt_(k,'done').filter(_jcMiN_);}
+function _jcMiLib_(){if(!_jcMiP){var js=function(f){return new Promise(function(ok,ng){var j=document.createElement('script');j.src='kyotsu/'+f+'?v='+KYOTSU_V;j.onload=function(){ok();};j.onerror=function(){j.remove();ng(new Error(f));};document.head.appendChild(j);});};
+  _jcMiP=js('machigai.js').then(function(){return js('kakikomi.js')['catch'](function(){});});_jcMiP['catch'](function(){_jcMiP=null;});}return _jcMiP;}
+var _jcMiQ='';
+function _jcMiPre_(k){var L=_jcMiL_(k),sg=k.sid+L.map(function(x){return x.id+x.done_at;}).join();if(!L.length||_jcMiQ===sg)return;_jcMiQ=sg;setTimeout(function(){if(_jcMiQ!==sg)return;_jcMiLib_()['catch'](function(){});_ggLoadLibs_()['catch'](function(){});
+  var i=0,nx=function(){if(_jcMiQ!==sg||i>=L.length)return;_jcMiGet_(L[i++]).then(nx,nx);};nx();nx();nx();},300);}
 function _jcMiOpen_(sid,id){
-  var k=_jcKid_(sid),x=k&&k.items.filter(function(z){return z.id===id;})[0],s=_jcStu_(sid);if(!x||!s)return;
-  _jcMsEnd_();var me=_jcMq,B=$('rpPvBody'),ng=function(t){if(me===_jcMq)B.innerHTML='<div class="jc-wait"><span class="jc-lt">'+esc(t)+'</span></div>';};
-  $('rpPvTtl').textContent=s.name+'　'+(x.ptitle||x.label);$('rpPvInfo').textContent=x.mtitle+(x.sc&&x.sc.all?'　'+x.sc.ok+'/'+x.sc.all+'問':'');
-  B.innerHTML='<div class="jc-wait">'+ktLoadHtml_('読み込み中…')+'</div>';$('rpPvModal').classList.add('jc-mv');$('rpPvModal').classList.add('show');_modalOnClose_('rpPvModal',_jcMsEnd_);
-  var key=id+'|'+x.done_at;(_jcMs[key]?Promise.resolve(_jcMs[key]):_jcRpc_('jc_miss',{id:id})).then(function(d){
-    if(me!==_jcMq)return;if(!d.ok){ng(d.error||'読み込めませんでした');return;}_jcMs[key]=d;var D=d.data;
-    if(D.kind==='gg')return _jcMiGg_(D,B,me,ng);
-    if(D.kind==='mt'){var no=((D.state||{}).miss_no||[]);B.innerHTML='<p style="margin:8px 4px;font-weight:700">'+(no.length?'間違えた問題　'+no.map(function(n){return n+'番';}).join('・'):'どの問題を間違えたかの記録なし')+'</p>';return;}
-    _jcMiPt_(D,B,x);
-  })['catch'](function(e){ng('開けませんでした（'+String(e&&e.message||e)+'）');});
-}
-function _jcMiGg_(D,B,me,ng){   /* 間違えた問題だけを、左に問題・右に正解と解き方で出す（英検と同じ形。川上さん 12-25 15:43「この程度の画面がいい」）。中身＝kyotsu/naoshi.js の miru。問題は1回の返事（jc_miss）に入っている分だけを使う */
-  if(!D.state){ng('この回の答えの記録なし');return;}
-  return _naoLib_().then(function(){return ktNao.miru(D,_wsRowsFromPreview_(D));}).then(function(el){if(me!==_jcMq)return;if(!el){ng('この回が教材の中に見つかりません');return;}B.innerHTML='';B.appendChild(el);ktNao.miruFit(el);});
+  var k=_jcKid_(sid),s=_jcStu_(sid);if(!k||!s)return;
+  _jcMiLib_().then(function(){ktMiru.open({nm:s.name,key:sid,at:id||'',list:_jcMiL_(k).map(function(x){return {id:x.id,t:x.ptitle||x.label,s:x.mtitle+'　'+x.sc.ok+'/'+x.sc.all+'問',n:_jcMiN_(x),get:function(){return _jcMiGet_(x);},pt:function(D,B){_jcMiPt_(D,B,x);}};})});},function(){toast('間違いを見る部品を読めませんでした。もう一度押してください');});
 }
 function _jcMiPt_(D,B,x){
   var bd=D.body||{},W={},A=bd.assets||{},n=x.sc&&x.sc.all?x.sc.all-x.sc.ok:0;(bd.words||[]).forEach(function(w){W[String(w.id)]=w;});
@@ -13730,7 +13723,7 @@ function _jcDet_(k){
   /* 並びは、もとの提出日の古い順（決めても動かさない） */
   h+=(bk?bk.bar:'')+'</div>'+(bk?bk.rows:'')+'<div class="jc-bd">';
   if(nk.length&&!bk)h+='<h3>まだの宿題</h3>'+I(nk);
-  if(dn.length)h+='<h3>終わった宿題</h3>'+I(dn)+'<div class="jc-ft"><button type="button" class="'+(k.seen?'btn-ghost':'btn-primary')+'" style="width:auto" onclick="_jcSeen_(\''+k.sid+'\','+(!k.seen)+')">'+(k.seen?'✓ 確認OK（取り消す）':'確認OK')+'</button>'+_naoBtn_(k.sid)+'</div>'+_jcSetsu_(k);
+  var ml=_jcMiL_(k);if(ml.length)_jcMiPre_(k);if(dn.length)h+='<h3>終わった宿題</h3>'+(ml.length>1?'<div class="jc-ft" style="margin:0 0 8px"><button type="button" class="btn-primary" style="width:auto" onclick="_jcMiOpen_(\''+k.sid+'\')">間違い '+_jcMiss_(k)+'問をまとめて見る</button></div>':'')+I(dn)+'<div class="jc-ft"><button type="button" class="'+(k.seen?'btn-ghost':'btn-primary')+'" style="width:auto" onclick="_jcSeen_(\''+k.sid+'\','+(!k.seen)+')">'+(k.seen?'✓ 確認OK（取り消す）':'確認OK')+'</button>'+_naoBtn_(k.sid)+'</div>'+_jcSetsu_(k);
   if(sk2.length)h+='<h3>提出日前の宿題</h3>'+I(sk2);
   if(!k.items.length)h+='<p class="jc-sub">宿題なし</p>';if(!dn.length&&_naoBtn_(k.sid))h+='<div class="jc-ft">'+_naoBtn_(k.sid)+'</div>';
   return h+'<div class="jc-ft">'+_jcAddHtml_(k)+'</div>'+(xs.length?'<details class="jc-xs"'+(_jcXo[k.sid]?' open':'')+' ontoggle="_jcXo[\''+k.sid+'\']=this.open"><summary>外した宿題　'+_jcKo_(xs.length)+'</summary>'+I(xs)+'</details>':'')+'</div>';
@@ -13801,7 +13794,7 @@ function _jcPrint_(){
     '.jc-pick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.jc-pick.busy{opacity:.5}.jc-d{display:block;text-align:left;border:1.5px solid var(--border-strong);background:white;border-radius:8px;padding:5px 11px;line-height:1.35;font:inherit;color:var(--text);cursor:pointer}.jc-d:hover{background:var(--gray-light)}.jc-d small,.jc-d i{display:block;font-style:normal;font-size:11px;font-weight:600;color:var(--text-muted)}.jc-d b{font-size:14px}.jc-d.on{background:var(--blue-dark);border-color:var(--blue-dark);color:white}.jc-d.on small,.jc-d.on i{color:white}.jc-cal input{border:0;background:transparent;font:inherit;font-size:13px;color:inherit;padding:0;height:21px}',
     '.jc-d.one{display:flex;align-items:center;min-height:52px}.jc-d.jc-ng b{color:var(--ng-ink)}.jc-off .jc-d{opacity:.4;pointer-events:none}.jc-bb{background:white;padding:8px 14px 10px;border-bottom:1px solid var(--border-strong)}.jc-bl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.jc-bl>b{font-size:15px}.jc-sp{flex:1}#jcDet h3.jc-rh{font-size:13.5px;margin:0;padding:8px 14px;background:var(--surface2);border-bottom:1px solid var(--border-strong)}',
     '.jc-r{display:flex;gap:10px;align-items:center;padding:7px 14px;min-height:52px;background:white;border-bottom:1px solid var(--border);cursor:pointer}.jc-r:hover{background:var(--gray-light)}.jc-r.c{background:var(--blue-light)}.jc-r.busy{opacity:.5}.jc-r.x{background:var(--gray-light);cursor:default}.jc-r.x b{color:var(--text-muted);text-decoration:line-through;font-weight:600}.jc-ck{flex:none;width:22px;height:22px;border:2px solid var(--border-strong);border-radius:5px;background:white;color:white;font-weight:800;font-size:14px;line-height:18px;text-align:center}.jc-r.c .jc-ck{background:var(--blue-dark);border-color:var(--blue-dark)}.jc-r.x .jc-ck{visibility:hidden}.jc-al{background:var(--gray-light);border-top:1px solid var(--border)}.jc-al.h .jc-ck{color:var(--blue-dark);border-color:var(--blue-dark)}.jc-rt{flex:1;min-width:0}.jc-rt b{display:block;font-size:14px}.jc-k{border-radius:6px;padding:2px 9px;font-weight:800;font-size:12.5px;background:var(--blue-dark);color:white;white-space:nowrap}.jc-k.g{background:var(--surface2);color:var(--text-muted)}.jc-un{border:0;background:none;color:var(--blue-dark);font:inherit;font-size:12.5px;font-weight:700;text-decoration:underline;padding:9px 6px;cursor:pointer}',
-    '.jc-mi{margin-left:10px;border:1.5px solid var(--blue-dark);background:white;color:var(--blue-dark);border-radius:7px;font:inherit;font-size:13px;font-weight:800;padding:5px 11px;cursor:pointer}.jc-mi:hover{background:var(--blue-light)}#rpPvModal.jc-mv #rpPvBody{background:white}.jc-mv .up-head,.jc-mv .up-sum,.jc-mv .up-colh,.jc-mv .up-ghead,.jc-mv .up-lisans,.jc-mv .up-how,.jc-mv .pq-lead{display:none}',
+    '.jc-mi{margin-left:10px;border:1.5px solid var(--blue-dark);background:white;color:var(--blue-dark);border-radius:7px;font:inherit;font-size:13px;font-weight:800;padding:5px 11px;cursor:pointer}.jc-mi:hover{background:var(--blue-light)}.jc-mv .up-head,.jc-mv .up-sum,.jc-mv .up-colh,.jc-mv .up-ghead,.jc-mv .up-lisans,.jc-mv .up-how,.jc-mv .pq-lead{display:none}',
     '.jc-xs{margin-top:16px;border-top:1px solid var(--border)}.jc-xs summary{cursor:pointer;padding:10px 0;font-size:13.5px;font-weight:700;color:var(--text-muted)}',
     '.jc-ft{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 0}.jc-ft>.jc-it{flex:1 1 100%}',
     '@media(max-width:700px){.jc-g{grid-template-columns:minmax(0,1fr);height:auto}#jcList{max-height:45vh}#jcDet{min-height:50vh}}'
