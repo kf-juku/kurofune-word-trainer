@@ -106,7 +106,7 @@
       off.forEach(function(q,i){if(!(hh[i]>0))return;q.__vzMh=q.style.minHeight;q.__vzBs=q.style.boxSizing;q.style.boxSizing='border-box';q.style.minHeight=hh[i]+'px';q.classList.add('vz-off');});},{rootMargin:'100% 0px 100% 0px'});
     root.__vzIO=io;[].forEach.call(root.querySelectorAll('.wr-q'),function(q){io.observe(q);});}catch(e){}}
   /* 2026-12-22 03:12 川上さん決定（知らせるボタン 決まり2）：採点のあとの各問題の右上に［⚠ おかしい所を知らせる］。押すと kyotsu/shiraseru.js の window.ktRpRow（生徒アプリの中だけ。先生画面のプレビューなど ktRpRow が無い所では出さない） */
-  function RPB(){try{return (typeof window!=='undefined'&&window.ktRpRow)?'<button type="button" class="wr-rp" onclick="ktRpRow(this)"><i class="ti ti-alert-triangle"></i>おかしい<ruby>所<rt class="uf">ところ</rt></ruby>を<ruby>知<rt class="uf">し</rt></ruby>らせる</button>':'';}catch(e){return '';}}
+  function RPB(){try{return (typeof window!=='undefined'&&window.ktRpRow)?'<button type="button" class="wr-rp" onclick="ktRpRow(this)"><i class="ti ti-alert-triangle"></i><span>おかしい<ruby>所<rt class="uf">ところ</rt></ruby>を<ruby>知<rt class="uf">し</rt></ruby>らせる</span></button>':'';}catch(e){return '';}}
   function row(o){
     return '<div class="wr-q'+(o.ok?' wr-okq':'')+'"'+(o.attr?' '+o.attr:'')+'><div class="wr-qh">'+(o.ok?'<span class="wr-mk ok">○</span>':'<span class="wr-mk ng">×</span>')+'<span class="wr-no'+(/^[(（]/.test(String(o.no))?' sub':'')+'">'+o.no+'</span><div class="wr-qb">'+RPB()+o.body+(o.you!=null?'<div class="wr-you"><b>× あなた</b>'+o.you+'</div>':'')+'</div></div><div class="wr-ansb"><div class="wr-hid'+(o.peel?' peel':'')+'"'+(o.hattr?' '+o.hattr:'')+'>'+o.ans+(o.stk||STK)+'</div></div></div>';
   }

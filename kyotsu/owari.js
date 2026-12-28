@@ -11,7 +11,7 @@
    +'.ow .ow-n{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;border:0;background:var(--accent);color:#fff;font-weight:800;font-size:17px;padding:9px 12px;line-height:1.35;text-align:center}'
    +'.ow .ow-n b{font-weight:800}.ow .ow-n small{display:block;font-size:13px;font-weight:700;opacity:.92}'
    +'.ow .ow-r{display:flex;gap:10px;margin-top:10px}.ow .ow-r button{flex:1 1 0;background:var(--surface);color:var(--accent);border:1px solid var(--accent);font-weight:800;font-size:15px;padding:8px 6px}'
-   +'.ow .ow-m{display:flex;align-items:center;justify-content:center;margin:8px auto 0;padding:4px 14px;background:none;border:0;min-height:44px;color:var(--accent);font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px}';
+   +'.ow .ow-m{display:block;text-align:center;line-height:36px;margin:8px auto 0;padding:4px 14px;background:none;border:0;min-height:44px;color:var(--accent);font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px}';
   function nx(to,t,rb){rb=rb||P;return '<b>'+(t||(rb('次','つぎ')+'へ'+rb('進','すす')+'む'))+' →</b>'+(to?'<small>'+to+'</small>':'');}
   function html(o){o=o||{};var rb=o.rb||P,c=o.cls||{},a=o.attr||{};
     var b=function(k,id,cl,t,on){return (on||o.ids)?'<button type="button" class="'+cl+(c[k]?' '+c[k]:'')+'"'+(o.ids?' id="'+id+'"':'')+(a[k]?' '+a[k]:'')+(on?'':' style="display:none"')+'>'+t+'</button>':'';};
