@@ -111,10 +111,11 @@ ktKzZ.soji=R=>{const t=ktKzTx(R)+' '+ktKzTg(R);let a=['A','B','C'],b=['D','E','F
   s+=ktKzLab(T[0],g,L[0])+ktKzLab(T[1],g,L[1])+ktKzLab(T[2],g,L[2]);});
  return {fig:ktKzSvg(214,134,'相似な三角形の図',s),cap:ktKzCap(`${ktKzC('∠'+a[0]+'＝∠'+b[0],ktKzR)}（朱の印）、${ktKzC('∠'+a[1]+'＝∠'+b[1],ktKzB)}（青の印）。形が同じで大きさだけがちがう`),cap0:ktKzCap(`同じ色の印の角が等しい（${ktKzC('朱の印',ktKzR)}・${ktKzC('青の印',ktKzB)}）。形が同じで大きさだけがちがう`),L:a.concat(b)};};
 /* 三角形の外角＝となりにない2つの内角の和 */
-ktKzZ.gaikaku=R=>{const A=[64,18],B=[16,108],C=[124,108],D=[194,108];let s='';
- s+=ktKzPg([A,B,C])+ktKzL(C,D)+ktKzArc(A,B,C,{r:14,m:'●',rm:24})+ktKzArc(B,A,C,{r:14,m:'○',rm:24});
- s+=ktKzArc(C,D,A,{r:16,c:ktKzR,w:2,m:'●＋○',rm:34,mc:ktKzR});
- return {fig:ktKzSvg(200,124,'三角形の外角の図',s),cap:ktKzCap(`外角（${ktKzC('●＋○',ktKzR)}・朱の印）は、となりにない2つの内角 ● と ○ の和`),L:[]};};
+ktKzZ.gaikaku=R=>{const A=[122,24],B=[30,108],C=[108,108],D=[206,108],GR='#15803d';let s='';
+ s+=ktKzArc(A,B,C,{r:24,c:ktKzB,fill:.2})+ktKzArc(B,A,C,{r:28,c:GR,fill:.2})+ktKzArc(C,D,A,{r:26,c:ktKzR,fill:.2});
+ s+=ktKzPg([A,B,C],{w:2.4})+ktKzL(C,D,{w:2.4})+ktKzArc(A,B,C,{r:24,c:ktKzB,w:2.4})+ktKzArc(B,A,C,{r:28,c:GR,w:2.4})+ktKzArc(C,D,A,{r:26,c:ktKzR,w:2.4});
+ s+=ktKzT(106,14,'a',{s:20,c:ktKzB,it:1})+ktKzT(16,112,'b',{s:20,c:GR,it:1})+ktKzT(166,78,'a+b',{s:20,c:ktKzR,it:1});
+ return {fig:ktKzSvg(214,126,'三角形の外角の図',s),cap:'',L:[]};};
 /* 三角形の内角の和 */
 ktKzZ.naikaku=R=>{const A=[80,16],B=[14,104],C=[186,104];let s='';
  s+=ktKzPg([A,B,C])+ktKzArc(A,B,C,{r:13,m:'●',rm:24})+ktKzArc(B,A,C,{r:15,m:'○',rm:26})+ktKzArc(C,A,B,{r:15,m:'△',rm:30});
@@ -607,6 +608,9 @@ const ktKzKetsu=t=>{try{
  const y=/^\\\(\\dfrac\{(\d+)((?:\\times \d+)+)\}\{(\d+)\}=(.+)\\\)$/.exec(X[1]||'');
  if(/^約分：分子と分母を同じ数でわる$/.test(x0)&&y&&y[1]===y[3])return J('約分',[ktKzS`\(\large \dfrac{\overset{\color{#c2410c}{1}}{\cancel{${y[1]}}}${y[2]}}{\underset{\color{#c2410c}{1}}{\cancel{${y[3]}}}}=${y[4]}\)`,'分子と分母を同じ数でわる']);
  if(/^平行な2(つの直線|直線)は、傾きが等しい$/.test(x0)){if(X.length===1)return E.heiko;return [...X.slice(1).map(ktKzBig),'平行なら、傾きが等しい','!平行な直線'].join('|');}
+ /* 三角形の外角：結論の式が先・名前に「スリッパの形」（2026-12-28 12:34 川上さん「スリッパの形っていうのもちゃんと書いて」） */
+ /* 前の図（●▲・●○。データの中の svg と ⟦F:…GAIKAKU:[]⟧）が入った箱も同じ形にそろえる */
+ if(X.length===1&&/^三角形の外角/.test(tg)&&(/^三角形の外角は、(その)?となりにない2つの内角の和(に等しい)?$/.test(x0)||/^<svg [^>]*aria-label="三角形の外角の図"[^]*<\/svg>$/.test(x0)||/^⟦F:[^⟧]*GAIKAKU:\[\]⟧$/.test(x0)))return ktKzS`[公式・決まり]\(\large {\color{#c2410c}{\text{外角}}}={\color{#005AFF}{a}}+{\color{#15803d}{b}}\)|となりにない2つの内角の和|!三角形の外角（スリッパの形）`;
  return t;}catch(e){return t;}};
 /* 箱の見出し（2026-12-04 01:37 川上さんの指摘2）：上の見出しを「公式・決まり」から決まりの名前に。下の札と同じ字は2回出さない。全部の箱に当てる。
    ktKzHead(n,R)＝[見出し, 札を直した行]。名前の決め方：①札が短い名前（16字まで・式なし・「：」なし）＝札を見出しにして札は消す
