@@ -9,6 +9,7 @@
      @動く図:動点|ABCD|AB=3,AD=8,v=1           長方形。P は A → B → C → D。△APD
      @動く図:動点|PQ|AB=8,AD=8,v=2,w=1         長方形（A は左下）。P は A → B → C・Q は A から D の方へ。△APQ
      @動く図:重なり|三角形|a=6,b=10,v=2          直角をはさむ辺が a の直角二等辺三角形が、横 b の長方形に、45° の角から先に入る（2026-12-28 直した：前は直角の角が先に入る図で、重なりは台形になるのに三角形をぬっていた）
+     @動く図:作図|番号                          作図の問題。人が書かない（toku_app.js が問題の sk から自動で入れる）
      k＝面積がいくつになる時を聞く問題の、その面積（つまみが止まる・グラフに線が出る） */
 (function(){
 var C={r:'#e23b00',b:'#005AFF',g:'#00875f',k:'#16181d',s:'#5b6472'},NS='http://www.w3.org/2000/svg';
@@ -147,7 +148,65 @@ function kasanari(c){
 }
 /* 2026-12-28 10:11 川上さん「ボタンでかすぎ。画面の占有率が高くて邪魔です」＝動かすボタンは絵だけの丸（44px）で、つまみと同じ行に置く */
 var PIC=['<path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/>','<path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z" fill="currentColor"/>','<path d="M19 12a7 7 0 1 1-2.2-5.1M19.5 3v5h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'].map(function(p){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';});
-function make(spec){var p=String(spec).split('|'),a={};if(p[0]==='等積変形')return touseki(p[1],p[2],p[3]);
+/* 作図の問題の動く図（2026-12-28 19:37 川上さん「ア」＝質問HO。見本＝mock_sakuzu_kaisetsu.html）：1つ目の条件に合う点を並べると線になる → 2つ目も線になる → 両方に合うのは交わる所だけ。
+   印＝@動く図:作図|番号。番号＝window.ktUgReg の何番目か（toku_app.js が、問題の sk と解説の文 w を入れる）。図・点の名前・条件の言葉は、全部 sk と w から作る＝問題ごとのデータは書かない
+   使える問題＝作図が1つか2つ（bis・abis・pon）で、最後に交点（meet）を取るもの。作図が1つのときの2つ目の条件＝もとからある線の上（種類 sg） */
+var G2='#00805a',sb=function(a,b){return [a[0]-b[0],a[1]-b[1]];},ad=function(a,u,t){return [a[0]+u[0]*t,a[1]+u[1]*t];},nr=function(v){var d=Math.hypot(v[0],v[1])||1;return [v[0]/d,v[1]/d];},dd=function(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1]);},dt=function(a,b){return a[0]*b[0]+a[1]*b[1];};
+var ft=function(p,a,b){var u=nr(sb(b,a));return ad(a,u,dt(sb(p,a),u));};
+function saku(no){var R=(window.ktUgReg||[])[+no];if(!R)return null;var sk=R.sk,rot=(sk.rot||0)*Math.PI/180,T=function(x,y){return [x*Math.cos(rot)-y*Math.sin(rot),x*Math.sin(rot)+y*Math.cos(rot)];},V={},O={},names=[];
+  sk.pts.forEach(function(q){V[q[0]]=T(q[1],q[2]);var o=q[3]||{};O[q[0]]={dot:o.dot!==false,t:o.lab!=null?o.lab:q[0]};names.push(q[0]);});
+  var ST=sk.steps,mt=ST[ST.length-1],go=ST.slice(0,-1),nm=mt.nm||'P',segs=(sk.segs||[]).map(function(s){return [s[0],s[1],0];}).concat((sk.lines||[]).map(function(s){return [s[0],s[1],1];}));
+  /* 線の呼び名：直線 ℓ・辺 AC・直線 OA */
+  var lnm=function(a,b){var t=[a,b].map(function(n){return O[n]?O[n].t:'';});return t[0]&&t[1]&&!/^[ℓmn]$/.test(t[0]+t[1])?t[0]+t[1]:t[0]||t[1];};
+  /* 問題文の言葉＝解説の「…」。「…の上にある」は、もとからある線の条件 */
+  var kk=[];(R.w||[]).some(function(l){if(/^作図のしかた/.test(l))return true;if(/^[&#>]/.test(l))return false;String(l).replace(/「([^」]+)」/g,function(m,t){if(kk.indexOf(t)<0)kk.push(t);});return false;});
+  var ue=kk.filter(function(t){return /上にある$/.test(t);})[0],ho=kk.filter(function(t){return t!==ue;}),cs=[];
+  go.forEach(function(s,i){var c={from:ho[i]||''},a,b;
+    if(s.k==='bis'){a=V[s.a];b=V[s.b];c.t='pts';c.a=s.a;c.b=s.b;c.o=L(a,b,.5);var n=nr(sb(b,a));c.u=[-n[1],n[0]];c.nm='線分 '+s.a+s.b+' の垂直二等分線';c.from=c.from||'2点 '+s.a+'、'+s.b;}
+    else if(s.k==='abis'){c.t='ang';c.v=s.o;c.a=s.a;c.b=s.b;c.o=V[s.o];a=nr(sb(V[s.a],c.o));b=nr(sb(V[s.b],c.o));c.u=nr([a[0]+b[0],a[1]+b[1]]);c.nm='∠'+s.a+s.o+s.b+' の二等分線';c.na=s.o+s.a;c.nb=s.o+s.b;c.kaku=/∠/.test(c.from);c.from=c.from||'2辺 '+c.na+'、'+c.nb;}
+    else{c.t='per';c.p=s.p;c.o=V[s.p];c.l=s.l;var m=nr(sb(V[s.l[1]],V[s.l[0]]));c.u=[-m[1],m[0]];c.ln=lnm(s.l[0],s.l[1]);c.nm=s.p+' を通る '+c.ln+' の垂線';c.far=s.l.filter(function(n){return O[n].dot&&n!==s.p;})[0]||'';c.from=c.from||c.nm;}
+    cs.push(c);});
+  if(cs.length===1){var g=/^_/.test(mt.a[0])||/^_/.test(mt.a[1])?mt.b:mt.a,c1={t:'sg',a:g[0],b:g[1],o:V[g[0]],u:nr(sb(V[g[1]],V[g[0]])),from:ue||'線の上'};c1.ln=(ue||'').replace(/(の)?上にある$/,'').trim()||lnm(g[0],g[1]);c1.nm=c1.ln;c1.seg=!(sk.lines||[]).some(function(s){return s[0]===g[0]&&s[1]===g[1];});cs.push(c1);}
+  var A=cs[0],B=cs[1],de=A.u[0]*B.u[1]-A.u[1]*B.u[0];if(Math.abs(de)<1e-6)return null;var w0=sb(B.o,A.o),X=ad(A.o,A.u,(w0[0]*B.u[1]-w0[1]*B.u[0])/de);
+  /* 図の大きさ：点・弧・答えの点が入り、まわりに少し余白 */
+  var xs=[X[0]],ys=[X[1]],inc=function(p){xs.push(p[0]);ys.push(p[1]);};names.forEach(function(n){if(!/^Z$/.test(n)||O[n].dot)inc(V[n]);});
+  var AR=(sk.arcs||[]).map(function(q){var c=V[q[0]],p=[];for(var i=0;i<=40;i++){var a=(q[2]+(q[3]-q[2])*i/40)*Math.PI/180+rot,z=[c[0]+q[1]*Math.cos(a),c[1]+q[1]*Math.sin(a)];p.push(z);inc(z);}return p;});
+  var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys),sz=Math.max(x1-x0,y1-y0),mg=sz*.13;x0-=mg;x1+=mg;y0-=mg;y1+=mg;
+  var k=Math.min(470/(x1-x0),400/(y1-y0)),W=(x1-x0)*k+44,H=(y1-y0)*k+44,Z=function(p){return [(p[0]-x0)*k+22,(y1-p[1])*k+22];};
+  /* 線が図の中にある範囲。答えの点の先まで。角の二等分線は頂点から、垂線は通る点から */
+  cs.forEach(function(c,i){c.col=i?G2:C.b;c.ds=i?'9 7':'';if(dt(c.u,sb(X,c.o))<0&&c.t!=='sg')c.u=[-c.u[0],-c.u[1]];var lo=-1e9,hi=1e9;[[c.o[0],c.u[0],x0,x1],[c.o[1],c.u[1],y0,y1]].forEach(function(q){if(Math.abs(q[1])<1e-9)return;var a=(q[2]-q[0])/q[1],b=(q[3]-q[0])/q[1];lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b));});
+    if(c.t==='sg'&&c.seg){lo=0;hi=dd(V[c.a],V[c.b]);}if(c.t==='ang')lo=hi*.12;if(c.t==='per')lo=hi*.08;c.r=[lo,hi];c.x=dt(sb(X,c.o),c.u);});
+  var at=function(i,t){var c=cs[i];return ad(c.o,c.u,c.r[0]+(c.r[1]-c.r[0])*t);},cen=[(x0+x1)/2,(y0+y1)/2];
+  var tick=function(a,b,c,n){var m=L(a,b,.5),u=nr(sb(b,a)),s='';for(var i=0;i<n;i++){var q=[m[0]+u[0]*(i*6-(n-1)*3),m[1]+u[1]*(i*6-(n-1)*3)];s+=ln([q[0]-u[1]*8,q[1]+u[0]*8],[q[0]+u[1]*8,q[1]-u[0]*8],c,2.4);}return s;};
+  var rt=function(f,p,g){return dd(Z(f),Z(p))<14?'':sq(Z(f),nr(sb(Z(p),Z(f))),nr(sb(Z(g),Z(f))));};
+  var arc=function(o,r,a,b,c,w){var p=Z(ad(o,[Math.cos(a),Math.sin(a)],r)),q=Z(ad(o,[Math.cos(b),Math.sin(b)],r));return '<path d="M'+P(p)+' A'+(r*k).toFixed(1)+' '+(r*k).toFixed(1)+' 0 0 '+(nda(b-a)>0?0:1)+' '+P(q)+'" fill="none" stroke="'+c+'" stroke-width="'+(w||2)+'"/>';},nda=function(a){while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a;},an=function(p,v){return Math.atan2(p[1]-v[1],p[0]-v[0]);};
+  var kyori=function(i,p,eq){var c=cs[i],cc=c.col,v,f,g;
+    if(c.t==='ang'){v=c.o;if(c.kaku)return ln(Z(v),Z(p),cc,2.5)+arc(v,46/k,an(V[c.a],v),an(p,v),cc,3)+arc(v,54/k,an(p,v),an(V[c.b],v),cc,3);
+      f=ft(p,v,V[c.a]);g=ft(p,v,V[c.b]);return ln(Z(p),Z(f),cc,3)+ln(Z(p),Z(g),cc,3)+rt(f,p,v)+rt(g,p,v)+(eq?tick(Z(p),Z(f),cc,1)+tick(Z(p),Z(g),cc,1):'');}
+    if(c.t==='pts')return ln(Z(p),Z(V[c.a]),cc,3)+ln(Z(p),Z(V[c.b]),cc,3)+(eq?tick(Z(p),Z(V[c.a]),cc,2)+tick(Z(p),Z(V[c.b]),cc,2):'');
+    if(c.t==='sg')return '';return ln(Z(p),Z(c.o),cc,3)+(eq?rt(c.o,p,V[c.l[0]]):'');};
+  var sen=function(i,w){var c=cs[i],a=c.t==='ang'||c.t==='per'?c.o:at(i,0);return ln(Z(a),Z(at(i,1)),c.col,w||3,c.ds);};
+  var ato=function(i,t){var s='';for(var n=0;n<=14;n++)if(n/14<=t+1e-6){var q=Z(at(i,n/14));s+='<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="5" fill="'+cs[i].col+'"/>';}return s;};
+  var moto=function(hi){var s=AR.map(function(p){return '<polyline points="'+p.map(function(z){return P(Z(z));}).join(' ')+'" fill="none" stroke="'+C.k+'" stroke-width="2.6"/>';}).join('');segs.forEach(function(r){var c0=0,a=V[r[0]],b=V[r[1]];(hi||[]).forEach(function(i){var c=cs[i];if(c.t==='ang'&&!c.kaku&&r.indexOf(c.v)>=0&&(r[0]===c.a||r[1]===c.a||r[0]===c.b||r[1]===c.b)||c.t==='sg'&&r[0]===c.a&&r[1]===c.b||c.t==='sg'&&r[0]===c.b&&r[1]===c.a)c0=c.col;});
+      if(r[2]){var u=nr(sb(b,a)),far=Math.max(x1-x0,y1-y0);a=ad(a,u,-far*.03);b=ad(b,u,far*.03);}s+=(c0?ln(Z(a),Z(b),c0,11).replace('/>',' stroke-opacity=".22"/>'):'')+ln(Z(a),Z(b),C.k,2.6);});return s;};
+  var na=function(hi){var s='';names.forEach(function(n){var o=O[n],p=V[n],q=Z(p),c=C.k,ds=[];if(!o.dot&&!o.t)return;(hi||[]).forEach(function(i){var z=cs[i];if(z.t==='pts'&&(z.a===n||z.b===n)||z.p===n)c=z.col;});
+      /* 字は、その点から出る線のない向きへ */
+      segs.forEach(function(r){if(r[0]===n)ds.push(nr(sb(V[r[1]],p)));if(r[1]===n)ds.push(nr(sb(V[r[0]],p)));});var bs=-9,bd=[0,-1];for(var j=0;j<16;j++){var d=[Math.cos(j*Math.PI/8),Math.sin(j*Math.PI/8)],v=0;ds.concat(segs.filter(function(r){var f=ft(p,V[r[0]],V[r[1]]);return dd(f,p)<sz*.01&&r[0]!==n&&r[1]!==n;}).reduce(function(a,r){var u=nr(sb(V[r[1]],V[r[0]]));return a.concat([u,[-u[0],-u[1]]]);},[])).forEach(function(e){v-=Math.max(0,dt(d,e)+.1)*2;});v+=dt(d,nr(sb(p,cen)))*.6;if(v>bs){bs=v;bd=d;}}
+      s+=(o.dot?'<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="'+(c===C.k?5:8)+'" fill="'+c+'"/>':'')+(o.t?tx([Math.max(12,Math.min(W-12,q[0]+bd[0]*22)),Math.max(18,Math.min(H-6,q[1]-bd[1]*22+7))],o.t,c,20):'');});return s;};
+  var cn=function(d){return (Math.round(d*20)/10).toFixed(1)+' cm';},sa=function(c,p){return c.t==='ang'&&!c.kaku?[c.na+' まで '+cn(dd(p,ft(p,c.o,V[c.a]))),c.nb+' まで '+cn(dd(p,ft(p,c.o,V[c.b])))]:c.t==='pts'?[c.a+' まで '+cn(dd(p,V[c.a])),c.b+' まで '+cn(dd(p,V[c.b]))]:null;};
+  var kd=function(p,v,q){return Math.round(Math.abs(nda(an(p,v)-an(q,v)))*180/Math.PI);},ima=function(c,p,e){var a=sa(c,p),ok=e?cl(c.col,'同じ'):cl('#c23300','まだちがう'),g;if(a)return a.join('　')+'　'+ok;
+      if(c.t==='ang')return '∠'+c.a+c.v+nm+' '+kd(V[c.a],c.o,p)+'°　∠'+c.b+c.v+nm+' '+kd(V[c.b],c.o,p)+'°　'+ok;
+      ok=e?cl(c.col,'合っている'):cl('#c23300','まだちがう');if(c.t==='sg')return nm+' は '+c.ln+' の上'+(e?'にある　':'にない　')+ok;g=kd(V[c.far||c.l[0]],c.o,p);return (c.far?'∠'+c.far+c.p+nm:nm+c.p+' と '+c.ln+' のつくる角')+' は '+(e?90:g)+'°　'+ok;};
+  var why={ang:'線と線から同じ距離の点が並ぶのは、角の二等分線',pts:'点と点から同じ距離の点が並ぶのは、垂直二等分線',per:'90° をつくる線は、垂線'},pe=function(t){return L(at(0,0),X,t);};
+  return {w:W,h:H,dur:4200,steps:['❶ '+A.from+'<small>1つ目の条件</small>','❷ '+B.from+'<small>2つ目の条件</small>','❸ 両方に合う点<small>交わる所</small>'],
+   draw:function(i,t){var p,e;if(i<2){p=at(i,t);return moto([i])+(t>.999?sen(i,2.5):'')+ato(i,t)+kyori(i,p,1)+na([i])+hd(Z(p),cs[i].col)+tx([Z(p)[0]+4,Z(p)[1]-18],nm,cs[i].col,20);}
+     p=pe(t);e=t>.999;return moto()+sen(0)+sen(1)+kyori(0,p,1)+kyori(1,p,e)+na()+hd(Z(p),C.r)+tx([Z(p)[0]+4,Z(p)[1]-18],nm,C.r,20);},
+   drag:function(i,q){var z=[(q[0]-22)/k+x0,y1-(q[1]-22)/k],c=cs[i===2?0:i],s=dt(sb(z,c.o),c.u);return (s-c.r[0])/((i===2?c.x:c.r[1])-c.r[0]);},
+   msg:function(i,t){var c=cs[i],a,h,e,p;if(i<2){p=at(i,t);a=sa(c,p);
+       h=a?a.join('　')+'　→ '+cl(c.col,'同じ'):c.t==='ang'?nm+' がどこにあっても、∠'+c.a+c.v+nm+' と ∠'+c.b+c.v+nm+' は同じ大きさ':c.t==='sg'?nm+' がどこにあっても、'+c.ln+' の上':nm+' がどこにあっても、'+nm+c.p+' は '+c.ln+' に垂直';
+       return '<span class="big">'+h+'</span><br>条件に合う点は1つではない。並べると1本の線になる。<br>'+(c.t==='sg'?'これは、はじめからある線':(c.kaku?'角を半分に分ける線は、角の二等分線':why[c.t]))+'　→ '+cl(c.col,c.nm);}
+     p=pe(t);e=t>.999;return '<span class="big">'+(e?'青の線と'+(B.t==='sg'?'、'+B.ln+' が':'緑の線が')+'交わる所だけ、両方の条件に合う。ここが '+nm:'青の線の上を動かす。❶ の条件には、ずっと合っている')+'</span>'+rows([[A.from,ima(A,p,true)],[B.from,ima(B,p,e)]]).replace('ug-tb','ug-tb ug-w');}};}
+function make(spec){var p=String(spec).split('|'),a={};if(p[0]==='作図')return saku(p[1]);if(p[0]==='等積変形')return touseki(p[1],p[2],p[3]);
   (p[2]||'').split(',').forEach(function(t){var q=t.split('=');a[q[0]]=Number(q[1]);});if(p[0]==='動点'&&DOU[p[1]])return DOU[p[1]](a);if(p[0]==='重なり')return kasanari(a);return null;}
 function mount(el,spec){var S=make(spec);if(!S)return null;var i=0,t=0,run=0,raf=0,dn=false;
   el.innerHTML='<style>'+CSS+'</style><div class="ug"><div class="ug-st">'+(S.steps.length>1?S.steps.map(function(s,n){return '<button type="button" data-n="'+n+'">'+s+'</button>';}).join(''):'')+'</div><div class="ug-fg"><svg class="fg" viewBox="0 0 '+S.w+' '+S.h+'" xmlns="'+NS+'"></svg>'+(S.graph?'<svg class="gr" viewBox="0 0 '+S.gw+' '+S.gh+'" xmlns="'+NS+'"></svg>':'')+'</div><div class="ug-ct"><button type="button" class="pl"></button><div class="ug-rl'+(S.marks?'':' no')+'">'+(S.marks?S.marks.map(function(x,n){return '<span class="ug-mk'+(n===S.marks.length-1?' e':'')+'" style="left:'+(n?n===S.marks.length-1?'100%':'calc(8px + (100% - 16px)*'+x[0]+')':'0')+'">'+x[1]+'<br>'+x[2]+'</span>';}).join('')+S.segs.map(function(x){return '<span class="ug-sg" style="left:calc(8px + (100% - 16px)*'+x[0]+');width:calc((100% - 16px)*'+(x[1]-x[0])+')">'+x[2]+'</span>';}).join(''):'')+'<input type="range" min="0" max="1000" value="0" aria-label="動かす"></div></div><div class="ug-m"></div></div>';
