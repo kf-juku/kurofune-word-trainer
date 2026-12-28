@@ -32,7 +32,7 @@ function one(x,g){var bx=document.createElement('div');g.appendChild(bx);var say
     return (D.kind==='mt'?_ekMtJson_(D.part_id,S.at):Promise.resolve(null)).then(function(J){
       var api=J?mt(D,J,bx):gg(D,bx);if(!api){say('この回が教材の中に見つかりません');return;}A.push(api);
       var st=document.createElement('style');st.textContent=SCSS;bx.shadowRoot.appendChild(st);
-      var r=api.miru({ans:S.ans,perm:S.perm,no:S.miss_no,miss:D.miss});
+      var r=api.miru({ans:S.ans,sk:S.sk,perm:S.perm,no:S.miss_no,miss:D.miss});
       if(!r||r.old||!r.n){var p=document.createElement('p');p.className='min';p.textContent=r&&r.old?'前の版（'+r.old+'問）のテストなので、問題を出せません':'どの問題を間違えたかの記録なし';bx.remove();g.appendChild(p);return;}
       bx.__sh=bx.shadowRoot;});
   })['catch'](function(e){bx.remove();var p=document.createElement('p');p.className='min';p.textContent='開けませんでした（'+String(e&&e.message||e)+'）';g.appendChild(p);});}

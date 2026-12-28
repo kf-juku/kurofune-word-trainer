@@ -3482,8 +3482,8 @@ document.addEventListener('click',e=>{const z=document.querySelector('.gzoom');i
    return o;
   }catch(e){return null;}},
   /* 2026-12-28 先生画面の「間違いを見る」（kyotsu/machigai.js）：間違えた問題だけを、採点のあとの画面と同じ行（__wrTRow）で並べる。o＝{ans:答えの並び,perm,no:番号,miss:問題の id}。返り＝{n:出した数}・問題の数がちがう前の版は {old:その数} */
-  miru:function(o){const ph=document.getElementById('ph');if(!ph||!TFL.length)return null;drawPhone=appView=function(){};/* あとから始まる描き直し（字の読み込みのあとなど）で、並べた問題が消えないようにする */const A=o.ans||[],M=(o.miss||[]).map(String),N=(o.no||[]).map(String);if(A.length&&A.length!==TFL.length)return {old:A.length};
-   __tPerm(o.perm||null);tans=TFL.map((x,j)=>A[j]===null||A[j]===undefined?undefined:A[j]);TSEEN={};
+  miru:function(o){const ph=document.getElementById('ph');if(!ph||!TFL.length)return null;drawPhone=appView=function(){__skLater();};/* あとから始まる描き直し（作図の部品を読んだあとなど）で、並べた問題が消えないようにする。作図の再生だけは、部品を読み終わったら出す */const A=o.ans||[],M=(o.miss||[]).map(String),N=(o.no||[]).map(String);if(A.length>TFL.length||(A.length&&A.length<TFL.length&&!M.some(m=>TFL.some(x=>String(x.it.wid)===m))&&!N.some(n=>+n>A.length)))return {old:A.length};   /* 短いだけなら、最後の問題が未回答（後ろの空きは記録に残らない） */
+   __tPerm(o.perm||null);tans=TFL.map((x,j)=>A[j]===null||A[j]===undefined?undefined:A[j]);if(o.sk)tans.__sk=o.sk;TSEEN={};
    let ng=A.length?TFL.map((x,j)=>j).filter(j=>tans[j]!==TFL[j].st.a):[];if(!ng.length)ng=TFL.map((x,j)=>j).filter(j=>M.includes(String(TFL[j].it.wid))||N.includes(String(TFL[j].it.no||j+1)));
    ph.innerHTML='<div class="phone wres mi">'+__wrTRows(ng,false)+'</div>';K(ph);try{ktGyo.lz(ph);ktGyo.vz(ph);}catch(e){}__wrAuB(ph);ph.querySelectorAll('.wr-hid').forEach(e=>e.onclick=()=>e.classList.add('peel'));return {n:ng.length};},
   sh:sh};
