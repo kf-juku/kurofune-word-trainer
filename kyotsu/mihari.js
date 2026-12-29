@@ -178,7 +178,8 @@ function __mhPE(o){try{if(typeof _kwtPushErr==='function')_kwtPushErr(o);}catch(
   if(ms>8000&&!sent('slowload')){var sz=0,n=0;for(var i=0;i<localStorage.length;i++){var kk=localStorage.key(i);n++;sz+=kk.length+String(localStorage.getItem(kk)||'').length;}
    send('slowload','開くのが遅い（'+Math.round(ms/1000)+'秒）',{ms:ms,dom:nt?Math.round(nt.domContentLoadedEventEnd):null,resp:nt?Math.round(nt.responseEnd):null,ls_chars:sz,ls_keys:n,vw:innerWidth,scr:scr()},15000);}}catch(_){}},0);});
  /* ③エラー */
- function onErr(kind,msg,src,stack){var m=String(msg||'').slice(0,200);if(!m)return;var key='err:'+m.slice(0,60);if(sent(key)||nKeys('err:')>=10)return;var o=snap(false);o.kind=kind;o.msg=m;o.src=String(src||'').slice(0,120);o.stack=String(stack||'').slice(0,600);try{o.fn=MK.fn||null;o.step=MK.step||null;}catch(_){}send(key,'エラー',o,3000);}
+ function onErr(kind,msg,src,stack){var m=String(msg||'').slice(0,200);if(!m)return;if(/^ResizeObserver loop /.test(m))return;   /* 2026-12-28 No.2064：ブラウザの知らせで害は無い */
+  var key='err:'+m.slice(0,60);if(sent(key)||nKeys('err:')>=10)return;var o=snap(false);o.kind=kind;o.msg=m;o.src=String(src||'').slice(0,120);o.stack=String(stack||'').slice(0,600);try{o.fn=MK.fn||null;o.step=MK.step||null;}catch(_){}send(key,'エラー',o,3000);}
  window.addEventListener('error',function(e){try{var t=e&&e.target;
    if(t&&t!==window&&(t.tagName==='IMG'||t.tagName==='AUDIO'||t.tagName==='SOURCE')){
      /* 2026-12-06 夜 知らせ No.529：ファイル名が空（ページの番地だけ）で、何が読めなかったかを記録だけで決められなかった。部品の種類（tg）・置き場所（el＝自分と親の id・class）・教材の段（part・idx・wid）を入れる。src が空のもの（src=''）は「読めなかったファイル」ではないので e:1 を付ける。読み込みの失敗のときだけ動く（ふだんの処理は増えない） */

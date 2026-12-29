@@ -18,7 +18,7 @@ function ktAudio_(src){var a=(src===undefined)?new Audio():new Audio(src);
  return a;}
 var _ktAc=null;
 function ktAc_(){if(!_ktAc){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;_ktAc=new C();}
-  try{if(_ktAc.state==='suspended')_ktAc.resume();}catch(e){}   /* 共有なので、先に押していない時に作られて止まったままのことがある（iPad）＝渡すたびに起こす。押した瞬間なら起きる */
+  try{if(_ktAc.state==='suspended'){var _rp=_ktAc.resume();if(_rp&&_rp['catch'])_rp['catch'](function(){});}}catch(e){}   /* 2026-12-28 No.2071・2073：resume() が断られると「Failed to start the audio device」が受け止められずエラーの知らせになっていた → ここで受ける。効果音を起こすのはここだけ（呼ぶ側で resume しない） */   /* 共有なので、先に押していない時に作られて止まったままのことがある（iPad）＝渡すたびに起こす。押した瞬間なら起きる */
   return _ktAc;}
 function ktSay_(t,o){o=o||{};try{if(!window.speechSynthesis||!t)return false;var u=new SpeechSynthesisUtterance(String(t));u.lang=o.lang||'en-US';u.rate=o.rate||0.9;
   /* 2026-12-14 川上さん 17:43「Aア」：読み上げも、鳴り始め（onstart）と失敗（onerror の種類）を覚える。前は mp3 だけ覚えていたので、読み上げで鳴らすボタンは「鳴ったか」が見張りに分からなかった。onEnd の呼ばれ方は前と同じ（終わり・失敗のどちらでも1回） */

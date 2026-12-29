@@ -172,7 +172,7 @@ function saku(no){var R=(window.ktUgReg||[])[+no];if(!R)return null;var sk=R.sk,
   var xs=[X[0]],ys=[X[1]],inc=function(p){xs.push(p[0]);ys.push(p[1]);};names.forEach(function(n){if(!/^Z$/.test(n)||O[n].dot)inc(V[n]);});
   var AR=(sk.arcs||[]).map(function(q){var c=V[q[0]],p=[];for(var i=0;i<=40;i++){var a=(q[2]+(q[3]-q[2])*i/40)*Math.PI/180+rot,z=[c[0]+q[1]*Math.cos(a),c[1]+q[1]*Math.sin(a)];p.push(z);inc(z);}return p;});
   var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys),sz=Math.max(x1-x0,y1-y0),mg=sz*.13;x0-=mg;x1+=mg;y0-=mg;y1+=mg;
-  var k=Math.min(470/(x1-x0),400/(y1-y0)),W=(x1-x0)*k+44,H=(y1-y0)*k+44,Z=function(p){return [(p[0]-x0)*k+22,(y1-p[1])*k+22];};
+  var k=Math.min(470/(x1-x0),400/(y1-y0)),W=(x1-x0)*k+60,H=(y1-y0)*k+76,Z=function(p){return [(p[0]-x0)*k+30,(y1-p[1])*k+46];};/* 上の余白は、図のいちばん上に来た点の名前が切れないため（2026-12-28 20:05 本番の C宿題5番で切れていた） */
   /* 線が図の中にある範囲。答えの点の先まで。角の二等分線は頂点から、垂線は通る点から */
   cs.forEach(function(c,i){c.col=i?G2:C.b;c.ds=i?'9 7':'';if(dt(c.u,sb(X,c.o))<0&&c.t!=='sg')c.u=[-c.u[0],-c.u[1]];var lo=-1e9,hi=1e9;[[c.o[0],c.u[0],x0,x1],[c.o[1],c.u[1],y0,y1]].forEach(function(q){if(Math.abs(q[1])<1e-9)return;var a=(q[2]-q[0])/q[1],b=(q[3]-q[0])/q[1];lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b));});
     if(c.t==='sg'&&c.seg){lo=0;hi=dd(V[c.a],V[c.b]);}if(c.t==='ang')lo=hi*.12;if(c.t==='per')lo=hi*.08;c.r=[lo,hi];c.x=dt(sb(X,c.o),c.u);});
@@ -201,7 +201,7 @@ function saku(no){var R=(window.ktUgReg||[])[+no];if(!R)return null;var sk=R.sk,
   return {w:W,h:H,dur:4200,steps:['❶ '+A.from+'<small>1つ目の条件</small>','❷ '+B.from+'<small>2つ目の条件</small>','❸ 両方に合う点<small>交わる所</small>'],
    draw:function(i,t){var p,e;if(i<2){p=at(i,t);return moto([i])+(t>.999?sen(i,2.5):'')+ato(i,t)+kyori(i,p,1)+na([i])+hd(Z(p),cs[i].col)+tx([Z(p)[0]+4,Z(p)[1]-18],nm,cs[i].col,20);}
      p=pe(t);e=t>.999;return moto()+sen(0)+sen(1)+kyori(0,p,1)+kyori(1,p,e)+na()+hd(Z(p),C.r)+tx([Z(p)[0]+4,Z(p)[1]-18],nm,C.r,20);},
-   drag:function(i,q){var z=[(q[0]-22)/k+x0,y1-(q[1]-22)/k],c=cs[i===2?0:i],s=dt(sb(z,c.o),c.u);return (s-c.r[0])/((i===2?c.x:c.r[1])-c.r[0]);},
+   drag:function(i,q){var z=[(q[0]-30)/k+x0,y1-(q[1]-46)/k],c=cs[i===2?0:i],s=dt(sb(z,c.o),c.u);return (s-c.r[0])/((i===2?c.x:c.r[1])-c.r[0]);},
    msg:function(i,t){var c=cs[i],a,h,e,p;if(i<2){p=at(i,t);a=sa(c,p);
        h=a?a.join('　')+'　→ '+cl(c.col,'同じ'):c.t==='ang'?nm+' がどこにあっても、∠'+c.a+c.v+nm+' と ∠'+c.b+c.v+nm+' は同じ大きさ':c.t==='sg'?nm+' がどこにあっても、'+c.ln+' の上':nm+' がどこにあっても、'+nm+c.p+' は '+c.ln+' に垂直';
        return '<span class="big">'+h+'</span><br>条件に合う点は1つではない。並べると1本の線になる。<br>'+(c.t==='sg'?'これは、はじめからある線':(c.kaku?'角を半分に分ける線は、角の二等分線':why[c.t]))+'　→ '+cl(c.col,c.nm);}

@@ -191,7 +191,8 @@ function __mhPE(o){try{if(typeof _kwtPushErr==='function')_kwtPushErr(o);}catch(
   if(ms>8000&&!sent('slowload')){var sz=0,n=0;for(var i=0;i<localStorage.length;i++){var kk=localStorage.key(i);n++;sz+=kk.length+String(localStorage.getItem(kk)||'').length;}
    send('slowload','開くのが遅い（'+Math.round(ms/1000)+'秒）',{ms:ms,dom:nt?Math.round(nt.domContentLoadedEventEnd):null,resp:nt?Math.round(nt.responseEnd):null,ls_chars:sz,ls_keys:n,vw:innerWidth,scr:scr()},15000);}}catch(_){}},0);});
  /* ③エラー */
- function onErr(kind,msg,src,stack){var m=String(msg||'').slice(0,200);if(!m)return;var key='err:'+m.slice(0,60);if(sent(key)||nKeys('err:')>=10)return;var o=snap(false);o.kind=kind;o.msg=m;o.src=String(src||'').slice(0,120);o.stack=String(stack||'').slice(0,600);try{o.fn=MK.fn||null;o.step=MK.step||null;}catch(_){}send(key,'エラー',o,3000);}
+ function onErr(kind,msg,src,stack){var m=String(msg||'').slice(0,200);if(!m)return;if(/^ResizeObserver loop /.test(m))return;   /* 2026-12-28 No.2064：ブラウザの知らせで害は無い */
+  var key='err:'+m.slice(0,60);if(sent(key)||nKeys('err:')>=10)return;var o=snap(false);o.kind=kind;o.msg=m;o.src=String(src||'').slice(0,120);o.stack=String(stack||'').slice(0,600);try{o.fn=MK.fn||null;o.step=MK.step||null;}catch(_){}send(key,'エラー',o,3000);}
  window.addEventListener('error',function(e){try{var t=e&&e.target;
    if(t&&t!==window&&(t.tagName==='IMG'||t.tagName==='AUDIO'||t.tagName==='SOURCE')){
      /* 2026-12-06 夜 知らせ No.529：ファイル名が空（ページの番地だけ）で、何が読めなかったかを記録だけで決められなかった。部品の種類（tg）・置き場所（el＝自分と親の id・class）・教材の段（part・idx・wid）を入れる。src が空のもの（src=''）は「読めなかったファイル」ではないので e:1 を付ける。読み込みの失敗のときだけ動く（ふだんの処理は増えない） */
@@ -4913,7 +4914,7 @@ function ktAudio_(src){var a=(src===undefined)?new Audio():new Audio(src);
  return a;}
 var _ktAc=null;
 function ktAc_(){if(!_ktAc){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;_ktAc=new C();}
-  try{if(_ktAc.state==='suspended')_ktAc.resume();}catch(e){}   /* 共有なので、先に押していない時に作られて止まったままのことがある（iPad）＝渡すたびに起こす。押した瞬間なら起きる */
+  try{if(_ktAc.state==='suspended'){var _rp=_ktAc.resume();if(_rp&&_rp['catch'])_rp['catch'](function(){});}}catch(e){}   /* 2026-12-28 No.2071・2073：resume() が断られると「Failed to start the audio device」が受け止められずエラーの知らせになっていた → ここで受ける。効果音を起こすのはここだけ（呼ぶ側で resume しない） */   /* 共有なので、先に押していない時に作られて止まったままのことがある（iPad）＝渡すたびに起こす。押した瞬間なら起きる */
   return _ktAc;}
 function ktSay_(t,o){o=o||{};try{if(!window.speechSynthesis||!t)return false;var u=new SpeechSynthesisUtterance(String(t));u.lang=o.lang||'en-US';u.rate=o.rate||0.9;
   /* 2026-12-14 川上さん 17:43「Aア」：読み上げも、鳴り始め（onstart）と失敗（onerror の種類）を覚える。前は mp3 だけ覚えていたので、読み上げで鳴らすボタンは「鳴ったか」が見張りに分からなかった。onEnd の呼ばれ方は前と同じ（終わり・失敗のどちらでも1回） */
@@ -7559,7 +7560,7 @@ function toastH(m){_ktToast_(m,true);}
    回・［確かめる］・章まとめを開いたときに、そのパートの行だけ gg_preview_part で読む（gg_shell.js の opt.loadParts → ggFillWords）。読んだパートはこの窓を閉じるまで覚えておく */
 var TANGO_V='20261224b';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
 var GG_LIB_V='20261227a',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
-var KYOTSU_V='20261228g';
+var KYOTSU_V='20261228h';
 /* 2026-11-04 13:31 ぐるぐるの教材の名前の横：できたパート n / m（ふつうのパート）。n が 0 なら［準備中］も出す */
 function _ggDoneTag_(m){
   if(typeof m.gg_np!=='number')return m.gg_ready===false?'<span class="mgprep" title="問題の入っている回がまだありません">準備中</span>':'';
