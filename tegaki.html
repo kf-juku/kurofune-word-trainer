@@ -118,7 +118,7 @@ cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 let tp=null;document.addEventListener('touchend',e=>{const q=e.changedTouches[0],n=performance.now();if(!q||e.touches.length||e.changedTouches.length>1){tp=null;return;}if(tp&&n-tp.t<450&&Math.hypot(q.clientX-tp.x,q.clientY-tp.y)<80&&e.cancelable&&!(e.target.closest&&e.target.closest('button,input,a,label,.pad')))e.preventDefault();tp={t:n,x:q.clientX,y:q.clientY};},{passive:false});
 /* 採点。正しい答えと合わない字だけ、上のモデルでもう一度読む（1回だけ・20秒まで）。読み直せなければ、最初に読んだ字で採点する（2026-12-27 23:42 川上さん「ウ」） */
 var sai=0;
-async function saiten(r){if(sai)return;sai=1;const t=T,A=t.a[r],w=Math.round(box.clientWidth)||$('qm').clientWidth;const L=A.map((x,c)=>[x,c]).filter(([x,c])=>!hit(r,c,x.t));
+async function saiten(r){if(sai)return;sai=1;const t=T,A=t.a[r],w=Math.round(box.clientWidth)||$('qm').clientWidth;const L=A.map((x,c)=>[x,c]).filter(([x,c])=>t.er==='kj'||!hit(r,c,x.t));   /* 漢字は、合っていても必ず上のモデルで読み直す。最初のモデルは「象微」を「象徴」と直して読むことがある（2026-12-30 本番で確かめた） */
   if(L.length){$('ck').textContent='採点中…';$('ck').disabled=$('ow').disabled=true;await Promise.all(L.map(async([x,c])=>{const t0=performance.now();let n='';try{n=(await post({a:'yomu',ue:1,er:t.er,no:no(r),c,s:[],png:kiri(x.s,x.w0||w,HH,t.er==='kj').toDataURL('image/png').split(',')[1]},20000)).t;}catch(e){}if(n){x.t1=x.t;x.t=n;x.ms2=Math.round(performance.now()-t0);}}));$('ow').disabled=false;}
   sai=0;t.z[r]=A.map((x,c)=>hit(r,c,x.t));t.mi.push({no:no(r),x:A.map((x,c)=>({c,t:x.t,rid:x.rid,ms:x.n,ok:t.z[r][c],t1:x.t1,ms2:x.ms2}))});sv();}
 $('ow').onclick=async()=>{if(sai)return;say('');const r=T.row;if(!T.z[r]&&T.a[r].every(x=>x&&x.t))await saiten(r);if(T.z.length)owari();else{T.owa=1;sv();hajime();}};
