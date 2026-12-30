@@ -27,16 +27,18 @@
  /* パートの番号と名前の頭（2026-12-26）：No.21 ① 〜。番号の無い返事のときは今までどおり ① だけ */
  function ggNo(r){return r.pno?'<span class="pno">'+esc(r.pno)+'</span>':(r.maru?'<span class="pno">'+r.maru+'</span>':'');}
  function ggMr(r){return r.pno&&r.maru?r.maru+' ':'';}
+ /* 入試パターンの札（2026-12-30 22:14 川上さん。決まり＝ぐるぐる_作り方の決まり.md「2026-11-15 18:02」緑の帯・薄い緑の地・的の札。12-12 に一覧をホームへ移したときに、枠だけの［入試］になっていた）。r.gt＝絞り込みの中（札のかわりに学年の札） */
+ function nyFuda(r,rb){return r.gt?'<span class="ebtag a2 nygt">'+esc(r.gt)+'</span>':'<span class="nyl"><span class="nypill"><i class="ti ti-target"></i>'+rb('入試パターン')+'</span></span>';}
  function ggRow(r,subj,env){var kd=r.t==='ct'?'c':'p',rb=function(t){try{return env&&env.ruby?env.ruby(t,subj):esc(t);}catch(e){return esc(t);}};
-  if(!r.ready)return '<div class="nqp" style="cursor:default;opacity:.6"><div class="nqp-nm hz">'+(r.t==='ny'?'<span class="ebtag a2" style="margin-right:6px">入試</span>'+ggNo(r):'<span class="imps"></span>'+ggNo(r))+'<span class="nqp-t">'+ggMr(r)+rb(r.main)+'</span></div><span class="ncf-soon">準備中</span></div>';
+  if(!r.ready)return '<div class="nqp'+(r.t==='ny'?' ekny':'')+'" style="cursor:default;opacity:.6"><div class="nqp-nm hz">'+(r.t==='ny'?nyFuda(r,rb)+ggNo(r):'<span class="imps"></span>'+ggNo(r))+'<span class="nqp-t">'+ggMr(r)+rb(r.main)+'</span></div><span class="ncf-soon">準備中</span></div>';
   var nm=r.t==='ct'?'<span class="ekmt-pill"><i class="ti ti-trophy"></i></span><span class="nqp-t">'+esc(r.tw)+'　'+rb(r.name)+'</span>'
-    :r.t==='ny'?'<span class="ebtag a2" style="margin-right:6px">入試</span>'+ggNo(r)+'<span class="nqp-t">'+rb(r.main)+(r.sub?'<small style="display:block;font-weight:400">'+esc(r.sub)+'</small>':'')+'</span>'
-    :'<span class="imps"'+(r.imp?' aria-label="重要マーク">◆':'>')+'</span>'+ggNo(r)+(r.kaiwa?'<span class="ebtag a2" style="margin-right:6px">会話</span>':'')+'<span class="nqp-t">'+ggMr(r)+rb(r.main)+(r.sub?'<small style="display:block;font-weight:400">'+esc(r.sub)+'</small>':'')+'</span>';
+    :r.t==='ny'?nyFuda(r,rb)+ggNo(r)+'<span class="nqp-t">'+rb(r.main)+(r.sub?'<small style="display:block;font-weight:400">'+esc(r.sub)+'</small>':'')+'</span>'
+    :'<span class="imps"'+(r.imp?' aria-label="重要マーク">◆':'>')+'</span>'+ggNo(r)+(r.kaiwa?'<span class="ebtag a2" style="margin-right:6px">会話</span>':'')+(r.tk?'<span class="nyl"><span class="ebtag a2">'+rb('定期テスト対策')+'</span></span>':'')+'<span class="nqp-t">'+ggMr(r)+rb(r.main)+(r.sub?'<small style="display:block;font-weight:400">'+esc(r.sub)+'</small>':'')+'</span>';
   var on=function(x){return x.k==='done'||x.k==='pass';},nw=null;r.rounds.forEach(function(x){if(x.nw&&!nw)nw=x;});
-  return ekp({k:'GG:'+r.id,cls:'gg6'+(r.t==='ct'?' ekmt':''),nm:nm,dots:r.rounds.map(function(x){return [on(x),x.lab];}),
+  return ekp({k:'GG:'+r.id,cls:'gg6'+(r.t==='ct'?' ekmt':r.t==='ny'?' ekny':r.tk?' ektk':''),nm:nm,dots:r.rounds.map(function(x){return [on(x),x.lab];}),
     go:nw?'<span class="ncf-go ekp-go" data-ggo="'+kd+'|'+esc(r.id)+'|'+nw.R+'" title="'+esc(nw.lab)+' を始める"><i class="ti ti-arrow-right"></i></span>':'',
     note:r.t==='ct'?'<div class="ekmt-note">1回 '+r.nq+'問・'+r.min+'分・80点で合格</div>':'',
     subs:r.rounds.map(function(x){return {attr:x.k==='soon'?' style="cursor:default;opacity:.55"':' data-ggo="'+kd+'|'+esc(r.id)+'|'+x.R+'"',bt:/1$/.test(x.R)?'a1':'a2',lab:x.lab,tag:ggTag(x),done:on(x)||x.k==='soon'};}),
-    foot:r.t==='part'?'<button type="button" class="gtodo-gg" data-todo="'+esc(r.id)+'">＋ やることに<ruby>入<rt class="uf">い</rt></ruby>れる</button>':''},env);}
- window.ktIchi={v:'20261216a',ekp:ekp,bind:bind,ggTag:ggTag,ggRow:ggRow};
+    foot:r.t!=='ct'?'<button type="button" class="gtodo-gg" data-todo="'+esc(r.id)+'">＋ やることに<ruby>入<rt class="uf">い</rt></ruby>れる</button>':''},env);}
+ window.ktIchi={v:'20261230c',ekp:ekp,bind:bind,ggTag:ggTag,ggRow:ggRow};
 })();

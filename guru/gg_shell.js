@@ -578,14 +578,16 @@ const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト
    return {R,lab:RD(R),k:x.k,at:x.S?x.S.at||'':'',...KAI(false,x.k,pt+'/'+GNof(id)+'問'),nw:!all&&R===nw,nwl:!all&&R===nw?(x.k==='fx'?'続きから':'つぎ'):''};});};
  const cMod=c=>{const rs=CT_RS.filter(R=>c.rounds[R]),sts=rs.map(R=>ctState(c,R)),ps=rs.find((R,i)=>sts[i].k==='pass'),nx=rs[sts.findIndex(x=>x.k==='fx'||x.k==='mada')]||rs[sts.findIndex(x=>x.k!=='pass')]||rs[0];
   return rs.map((R,i)=>{const x=sts[i];return {R,lab:RD(R),k:x.k,at:x.S?x.S.at||'':'',...KAI(true,x.k,x.k==='mada'?'':x.S.got+'点'),nw:!ps&&R===nx,nwl:!ps&&R===nx?(x.k==='fx'?'続きから':'つぎ'):''};});};
+ /* 社会の入試パターンは、ふつうのパートの形（名前のおしりに（入試パターン））で入っている。一覧では数学の入試パターンと同じ行（緑の帯・札）で出し、「できた」の数にも入れない（2026-12-30 22:14 川上さん「なんで他の教科と合わせてないの？」） */
+ const soNy=(b,p)=>b.subj==='so'&&/（入試パターン）$/.test(p.name);
  function model(){const NY=GG.ny||[];
   return BOOKS().map(b=>{const rows=[];
-   b.parts.forEach((p,pi)=>{const x=NMS(p.name),kg=b.parts.slice(0,pi).filter(y=>!y.kaiwa).length;
-    rows.push({t:'part',id:p.id,no:p.no,pno:PNOT(p),maru:p.kaiwa?'':(MARU[kg]||'('+p.no+')'),kaiwa:!!p.kaiwa,main:x.main,sub:x.sub,imp:!!p.imp,ready:!!p.ready,soon:b.subj==='en'?'問題はまだ':'ぐるぐるの型だけ（問題はまだ）',rounds:p.ready?rMod(p.id,b.subj==='so'?RS_ALL.filter(R=>hasR(p.id,R)):p.kaiwa?RS_ALL.slice(0,4):RS_ALL):[],fin:p.ready&&(b.subj==='so'?RS_ALL.filter(R=>hasR(p.id,R)).slice(0,2):['A1','A2']).every(R=>rState(p.id,R).k==='done')});
-    NY.filter(q=>q.after===p.id).forEach(q=>{const y=NMS(q.name),rd=!!(q.ready&&P_(q.id));rows.push({t:'ny',id:q.id,pno:PNOT(q),main:y.main,sub:y.sub,ready:rd,soon:'問題はまだ',rounds:rd?rMod(q.id,RS_ALL):[]});});
+   b.parts.forEach((p,pi)=>{const sn=soNy(b,p),tk=b.subj==='so'&&/（定期テスト対策）$/.test(p.name),x=NMS(b.subj==='so'?String(p.name).replace(/（(通常回|定期テスト対策|入試パターン)）$/,''):p.name),kg=b.parts.slice(0,pi).filter(y=>!y.kaiwa).length;
+    rows.push({t:sn?'ny':'part',tk,field:sn?b.unit:'',id:p.id,no:p.no,pno:PNOT(p),maru:p.kaiwa||sn?'':(MARU[kg]||'('+p.no+')'),kaiwa:!!p.kaiwa,main:x.main,sub:x.sub,imp:!!p.imp,ready:!!p.ready,soon:b.subj==='en'?'問題はまだ':'ぐるぐるの型だけ（問題はまだ）',rounds:p.ready?rMod(p.id,b.subj==='so'?RS_ALL.filter(R=>hasR(p.id,R)):p.kaiwa?RS_ALL.slice(0,4):RS_ALL):[],fin:p.ready&&(b.subj==='so'?RS_ALL.filter(R=>hasR(p.id,R)).slice(0,2):['A1','A2']).every(R=>rState(p.id,R).k==='done')});
+    NY.filter(q=>q.after===p.id).forEach(q=>{const y=NMS(q.name),rd=!!(q.ready&&P_(q.id));rows.push({t:'ny',field:q.field||'',id:q.id,pno:PNOT(q),main:y.main,sub:y.sub,ready:rd,soon:'問題はまだ',rounds:rd?rMod(q.id,RS_ALL):[]});});
     b.cts.filter(c=>c.after===p.id).forEach(c=>{const rs=CT_RS.filter(R=>c.rounds[R]),T0=c.rounds[rs[0]]||{};rows.push({t:'ct',id:c.id,name:String(c.name).replace(/^(章まとめテスト|単元テスト)\s*/,'')||c.unit,tw:CTW(c.grade),imp:!!c.imp,nq:ctNq(c,rs[0]),min:T0.min||30,ready:true,rounds:cMod(c)});});});
-   const rdy=b.parts.filter(p=>p.ready);
-   return {key:b.key,subj:b.subj,grade:b.grade,unit:b.unit,ui:b.ui,lin:b.lin,sjn:((GG.units||[]).find(u=>u.key===b.key)||{}).sjn||'',nPart:b.parts.filter(p=>!p.kaiwa).length,fin:rdy.filter(p=>(b.subj==='so'?RS_ALL.filter(R=>hasR(p.id,R)).slice(0,2):['A1','A2']).every(R=>rState(p.id,R).k==='done')).length,rdy:rdy.length,rows};});}
+   const rdy=b.parts.filter(p=>p.ready&&!soNy(b,p));
+   return {key:b.key,subj:b.subj,grade:b.grade,unit:b.unit,ui:b.ui,lin:b.lin,sjn:((GG.units||[]).find(u=>u.key===b.key)||{}).sjn||'',nPart:b.parts.filter(p=>!p.kaiwa&&!soNy(b,p)).length,fin:rdy.filter(p=>(b.subj==='so'?RS_ALL.filter(R=>hasR(p.id,R)).slice(0,2):['A1','A2']).every(R=>rState(p.id,R).k==='done')).length,rdy:rdy.length,rows};});}
  /* 前に解いた所（2026-11-26 修正メモ箱「前にやったところの続きから開いてる状態にしてほしい」の focusLast と同じ決め方）：その学年・教科でいちばん新しく解いたパート。A教室・A宿題まで終わっていれば次のパート */
  function lastAt(g,sj){const sv=SUBJ;SUBJ=sj;try{const p=LASTP(g);if(!p)return null;let id=p.id;if(['A1','A2'].every(R=>!hasR(id,R)||rState(id,R).k==='done')){const u=GG.units.find(v=>v.parts.some(x=>x.id===id));if(u){const k=u.parts.findIndex(x=>x.id===id);let nx=u.parts[k+1];if(!nx){const us=GG.units.filter(v=>v.grade===u.grade&&SJ_(v)===SJ_(u));const nu=us[us.indexOf(u)+1];nx=nu&&nu.parts[0];}if(nx&&P_(nx.id)&&P_(nx.id).ready)id=nx.id;}}return id;}finally{SUBJ=sv;}}
  render();
