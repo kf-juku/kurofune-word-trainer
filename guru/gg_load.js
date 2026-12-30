@@ -101,11 +101,11 @@ function ggBuildData(rows,opt){
   var ms=mats.slice().sort(function(a,b){return (+a.display_order||0)-(+b.display_order||0);});
   ms.forEach(function(m){
     var ps=parts.filter(function(p){return String(p.material_id)===String(m.id);}).sort(function(a,b){return (+a.part_order||0)-(+b.part_order||0);});
-    var u=null;var SJ=String(m.subject||'')==='english'?'en':'ma';
+    var u=null;var SJ=String(m.subject||'')==='english'?'en':/^(social|history|geography|civics)$/.test(String(m.subject||''))?'so':'ma';   /* 2026-12-30 so＝社会（歴史・地理・公民。教科の名前は KWT_教材づくり.md の決まりで3つに分ける）（川上さん 10:56「推奨で」＝KV ア）。問題は shakai/d/ にある */
     ps.forEach(function(pt){var d=ggDesc_(pt);if(!d)return;out.pid[String(pt.id)]={k:d.k,pid:d.pid||d.ct,r:d.r||''};
       if(d.k==='CV'){
         if(d.kind==='ny'){var q={id:d.pid,subj:SJ,no:d.ny.no,grade:d.grade,name:d.name,field:d.ny.field,after:d.ny.after,after_ui:d.ny.after_ui,after_pi:d.ny.after_pi,ready:!!d.ready,pno:+pt.pno||0};out.ny.push(q);}
-        else{if(!u){u={key:(SJ==='en'?'en_':'')+d.grade+'_'+d.unit,subj:SJ,mid:m.id,grade:d.grade,unit:d.unit,ui:d.ui,parts:[]};out.units.push(u);}
+        else{if(!u){u={key:(SJ==='ma'?'':SJ+'_')+d.grade+'_'+d.unit,subj:SJ,mid:m.id,grade:d.grade,unit:d.unit,ui:d.ui,parts:[]};out.units.push(u);}
           u.parts.push({id:d.pid,subj:SJ,no:d.pi,name:d.name,ready:!!d.ready,cu:d.cu||{},pre:d.pid,imp:ggImp_(d,pt),kaiwa:!!d.kaiwa,pno:+pt.pno||0});if(d.sjn)u.sjn=d.sjn;}   /* 2026-12-07 小学生用（川上さん 01:21「機能を合わせて」）：表紙の行の gg.sjn（教科の呼び名。算数）・gg.kubun（[[問題の数,呼び名],…]＝今回のパートより前の区分）・gg.note（ノートの絵の種類）をデータから読む。無ければ今までどおり */
         if(d.ready){var x=P[d.pid]={id:d.pid,subj:SJ,ready:true,grade:d.grade,unit:d.unit,ui:d.ui||0,no:d.kind==='ny'?d.ny.no:d.pi,name:d.name,catch:d.catch||'',cover:d.cover||[],types:d.types||{},kiso:d.kiso||{},meta_name:d.meta_name||'',rounds:{},rui:{},rowIds:{CV:String(pt.id)},point:{sections:[]}};
           if(pt.pno!=null&&pt.pno!==''){x.pno=+pt.pno;x.pno_s=String(pt.pno_s||'');}   /* 2026-12-10 パートの番号（kwtGAS.gs pnoMap_ が付けた・紙の番号の箱 ggPaper.PNO が使う） */

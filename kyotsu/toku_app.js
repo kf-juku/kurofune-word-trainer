@@ -1727,7 +1727,12 @@ ktKzZ.hyomenSui=R=>{let s='';const O=[70,20],r=78,a1=40*Math.PI/180,a2=140*Math.
  return {fig:ktKzSvg(200,146,'円錐の展開図',s),L:[]};};
 /* 球 */
 ktKzZ.kyu=R=>{let s='';const O=[100,66],r=52;s+=`<circle cx="${O[0]}" cy="${O[1]}" r="${r}" fill="none" stroke="${ktKzK}" stroke-width="1.8"/><ellipse cx="${O[0]}" cy="${O[1]}" rx="${r}" ry="13" fill="none" stroke="${ktKzG}" stroke-width="1.2" stroke-dasharray="4 3"/>`;
- s+=ktKzL(O,[O[0]+r,O[1]],{w:2})+ktKzDot(O,{r:2.4})+ktKzT(O[0]+r/2,O[1]-10,'半径',{s:12});return {fig:ktKzSvg(200,128,'球の図',s),L:[]};};
+ s+=ktKzL(O,[O[0]+r,O[1]],{w:2})+ktKzDot(O,{r:2.4})+ktKzT(O[0]+r/2,O[1]-10,'半径',{s:12});
+ /* 語呂合わせ（川上さん 2026-12-30 17:33「球の公式は語呂合わせの覚え方あるでしょ。調べて、人気のやつ入れてください。」・18:59 本番にも入れる＝MG ア）：上＝語呂、下＝式のどこか */
+ const g=ktKzTg(R)+ktKzTx(R),tb=(n,A)=>`<div style="margin-top:4px">覚え方（${n}）</div><table style="border-collapse:collapse;margin:2px 0;text-align:center">${[0,1].map(i=>`<tr>${A.map(x=>`<td style="border:1px solid currentColor;padding:2px 8px;white-space:nowrap${i?'':';font-weight:700'}">${x[i]}</td>`).join('')}</tr>`).join('')}</table>`,rows=[];
+ if(/体積/.test(g))rows.push(tb('体積',[['身の上に','3分の'],['心配','4π'],['ある','半径の'],['参上','3乗']]));
+ if(/表面積/.test(g))rows.push(tb('表面積',[['心配','4π'],['ある','半径の'],['事情','2乗']]));
+ return {fig:ktKzSvg(200,128,'球の図',s),rows,L:[]};};
 /* 円の面積と円周 */
 ktKzZ.en=R=>{let s='';const O=[90,64],r=50;s+=`<circle cx="${O[0]}" cy="${O[1]}" r="${r}" fill="${ktKzFG}" stroke="${ktKzR}" stroke-width="3"/>`+ktKzL(O,[O[0]+r,O[1]],{w:2})+ktKzDot(O,{r:2.4});
  s+=ktKzT(O[0]+r/2,O[1]-10,'半径',{s:12})+ktKzT(O[0]+r+10,O[1]-40,'円周',{s:12,c:ktKzR,a:'start'});

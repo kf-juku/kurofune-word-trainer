@@ -299,8 +299,8 @@ const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト
  const PFX=PV?'ggpv_':(opt.keyPrefix||'kwtgg_');const MEM={};
  const raw={get(k){if(PV)return k in MEM?MEM[k]:null;try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){if(PV){MEM[k]=v;return;}try{localStorage.setItem(k,v);}catch(e){}},del(k){if(PV){delete MEM[k];return;}try{localStorage.removeItem(k);}catch(e){}}};
  const LS={get(k){try{return JSON.parse(raw.get(PFX+k)||'null');}catch(e){return null;}},set(k,v){raw.set(PFX+k,JSON.stringify(v));}};
- const SJS=['ma','en'].filter(k=>(GG.units||[]).some(u=>(u.subj||'ma')===k)||(GG.ny||[]).some(q=>(q.subj||'ma')===k));
- const SJN={ma:'数学',en:'英語'};const SJ_=x=>(x&&x.subj)||'ma';
+ const SJS=['ma','en','so'].filter(k=>(GG.units||[]).some(u=>(u.subj||'ma')===k)||(GG.ny||[]).some(q=>(q.subj||'ma')===k));
+ const SJN={ma:'数学',en:'英語',so:'社会'};const SJ_=x=>(x&&x.subj)||'ma';
  let SUBJ=(()=>{const s=opt.subject||LS.get('subj');return SJS.includes(s)?s:(SJS[0]||'ma');})();
  const PARTS=GG.parts||[];
  const P_=id=>PARTS.find(p=>p.id===id);
@@ -323,7 +323,7 @@ const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト
  const tGet=(id,R)=>{if(!PV&&opt.tstateOf){const s=opt.tstateOf(rowOf(id,R));if(s!==undefined)return s;}try{return JSON.parse(raw.get(tkey(id,R))||'null');}catch(e){return null;}};
  const L=$id('left'),M=$id('right');
  /* 最初に開いておく本・パート：学年ごとに、問題のある最初の単元とそのパート */
- const GRADES_ALL=['小1','小2','小3','小4','小5','小6','中1','中2','中3'];const GRADES_IN=GRADES_ALL.filter(g=>GG.units.some(u=>u.grade===g));const GRADES_TAB=GRADES_ALL.filter(g=>/^中/.test(g)||GRADES_IN.includes(g));   /* 2026-12-07 学年の札＝中1〜中3 と、データにあるほかの学年（小5・小6）。中学生の画面は今までどおり3つ */
+ const GRADES_ALL=['小1','小2','小3','小4','小5','小6','中1','中2','中3','中学'];const GRADES_IN=GRADES_ALL.filter(g=>GG.units.some(u=>u.grade===g));const GRADES_TAB=GRADES_ALL.filter(g=>/^中\d/.test(g)||GRADES_IN.includes(g));   /* 2026-12-07 学年の札＝中1〜中3 と、データにあるほかの学年（小5・小6）。中学生の画面は今までどおり3つ */
  const FOCUS_BK={},FOCUS_CH={};SJS.forEach(sj=>GRADES_IN.forEach(g=>{const p=PARTS.find(x=>x.grade===g&&!x.ny&&SJ_(x)===sj);const u0=GG.units.find(x=>x.grade===g&&SJ_(x)===sj);if(p){FOCUS_BK[sj+g]=(u0&&GG.units.find(x=>x.grade===g&&SJ_(x)===sj&&x.unit===p.unit)||{}).key||(g+'_'+p.unit);FOCUS_CH[sj+g]=p.id;}else if(u0)FOCUS_BK[sj+g]=u0.key;}));
  const DEF_BK=()=>Object.values(FOCUS_BK);
  const DEF_CH=()=>Object.values(FOCUS_CH).filter(Boolean);
@@ -485,7 +485,15 @@ const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト
   M.innerHTML=`${BACKB}<div class="card"><div class="cv-note" style="margin:0;color:var(--tk-ng-ink)">問題を読めませんでした（${esc_(e&&e.message||e)}）。もう一度、左の一覧から開いてください。</div></div>`;bindHome();});}
  let KEKKA=0;   /* 2026-12-22 学習履歴：open・openCt の3つ目の引数 {kekka:1}＝入口を出さず前の結果から開く（解く画面の部品の toKekka）。1回だけ */
  const KK=o=>{if(KEKKA){KEKKA=0;o.toKekka=1;}return o;};
- function openRound(id,R){const p=P_(id);if(!p)return;if(p.grade)GR=p.grade;if(SJS.includes(SJ_(p)))SUBJ=SJ_(p);VIEW='ws';SEL=id;CUR_R=R;drawLeft();inpart(true);API=null;withData('part',id,null,()=>openRound_(id,R));}
+ /* 社会の回（2026-12-30）：解く画面は shakai.html（図で説明 → 要点まとめ → 問題）。枠の中に開き、記録はぐるぐると同じ口（onRec → gg_submit・gg_state）で送る。生徒アプリも先生のプレビューもここ1か所 */
+ function openSo(id,R){const p=P_(id),row=rowOf(id,R),key=tkey(id,R),sid=(/^kwtgg_(.+)_$/.exec(PFX)||[])[1]||'';if(p.grade)GR=p.grade;SUBJ='so';VIEW='ws';SEL=id;CUR_R=R;drawLeft();inpart(true);API=null;LDTOK++;
+  window.ktSkHost={sid:PV?'':sid,get:()=>PV?null:tGet(id,R),put:(k,S,res)=>{if(k===row)onRec('round',id,R,row,key,S,!!res,res);},fx:()=>{try{opt.resFx&&opt.resFx('done');}catch(e){}},close:toList};
+  M.innerHTML=(NOL?'':BACKB)+`<iframe class="sofr" title="${esc_(p.name)}" src="shakai.html?k=${encodeURIComponent(row)}${PV?'&pv=1':''}${KEKKA?'&kk=1':''}&v=${encodeURIComponent(opt.libV||'')}" style="display:block;border:0;width:100%;background:#dfe3ea"></iframe>`;KEKKA=0;if(!NOL)bindHome();
+  const f=M.querySelector('.sofr'),ov=root.closest?root.closest('#ws-host'):null,fit=()=>{if(!f.isConnected){removeEventListener('resize',fit);return;}
+   if(ov){const c=getComputedStyle(ov),a=root.getBoundingClientRect(),b=ov.getBoundingClientRect();f.style.margin='0';f.style.position='absolute';f.style.left=(b.left-a.left+ov.scrollLeft)+'px';f.style.top=(b.top-a.top)+'px';f.style.width=ov.clientWidth+'px';f.style.height=ov.clientHeight+'px';ov.scrollTop=0;}
+   else f.style.height=Math.max(520,innerHeight-f.getBoundingClientRect().top-14)+'px';};
+  fit();setTimeout(fit,300);addEventListener('resize',fit);}
+ function openRound(id,R){const p=P_(id);if(!p)return;if(SJ_(p)==='so'){openSo(id,R);return;}if(p.grade)GR=p.grade;if(SJS.includes(SJ_(p)))SUBJ=SJ_(p);VIEW='ws';SEL=id;CUR_R=R;drawLeft();inpart(true);API=null;withData('part',id,null,()=>openRound_(id,R));}
  function openRound_(id,R){const p=P_(id);if(!p)return;if(p.grade)GR=p.grade;VIEW='ws';SEL=id;CUR_R=R;drawLeft();inpart(true);
   const items=CL(p.rounds[R]);
   const H=HD(id);const rowId=rowOf(id,R);const EN=SJ_(p)==='en';const T={k:'X',min:p.min||10,name:CALL(id,R),ver:R,test:true,pt:GPTof(id),ins:'正しいものを選ぼう',items,part_id:rowId};
@@ -573,11 +581,11 @@ const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト
  function model(){const NY=GG.ny||[];
   return BOOKS().map(b=>{const rows=[];
    b.parts.forEach((p,pi)=>{const x=NMS(p.name),kg=b.parts.slice(0,pi).filter(y=>!y.kaiwa).length;
-    rows.push({t:'part',id:p.id,no:p.no,pno:PNOT(p),maru:p.kaiwa?'':(MARU[kg]||'('+p.no+')'),kaiwa:!!p.kaiwa,main:x.main,sub:x.sub,imp:!!p.imp,ready:!!p.ready,soon:b.subj==='en'?'問題はまだ':'ぐるぐるの型だけ（問題はまだ）',rounds:p.ready?rMod(p.id,p.kaiwa?RS_ALL.slice(0,4):RS_ALL):[],fin:p.ready&&['A1','A2'].every(R=>rState(p.id,R).k==='done')});
+    rows.push({t:'part',id:p.id,no:p.no,pno:PNOT(p),maru:p.kaiwa?'':(MARU[kg]||'('+p.no+')'),kaiwa:!!p.kaiwa,main:x.main,sub:x.sub,imp:!!p.imp,ready:!!p.ready,soon:b.subj==='en'?'問題はまだ':'ぐるぐるの型だけ（問題はまだ）',rounds:p.ready?rMod(p.id,b.subj==='so'?RS_ALL.filter(R=>hasR(p.id,R)):p.kaiwa?RS_ALL.slice(0,4):RS_ALL):[],fin:p.ready&&(b.subj==='so'?RS_ALL.filter(R=>hasR(p.id,R)).slice(0,2):['A1','A2']).every(R=>rState(p.id,R).k==='done')});
     NY.filter(q=>q.after===p.id).forEach(q=>{const y=NMS(q.name),rd=!!(q.ready&&P_(q.id));rows.push({t:'ny',id:q.id,pno:PNOT(q),main:y.main,sub:y.sub,ready:rd,soon:'問題はまだ',rounds:rd?rMod(q.id,RS_ALL):[]});});
     b.cts.filter(c=>c.after===p.id).forEach(c=>{const rs=CT_RS.filter(R=>c.rounds[R]),T0=c.rounds[rs[0]]||{};rows.push({t:'ct',id:c.id,name:String(c.name).replace(/^(章まとめテスト|単元テスト)\s*/,'')||c.unit,tw:CTW(c.grade),imp:!!c.imp,nq:ctNq(c,rs[0]),min:T0.min||30,ready:true,rounds:cMod(c)});});});
    const rdy=b.parts.filter(p=>p.ready);
-   return {key:b.key,subj:b.subj,grade:b.grade,unit:b.unit,ui:b.ui,lin:b.lin,sjn:((GG.units||[]).find(u=>u.key===b.key)||{}).sjn||'',nPart:b.parts.filter(p=>!p.kaiwa).length,fin:rdy.filter(p=>['A1','A2'].every(R=>rState(p.id,R).k==='done')).length,rdy:rdy.length,rows};});}
+   return {key:b.key,subj:b.subj,grade:b.grade,unit:b.unit,ui:b.ui,lin:b.lin,sjn:((GG.units||[]).find(u=>u.key===b.key)||{}).sjn||'',nPart:b.parts.filter(p=>!p.kaiwa).length,fin:rdy.filter(p=>(b.subj==='so'?RS_ALL.filter(R=>hasR(p.id,R)).slice(0,2):['A1','A2']).every(R=>rState(p.id,R).k==='done')).length,rdy:rdy.length,rows};});}
  /* 前に解いた所（2026-11-26 修正メモ箱「前にやったところの続きから開いてる状態にしてほしい」の focusLast と同じ決め方）：その学年・教科でいちばん新しく解いたパート。A教室・A宿題まで終わっていれば次のパート */
  function lastAt(g,sj){const sv=SUBJ;SUBJ=sj;try{const p=LASTP(g);if(!p)return null;let id=p.id;if(['A1','A2'].every(R=>!hasR(id,R)||rState(id,R).k==='done')){const u=GG.units.find(v=>v.parts.some(x=>x.id===id));if(u){const k=u.parts.findIndex(x=>x.id===id);let nx=u.parts[k+1];if(!nx){const us=GG.units.filter(v=>v.grade===u.grade&&SJ_(v)===SJ_(u));const nu=us[us.indexOf(u)+1];nx=nu&&nu.parts[0];}if(nx&&P_(nx.id)&&P_(nx.id).ready)id=nx.id;}}return id;}finally{SUBJ=sv;}}
  render();
