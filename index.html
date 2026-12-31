@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="kwt-ver" content="kwt-2026-12-31b"><script>/*KT-MA:ここから（正＝kyotsu/mihari_atama.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
+<meta name="kwt-ver" content="kwt-2026-12-31c"><script>/*KT-MA:ここから（正＝kyotsu/mihari_atama.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
 /* kyotsu/mihari_atama.js：立ち上がりの印（<head> のいちばん前で読む。画面が出たら mihari_kiroku.js が消す・ふつうに閉じたら消す）。正＝このファイル → gyo_kumikomu.py が印 KT-MA の間に入れる 2026-12-05 */
 (function(){try{var p=localStorage.getItem(((window.KT_MH&&KT_MH.p)||'kwt_')+'boot');if(p){var o=JSON.parse(p);if(Date.now()-o.t<7*24*3600000){o.ms=Date.now()-o.t;localStorage.setItem(((window.KT_MH&&KT_MH.p)||'kwt_')+'boot_prev',JSON.stringify(o));}}var nt='';try{nt=performance.getEntriesByType('navigation')[0].type;}catch(e){}localStorage.setItem(((window.KT_MH&&KT_MH.p)||'kwt_')+'boot',JSON.stringify({t:Date.now(),v:(function(){try{return (window.KT_MH&&KT_MH.v0)||document.querySelector('meta[name="kwt-ver"]').content;}catch(e){return '';}})(),step:'head',nav:nt}));window.addEventListener('pagehide',function(){try{localStorage.removeItem(((window.KT_MH&&KT_MH.p)||'kwt_')+'boot');}catch(e){}});}catch(e){}})();
 /*KT-MA:ここまで*/</script><script>/* 2026-12-05 iPad が［次へ］のあとページごと落ちる件の切り分け：アドレスに ?off=anim,filter,clip,sb,cmb を付けると、その描き方だけ外す（端末に覚える。?off=none で元に戻す） */(function(){try{var m=location.search.match(/[?&]off=([^&]*)/);if(m){var v=decodeURIComponent(m[1]);if(v==='none')localStorage.setItem('kwt_off','-');else localStorage.setItem('kwt_off',v);}var _ko=localStorage.getItem('kwt_off');/* 2026-12-07 21:4x 川上さん「全て推奨で」：iPad・iPhone で動きと影を外す初期（12-07g）はやめた。固まりの元は kyotsu/sentaku.js の字待ちのくり返し（12-07j で直した）で、動きと影は関係なかった。?off= の切りかえ（切り分け用）は残す */var o=(_ko||'').split(',').filter(function(x){return x&&x!=='-';});/* 2026-12-07 18:1x 川上さん 18:06「今直せること始めよう」：iPad・iPhone は、指定が無ければ動き（anim）とぼかし・影（filter）を外す。古い iPad（第6世代）でページごと止まる件。部品の中（ぐるぐる・解く画面）は影の中なので効かない＝暗い画面の図の反転はそのまま。?off=none で全部戻す（'-' を覚える） */o.forEach(function(k){document.documentElement.classList.add('off-'+k);});window._kwtOff=o.join(',');if(o.indexOf('au')>=0){try{HTMLMediaElement.prototype.play=function(){return Promise.resolve();};HTMLMediaElement.prototype.load=function(){};if(window.speechSynthesis)speechSynthesis.speak=function(){};}catch(e){}}if(o.indexOf('has')>=0){window.addEventListener('load',function(){try{for(var i=0;i<document.styleSheets.length;i++){var ss=document.styleSheets[i],r;try{r=ss.cssRules;}catch(e){continue;}for(var j=r.length-1;j>=0;j--){if(String(r[j].cssText).indexOf(':has(')>=0)ss.deleteRule(j);}}}catch(e){}});}}catch(e){}})();</script><style>
@@ -1518,7 +1518,9 @@
 .ex-next{flex:1;background:var(--tg-ac);color:var(--tg-on);border:0;border-radius:13px;padding:14px;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px;font-family:inherit;cursor:pointer;position:relative;overflow:hidden;}
 .ex-next i{font-size:19px;}
 .ex-next svg{width:19px;height:19px;flex:none;}
-.ex-next.waiting{background:var(--tg-wt);color:var(--tg-wtink);cursor:default;}
+.ex-next.waiting{background:var(--tg-wt);color:var(--tg-wtink);cursor:default;pointer-events:none;}   /* 2026-12-31 押したことを親で受ける（ktGyo.wait） */
+.ex-next.ktw{font-size:12px;line-height:1.35;padding:7px 2px;white-space:nowrap;}
+.ex-next.ktw svg{display:none;}
 /* 2026-12-03 本体（index.html）の部品の外に書いていた、この部品の選び直した問題の2つの答え（.lx-picking）（共通部品化：作る流れ・12 部品の外の決め直し）。ここが正 */
 .ex-actions.lx-picking{flex-direction:column;align-items:stretch;}
 .ex-actions.lx-picking .ex-report{align-self:flex-end;}
@@ -3363,7 +3365,7 @@ try{var q=location.search||'',tk='';try{tk=localStorage.getItem('kwt_token')||''
 <div id="ws-ov"><div class="subhead"><button class="btn-back ws-back" type="button" onclick="wsBack_()" aria-label="戻る"><i class="ti ti-arrow-left"></i> <span><ruby>戻<rt class="uf">もど</rt></ruby>る</span></button><div class="subttl" id="ws-ttl"></div><span data-rp-hd data-rp-on="kwtReportWs_()" id="ws-rp"></span><button class="btn-back ws-pz" type="button" id="ws-pz" data-kt-pz disabled onclick="if(window.ktPause)ktPause.stop()" aria-label="一時停止"><i class="ti ti-player-pause"></i> <span><ruby>一時停止<rt class="uf">いちじていし</rt></ruby></span></button><button class="btn-back ws-hs" type="button" id="ws-hs" onclick="rkOpen_()" aria-label="学習履歴"><i class="ti ti-history"></i> <span><ruby>学習<rt class="uf">がくしゅう</rt></ruby><ruby>履歴<rt class="uf">りれき</rt></ruby></span></button><button class="btn-back ws-dk" type="button" data-dkb onclick="toggleTheme_()" aria-label="明るい画面と暗い画面の切りかえ"><i class="ti ti-moon"></i></button><button class="btn-back ws-reload" type="button" id="ws-reload" onclick="wsReload_()" aria-label="更新"><i class="ti ti-refresh"></i> <span><ruby>更新<rt class="uf">こうしん</rt></ruby></span></button></div><div id="ws-host"></div></div>
 <script>
 var GAS_URL="https://script.google.com/macros/s/AKfycbwUP7g-Ki7RJbJ8g3w04E5CBorkxx-RUQF_cx_zeR0obuXYqlapTF2Fcc0IgiqgwkuLaA/exec";
-var APP_VERSION="kwt-2026-12-31b"; /* バグ報告に自動添付するアプリ版。★デプロイのたびに必ずこの日付を上げる（原因究明で「実際に動いていた版」を特定するため。2026-07-11から更新漏れで固まっていた反省）2026-07-29 */
+var APP_VERSION="kwt-2026-12-31c"; /* バグ報告に自動添付するアプリ版。★デプロイのたびに必ずこの日付を上げる（原因究明で「実際に動いていた版」を特定するため。2026-07-11から更新漏れで固まっていた反省）2026-07-29 */
 
 /* ===== バグ報告の原因究明用：JSエラーのリングバッファ＋直近レスポンス要約を常時ためる（機微情報は入れない）2026-07-29 ===== */
 window.__kwtErrs=[]; window.__kwtNet={};
@@ -6265,11 +6267,16 @@ function _tcMix_(a,id){a=(a||[]).map(function(x){return String(x);});var h=7,k=S
      nx(o)：ボタンの並びの HTML。o.id ボタンの id／o.label 字（ふりがな入りでよい・書かなければ「次へ」）／o.extra 横に並べるボタンの HTML
      waitMs(o)：押せるまでの時間（決まり＝2026-07-26 読み飛ばし防止・09-02 最後の1問は止めない）。o.ok===false＝o.read（解説を読む時間）か 2500／正解＝1000／o.last＝最後の1問は 0
      readMs(n)：解説の字の数 n から読む時間（1字85ミリ秒・1.2〜5秒）
-     wait(btn,ms)：ms のあいだ押せなくして .waiting を付ける（0 なら何もしない） */
+     wait(btn,ms)：ms のあいだ押せなくして .waiting を付ける（0 なら何もしない）。2026-12-31 川上さん「Aア」（No.2119）：止まっている間に押したときだけ、ボタンの字を「解説を読もう／あと◯秒」（2行）にする。押さなければ今までどおり灰色だけ。正解の1秒のときは出さない。数字は数えおろさない（ボタンに目を引かないため。2026-07-26 の決まり）。
+       .waiting は CSS で指を通すので、押したことは親（.ex-actions）で受ける（押せないボタンは、iPad で click が来ないため） */
   function nx(o){o=o||{};return '<div class="ex-actions"><button type="button" class="ex-next"'+(o.id?' id="'+o.id+'"':'')+'>'+HAND+'<span>'+(o.label||'次へ')+'</span></button>'+(o.extra||'')+'</div>';}
   function readMs(n){return Math.min(5000,Math.max(1200,(+n||0)*85));}
   function waitMs(o){return o.ok===false?(o.read||2500):(o.last?0:1000);}
-  function wait(btn,ms){if(!btn||!(ms>0))return;btn.disabled=true;btn.classList.add('waiting');setTimeout(function(){btn.disabled=false;btn.classList.remove('waiting');},ms);}
+  function wait(btn,ms){if(!btn||!(ms>0))return;var end=Date.now()+ms,p=btn.parentNode,sp=btn.querySelector('span'),old=null;btn.disabled=true;btn.classList.add('waiting');
+    function tap(e){if(old!==null||!sp||ms<=1000)return;var r=btn.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;
+      old=sp.innerHTML;btn.classList.add('ktw');sp.innerHTML='<ruby>解説<rt class="uf">かいせつ</rt></ruby>を<ruby>読<rt class="uf">よ</rt></ruby>もう<br>あと'+Math.max(1,Math.ceil((end-Date.now())/1000))+'<ruby>秒<rt class="uf">びょう</rt></ruby>';}
+    if(p)p.addEventListener('click',tap);
+    setTimeout(function(){if(p)p.removeEventListener('click',tap);if(old!==null)sp.innerHTML=old;btn.classList.remove('ktw');btn.disabled=false;btn.classList.remove('waiting');},ms);}
   var USER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/></svg>';
   var PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"/><path d="M13.5 6.5l4 4"/></svg>';
   /* teach(o)：先生に見せよう。o.tt 見出し（ふりがな入りを渡してよい）／o.ts 下の説明（2026-12-15 川上さん Z：'' を渡したら説明の行を出さない）／o.cnt 「この下に…」の HTML（無ければ出さない）／o.extra 中の下に足す HTML */
@@ -6290,7 +6297,7 @@ function _tcMix_(a,id){a=(a||[]).map(function(x){return String(x);});var h=7,k=S
     document.addEventListener('click',function(e){var h=hid(e);if(h&&h.__ktFtAt&&Date.now()-h.__ktFtAt<1000){h.__ktFtAt=0;e.stopPropagation();e.preventDefault();}},true);
   }catch(e){}}
   ft();
-  window.ktGyo={v:'20261217c',ft:ft,lz:lz,vz:vz,teach:teach,kaku:kaku,kakuw:kakuw,css:CSS,row:row,chs:chs,long:long,psg:psg,loc:loc,stk:STK,kai:kai,head:head,nx:nx,readMs:readMs,waitMs:waitMs,wait:wait};
+  window.ktGyo={v:'20261231c',ft:ft,lz:lz,vz:vz,teach:teach,kaku:kaku,kakuw:kakuw,css:CSS,row:row,chs:chs,long:long,psg:psg,loc:loc,stk:STK,kai:kai,head:head,nx:nx,readMs:readMs,waitMs:waitMs,wait:wait};
 })();
 /*KT-GYO:ここまで*/
 /*KT-KC:ここから（正＝kyotsu/kekka.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
@@ -7758,7 +7765,7 @@ var GG_LIB_V='20261231a',_ggLibP=null,_ggApi=null;   /* 2026-11-09 ぐるぐる�
 /* 2026-11-29 共通部品化 段3：解く画面の部品を1つにする（kyotsu/toku_app.js＝ぐるぐる・章まとめテスト・まとめテスト・スタート診断テスト）。
    11-29 04:50 に test-s1 だけで本番を確かめ、そのあと全員に広げた。2026-11-30 22:0x に古い部品（guru/gg_app.js・eiken_mt/ekmt_app.js）へ戻す道（_TOKU_OFF_SID_・_tokuOn_・_ggLibTk）を消した＝全員がこの部品だけを読む。
    部品を直したら KYOTSU_V を上げる */
-var KYOTSU_V='20261231b',_tokuLibP=null;
+var KYOTSU_V='20261231c',_tokuLibP=null;
 /* 解く画面と解説に書くペン（kyotsu/kakikomi.js）：最初の画面が出たあとに読む（開くのを遅くしない）。無くても学習はできるので、読めなくても何も出さない 2026-12-27 */
 var _tmP=null;function _tmLib_(){if(!_tmP)_tmP=new Promise(function(ok,ng){var j=document.createElement('script');j.src='kyotsu/todo_mado.js?v='+KYOTSU_V;j.onload=function(){ok();};j.onerror=function(){_tmP=null;j.remove();ng(new Error('todo_mado.js'));};document.head.appendChild(j);});return _tmP;}   /* やることを足す窓（kyotsu/todo_mado.js）2026-12-27 */
 function _kpLoad_(){_tmLib_().catch(function(){});if(window.__kpL)return;window.__kpL=1;var j=document.createElement('script');j.src='kyotsu/kakikomi.js?v='+KYOTSU_V;j.onerror=function(){j.remove();window.__kpL=0;};document.head.appendChild(j);}

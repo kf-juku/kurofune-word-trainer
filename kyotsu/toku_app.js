@@ -188,11 +188,16 @@ var ktMada={css:".gwtip{position:relative;margin:10px auto 2px;width:max-content
      nx(o)：ボタンの並びの HTML。o.id ボタンの id／o.label 字（ふりがな入りでよい・書かなければ「次へ」）／o.extra 横に並べるボタンの HTML
      waitMs(o)：押せるまでの時間（決まり＝2026-07-26 読み飛ばし防止・09-02 最後の1問は止めない）。o.ok===false＝o.read（解説を読む時間）か 2500／正解＝1000／o.last＝最後の1問は 0
      readMs(n)：解説の字の数 n から読む時間（1字85ミリ秒・1.2〜5秒）
-     wait(btn,ms)：ms のあいだ押せなくして .waiting を付ける（0 なら何もしない） */
+     wait(btn,ms)：ms のあいだ押せなくして .waiting を付ける（0 なら何もしない）。2026-12-31 川上さん「Aア」（No.2119）：止まっている間に押したときだけ、ボタンの字を「解説を読もう／あと◯秒」（2行）にする。押さなければ今までどおり灰色だけ。正解の1秒のときは出さない。数字は数えおろさない（ボタンに目を引かないため。2026-07-26 の決まり）。
+       .waiting は CSS で指を通すので、押したことは親（.ex-actions）で受ける（押せないボタンは、iPad で click が来ないため） */
   function nx(o){o=o||{};return '<div class="ex-actions"><button type="button" class="ex-next"'+(o.id?' id="'+o.id+'"':'')+'>'+HAND+'<span>'+(o.label||'次へ')+'</span></button>'+(o.extra||'')+'</div>';}
   function readMs(n){return Math.min(5000,Math.max(1200,(+n||0)*85));}
   function waitMs(o){return o.ok===false?(o.read||2500):(o.last?0:1000);}
-  function wait(btn,ms){if(!btn||!(ms>0))return;btn.disabled=true;btn.classList.add('waiting');setTimeout(function(){btn.disabled=false;btn.classList.remove('waiting');},ms);}
+  function wait(btn,ms){if(!btn||!(ms>0))return;var end=Date.now()+ms,p=btn.parentNode,sp=btn.querySelector('span'),old=null;btn.disabled=true;btn.classList.add('waiting');
+    function tap(e){if(old!==null||!sp||ms<=1000)return;var r=btn.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;
+      old=sp.innerHTML;btn.classList.add('ktw');sp.innerHTML='<ruby>解説<rt class="uf">かいせつ</rt></ruby>を<ruby>読<rt class="uf">よ</rt></ruby>もう<br>あと'+Math.max(1,Math.ceil((end-Date.now())/1000))+'<ruby>秒<rt class="uf">びょう</rt></ruby>';}
+    if(p)p.addEventListener('click',tap);
+    setTimeout(function(){if(p)p.removeEventListener('click',tap);if(old!==null)sp.innerHTML=old;btn.classList.remove('ktw');btn.disabled=false;btn.classList.remove('waiting');},ms);}
   var USER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/></svg>';
   var PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"/><path d="M13.5 6.5l4 4"/></svg>';
   /* teach(o)：先生に見せよう。o.tt 見出し（ふりがな入りを渡してよい）／o.ts 下の説明（2026-12-15 川上さん Z：'' を渡したら説明の行を出さない）／o.cnt 「この下に…」の HTML（無ければ出さない）／o.extra 中の下に足す HTML */
@@ -213,7 +218,7 @@ var ktMada={css:".gwtip{position:relative;margin:10px auto 2px;width:max-content
     document.addEventListener('click',function(e){var h=hid(e);if(h&&h.__ktFtAt&&Date.now()-h.__ktFtAt<1000){h.__ktFtAt=0;e.stopPropagation();e.preventDefault();}},true);
   }catch(e){}}
   ft();
-  window.ktGyo={v:'20261217c',ft:ft,lz:lz,vz:vz,teach:teach,kaku:kaku,kakuw:kakuw,css:CSS,row:row,chs:chs,long:long,psg:psg,loc:loc,stk:STK,kai:kai,head:head,nx:nx,readMs:readMs,waitMs:waitMs,wait:wait};
+  window.ktGyo={v:'20261231c',ft:ft,lz:lz,vz:vz,teach:teach,kaku:kaku,kakuw:kakuw,css:CSS,row:row,chs:chs,long:long,psg:psg,loc:loc,stk:STK,kai:kai,head:head,nx:nx,readMs:readMs,waitMs:waitMs,wait:wait};
 })();
 /*KT-GYO:ここまで*/
 /*KT-KC:ここから（正＝kyotsu/kekka.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
