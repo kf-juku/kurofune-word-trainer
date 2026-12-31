@@ -1453,13 +1453,15 @@ function _pqGlossText_(it){
 function _pqTableHtml_(pk,noByRC,cls){
   var pl=pk.pl, holes=(pk.as&&pk.as.holes)||{};
   var cols=pl.cols||[], rows=pl.rows||[];
-  var h='<table class="'+cls+'-tbl"><thead><tr><th></th>'
-    +cols.map(function(c){ return '<th>'+esc(String(c))+'</th>'; }).join('')+'</tr></thead><tbody>';
+  var bun=rows.some(function(r){return r&&r.f;}),hd=(bun&&pl.hd)||[''].concat(cols);   /* 文を作りかえる表（2026-12-31・画面の _tfBun_ と同じ f を読む） */
+  var h='<table class="'+cls+'-tbl"><thead><tr>'
+    +hd.map(function(c){ return '<th>'+esc(String(c))+'</th>'; }).join('')+'</tr></thead><tbody>';
   rows.forEach(function(rw,ri){
-    h+='<tr><th>'+esc(String(rw.label||''))+'</th>';
+    h+='<tr><th>'+esc(String((bun&&rw.l)||rw.label||''))+'</th>';
     (rw.cells||[]).forEach(function(cell,ci){
       var key=ri+'_'+ci, no=noByRC[key];
-      if(no) h+='<td class="pq-hole"><span class="pq-holeno">'+no+'</span></td>';
+      if(bun){var p=String((rw.f||[])[ci]||'＿').split('＿');h+='<td style="text-align:left;white-space:nowrap">'+esc(p[0])+(no?'<span class="pq-holeno">'+no+'</span>（　　　　）':holes[key]?'（　　　　）':esc(String(cell||'')))+esc(p[1]||'')+'</td>';}
+      else if(no) h+='<td class="pq-hole"><span class="pq-holeno">'+no+'</span></td>';
       else if(holes[key]) h+='<td class="pq-hole"></td>';
       else h+='<td>'+esc(String(cell||''))+'</td>';
     });
