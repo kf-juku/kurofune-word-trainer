@@ -6,7 +6,13 @@
    ktSay_(言葉, {lang, rate, onEnd})  端末の読み上げ。前の読み上げを止めてから読む。読めない端末・言葉が空のときは false を返す（呼び出し元が mp3 や次へ進む）。
    ktOtoHelpBtn_()・ktOtoHelp_()  ［音が小さい場合］のボタンと、案内の窓（2026-12-23）。
    ★直すのはこのファイルだけ。直したら KWT 直下で python3 ジョブス用/道具/共通部品化/gyo_kumikomu.py kumikomu（印 KT-OT）。音を変えたら audio_lint.py を回し、川上さんにタブレットで押してもらう。 */
+/* 2026-12-31 知らせ No.2120・2121・2123・2124（iPhone で、音を鳴らすたびに画面が 3〜9 秒止まる）：その端末には「鳴らしている扱い」のままの部品が 3〜4 個残っていた（ふつうは 0〜1）。
+   「終わり」の合図が来ない・読めなかった部品は、だれも止めないので残る。残ったものは次の音を鳴らす前にここで止める。いま鳴っている途中の音と、くり返しの音（loop）は止めない */
+var _ktAuL=[];
+function _ktAuKata_(me){_ktAuL=_ktAuL.filter(function(r){var a=r.a;if(a===me)return true;try{if(a.paused)return false;if(a.loop)return true;var d=a.duration,c=a.currentTime;
+  if(a.ended||a.error||(isFinite(d)&&d>0&&c>=d-0.05)||(!(c>0)&&Date.now()-r.t>30000)){a.pause();return false;}return true;}catch(e){return false;}});}
 function ktAudio_(src){var a=(src===undefined)?new Audio():new Audio(src);
+ try{a.addEventListener('ended',function(){try{if(!a.paused&&a.ended&&!a.loop)a.pause();}catch(_k){}});a.addEventListener('error',function(){try{if(!a.paused)a.pause();}catch(_k2){}});}catch(_k3){}
  /* 2026-12-02 質問DM エ：音のファイルが読めなかったら、ページが用意した受け口（window.ktAudioErr_）に知らせる。受け口が無いページでは何もしない */
  try{if(window.ktAudioErr_)a.addEventListener('error',function(){try{window.ktAudioErr_(a.currentSrc||a.src||'');}catch(_e){}});}catch(_e2){}
  /* 2026-12-10 00:4x 知らせ No.823（結果画面の［音を聞く］を5秒に4回・画面は変わらない）：音のボタンは押しても画面が変わらないので、鳴ったかどうかを見張りが分かるように、鳴り始めた時刻と読めなかった時刻を覚える（mihari_kiroku.js の押しても反応しない が見る） */
@@ -14,7 +20,7 @@ function ktAudio_(src){var a=(src===undefined)?new Audio():new Audio(src);
    try{window.__ktAuErrK='mp3:e'+((a.error&&a.error.code)||0)+':n'+a.networkState+':r'+a.readyState;}catch(_e5){}});}catch(_e3){}
  /* 2026-12-14 川上さん 17:43「Aア」（知らせ No.823・1094・1209）：知らせに音の失敗の種類を入れる。play() が断られた名前と時刻を覚える（NotAllowedError＝端末が鳴らすのを止めた など）。
     聞くだけ：play() の返す約束はそのまま返す＝鳴らし方・呼び出し元の受け取り方は変えない。押し直しで前の音を止めたときの AbortError もここに入るので、「読めなかった」（__ktAuErrT）とは別に覚える */
- try{var _p0=a.play;a.play=function(){var p=_p0.apply(a,arguments);try{if(p&&p['catch'])p['catch'](function(e){try{window.__ktAuRejT=Date.now();window.__ktAuRejK=String((e&&e.name)||e).slice(0,30);}catch(_e7){}});}catch(_e6){}return p;};}catch(_e4){}
+ try{var _p0=a.play;a.play=function(){try{_ktAuKata_(a);if(!_ktAuL.some(function(r){if(r.a===a){r.t=Date.now();return true;}return false;}))_ktAuL.push({a:a,t:Date.now()});}catch(_k4){}var p=_p0.apply(a,arguments);try{if(p&&p['catch'])p['catch'](function(e){try{window.__ktAuRejT=Date.now();window.__ktAuRejK=String((e&&e.name)||e).slice(0,30);}catch(_e7){}});}catch(_e6){}return p;};}catch(_e4){}
  return a;}
 var _ktAc=null;
 function ktAc_(){if(!_ktAc){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;_ktAc=new C();}

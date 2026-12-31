@@ -27,13 +27,13 @@
   rec('#wrapped:'+n);flush();}
  function res(){var o={t:Date.now()};try{o.dom=document.getElementsByTagName('*').length;o.img=document.images.length;o.au=document.querySelectorAll('audio,video').length;o.cv=document.querySelectorAll('canvas').length;o.svg=document.getElementsByTagName('svg').length;}catch(e){}
   try{o.anim=document.getAnimations?document.getAnimations().length:-1;}catch(e){}
-  try{o.auNew=AUC.n;o.auPlay=AUC.p;o.auLive=AUC.live();o.pre=(typeof _AU_PRE_!=='undefined')?Object.keys(_AU_PRE_).length:-1;o.tts=(window.speechSynthesis&&speechSynthesis.speaking)?1:0;}catch(e){}
+  try{o.auNew=AUC.n;o.auPlay=AUC.p;o.auLive=AUC.live();if(o.auLive>1)o.auNokori=AUC.nokori();o.pre=(typeof _AU_PRE_!=='undefined')?Object.keys(_AU_PRE_).length:-1;o.tts=(window.speechSynthesis&&speechSynthesis.speaking)?1:0;}catch(e){}
   try{if(performance.memory)o.heap=Math.round(performance.memory.usedJSHeapSize/1e6);}catch(e){}
   /* 端末の保存の字数は1分に1回だけ数える（2026-12-05：RS は10件で止まるので %10 が毎秒になり、端末の保存を全部（多い子で 300 万字）毎秒読んでいた） */
   try{if(!(RNC++%60)){var c=0;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);c+=k.length+(localStorage.getItem(k)||'').length;}o.ls=c;}}catch(e){}
   RS.push(o);if(RS.length>10)RS.shift();try{localStorage.setItem(KR,JSON.stringify(RS));}catch(e){}}
  /* 音：DOM に入らない Audio も数える（作った数・鳴らした回数・いま鳴っている数）。iPad は音の数でページが落ちることがあるため 2026-12-05 */
- var AUC={n:0,p:0,set:[],live:function(){var c=0;this.set=this.set.filter(function(r){var a=r.deref?r.deref():r;if(!a)return false;try{if(!a.paused)c++;}catch(e){}return true;});return c;}};
+ var AUC={n:0,p:0,set:[],nokori:function(){var L=[];this.set.forEach(function(r){var a=r.deref?r.deref():r;try{if(a&&!a.paused&&L.length<3)L.push([String(a.currentSrc||a.src||'').split('?')[0].slice(-30),Math.round(a.currentTime*10)/10,isFinite(a.duration)?Math.round(a.duration*10)/10:-1,a.ended?1:0,a.readyState,a.error?a.error.code:0]);}catch(e){}});return L;},/* 2026-12-31 No.2120：止まっていない音が2つ以上あるとき、どの音か（名前の後ろ30字・鳴った秒・長さ・終わったか・読めた段階・エラー）を3つまで知らせに入れる */live:function(){var c=0;this.set=this.set.filter(function(r){var a=r.deref?r.deref():r;if(!a)return false;try{if(!a.paused)c++;}catch(e){}return true;});return c;}};
  try{var OA=window.Audio;if(OA){var NA=function(u){var a=new OA(u);AUC.n++;try{AUC.set.push(window.WeakRef?new WeakRef(a):a);if(AUC.set.length>400)AUC.set.splice(0,AUC.set.length-400);}catch(e){}rec('#audio');return a;};NA.prototype=OA.prototype;window.Audio=NA;}}catch(e){}
  try{var PL=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){AUC.p++;rec('#play');return PL.apply(this,arguments);};}catch(e){}
  setInterval(flush,2000);   /* 2026-12-05 押していない間は1秒に1回まとめて書く（押してから3秒は今までどおり 0.25 秒ごと・1つごと） */setInterval(res,5000);   /* 2026-12-06 持ち物は5秒に1回（10回分＝50秒の流れ）。前は毎秒：数える・書くを毎秒やっていた */

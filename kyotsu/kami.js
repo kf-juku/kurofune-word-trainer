@@ -189,4 +189,13 @@ function jst(){return new Date(Date.now()+9*3600*1000);}
 function today(){var d=jst();return d.getUTCFullYear()+'-'+('0'+(d.getUTCMonth()+1)).slice(-2)+'-'+('0'+d.getUTCDate()).slice(-2);}
 function day(){var d=jst();return (d.getUTCMonth()+1)+'/'+d.getUTCDate();}
 window.ktKami={v:'20261202a',qr:qr,day:day,today:today,jst:jst,mods:qrModules_};
+/* 図の字の白いふちどり（SVG の paint-order="stroke"）は、PDF にして pdf.js（生徒の端末のブラウザなど）で開くと黒い四角になる（川上さん 2026-12-30 17:28「文字が潰れてます。」。12-31 に、先生画面と同じ可変の Noto Sans JP で刷った PDF 7本で起きるのを確かめた。Chrome で見る・紙に刷る分には出ない）。
+   刷る直前に、ふちどりをやめて「白い字を少しずつずらして下に重ねる」形へ替える。印刷の入口がどれでも通るよう beforeprint で1回だけ（替えた字は印が消えるので2回目は何もしない） */
+function fuchi(root){var n=0;(root?[].slice.call(root.querySelectorAll('svg text')):[]).forEach(function(e){try{
+  var c=getComputedStyle(e);if(!/stroke/.test(e.getAttribute('paint-order')||c.paintOrder||''))return;var w=parseFloat(c.strokeWidth)/2,col=c.stroke;if(!(w>0)||!col||col==='none')return;
+  ['stroke','stroke-width','paint-order','stroke-linejoin'].forEach(function(k){e.removeAttribute(k);});e.style.stroke='none';e.style.paintOrder='normal';var t=e.getAttribute('transform')||'',fr=document.createDocumentFragment();
+  [[w,14],[w/2,7]].forEach(function(r){for(var i=0;i<r[1];i++){var a=i*2*Math.PI/r[1],d=e.cloneNode(true);d.removeAttribute('id');d.setAttribute('aria-hidden','true');d.setAttribute('transform','translate('+(r[0]*Math.cos(a)).toFixed(2)+' '+(r[0]*Math.sin(a)).toFixed(2)+') '+t);
+    [d].concat([].slice.call(d.querySelectorAll('*'))).forEach(function(x){x.style.fill=col;x.style.stroke='none';});fr.appendChild(d);}});
+  e.parentNode.insertBefore(fr,e);n++;}catch(x){}});return n;}
+try{if(window.ktKami)window.ktKami.fuchi=fuchi;window.addEventListener('beforeprint',function(){fuchi(document.getElementById('printArea'));});}catch(e){}
 })();

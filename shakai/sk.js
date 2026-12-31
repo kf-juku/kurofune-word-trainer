@@ -18,7 +18,7 @@ window.skNote=function(L,HO){var r=document.getElementById('res'),RV={},RG={},se
 window.skStart=function(DT){
 (function(){
 var $=function(i){return document.getElementById(i)},K=$('kami'),each=function(a,f){Array.prototype.forEach.call(a,f)};
-var SP=false,ph='toku',sc=1,all=false,fil=null,R1=null,KS={},RV={},RG={},CF=DT.CF||{},NQ=DT.B.length,CD=DT.CARD||[],CM=DT.CMAP||{},CA={},CO={},MAX3=3,SC=CF.sc||[[1,5],[6,9],[10,16],[17,22]],pg=0,V=[{},{}],G=[{},{}],F=[{},{}],P=null,H=null,big=null,mawari=1,O=window.SK_OPT||{},HO=O.host||null,LK='kwtsk_'+(O.sid||'x')+'_'+O.k,EL=0,AT='',DONE=false;
+var SP=false,ph='toku',sc=1,all=false,fil=null,R1=null,KS={},RV={},RG={},CF=DT.CF||{},NQ=DT.B.length,CD=DT.CARD||[],CM=DT.CMAP||{},CA={},CO={},MAX3=3,SC=CF.sc||[[1,5],[6,9],[10,16],[17,22]],pg=CF.noyo?1:0,V=[{},{}],G=[{},{}],F=[{},{}],P=null,H=null,big=null,mawari=1,O=window.SK_OPT||{},HO=O.host||null,LK='kwtsk_'+(O.sid||'x')+'_'+O.k,EL=0,AT='',DONE=false;
 function Q(n){return (pg?DT.B:DT.A)[n-1]}
 function els(){return K.querySelectorAll(pg?'[data-q]':'.b')}
 function num(e){return pg?+e.dataset.q:+e.querySelector('i').textContent}
@@ -142,7 +142,7 @@ $('sn').onclick=function(e){e.stopPropagation();window.open(location.pathname+'?
 $('fl').onclick=function(e){e.stopPropagation();close();if(ZU){ZS.fill();zu(true);return}if(!pg)fill(rng(1,DT.A.length),1);else if(ph==='toku')fill(rng(SC[sc-1][0],SC[sc-1][1]),1);else if(ph==='naoshi')fill(fil,0);else if(ph==='rui')for(var n in R1.G){if(R1.G[n]!==1&&RG[n]==null)RV[n]=DT.C[n-1].a}else if(ph==='kekka'&&!all){for(var m in R1.G)peeled[m]=1;}paint();fit()};
 $('gr').onclick=function(e){e.stopPropagation();close();if(ZU)return;if(!pg){var b=K.querySelector('.maru');while(b){grade(+b.dataset.m);close();b=K.querySelector('.maru')}return}
  if(ph!=='toku')return;fill(rng(1,NQ),1);SC.forEach(function(x,i){sc=i+1;grade(sc)});TM.t=Date.now()-TM.s;R1={G:Object.assign({},G[1]),V:Object.assign({},V[1])};ph='kekka';peeled={};fold=false;all=false;paint();scrollTo(0,0)};
-function hajime(){close();V=[{},{}];G=[{},{}];F=[{},{}];KS={};RV={};RG={};peeled={};pg=0;ph='toku';sc=1;all=false;fold=false;fil=null;R1=null;DONE=false;TM={s:Date.now(),t:0};ZS.reset();setup();zu(true);scrollTo(0,0)}
+function hajime(){close();V=[{},{}];G=[{},{}];F=[{},{}];KS={};RV={};RG={};peeled={};pg=CF.noyo?1:0;ph='toku';sc=1;all=false;fold=false;fil=null;R1=null;DONE=false;TM={s:Date.now(),t:0};ZS.reset();setup();zu(true);scrollTo(0,0)}
 $('rs').onclick=function(e){e.stopPropagation();hajime()};
 /* 記録。端末（途中もふくめて全部）と、クロトレのサーバー（問題を最後まで丸つけしたとき＝提出・そのあとの解説／解き直し／類題／完了＝進み）。
    サーバーの形はぐるぐると同じ（gg_submit・gg_state）。ans＝選んだ番号（0から）。順番の問題は、選んだ順を1からの数字でならべた数（ウ→ア→イ＝312）。紙に書く問題は 0＝書けた・1＝書けなかった */
@@ -161,6 +161,8 @@ function modosu(){var d=null,s=HO&&HO.get?HO.get(O.k):null;if(!O.pv)try{d=JSON.p
 ZS.on=hozon;document.addEventListener('click',function(){setTimeout(hozon,0)});addEventListener('pagehide',hozon);
 var rw=innerWidth;addEventListener('resize',function(){if(innerWidth!==rw){rw=innerWidth;big=null;close();setup();if(ZU)zu(true)}});
 if(CF.nozu){document.querySelector('#bar [data-zu]').style.display='none';$('sn').style.display=$('kp').style.display='none'}
+/* CF.noyo＝宿題（A宿題など）。図でつかむと要点まとめは教室の回にだけあり、宿題は問題から始める（社会_問題の作り方の決まり §5） */
+if(CF.noyo)$('p1n').style.display='none';
 if(CF.p1)$('p1n').textContent=CF.p1;if(CF.title)document.title=CF.title;
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
 if(!modosu()){setup();zu(true)}

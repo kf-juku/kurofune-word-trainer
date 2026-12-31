@@ -4904,7 +4904,13 @@ try{if(typeof window!=='undefined'){window.ktBusyNow_=ktBusyNow_;window.ktBusyIn
    ktSay_(言葉, {lang, rate, onEnd})  端末の読み上げ。前の読み上げを止めてから読む。読めない端末・言葉が空のときは false を返す（呼び出し元が mp3 や次へ進む）。
    ktOtoHelpBtn_()・ktOtoHelp_()  ［音が小さい場合］のボタンと、案内の窓（2026-12-23）。
    ★直すのはこのファイルだけ。直したら KWT 直下で python3 ジョブス用/道具/共通部品化/gyo_kumikomu.py kumikomu（印 KT-OT）。音を変えたら audio_lint.py を回し、川上さんにタブレットで押してもらう。 */
+/* 2026-12-31 知らせ No.2120・2121・2123・2124（iPhone で、音を鳴らすたびに画面が 3〜9 秒止まる）：その端末には「鳴らしている扱い」のままの部品が 3〜4 個残っていた（ふつうは 0〜1）。
+   「終わり」の合図が来ない・読めなかった部品は、だれも止めないので残る。残ったものは次の音を鳴らす前にここで止める。いま鳴っている途中の音と、くり返しの音（loop）は止めない */
+var _ktAuL=[];
+function _ktAuKata_(me){_ktAuL=_ktAuL.filter(function(r){var a=r.a;if(a===me)return true;try{if(a.paused)return false;if(a.loop)return true;var d=a.duration,c=a.currentTime;
+  if(a.ended||a.error||(isFinite(d)&&d>0&&c>=d-0.05)||(!(c>0)&&Date.now()-r.t>30000)){a.pause();return false;}return true;}catch(e){return false;}});}
 function ktAudio_(src){var a=(src===undefined)?new Audio():new Audio(src);
+ try{a.addEventListener('ended',function(){try{if(!a.paused&&a.ended&&!a.loop)a.pause();}catch(_k){}});a.addEventListener('error',function(){try{if(!a.paused)a.pause();}catch(_k2){}});}catch(_k3){}
  /* 2026-12-02 質問DM エ：音のファイルが読めなかったら、ページが用意した受け口（window.ktAudioErr_）に知らせる。受け口が無いページでは何もしない */
  try{if(window.ktAudioErr_)a.addEventListener('error',function(){try{window.ktAudioErr_(a.currentSrc||a.src||'');}catch(_e){}});}catch(_e2){}
  /* 2026-12-10 00:4x 知らせ No.823（結果画面の［音を聞く］を5秒に4回・画面は変わらない）：音のボタンは押しても画面が変わらないので、鳴ったかどうかを見張りが分かるように、鳴り始めた時刻と読めなかった時刻を覚える（mihari_kiroku.js の押しても反応しない が見る） */
@@ -4912,7 +4918,7 @@ function ktAudio_(src){var a=(src===undefined)?new Audio():new Audio(src);
    try{window.__ktAuErrK='mp3:e'+((a.error&&a.error.code)||0)+':n'+a.networkState+':r'+a.readyState;}catch(_e5){}});}catch(_e3){}
  /* 2026-12-14 川上さん 17:43「Aア」（知らせ No.823・1094・1209）：知らせに音の失敗の種類を入れる。play() が断られた名前と時刻を覚える（NotAllowedError＝端末が鳴らすのを止めた など）。
     聞くだけ：play() の返す約束はそのまま返す＝鳴らし方・呼び出し元の受け取り方は変えない。押し直しで前の音を止めたときの AbortError もここに入るので、「読めなかった」（__ktAuErrT）とは別に覚える */
- try{var _p0=a.play;a.play=function(){var p=_p0.apply(a,arguments);try{if(p&&p['catch'])p['catch'](function(e){try{window.__ktAuRejT=Date.now();window.__ktAuRejK=String((e&&e.name)||e).slice(0,30);}catch(_e7){}});}catch(_e6){}return p;};}catch(_e4){}
+ try{var _p0=a.play;a.play=function(){try{_ktAuKata_(a);if(!_ktAuL.some(function(r){if(r.a===a){r.t=Date.now();return true;}return false;}))_ktAuL.push({a:a,t:Date.now()});}catch(_k4){}var p=_p0.apply(a,arguments);try{if(p&&p['catch'])p['catch'](function(e){try{window.__ktAuRejT=Date.now();window.__ktAuRejK=String((e&&e.name)||e).slice(0,30);}catch(_e7){}});}catch(_e6){}return p;};}catch(_e4){}
  return a;}
 var _ktAc=null;
 function ktAc_(){if(!_ktAc){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;_ktAc=new C();}
@@ -5407,6 +5413,15 @@ function jst(){return new Date(Date.now()+9*3600*1000);}
 function today(){var d=jst();return d.getUTCFullYear()+'-'+('0'+(d.getUTCMonth()+1)).slice(-2)+'-'+('0'+d.getUTCDate()).slice(-2);}
 function day(){var d=jst();return (d.getUTCMonth()+1)+'/'+d.getUTCDate();}
 window.ktKami={v:'20261202a',qr:qr,day:day,today:today,jst:jst,mods:qrModules_};
+/* 図の字の白いふちどり（SVG の paint-order="stroke"）は、PDF にして pdf.js（生徒の端末のブラウザなど）で開くと黒い四角になる（川上さん 2026-12-30 17:28「文字が潰れてます。」。12-31 に、先生画面と同じ可変の Noto Sans JP で刷った PDF 7本で起きるのを確かめた。Chrome で見る・紙に刷る分には出ない）。
+   刷る直前に、ふちどりをやめて「白い字を少しずつずらして下に重ねる」形へ替える。印刷の入口がどれでも通るよう beforeprint で1回だけ（替えた字は印が消えるので2回目は何もしない） */
+function fuchi(root){var n=0;(root?[].slice.call(root.querySelectorAll('svg text')):[]).forEach(function(e){try{
+  var c=getComputedStyle(e);if(!/stroke/.test(e.getAttribute('paint-order')||c.paintOrder||''))return;var w=parseFloat(c.strokeWidth)/2,col=c.stroke;if(!(w>0)||!col||col==='none')return;
+  ['stroke','stroke-width','paint-order','stroke-linejoin'].forEach(function(k){e.removeAttribute(k);});e.style.stroke='none';e.style.paintOrder='normal';var t=e.getAttribute('transform')||'',fr=document.createDocumentFragment();
+  [[w,14],[w/2,7]].forEach(function(r){for(var i=0;i<r[1];i++){var a=i*2*Math.PI/r[1],d=e.cloneNode(true);d.removeAttribute('id');d.setAttribute('aria-hidden','true');d.setAttribute('transform','translate('+(r[0]*Math.cos(a)).toFixed(2)+' '+(r[0]*Math.sin(a)).toFixed(2)+') '+t);
+    [d].concat([].slice.call(d.querySelectorAll('*'))).forEach(function(x){x.style.fill=col;x.style.stroke='none';});fr.appendChild(d);}});
+  e.parentNode.insertBefore(fr,e);n++;}catch(x){}});return n;}
+try{if(window.ktKami)window.ktKami.fuchi=fuchi;window.addEventListener('beforeprint',function(){fuchi(document.getElementById('printArea'));});}catch(e){}
 })();
 /*KT-KM:ここまで*/
 /*KT-KW:ここから（正＝kyotsu/kami_waku.js。ここを手で直さない。直すのは正のファイル → 道具 gyo_kumikomu.py）*/
@@ -7562,7 +7577,7 @@ function toastH(m){_ktToast_(m,true);}
    回・［確かめる］・章まとめを開いたときに、そのパートの行だけ gg_preview_part で読む（gg_shell.js の opt.loadParts → ggFillWords）。読んだパートはこの窓を閉じるまで覚えておく */
 var TANGO_V='20261224b';   /* 2026-11-30 段5：単語タブのデータの版。index.html・student.html の TANGO_V と同じ値にする（前は ?v=20261125a の決め打ちだった） */
 var GG_LIB_V='20261231a',_ggLibP=null,_ggApi=null,_ggData=null,_ggDark=false,_ggRow0='',_ggMid='';   /* 2026-11-09 ぐるぐる：20261109a（棒グラフの rect の class を bar→hbar＝gg_fig.js）。2026-11-04 ぐるぐる：20261104c（よくあるまちがいの枠と選んだ答えでの出し分け・矢印の2組目・紙の補足ボックスと矢印＝gg_app.js・gg_load.js・gg_shell.js）。20261104a（左の見出しを1行に＝gg_shell.js）。20261103f（ぐるぐる印刷＝gg_shell.js の paperMount・gg_app.js の紙の配点・gg_paper.js・gg_paper_en.js・テストの放送2回）。20261103c（重要マーク ◆ の gg_shell.js・gg_load.js）。20261103b＝確かめる画面を外した gg_shell.js。student.html の GG_LIB_V と同じ値にする */
-var KYOTSU_V='20261231a';
+var KYOTSU_V='20261231b';
 /* 2026-11-04 13:31 ぐるぐるの教材の名前の横：できたパート n / m（ふつうのパート）。n が 0 なら［準備中］も出す */
 function _ggDoneTag_(m){
   if(typeof m.gg_np!=='number')return m.gg_ready===false?'<span class="mgprep" title="問題の入っている回がまだありません">準備中</span>':'';
@@ -13875,13 +13890,13 @@ var _ov5W0=_ov2Watch_;_ov2Watch_=function(list,map){var c=_ov5W0(list,map),dn=[]
   rec('#wrapped:'+n);flush();}
  function res(){var o={t:Date.now()};try{o.dom=document.getElementsByTagName('*').length;o.img=document.images.length;o.au=document.querySelectorAll('audio,video').length;o.cv=document.querySelectorAll('canvas').length;o.svg=document.getElementsByTagName('svg').length;}catch(e){}
   try{o.anim=document.getAnimations?document.getAnimations().length:-1;}catch(e){}
-  try{o.auNew=AUC.n;o.auPlay=AUC.p;o.auLive=AUC.live();o.pre=(typeof _AU_PRE_!=='undefined')?Object.keys(_AU_PRE_).length:-1;o.tts=(window.speechSynthesis&&speechSynthesis.speaking)?1:0;}catch(e){}
+  try{o.auNew=AUC.n;o.auPlay=AUC.p;o.auLive=AUC.live();if(o.auLive>1)o.auNokori=AUC.nokori();o.pre=(typeof _AU_PRE_!=='undefined')?Object.keys(_AU_PRE_).length:-1;o.tts=(window.speechSynthesis&&speechSynthesis.speaking)?1:0;}catch(e){}
   try{if(performance.memory)o.heap=Math.round(performance.memory.usedJSHeapSize/1e6);}catch(e){}
   /* 端末の保存の字数は1分に1回だけ数える（2026-12-05：RS は10件で止まるので %10 が毎秒になり、端末の保存を全部（多い子で 300 万字）毎秒読んでいた） */
   try{if(!(RNC++%60)){var c=0;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);c+=k.length+(localStorage.getItem(k)||'').length;}o.ls=c;}}catch(e){}
   RS.push(o);if(RS.length>10)RS.shift();try{localStorage.setItem(KR,JSON.stringify(RS));}catch(e){}}
  /* 音：DOM に入らない Audio も数える（作った数・鳴らした回数・いま鳴っている数）。iPad は音の数でページが落ちることがあるため 2026-12-05 */
- var AUC={n:0,p:0,set:[],live:function(){var c=0;this.set=this.set.filter(function(r){var a=r.deref?r.deref():r;if(!a)return false;try{if(!a.paused)c++;}catch(e){}return true;});return c;}};
+ var AUC={n:0,p:0,set:[],nokori:function(){var L=[];this.set.forEach(function(r){var a=r.deref?r.deref():r;try{if(a&&!a.paused&&L.length<3)L.push([String(a.currentSrc||a.src||'').split('?')[0].slice(-30),Math.round(a.currentTime*10)/10,isFinite(a.duration)?Math.round(a.duration*10)/10:-1,a.ended?1:0,a.readyState,a.error?a.error.code:0]);}catch(e){}});return L;},/* 2026-12-31 No.2120：止まっていない音が2つ以上あるとき、どの音か（名前の後ろ30字・鳴った秒・長さ・終わったか・読めた段階・エラー）を3つまで知らせに入れる */live:function(){var c=0;this.set=this.set.filter(function(r){var a=r.deref?r.deref():r;if(!a)return false;try{if(!a.paused)c++;}catch(e){}return true;});return c;}};
  try{var OA=window.Audio;if(OA){var NA=function(u){var a=new OA(u);AUC.n++;try{AUC.set.push(window.WeakRef?new WeakRef(a):a);if(AUC.set.length>400)AUC.set.splice(0,AUC.set.length-400);}catch(e){}rec('#audio');return a;};NA.prototype=OA.prototype;window.Audio=NA;}}catch(e){}
  try{var PL=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){AUC.p++;rec('#play');return PL.apply(this,arguments);};}catch(e){}
  setInterval(flush,2000);   /* 2026-12-05 押していない間は1秒に1回まとめて書く（押してから3秒は今までどおり 0.25 秒ごと・1つごと） */setInterval(res,5000);   /* 2026-12-06 持ち物は5秒に1回（10回分＝50秒の流れ）。前は毎秒：数える・書くを毎秒やっていた */
