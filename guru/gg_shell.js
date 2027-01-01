@@ -307,12 +307,14 @@ const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト
  /* 呼び名＝単元名＋丸数字＋回（例「1次方程式① A-1」）。パート名＝単元表の name の最初の「（」より前（main）。（ ）の中＝説明（sub） */
  const MARU='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮';
  function NMS(name){const s=String(name||''),i=s.indexOf('（');if(i<0)return {main:s,sub:''};const j=s.indexOf('）',i);return j<0?{main:s.slice(0,i).trim(),sub:s.slice(i+1)}:{main:(s.slice(0,i)+s.slice(j+1)).trim(),sub:s.slice(i+1,j)};}
+ /* 社会の入試パターンか（名前のおしりが（入試パターン））。丸数字（単元の中の何番目）は、数学と同じく入試パターンを数えない（2027-01-01 並びの中に差しこむようにしたため） */
+ const soNy=(b,p)=>b.subj==='so'&&/（入試パターン）$/.test(p.name);
  const NY_=id=>(GG.ny||[]).find(q=>q.id===id)||null;
  /* 2026-12-26 17:40 川上さん「アプリの教材一覧にNo書いて無くね？？印刷したときの目次と一致しないじゃん」：パートの番号（No.21。入試パターンは 入試パターンの中の No.5）。紙の番号の箱・目次と同じ pno（サーバーの pnoMap_ が数えた1つ） */
  const PNOT=p=>p&&+p.pno>0?'No.'+(+p.pno):'';
  const NYAFT=q=>{const h=q&&q.after?HD(q.after):null;return h?h.unit+' '+h.maru:'';};
  function HD(id){const q=NY_(id);if(q){const nm=NMS(q.name);return {pno:PNOT(q),subj:SJ_(q),grade:q.grade,unit:'入試パターン',k:0,n:0,maru:'',main:nm.main,sub:nm.sub,name:q.name,ny:true,aft:NYAFT(q)};}
-  for(const u of GG.units){const k=u.parts.findIndex(x=>x.id===id);if(k>=0){const x=u.parts[k],nm=NMS(x.name),kg=u.parts.slice(0,k).filter(y=>!y.kaiwa).length;return {pno:PNOT(x),subj:SJ_(u),sjn:u.sjn,grade:u.grade,unit:u.unit,k:k+1,n:u.parts.length,maru:x.kaiwa?' 会話表現':(MARU[kg]||'('+(kg+1)+')'),main:nm.main,sub:nm.sub,name:x.name,imp:!!x.imp,kaiwa:!!x.kaiwa};}}return null;}
+  for(const u of GG.units){const k=u.parts.findIndex(x=>x.id===id);if(k>=0){const x=u.parts[k],nm=NMS(x.name),kg=u.parts.slice(0,k).filter(y=>!y.kaiwa&&!soNy(u,y)).length;return {pno:PNOT(x),subj:SJ_(u),sjn:u.sjn,grade:u.grade,unit:u.unit,k:k+1,n:u.parts.length,maru:x.kaiwa?' 会話表現':(MARU[kg]||'('+(kg+1)+')'),main:nm.main,sub:nm.sub,name:x.name,imp:!!x.imp,kaiwa:!!x.kaiwa};}}return null;}
  const CALL=(id,R)=>{const h=HD(id);return h?(h.ny?'入試パターン '+h.main:h.unit+h.maru)+(R?' '+RD(R):''):RD(R);};
  const MARU_='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮';
  function HDBLK(id,kick){const h=HD(id);if(!h)return '';if(h.ny)return `<div class="hdk">${h.grade}${h.sjn||SJN[h.subj]||'数学'}　ぐるぐる${kick||''}</div><div class="hdt"><span class="tg" style="font-size:14px;vertical-align:5px">入試</span>${h.main}</div>${h.sub?`<div class="hds"><small>${h.sub}</small></div>`:''}<div class="hdk">${h.aft} が終わったら挑戦</div>`;const dots=Array.from({length:h.n},(_,i)=>`<span class="${i+1===h.k?'on':''}">${i+1}</span>`).join('');
@@ -345,7 +347,7 @@ const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト
  const IC={go:SV('<path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/>'),dn:SV('<path d="M6 9l6 6l6 -6"/>'),ok:SV('<path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M9 12l2 2l4 -4"/>'),
   play:SV('<path d="M7 4v16l13 -8z"/>'),ck:SV('<path d="M5 12l5 5l10 -10"/>'),pen:SV('<path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"/>'),book:SV('<path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6l0 13"/><path d="M12 6l0 13"/><path d="M21 6l0 13"/>')};
  /* 本＝単元（単元表の単元・パートの名前と順）。問題のそろったパートだけ ready。章まとめテストは ukey が本の key と同じもの */
- function BOOKS(){return GG.units.map(u=>{const parts=u.parts.map(x=>({id:x.id,no:x.no,name:x.name,ready:!!x.ready&&!!P_(x.id),cu:x.cu,pre:x.pre,imp:!!x.imp,kaiwa:!!x.kaiwa,pno:x.pno}));
+ function BOOKS(){return GG.units.map(u=>{const parts=u.parts.map(x=>({id:x.id,no:x.no,name:x.name,ready:!!x.ready&&!!P_(x.id),cu:x.cu,pre:x.pre,imp:!!x.imp,kaiwa:!!x.kaiwa,pno:x.pno,de:x.de||0}));
    return {key:u.key,subj:SJ_(u),grade:u.grade,unit:u.unit,ui:u.ui,lin:parts.some(p=>p.ready),cts:(GG.cts||[]).filter(c=>c.ukey===u.key),parts};});}
  const OPEN={get(k){return LS.get('open_'+k);},set(k,v){LS.set('open_'+k,v);}};
  /* 学年のタブ：その子の学年が最初。押せるのは opt.grades（省くとデータにある学年）。プレビューは全部 */
@@ -579,11 +581,10 @@ const CTW=g=>/^小/.test(String(g||''))?'単元テスト':'章まとめテスト
  const cMod=c=>{const rs=CT_RS.filter(R=>c.rounds[R]),sts=rs.map(R=>ctState(c,R)),ps=rs.find((R,i)=>sts[i].k==='pass'),nx=rs[sts.findIndex(x=>x.k==='fx'||x.k==='mada')]||rs[sts.findIndex(x=>x.k!=='pass')]||rs[0];
   return rs.map((R,i)=>{const x=sts[i];return {R,lab:RD(R),k:x.k,at:x.S?x.S.at||'':'',...KAI(true,x.k,x.k==='mada'?'':x.S.got+'点'),nw:!ps&&R===nx,nwl:!ps&&R===nx?(x.k==='fx'?'続きから':'つぎ'):''};});};
  /* 社会の入試パターンは、ふつうのパートの形（名前のおしりに（入試パターン））で入っている。一覧では数学の入試パターンと同じ行（緑の帯・札）で出し、「できた」の数にも入れない（2026-12-30 22:14 川上さん「なんで他の教科と合わせてないの？」） */
- const soNy=(b,p)=>b.subj==='so'&&/（入試パターン）$/.test(p.name);
  function model(){const NY=GG.ny||[];
   return BOOKS().map(b=>{const rows=[];
-   b.parts.forEach((p,pi)=>{const sn=soNy(b,p),tk=b.subj==='so'&&/（定期テスト対策）$/.test(p.name),x=NMS(b.subj==='so'?String(p.name).replace(/（(通常回|定期テスト対策|入試パターン)）$/,''):p.name),kg=b.parts.slice(0,pi).filter(y=>!y.kaiwa).length;
-    rows.push({t:sn?'ny':'part',tk,field:sn?b.unit:'',id:p.id,no:p.no,pno:PNOT(p),maru:p.kaiwa||sn?'':(MARU[kg]||'('+p.no+')'),kaiwa:!!p.kaiwa,main:x.main,sub:x.sub,imp:!!p.imp,ready:!!p.ready,soon:b.subj==='en'?'問題はまだ':'ぐるぐるの型だけ（問題はまだ）',rounds:p.ready?rMod(p.id,b.subj==='so'?RS_ALL.filter(R=>hasR(p.id,R)):p.kaiwa?RS_ALL.slice(0,4):RS_ALL):[],fin:p.ready&&(b.subj==='so'?RS_ALL.filter(R=>hasR(p.id,R)).slice(0,2):['A1','A2']).every(R=>rState(p.id,R).k==='done')});
+   b.parts.forEach((p,pi)=>{const sn=soNy(b,p),tk=b.subj==='so'&&/（定期テスト対策）$/.test(p.name),x=NMS(b.subj==='so'?String(p.name).replace(/（(通常回|定期テスト対策|入試パターン)）$/,''):p.name),kg=b.parts.slice(0,pi).filter(y=>!y.kaiwa&&!soNy(b,y)).length;
+    rows.push({t:sn?'ny':'part',tk,de:p.de||0,field:sn?b.unit:'',id:p.id,no:p.no,pno:PNOT(p),maru:p.kaiwa||sn?'':(MARU[kg]||'('+p.no+')'),kaiwa:!!p.kaiwa,main:x.main,sub:x.sub,imp:!!p.imp,ready:!!p.ready,soon:b.subj==='en'?'問題はまだ':'ぐるぐるの型だけ（問題はまだ）',rounds:p.ready?rMod(p.id,b.subj==='so'?RS_ALL.filter(R=>hasR(p.id,R)):p.kaiwa?RS_ALL.slice(0,4):RS_ALL):[],fin:p.ready&&(b.subj==='so'?RS_ALL.filter(R=>hasR(p.id,R)).slice(0,2):['A1','A2']).every(R=>rState(p.id,R).k==='done')});
     NY.filter(q=>q.after===p.id).forEach(q=>{const y=NMS(q.name),rd=!!(q.ready&&P_(q.id));rows.push({t:'ny',field:q.field||'',id:q.id,pno:PNOT(q),main:y.main,sub:y.sub,ready:rd,soon:'問題はまだ',rounds:rd?rMod(q.id,RS_ALL):[]});});
     b.cts.filter(c=>c.after===p.id).forEach(c=>{const rs=CT_RS.filter(R=>c.rounds[R]),T0=c.rounds[rs[0]]||{};rows.push({t:'ct',id:c.id,name:String(c.name).replace(/^(章まとめテスト|単元テスト)\s*/,'')||c.unit,tw:CTW(c.grade),imp:!!c.imp,nq:ctNq(c,rs[0]),min:T0.min||30,ready:true,rounds:cMod(c)});});});
    const rdy=b.parts.filter(p=>p.ready&&!soNy(b,p));
