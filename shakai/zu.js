@@ -41,7 +41,7 @@ function smaho(x,y){return '<g stroke="'+I+'" stroke-width="2.4"><rect x="'+x+'"
 function kotori(x,y,s){return '<g transform="translate('+x+' '+y+') scale('+s+')">'+kuruma(0,0)+'</g>'}
 /* 読み仮名：辞書＝shakai/yomi.js（SK_YOMI）。1枚の中で、図・文のそれぞれ最初に出る所に1回。読みにくい人名・地名（SK_YITSU）は出るたびに付け、読める語（SK_YNASI）には付けない。図の中は字の上に小さく出し、スマホ（幅560以下）は字がつぶれるので図の下に読みの行を出す */
 var YK=null,YR=null,YL=[];
-function yre(){var d=window.SK_YOMI||{};yset();if(!YR){YK=d;var w=Object.keys(d).concat(Object.keys(nasi).filter(function(q){return q.length>1&&!d[q]})).sort(function(a,b){return b.length-a.length});YR=w.length?new RegExp(w.join('|'),'g'):/$^/g}return YR}
+function yre(){var d=window.SK_YOMI||{};yset();if(!YR){if(window.SK_YOMI_KOUMIN&&typeof SK_D!=='undefined'&&/^gg_s3/.test(SK_D.k))d=Object.assign({},d,SK_YOMI_KOUMIN);YK=d;var w=Object.keys(d).concat(Object.keys(nasi).filter(function(q){return q.length>1&&!d[q]})).sort(function(a,b){return b.length-a.length});YR=w.length?new RegExp(w.join('|'),'g'):/$^/g}return YR}
 var KJ=/[一-龠々]/;
 function yok(s,i,w){var a=s[i-1]||'',b=s[i+w.length]||'';return w.length>1||!(KJ.test(a)||KJ.test(b))}
 function yh(h,seen){var re=yre();return h.split(/(<ruby>[\s\S]*?<\/ruby>|<[^>]+>|\[\d\])/).map(function(p,j){if(j%2){var m=p.match(/^<ruby>(.*?)<rt>/);if(m)seen[m[1]]=1;return p}return p.replace(re,function(w,i,s){if(!YK[w]||(seen[w]&&!itsu[w])||!yok(s,i,w))return w;seen[w]=1;return R(w,YK[w])})}).join('')}
