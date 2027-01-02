@@ -30,8 +30,12 @@ function near(el,b){document.body.appendChild(b);var r=el.getBoundingClientRect(
 function scOf(n){for(var i=0;i<SC.length;i++)if(n<=SC[i][1])return i+1}
 function group(e){return pg?(fil?1:scOf(num(e))):+e.closest('[data-g]').dataset.g}
 /* CF.nozu＝定期テスト対策。「図でつかむ」は付けず（川上さん 2026-12-30 20:49。基礎が分かっている子がやる回）、要点まとめから始める（図は解説のカードにだけ出る。社会_問題の作り方の決まり §8 の1） */
-var ZU=true;function zu(v){if(CF.nozu)v=false;ZU=v;$('zu').style.display=v?'':'none';$('res').hidden=v;$('wrap').hidden=v;$('zm').style.visibility=v?'hidden':'';if(v){ZS.seito($('zu'),function(){zu(false);pg=0;setup();scrollTo(0,0)});$('ten').textContent=''}each(document.querySelectorAll('#bar [data-pg],#bar [data-zu]'),function(b){b.className=v?(b.hasAttribute('data-zu')?'on':''):(b.dataset.pg!=null&&+b.dataset.pg===pg?'on':'')})}
-function setup(){K.innerHTML=pg?DT.P2:DT.P1;SP=innerWidth<700;document.body.classList.toggle('sp',SP);decor();paint();fit()}
+var ZU=true;function zu(v){if(CF.nozu)v=false;ZU=v;$('zu').style.display=v?'':'none';$('res').hidden=v;$('wrap').hidden=v;$('zm').style.visibility=v?'hidden':'';if(v){ZS.seito($('zu'),function(){zu(false);pg=0;setup();scrollTo(0,0)});$('ten').textContent=''}dan()}
+/* 上の帯（2027-01-02 修正メモ箱 2v6z「上の進捗バーって共通部品？」）：ほかの教材と同じ部品（kyotsu/shinchoku.js の ktSb）で描く。押すとその段へ行く。前の段が全部終わったら、次の段の枠を青くする（「要点まとめへ進む」のボタンは無くした） */
+function dan(){var L=[],zd=!CF.nozu&&ZS.n()&&!ZS.nokori(),yd=Object.keys(G[0]).length>=DT.A.length&&DT.A.length>0,now=ZU?0:pg?2:1;
+ if(!CF.nozu)L.push([0,'図でつかむ','data-zu',zd]);if(!CF.noyo)L.push([1,CF.p1||'要点まとめ','data-pg="0"',yd]);L.push([2,'問題','data-pg="1"',DONE]);
+ $('dan').innerHTML=L.length<2?'':ktSb.html(L.map(function(x,i){var t=x[0]!==now&&!x[3]&&i&&L[i-1][0]===now&&L[i-1][3];return {cls:x[0]===now?'now':x[3]?'done':'',t:x[1],a:x[2]+' role="button" tabindex="0"'+(x[0]===now?' aria-current="step"':'')+(t?' data-tsugi':'')}}));$('dan').hidden=L.length<2}
+function setup(){UZ=1;K.innerHTML=pg?DT.P2:DT.P1;SP=innerWidth<700;document.body.classList.toggle('sp',SP);decor();paint();fit()}
 function nen(K){each(K.querySelectorAll('.nen span br,.row .y br'),function(x){if((/年$/.test((x.previousSibling||{}).textContent||'')||x.closest('.y'))&&!/^〜/.test((x.nextSibling||{}).textContent||'')&&!/時代の$/.test((x.previousSibling||{}).textContent||''))x.insertAdjacentText('beforebegin','　')});}
 function decor(){if(SP)nen(K);var g=0;each(K.querySelectorAll('.row,.fb,.so>div,.u4>div,.sk>div'),function(r){if(r.querySelector('.b'))r.dataset.g=++g})}
 function paint(){var gs={};each(els(),function(e){var n=num(e),q=Q(n),v=V[pg][n],g=G[pg][n],o=e.querySelector('.mk');if(o)o.remove();
@@ -42,7 +46,7 @@ function paint(){var gs={};each(els(),function(e){var n=num(e),q=Q(n),v=V[pg][n]
   var k=group(e);gs[k]=gs[k]||{f:0,l:0};if(g==null){gs[k].l++;if(full(q,v))gs[k].f++}});
  each(K.querySelectorAll('.maru,.kk'),function(x){x.remove()});
  if(!pg){for(var k in gs)if(gs[k].f&&gs[k].f===gs[k].l)K.querySelector('[data-g="'+k+'"]').insertAdjacentHTML('beforeend','<button class="maru" data-m="'+k+'">丸<br>つけ</button>')}
- each(document.querySelectorAll('#bar [data-pg]'),function(b){b.className=+b.dataset.pg===pg?'on':''});
+ dan();
  if(pg){paintQ(gs);return}
  each(K.querySelectorAll('.gz[data-n]'),function(gz){var gd=gz.dataset.n.split(',').every(function(n){return G[0][+n]!=null});gz.querySelector('.gq').hidden=gd;gz.querySelector('.ga').hidden=!gd});
  $('res').innerHTML='';K.style.display='';$('hold').style.display='';
@@ -98,7 +102,8 @@ function resv_(){var r=$('res'),ng=[],ok=[],i;for(i=1;i<=NQ;i++)(R1.G[i]===1?ok:
   r.innerHTML=bar(2)+'<h4>類題　同じことを、聞き方を変えて（'+L.length+'問）</h4>'+skRui(L.map(function(n){return {n:n,c:DT.C[n-1]}}),RV,RG)+
    (!dn?'<button class="nx" data-rm '+(fl?'':'disabled')+'>丸つけ</button>':bad.length?'<button class="nx" data-rr>×の'+bad.length+'問を、もう一度</button>':'<button class="nx" data-end>完了</button>');return}
  r.innerHTML=kard('',ktKc.stamp('g','完了','pop'))+ti+bar(3)+'<div class="ow">'+(O.emb?'<button class="nx" data-tj>一覧に戻る</button>':'')+'<button class="nx sr" data-mo>もう一回やる</button></div>'+sw()+(all?'':kaiH())}
-function fit(){if(!K.offsetWidth)return;if(SP){K.style.setProperty('--bh',$('bar').offsetHeight+'px');K.style.transform='none';$('zm').style.display='none';return}K.style.transform='none';var w=K.offsetWidth,h=K.offsetHeight,W=document.documentElement.clientWidth-12,a=Math.min(W/w,(innerHeight-50-66)/h,1.1),b=Math.min(W/w,1.1);var z=big==null?(a>=.86?a:b):big?b:a;K.style.transform='scale('+z+')';var o=$('hold');o.style.width=w*z+'px';o.style.height=h*z+'px';o.style.margin='0 auto';K.style.margin=0;$('zm').textContent=z>a+.01?'全体を見る':'大きくする';$('zm').style.display=Math.abs(a-b)<.02?'none':'';K.dataset.z=z.toFixed(2);fit.b=z>a+.01}
+var UZ=1;   /* 指2本で大きくした倍率（1〜4） */
+function fit(){if(!K.offsetWidth)return;$('wrap').style.overflowX=UZ>1?'auto':'';if(SP){K.style.zoom=UZ>1?UZ:'';K.style.setProperty('--bh',$('bar').offsetHeight+'px');K.style.transform='none';$('zm').style.display='none';return}K.style.transform='none';var w=K.offsetWidth,h=K.offsetHeight,W=document.documentElement.clientWidth-12,a=Math.min(W/w,(innerHeight-50-66)/h,1.1),b=Math.min(W/w,1.1);var z=(big==null?(a>=.86?a:b):big?b:a)*UZ;K.style.transform='scale('+z+')';var o=$('hold');o.style.width=w*z+'px';o.style.height=h*z+'px';o.style.margin='0 auto';K.style.margin=0;z/=UZ;$('zm').textContent=z>a+.01?'全体を見る':'大きくする';$('zm').style.display=Math.abs(a-b)<.02?'none':'';K.dataset.z=z.toFixed(2);fit.b=z>a+.01}
 function ask(e){close();var n=num(e),q=Q(n);if(G[pg][n]!=null){if(G[pg][n]===0)hint(e,[n]);return}
  e.classList.add('sel');P=document.createElement('div');P.className='ppp'+(q.t==='w'?'':' l');P._n=n;P._e=e;
  if(q.t==='j'){V[pg][n]=[];P.innerHTML='<p></p>'+['ア','イ','ウ','エ'].slice(0,q.a.length).map(function(x,j){return '<button data-j="'+j+'">'+x+'</button>'}).join('')}
@@ -134,7 +139,7 @@ document.addEventListener('click',function(ev){var t=ev.target,x;
  if(x=t.closest('.sg')){var m=num(x);if(G[pg][m]===0)hint(x,[m]);else if(G[pg][m]==null&&t.dataset.j!=null){close();V[pg][m]=+t.dataset.j;paint()}return}
  if(x=t.closest(pg?'.a[data-q]':'.b')){if(Q(num(x)).t==='k')return;ask(x);return}
  close()});
-$('zm').onclick=function(e){e.stopPropagation();close();big=!fit.b;fit()};
+$('zm').onclick=function(e){e.stopPropagation();close();UZ=1;big=!fit.b;fit()};
 function fill(ns,W){ns.forEach(function(n){var q=Q(n);if(G[pg][n]!=null)return;if(q.t==='k'){if(KS[n]){G[pg][n]=1;V[pg][n]=0}return}var w=W&&!F[pg][n]&&F[pg][n]!==0&&(pg?CF.wq||[7,14,17,19]:CF.wm||[8,17]).indexOf(n)>=0;V[pg][n]=!w?q.a:q.t==='j'?q.a.slice(1).concat(q.a[0]):q.t==='s'?1-q.a:(q.a+1)%q.o.length})}
 function rng(a,b){var r=[];for(;a<=b;a++)r.push(a);return r}
 if(!O.pv)$('obi').hidden=true;
@@ -158,12 +163,15 @@ function modosu(){var d=null,s=HO&&HO.get?HO.get(O.k):null;if(!O.pv)try{d=JSON.p
  if(d&&d.v!==(DT.ver||1))d=null;
  if(s&&s.ans&&s.ans.length===NQ&&(!d||(s.at&&String(s.at)>String(d.at||'')&&!d.R1))&&!O.kara){R1={V:{},G:{}};for(var i=1;i<=NQ;i++){var q=DT.B[i-1];R1.V[i]=dec(q,s.ans[i-1]);R1.G[i]=(q.t==='k'?R1.V[i]===0:same(q,R1.V[i]))?1:0}V=[{},Object.assign({},R1.V)];G=[{},Object.assign({},R1.G)];Object.keys(s.seen||{}).forEach(function(k){peeled[+k+1]=1});TM.t=s.el||0;AT=s.at||'';DONE=!!s.done;ph=DONE?'owari':'kekka';pg=1;setup();zu(false);return true}
  if(!d)return false;V=d.V;G=d.G;F=d.F;KS=d.KS||{};RV=d.RV||{};RG=d.RG||{};R1=d.R1;ph=d.ph;sc=d.sc;fil=d.fil;pg=d.pg;peeled=d.pe||{};TM={s:Date.now()-(d.el||0),t:d.t||0};AT=d.at||'';DONE=!!d.done;ZS.set(d.sr);setup();zu(!!d.zu);return true}
-ZS.on=hozon;document.addEventListener('click',function(){setTimeout(hozon,0)});addEventListener('pagehide',hozon);
+ZS.on=function(){hozon();dan()};document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('#dan [role]')){e.preventDefault();e.target.click()}});
+/* 図を大きく見る（kyotsu/kakudai.js）：「図でつかむ」と解説の図＝押すか、指2本で広げると全画面。要点まとめ・問題の紙＝指2本でその場で大きくする（大きくしたまま穴をうめられる） */
+ktKaku.tap($('zu'),'svg.zs');ktKaku.tap($('res'),'svg.zs');
+ktKaku.pinch($('hold'),{get:function(){return UZ},set:function(z,x,y){var w=$('wrap'),r=$('hold').getBoundingClientRect(),fx=(x-r.left)/r.width,fy=(y-r.top)/r.height;close();UZ=z<1.05?1:z;fit();var q=$('hold').getBoundingClientRect();w.scrollLeft+=q.left+fx*q.width-x;scrollBy(0,q.top+fy*q.height-y)}});
+document.addEventListener('click',function(){setTimeout(hozon,0)});addEventListener('pagehide',hozon);
 var rw=innerWidth;addEventListener('resize',function(){if(innerWidth!==rw){rw=innerWidth;big=null;close();setup();if(ZU)zu(true)}});
-if(CF.nozu){document.querySelector('#bar [data-zu]').style.display='none';$('sn').style.display=$('kp').style.display='none'}
+if(CF.nozu){$('sn').style.display=$('kp').style.display='none'}
 /* CF.noyo＝宿題（A宿題など）。図でつかむと要点まとめは教室の回にだけあり、宿題は問題から始める（社会_問題の作り方の決まり §5） */
-if(CF.noyo)$('p1n').style.display='none';
-if(CF.p1)$('p1n').textContent=CF.p1;if(CF.title)document.title=CF.title;
+if(CF.title)document.title=CF.title;
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
 if(!modosu()){setup();zu(true)}
 })()

@@ -1,0 +1,36 @@
+/* 社会の回を紙に刷る（2027-01-02 修正メモ箱 ktxm「ぐるぐる社会の印刷できるようにして」）。先生画面の［ぐるぐるの紙］の窓が shakai.html?pr=回,回…&p=紙,紙… を開く。
+   紙＝z 図でつかむ（名前の欄つき・穴あき）／zk 図でつかむの答え／y 要点まとめ（穴うめ）／q 問題／a 答えと解説。A4・1枚＝1つの箱（.ipg）。回や紙が変わるときは、必ず紙の表から始める（前が奇数ページなら白紙を1ページ足す）
+   名前入り＝開いた側の window.ktSkPr（names＝名前の一覧・nm＝名前を入れる紙）。名前なしの紙を先に、そのあと生徒ごとに紙をそろえて並べる。中身は shakai/d/<回>.js、「図でつかむ」の紙は zu.js の紙（kami）をそのまま使う */
+(function(){
+var CSS='@page{size:A4;margin:0}html,body{background:#dfe3ea!important;margin:0;height:auto!important;overflow:visible!important}.ipg,.ipg *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.ipg,.kaw{width:210mm;height:296mm;box-sizing:border-box;background:#fff;overflow:hidden;break-after:page;position:relative}.ipg{padding:7mm 7mm 6mm;font:10.5pt/1.6 "Noto Sans JP","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;color:#111}@media screen{.ipg,.kaw{margin:0 auto 10px;box-shadow:0 2px 10px #0003}}@media print{#ibar{display:none!important}html,body{background:#fff!important}}'
++'.ipg>header{display:flex;align-items:baseline;gap:5mm;border-bottom:.5mm solid #1f2329;padding-bottom:.6mm;margin-bottom:1.6mm;line-height:1.4}.ipg>header b{font-size:14pt}.ipg>header span{font-weight:700}.ipg>header em{font-style:normal;margin-left:auto;min-width:58mm}.ipg>header i{font-style:normal;font-size:10pt}'
++'.ipb #kami{box-shadow:none!important;min-height:0!important;width:auto!important;margin:0!important;padding:0!important;transform:none!important;position:static;background:none}.ipb section{margin:0!important;padding:0!important;width:auto!important}.ipb svg{max-width:100%}.hy td{color:#111!important}.quiz .ezu img{max-height:27mm;width:auto!important}'
++'.kt{display:grid;grid-template-columns:fit-content(34mm) 1fr;column-gap:2.5mm;margin:0 0 1.6mm;font-size:9.4pt;line-height:1.5}.kt span{color:#c00}.yo{font-size:8.6pt;line-height:1.45;margin:.4mm 0;padding:0 0 0 2mm}.ana{margin:0 0 2mm;font-size:9pt;line-height:1.7}.ana b{display:block}.ana span{margin-right:4mm;display:inline-block}'
++'#ibar{position:sticky;top:0;z-index:9;background:#15161a;color:#fff;display:flex;gap:12px;align-items:center;justify-content:center;padding:9px;margin:0 0 10px;font:700 15px/1.5 "Noto Sans JP",sans-serif}#ibar button{border:0;border-radius:9px;background:#0a6cff;color:#fff;font:inherit;padding:7px 20px;cursor:pointer}';
+var NM={z:'図でつかむ',zk:'図でつかむ　答え',y:'要点まとめ',q:'問題',a:'答えと解説'};
+function el(h){var d=document.createElement('div');d.innerHTML=h;return d.firstElementChild}
+function inner(h){var s=el(h);s.querySelector('header').remove();return {cls:s.className,list:[].slice.call(s.children)}}
+/* 1枚に入るだけ入れて、あふれたら次の紙へ。見出し・資料だけが前の紙のいちばん下に残らないように、問題のある所まで一緒に送る */
+function nagasu(box,D,p,z,src){var P=[],pg=null,b=null,new_=function(){pg=el('<div class="ipg"><header><b>'+D.CF.title+'</b><span>'+NM[p]+'</span><em></em><i></i></header><div class="ipb"><div id="kami"><section class="'+src.cls+'"></section></div></div></div>');box.appendChild(pg);b=pg.querySelector('section');pg.querySelector('.ipb').style.zoom=z;P.push(pg)};new_();
+ var over=function(){return pg.scrollHeight>pg.clientHeight+1},bind=function(x){return x&&(x.tagName==='H2'||p==='q'&&!x.querySelector('[data-q]'))};
+ src.list.forEach(function(x){var c=x.cloneNode(true);b.appendChild(c);if(!over()||b.children.length===1)return;var mv=[c],q=c.previousElementSibling;while(bind(q)&&q.previousElementSibling){mv.unshift(q);q=q.previousElementSibling}if(!q)return;new_();mv.forEach(function(m){b.appendChild(m)})});return P}
+function kumu(box,D,p){var src=p==='a'?{cls:'ians',list:[el('<div class="ana">'+(D.CF.nozu?'':'<b>図でつかむの答え</b>'+ZS.sc().map(function(s){return s.a.map(function(a,j){return '<span>'+(s.no+j+1)+' '+a[0]+'</span>'}).join('')}).join(''))+(D.CF.noyo?'':'<b>要点まとめの答え</b>'+D.A.map(function(a,i){return '<span>'+(i+1)+' '+a.o[a.a]+'</span>'}).join(''))+'</div>')].concat(D.B.map(function(b,i){return el('<div class="kt"><b>('+(i+1)+')　<span>'+(b.ans||(b.t==='s'?'正誤'.charAt(b.a):b.t==='j'?b.a.map(function(x){return 'アイウエ'.charAt(x)}).join('→'):b.o?b.o[b.a]:''))+'</span></b><div>'+b.k+(b.y||'')+'</div></div>')}))}:inner(p==='y'?D.P1:D.P2);
+ if(p==='a'){var seen={};src.list.forEach(function(x){[].forEach.call(x.querySelectorAll('.yo'),function(y){var k=y.textContent;if(seen[k])y.remove();seen[k]=1})});if(D.CF.nozu&&D.CF.noyo)src.list.shift()}
+ var t=document.createElement('div'),n,best=null;box.appendChild(t);
+ [1,.94,.88].some(function(z){t.innerHTML='';var P=nagasu(t,D,p,z,src);if(!best||P.length<best.n)best={n:P.length,z:z};return P.length===1||p!=='y'});   /* 要点まとめは、少し小さくして1枚に入るならそうする */
+ for(var z=best.z+.04;z<1.5;z+=.04){t.innerHTML='';n=nagasu(t,D,p,z,src);if(n.length>best.n||n.some(function(g){return g.scrollHeight>g.clientHeight+1||g.querySelector('.ipb').scrollWidth>g.querySelector('.ipb').clientWidth+1}))break;best.z=z}   /* 枚数がふえない、いちばん大きい字にする */
+ t.innerHTML='';n=nagasu(t,D,p,best.z,src);if(n.length>1)n.forEach(function(g,i){g.querySelector('header i').textContent=(i+1)+' / '+n.length});t.remove();return n}
+function zuP(box,kt){var t=document.createElement('div');t.innerHTML=ZS.kamiH(kt);box.appendChild(t);ZS.kfit();var n=[].slice.call(t.querySelectorAll('.kaw'));t.remove();return n}
+/* 絵を先に読んでから組む（読む前に組むと、絵の高さが 0 のまま枚数を決めて、紙の下にはみ出す） */
+var MOTSU=[];
+window.skInsatsu=function(DS,ps){var U={};DS.forEach(function(D){(D.P1+D.P2).replace(/<img[^>]*?src="([^"]+)"/g,function(a,u){U[u]=1})});
+ Promise.all(Object.keys(U).map(function(u){return new Promise(function(o){var i=new Image();MOTSU.push(i);i.onload=i.onerror=o;i.src=u})}).concat(document.fonts?[document.fonts.load('10px "Noto Sans JP"','あ')['catch'](function(){})]:[])).then(function(){kumuZen(DS,ps)})};
+function kumuZen(DS,ps){document.title='社会の紙';document.body.className='ka';document.body.innerHTML='<div id="ibar">紙を組んでいます…</div><div id="ibx"></div>';document.head.appendChild(el('<style>'+CSS+'</style>'));var bx=document.getElementById('ibx'),SET=[],names=[],NMK={};
+ try{var O=window.opener&&window.opener.ktSkPr;if(O){names=O.names||[];NMK=O.nm||{}}}catch(e){}
+ DS.forEach(function(D){ZS.use(D.zu);ps.forEach(function(p){if((p==='z'||p==='zk')&&D.CF.nozu||p==='y'&&D.CF.noyo)return;var P=p==='z'||p==='zk'?zuP(bx,p==='zk'):kumu(bx,D,p);SET.push({p:p,P:P})})});
+ var n=0,put=function(nm){SET.forEach(function(s){if(names.length&&!!NMK[s.p]!==(nm!=null))return;if(n%2){bx.appendChild(el('<div class="ipg"></div>'));n++}s.P.forEach(function(g,i){var c=g.cloneNode(true),e=c.querySelector('header em');if(s.p!=='zk'&&s.p!=='a')e.innerHTML=i?'':'名前'+(nm?'　'+nm:'');bx.appendChild(c);n++})})};
+ put(null);names.forEach(function(x){put(String(x).replace(/[<&]/g,''))});
+ var bar=document.getElementById('ibar');if(!SET.length){bar.textContent='選んだ回に、この紙はありません（図でつかむと要点まとめは、教室の回だけにあります）';return}
+ bar.innerHTML='社会の紙　'+n+'ページ（両面で '+Math.ceil(n/2)+'枚）<button>印刷</button>';bar.querySelector('button').onclick=function(){print()};
+ var im=[].slice.call(document.images).map(function(i){return i.complete?0:new Promise(function(o){i.onload=i.onerror=o})});Promise.all(im.concat(document.fonts?[document.fonts.ready]:[])).then(function(){window.skPrReady=1;if(!/[?&]nopr=1/.test(location.search))setTimeout(function(){print()},300)})}
+})();

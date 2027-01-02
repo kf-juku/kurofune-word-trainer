@@ -146,7 +146,7 @@ var SC=[
   return S('<path d="M320 2L636 54H4z" fill="#33415c" stroke="'+I+'" stroke-width="1.5"/>'+t(320,44,'日本国憲法',20,{c:'#fff'})
   +c(4,BL,'#f0f6fc',A,['政治を決めるのは国民','選挙で代表を選ぶ','天皇は、象徴'],function(x){return '<path d="M'+(x-32)+' 100h64v44h-64z" fill="#fff" stroke="'+I+'" stroke-width="2"/><path d="M'+(x-16)+' 108h32" stroke="'+I+'" stroke-width="4"/><path d="M'+(x-10)+' 74h20v32h-20z" fill="#f2d471" stroke="'+I+'" stroke-width="1.6"/>'+t(x,134,'投票',15)})
   +c(225,GR,'#f1f8f0',B,['一人一人を大切にする','公共の福祉のために','制限されることはある'],function(x){return hm(x-36,90,BL,1.6)+hm(x,80,GR,1.9)+hm(x+36,90,OR,1.6)})
-  +c(446,RD,'#fdf2ef',C,['戦争をしない','戦力を持たない','憲法9条と、前文'],function(x){return bx(x-44,82,88,54,'','#fff')+'<path d="M'+(x-26)+' 122L'+(x+26)+' 96" stroke="'+I+'" stroke-width="7"/><path d="M'+(x+10)+' 92h22v20h-22z" fill="#9aa5b5" stroke="'+I+'"/><path d="M'+(x-36)+' 90L'+(x+36)+' 130" stroke="'+RD+'" stroke-width="5"/>'})
+  +c(446,RD,'#fdf2ef',C,['戦争をしない','戦力を持たない','憲法9条と、前文'],function(x){return pic('sensha',x-50,76,100,66)+'<path d="M'+(x-46)+' 80L'+(x+46)+' 138" stroke="'+RD+'" stroke-width="5"/>'})
   +wk(2,280,636,50,'#fff',I)+t(320,311,'前文＝憲法のはじめの文。この3つの考えが書かれている',17),0,332)},
  l:['<span class="ib">政治を決めるのは国民＝[0]</span>','<span class="ib">一人一人の権利を大切にする＝[1]</span>','<span class="ib">戦争をしない、戦力を持たない＝[2]</span>（9条）'],
  a:[['国民主権','天皇主権','「主権」＝政治を最後に決める力。'],['基本的人権の尊重','公共の福祉','11条「おかすことのできない永久の権利」。'],['平和主義','集団安全保障','戦争の反省から。']],
